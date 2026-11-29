@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 
 export const FabMenuVariants = ['primary', 'secondary', 'tertiary'] as const
 export type FabMenuVariants = (typeof FabMenuVariants)[number]
@@ -17,7 +18,7 @@ export type FabMenuHorizontalAlignments = (typeof FabMenuHorizontalAlignments)[n
 export const FabMenuItemSelectEvent = 'fab-menu-item-select'
 export const FabMenuExpandedChangeEvent = 'expanded-change'
 
-export interface IMDCFabMenuAttributes {
+export interface IMDCFabMenuAttributes extends IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     variant: FabMenuVariants
     size: FabMenuSizes
     expanded: boolean
@@ -44,7 +45,7 @@ export interface IMDCFabMenu extends LitElement, IMDCFabMenuAttributes {
     toggle(): Promise<void>
 }
 
-export interface IMDCFabMenuItemAttributes {
+export interface IMDCFabMenuItemAttributes extends IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     variant: FabMenuVariants
     disabled: boolean
     href: string | null

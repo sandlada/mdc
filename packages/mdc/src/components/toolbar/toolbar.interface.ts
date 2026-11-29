@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 
 /**
  * Visual color variants for Material 3 Expressive toolbars.
@@ -167,7 +168,7 @@ export interface IMDCFloatingToolbar extends LitElement, IMDCFloatingToolbarAttr
 /**
  * Pure input attributes contract for `mdc-docked-toolbar-action`.
  */
-export interface IMDCDockedToolbarActionAttributes {
+export interface IMDCDockedToolbarActionAttributes extends IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     /** Visual color emphasis inherited or set on the action: 'standard' | 'vibrant'. */
     variant: ToolbarVariant
 

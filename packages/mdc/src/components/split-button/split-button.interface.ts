@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 
 /** The four supported visual variants of `mdc-split-button`. */
 export type SplitButtonVariant = 'filled' | 'filled-tonal' | 'elevated' | 'outlined'
@@ -29,7 +30,7 @@ export type SplitButtonSize = 'extra-small' | 'small' | 'medium' | 'large' | 'ex
  * Mirrors the `SplitButtonLayout` + `LeadingButton` / `TrailingButton` API
  * shape of the Jetpack Compose Material 3 implementation.
  */
-export interface ISplitButton extends LitElement {
+export interface ISplitButton extends LitElement, IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     /** Visual variant: `'filled'` (default) | `'filled-tonal'` | `'elevated'` | `'outlined'`. */
     variant: SplitButtonVariant
     /** Size: `'extra-small'` | `'small'` (default) | `'medium'` | `'large'` | `'extra-large'`. */

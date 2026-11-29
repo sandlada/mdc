@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { customElement } from 'lit/decorators.js'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import { FabMenuItemStyles } from './fab-menu-item.style'
 import { BaseFabMenuItem } from './internal/base-fab-menu-item'
 
@@ -35,5 +36,5 @@ declare global {
  */
 @customElement('mdc-fab-menu-item')
 export class MDCFabMenuItem extends BaseFabMenuItem {
-    static override styles = FabMenuItemStyles
+    static override styles = [...FabMenuItemStyles, DisabledCursorStyles]
 }

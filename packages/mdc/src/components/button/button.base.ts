@@ -8,7 +8,7 @@ import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import type { AriaMixinStrict } from '../../utils/aria/aria'
 import { mixinDelegatesAria } from '../../utils/aria/delegate'
-import { mixinElementInternals } from '../../utils/behaviors/element-internals'
+import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../utils/behaviors'
 import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
 import { MeasuredDimensionController, OpacityTransitionController } from '../../utils/motion'
 import { dispatchActivationClick, isActivationClick } from '../../utils/event/form-label-activation'
@@ -78,7 +78,9 @@ export abstract class BaseButton extends composeMixin(
     mixinElementInternals,
     mixinRippleOptions,
     mixinElevationOptions,
-    mixinFocusRingOptions
+    mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor
 )(LitElement) {
 
     /**
@@ -167,6 +169,7 @@ export abstract class BaseButton extends composeMixin(
             'has-label': this.hasLabel,
             'disable-morph': this.disableMorph,
             'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
         })
     }
 
@@ -179,7 +182,7 @@ export abstract class BaseButton extends composeMixin(
                 aria-checked=${this.renderButtonChecked()}
                 aria-required=${this.renderButtonRequired()}
                 ?disabled=${this.disabled}
-                aria-disabled=${this.disabled}
+                aria-disabled=${this.isDisabledOrSoftDisabled}
                 aria-label=${ariaLabel || nothing}
                 aria-haspopup=${ariaHasPopup! || nothing}
                 aria-expanded=${ariaExpanded! || nothing}
@@ -249,7 +252,7 @@ export abstract class BaseButton extends composeMixin(
     }
 
     protected handleClick(e: MouseEvent) {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             e.stopImmediatePropagation()
             e.preventDefault()
             return

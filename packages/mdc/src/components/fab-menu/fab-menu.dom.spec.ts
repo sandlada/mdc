@@ -230,4 +230,52 @@ describe('mdc-fab-menu (DOM)', () => {
         expect(anchor?.getAttribute('target')).toBe('_blank')
         expect(anchor?.getAttribute('role')).toBe('menuitem')
     })
+
+    it('supports soft-disabled on mdc-fab-menu without disabling native button or pointer-events', async () => {
+        const el = await fixture<MDCFabMenu>(html`
+            <mdc-fab-menu soft-disabled>
+                <mdc-fab-menu-item>One</mdc-fab-menu-item>
+            </mdc-fab-menu>
+        `)
+        const toggle = el.shadowRoot!.querySelector('.toggle-fab') as HTMLButtonElement
+        expect(el.disabled).toBe(false)
+        expect(el.softDisabled).toBe(true)
+        expect(toggle.disabled).toBe(false)
+        expect(toggle.getAttribute('aria-disabled')).toBe('true')
+        expect(getComputedStyle(toggle).pointerEvents).not.toBe('none')
+
+        toggle.click()
+        await el.updateComplete
+        expect(el.expanded).toBe(false)
+    })
+
+    it('supports soft-disabled and disabled-cursor on mdc-fab-menu-item', async () => {
+        const el = await fixture<MDCFabMenu>(html`
+            <mdc-fab-menu expanded>
+                <mdc-fab-menu-item soft-disabled>Soft</mdc-fab-menu-item>
+                <mdc-fab-menu-item disabled-cursor>Cursor</mdc-fab-menu-item>
+            </mdc-fab-menu>
+        `)
+        const items = Array.from(el.querySelectorAll('mdc-fab-menu-item')) as MDCFabMenuItem[]
+        const softBtn = items[0].shadowRoot!.querySelector('button')!
+        const cursorBtn = items[1].shadowRoot!.querySelector('button')!
+
+        expect(softBtn.disabled).toBe(false)
+        expect(softBtn.getAttribute('aria-disabled')).toBe('true')
+        expect(getComputedStyle(softBtn).pointerEvents).not.toBe('none')
+
+        const onSelect = vi.fn()
+        items[0].addEventListener('fab-menu-item-select', onSelect)
+        softBtn.click()
+        expect(onSelect).not.toHaveBeenCalled()
+
+        expect(getComputedStyle(items[1]).cursor).toBe('not-allowed')
+        expect(getComputedStyle(cursorBtn).cursor).toBe('not-allowed')
+    })
+
+    it('keeps host not-allowed cursor on mdc-fab-menu when both disabled and disabled-cursor are set', async () => {
+        const el = await fixture<MDCFabMenu>(html`<mdc-fab-menu disabled disabled-cursor></mdc-fab-menu>`)
+        expect(getComputedStyle(el).pointerEvents).toBe('auto')
+        expect(getComputedStyle(el).cursor).toBe('not-allowed')
+    })
 })

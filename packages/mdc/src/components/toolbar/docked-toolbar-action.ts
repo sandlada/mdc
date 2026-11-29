@@ -8,7 +8,7 @@ import { customElement, property } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import type { AriaMixinStrict } from '../../utils/aria/aria'
 import { mixinDelegatesAria } from '../../utils/aria/delegate'
-import { mixinElementInternals } from '../../utils/behaviors/element-internals'
+import { DisabledCursorStyles, mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../utils/behaviors'
 import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
 import '../focus-ring/focus-ring'
 import '../ripple/ripple'
@@ -30,9 +30,11 @@ declare global {
 export class MDCDockedToolbarAction extends composeMixin(
     mixinDelegatesAria,
     mixinElementInternals,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IMDCDockedToolbarAction {
 
-    public static override styles = DockedToolbarActionStyles
+    public static override styles = [DockedToolbarActionStyles, DisabledCursorStyles]
 
     public static override shadowRootOptions: ShadowRootInit = {
         mode: 'open',
@@ -56,6 +58,8 @@ export class MDCDockedToolbarAction extends composeMixin(
             'action': true,
             [this.variant]: true,
             'selected': this.selected,
+            'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
         }
     }
 
@@ -67,11 +71,14 @@ export class MDCDockedToolbarAction extends composeMixin(
                 type="button"
                 class="${classMap(this.getRenderClasses())}"
                 ?disabled="${this.disabled}"
+                aria-disabled="${this.isDisabledOrSoftDisabled ? 'true' : nothing}"
                 aria-pressed="${this.selected ? 'true' : 'false'}"
                 aria-label="${ariaLabel || this.label || nothing}"
+                @click="${this.handleClick}"
+                @keydown="${this.handleKeydown}"
             >
                 <mdc-focus-ring for="action-button"></mdc-focus-ring>
-                <mdc-ripple for="action-button" ?disabled="${this.disabled}"></mdc-ripple>
+                <mdc-ripple for="action-button" ?disabled="${this.isDisabledOrSoftDisabled}"></mdc-ripple>
                 <span class="icon">
                     <slot name="icon"></slot>
                     <slot></slot>
@@ -79,5 +86,19 @@ export class MDCDockedToolbarAction extends composeMixin(
                 <span class="label">${this.label}</span>
             </button>
         `
+    }
+
+    private handleClick(event: MouseEvent): void {
+        if (this.isDisabledOrSoftDisabled) {
+            event.preventDefault()
+            event.stopImmediatePropagation()
+        }
+    }
+
+    private handleKeydown(event: KeyboardEvent): void {
+        if (this.isDisabledOrSoftDisabled && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault()
+            event.stopImmediatePropagation()
+        }
     }
 }

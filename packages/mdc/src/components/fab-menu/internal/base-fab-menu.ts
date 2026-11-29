@@ -10,7 +10,7 @@ import { classMap } from 'lit/directives/class-map.js'
 import { ifDefined } from 'lit/directives/if-defined.js'
 import type { AriaMixinStrict } from '../../../utils/aria/aria'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
-import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
+import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import {
     findNearestAncestorOverlayId,
@@ -52,6 +52,8 @@ export abstract class BaseFabMenu extends composeMixin(
     mixinRippleOptions,
     mixinElevationOptions,
     mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IMDCFabMenu {
 
     @query('.toggle-fab')
@@ -184,7 +186,7 @@ export abstract class BaseFabMenu extends composeMixin(
     }
 
     public async show(): Promise<void> {
-        if (this.disabled || this.isExpanded) {
+        if (this.isDisabledOrSoftDisabled || this.isExpanded) {
             return
         }
         const preventOpen = !this.dispatchEvent(new Event('open', { cancelable: true }))
@@ -230,6 +232,8 @@ export abstract class BaseFabMenu extends composeMixin(
             [this.size]: true,
             [this.variant]: true,
             'expanded': this.isExpanded,
+            'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
         }
     }
 
@@ -255,12 +259,14 @@ export abstract class BaseFabMenu extends composeMixin(
                             class=${classMap(this.getToggleFabClasses())}
                             type="button"
                             ?disabled=${this.disabled}
+                            aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
                             aria-haspopup="menu"
                             aria-expanded=${this.isExpanded ? 'true' : 'false'}
                             aria-label=${ifDefined(computedAriaLabel)}
+                            @keydown=${this.handleToggleKeyDown}
                         >
-                            ${this.renderRipple()}
-                            ${this.renderFocusRing()}
+                            ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
+                            ${this.disabled ? nothing : this.renderFocusRing()}
                             ${this.renderElevation()}
                             <span class="icon-slot icon-open" aria-hidden="true">
                                 <slot name="icon">${DefaultAddIcon}</slot>
@@ -281,12 +287,20 @@ export abstract class BaseFabMenu extends composeMixin(
     }
 
     private handleTriggerSlotClick(e: Event): void {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             e.preventDefault()
             e.stopPropagation()
+            e.stopImmediatePropagation()
             return
         }
         void this.toggle()
+    }
+
+    private handleToggleKeyDown(e: KeyboardEvent): void {
+        if (this.isDisabledOrSoftDisabled && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault()
+            e.stopImmediatePropagation()
+        }
     }
 
     private handleItemsSlotChange(): void {

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { css, unsafeCSS } from 'lit'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import { FilledIconButtonDefinition, FilledTonalIconButtonDefinition, OutlinedIconButtonDefinition, StandardIconButtonDefinition } from './icon-button.definition'
 import type { IconDefinition } from '../icon/icon.definition'
 import type { RippleDefinition } from '../ripple/ripple.definition'
@@ -135,21 +136,21 @@ const getContainerSize = () => {
 }
 
 const ContainerColor = css`
-    .container:is(.filled, .filled-tonal):not(.disabled) .background {
+    .container:is(.filled, .filled-tonal):not(.disabled, .soft-disabled) .background {
         background: var(--_enabled-container-color);
     }
-    .container:is(.filled, .filled-tonal):not(.disabled).togglable.unselected .background {
+    .container:is(.filled, .filled-tonal):not(.disabled, .soft-disabled).togglable.unselected .background {
         background: var(--_enabled-container-color-toggle-unselected);
     }
-    .container:is(.filled, .filled-tonal):not(.disabled).togglable.selected .background {
+    .container:is(.filled, .filled-tonal):not(.disabled, .soft-disabled).togglable.selected .background {
         background: var(--_enabled-container-color-toggle-selected);
     }
-    .container:is(.filled, .filled-tonal).disabled .background {
+    .container:is(.filled, .filled-tonal):is(.disabled, .soft-disabled) .background {
         background: var(--_disabled-container-color);
         opacity: var(--_disabled-container-opacity);
     }
 
-    .container.outlined:not(.disabled) .background {
+    .container.outlined:not(.disabled, .soft-disabled) .background {
         background: var(--_enabled-container-color);
     }
     .container.outlined.togglable.unselected .background {
@@ -158,10 +159,10 @@ const ContainerColor = css`
     .container.outlined.togglable.selected .background {
         background: var(--_enabled-container-color-toggle-selected);
     }
-    .container.outlined:not(.togglable).disabled .background {
+    .container.outlined:not(.togglable):is(.disabled, .soft-disabled) .background {
         background: var(--_disabled-container-color);
     }
-    .container.outlined.togglable.disabled {
+    .container.outlined.togglable:is(.disabled, .soft-disabled) {
         &.unselected .background {
             background: var(--_disabled-container-color-toggle-unselected);
         }
@@ -203,23 +204,23 @@ const OutlineStyle = css`
         border-width: var(--_extra-large-outline-width);
     }
 
-    .container.outlined:not(.disabled) .outline {
+    .container.outlined:not(.disabled, .soft-disabled) .outline {
         border-color: var(--_enabled-outline-color);
     }
-    .container.outlined:not(.disabled).togglable.unselected .outline {
+    .container.outlined:not(.disabled, .soft-disabled).togglable.unselected .outline {
         border-color: var(--_enabled-outline-color-toggle-unselected);
     }
-    .container.outlined:not(.disabled).togglable.selected .outline {
+    .container.outlined:not(.disabled, .soft-disabled).togglable.selected .outline {
         border-color: var(--_enabled-outline-color-toggle-selected);
     }
 
-    .container.outlined.disabled .outline {
+    .container.outlined:is(.disabled, .soft-disabled) .outline {
         outline-color: var(--_disabled-outline-color);
     }
-    .container.outlined.disabled.togglable.unselected .outline {
+    .container.outlined:is(.disabled, .soft-disabled).togglable.unselected .outline {
         outline-color: var(--_disabled-outline-color-toggle-unselected);
     }
-    .container.outlined.disabled.togglable.selected .outline {
+    .container.outlined:is(.disabled, .soft-disabled).togglable.selected .outline {
         outline-color: var(--_disabled-outline-color-toggle-selected);
     }
 `
@@ -235,14 +236,25 @@ const ButtonSharedStyle = css`
         -webkit-tap-highlight-color: transparent;
     }
 
-    :host([disabled]),
-    :host([disabled]) button,
-    :host([disabled]) input,
+    :host(:is([disabled], [soft-disabled])),
+    :host(:is([disabled], [soft-disabled])) button,
+    :host(:is([disabled], [soft-disabled])) input,
+    .container:is(.disabled, .soft-disabled),
+    .container:is(.disabled, .soft-disabled) button,
+    .container:is(.disabled, .soft-disabled) input {
+        cursor: default;
+    }
+
     .container.disabled,
     .container.disabled button,
     .container.disabled input {
-        cursor: default;
         pointer-events: none;
+    }
+
+    :host([disabled-cursor]) button,
+    :host([disabled-cursor]) input,
+    :host([disabled-cursor]) .container {
+        cursor: not-allowed;
     }
 
     ::slotted(*) {
@@ -309,47 +321,47 @@ const ButtonSharedStyle = css`
 `
 
 const IconColorStyle = css`
-    .container:not(.disabled) {
+    .container:not(.disabled, .soft-disabled) {
         color: var(--_enabled-icon-color);
     }
-    .container:not(.disabled).togglable.unselected {
+    .container:not(.disabled, .soft-disabled).togglable.unselected {
         color: var(--_enabled-icon-color-toggle-unselected);
     }
-    .container:not(.disabled).togglable.selected {
+    .container:not(.disabled, .soft-disabled).togglable.selected {
         color: var(--_enabled-icon-color-toggle-selected);
     }
 
-    .container:not(.disabled):hover {
+    .container:not(.disabled, .soft-disabled):hover {
         color: var(--_hovered-icon-color);
     }
-    .container:not(.disabled).togglable.unselected:hover {
+    .container:not(.disabled, .soft-disabled).togglable.unselected:hover {
         color: var(--_hovered-icon-color-toggle-unselected);
     }
-    .container:not(.disabled).togglable.selected:hover {
+    .container:not(.disabled, .soft-disabled).togglable.selected:hover {
         color: var(--_hovered-icon-color-toggle-selected);
     }
 
-    .container:not(.disabled):focus-within {
+    .container:not(.disabled, .soft-disabled):focus-within {
         color: var(--_focused-icon-color);
     }
-    .container:not(.disabled).togglable.unselected:focus-within {
+    .container:not(.disabled, .soft-disabled).togglable.unselected:focus-within {
         color: var(--_focused-icon-color-toggle-unselected);
     }
-    .container:not(.disabled).togglable.selected:focus-within {
+    .container:not(.disabled, .soft-disabled).togglable.selected:focus-within {
         color: var(--_focused-icon-color-toggle-selected);
     }
 
-    .container:not(.disabled):active {
+    .container:not(.disabled, .soft-disabled):active {
         color: var(--_pressed-icon-color);
     }
-    .container:not(.disabled).togglable.unselected:active {
+    .container:not(.disabled, .soft-disabled).togglable.unselected:active {
         color: var(--_pressed-icon-color-toggle-unselected);
     }
-    .container:not(.disabled).togglable.selected:active {
+    .container:not(.disabled, .soft-disabled).togglable.selected:active {
         color: var(--_pressed-icon-color-toggle-selected);
     }
 
-    .container.disabled {
+    .container:is(.disabled, .soft-disabled) {
         color: var(--_disabled-icon-color);
         opacity: var(--_disabled-icon-opacity);
     }
@@ -440,4 +452,5 @@ export const IconButtonStyles = [
     IconSizeStyle,
     IconSlotStyle,
     Variant,
+    DisabledCursorStyles,
 ]

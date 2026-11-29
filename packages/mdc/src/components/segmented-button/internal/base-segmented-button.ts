@@ -21,6 +21,7 @@ import { property, query, queryAssignedElements, queryAssignedNodes, state } fro
 import { classMap } from 'lit/directives/class-map.js'
 import type { AriaMixinStrict } from '../../../utils/aria/aria'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../../ripple/ripple-options.mixin'
@@ -30,7 +31,9 @@ import { SegmentedButtonStyles } from './segmented-button.style'
 export abstract class BaseSegmentedButton extends composeMixin(
     mixinDelegatesAria,
     mixinRippleOptions,
-    mixinFocusRingOptions
+    mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements ISegmentedButton {
 
     static override styles = SegmentedButtonStyles
@@ -95,6 +98,7 @@ export abstract class BaseSegmentedButton extends composeMixin(
             'selecting': this.animState === 'selecting',
             'deselecting': this.animState === 'deselecting',
             'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
         })
     }
 
@@ -120,6 +124,7 @@ export abstract class BaseSegmentedButton extends composeMixin(
                 class="${classMap(this.getRenderClasses())}"
                 tabindex=${this.disabled ? -1 : 0}
                 ?disabled=${this.disabled}
+                aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
                 aria-pressed=${this.selected}
                 aria-label=${ariaLabel || nothing}
             >
@@ -197,7 +202,7 @@ export abstract class BaseSegmentedButton extends composeMixin(
     }
 
     private readonly handleClick = (): void => {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             return
         }
         this.dispatchEvent(new Event(SegmentedButtonInteractionEvent, {

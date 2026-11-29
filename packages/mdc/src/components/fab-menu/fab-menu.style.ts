@@ -33,10 +33,10 @@ const getElevationStyles = () => {
             ${shadowColor};
             ${setLevel('enabled-')};
         }
-        .toggle-fab:not(:disabled):hover mdc-elevation { ${setLevel('hovered-')}; }
-        .toggle-fab:not(:disabled):focus-within mdc-elevation { ${setLevel('focused-')}; }
-        .toggle-fab:not(:disabled):active mdc-elevation { ${setLevel('pressed-')}; }
-        .toggle-fab:disabled mdc-elevation { ${setLevel('disabled-')}; }
+        .toggle-fab:not(.disabled, .soft-disabled):hover mdc-elevation { ${setLevel('hovered-')}; }
+        .toggle-fab:not(.disabled, .soft-disabled):focus-within mdc-elevation { ${setLevel('focused-')}; }
+        .toggle-fab:not(.disabled, .soft-disabled):active mdc-elevation { ${setLevel('pressed-')}; }
+        .toggle-fab:is(.disabled, .soft-disabled) mdc-elevation { ${setLevel('disabled-')}; }
     `
 }
 
@@ -124,15 +124,15 @@ const getIconStyles = () => {
             ${overrideTokens<typeof IconDefinition>('--mdc-icon')({ 'enabled-size': `var(--_close-button-icon-size)` })()};
         }
 
-        .toggle-fab:not(:disabled):hover .icon-slot { color: var(--_hovered-icon-color); }
-        .toggle-fab:not(:disabled):focus-within .icon-slot { color: var(--_focused-icon-color); }
-        .toggle-fab:not(:disabled):active .icon-slot { color: var(--_pressed-icon-color); }
+        .toggle-fab:not(.disabled, .soft-disabled):hover .icon-slot { color: var(--_hovered-icon-color); }
+        .toggle-fab:not(.disabled, .soft-disabled):focus-within .icon-slot { color: var(--_focused-icon-color); }
+        .toggle-fab:not(.disabled, .soft-disabled):active .icon-slot { color: var(--_pressed-icon-color); }
 
-        :host([expanded]) .toggle-fab:not(:disabled):hover .icon-slot { color: var(--_close-button-hovered-icon-color); }
-        :host([expanded]) .toggle-fab:not(:disabled):focus-within .icon-slot { color: var(--_close-button-focused-icon-color); }
-        :host([expanded]) .toggle-fab:not(:disabled):active .icon-slot { color: var(--_close-button-pressed-icon-color); }
+        :host([expanded]) .toggle-fab:not(.disabled, .soft-disabled):hover .icon-slot { color: var(--_close-button-hovered-icon-color); }
+        :host([expanded]) .toggle-fab:not(.disabled, .soft-disabled):focus-within .icon-slot { color: var(--_close-button-focused-icon-color); }
+        :host([expanded]) .toggle-fab:not(.disabled, .soft-disabled):active .icon-slot { color: var(--_close-button-pressed-icon-color); }
 
-        .toggle-fab:disabled .icon-slot {
+        .toggle-fab:is(.disabled, .soft-disabled) .icon-slot {
             color: var(--_disabled-icon-color);
             opacity: var(--_disabled-icon-opacity);
         }
@@ -278,10 +278,22 @@ export const FabMenuStyles = [
             border-end-end-radius: min(var(--_close-button-container-shape-end-end), calc(var(--_close-button-container-height) / 2));
         }
 
-        .toggle-fab:disabled {
+        .toggle-fab:disabled,
+        .toggle-fab.disabled {
             cursor: default;
             pointer-events: none;
+        }
+
+        .toggle-fab.soft-disabled {
+            pointer-events: auto;
+        }
+
+        .toggle-fab:is(:disabled, .disabled, .soft-disabled) {
             background-color: color-mix(in srgb, var(--_disabled-container-color) calc(var(--_disabled-container-opacity) * 100%), transparent);
+        }
+
+        :host([disabled-cursor]) .toggle-fab {
+            cursor: not-allowed;
         }
 
         ${getElevationStyles()}
@@ -299,14 +311,14 @@ export const FabMenuStyles = [
             .toggle-fab:focus-visible {
                 border-color: Highlight;
             }
-            .toggle-fab:disabled {
+            .toggle-fab:is(:disabled, .disabled, .soft-disabled) {
                 border-color: GrayText;
                 color: GrayText;
             }
             .icon-slot {
                 color: ButtonText;
             }
-            .toggle-fab:disabled .icon-slot {
+            .toggle-fab:is(:disabled, .disabled, .soft-disabled) .icon-slot {
                 color: GrayText;
             }
         }
@@ -331,7 +343,7 @@ export const FabMenuStyles = [
         }
 
         @media (prefers-reduced-transparency: reduce) {
-            .toggle-fab:disabled {
+            .toggle-fab:is(:disabled, .disabled, .soft-disabled) {
                 opacity: 1;
             }
         }

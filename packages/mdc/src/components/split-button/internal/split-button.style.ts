@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { css, unsafeCSS } from 'lit'
+import { DisabledCursorStyles } from '../../../utils/behaviors'
 import type { ElevationDefinition } from '../../elevation/elevation.definition'
 import type { IconDefinition } from '../../icon/icon.definition'
 import type { RippleDefinition } from '../../ripple/ripple.definition'
@@ -242,8 +243,8 @@ const Elevation = css`
             'enabled-shadow-color': `var(--_enabled-container-shadow-color)`,
         })()};
     }
-    .leading-button.disabled mdc-elevation,
-    .trailing-button.disabled mdc-elevation {
+    .leading-button:is(.disabled, .soft-disabled) mdc-elevation,
+    .trailing-button:is(.disabled, .soft-disabled) mdc-elevation {
         ${overrideTokens<typeof ElevationDefinition>('--mdc-elevation')({
             'enabled-level': `var(--_disabled-container-elevation)`,
             'enabled-shadow-color': `var(--_disabled-container-shadow-color)`,
@@ -298,14 +299,18 @@ const Shared = css`
         transition-timing-function: cubic-bezier(0.42, 1.67, 0.21, 0.9);
     }
 
-    .container.disabled,
-    .leading-button.disabled,
-    .trailing-button.disabled {
+    .container:is(.disabled, .soft-disabled),
+    .leading-button:is(.disabled, .soft-disabled),
+    .trailing-button:is(.disabled, .soft-disabled) {
         cursor: default;
     }
     .leading-button.disabled,
     .trailing-button.disabled {
         pointer-events: none;
+    }
+    :host([disabled-cursor]) .leading-button,
+    :host([disabled-cursor]) .trailing-button {
+        cursor: not-allowed;
     }
 
     /* Background — the shared container color of the two buttons. */
@@ -316,7 +321,7 @@ const Shared = css`
         position: absolute;
         z-index: -1;
     }
-    .disabled .background {
+    :is(.disabled, .soft-disabled) .background {
         background-color: var(--_disabled-container-color);
         opacity: var(--_disabled-container-opacity);
     }
@@ -332,7 +337,7 @@ const Shared = css`
         position: absolute;
         z-index: -1;
     }
-    .disabled .outline {
+    :is(.disabled, .soft-disabled) .outline {
         border-color: var(--_disabled-outline-color);
         opacity: var(--_disabled-outline-opacity);
     }
@@ -343,7 +348,7 @@ const Shared = css`
         overflow: hidden;
         text-overflow: ellipsis;
     }
-    .disabled .label {
+    :is(.disabled, .soft-disabled) .label {
         color: var(--_disabled-label-color);
         opacity: var(--_disabled-label-opacity);
     }
@@ -367,7 +372,7 @@ const Shared = css`
     .icon {
         color: var(--_enabled-icon-color);
     }
-    .disabled .icon {
+    :is(.disabled, .soft-disabled) .icon {
         color: var(--_disabled-icon-color);
         opacity: var(--_disabled-icon-opacity);
     }
@@ -393,8 +398,8 @@ const Shared = css`
         .background {
             border: 1px solid CanvasText;
         }
-        .leading-button.disabled,
-        .trailing-button.disabled {
+        .leading-button:is(.disabled, .soft-disabled),
+        .trailing-button:is(.disabled, .soft-disabled) {
             --_disabled-container-opacity: 1;
             --_disabled-label-opacity: 1;
             --_disabled-icon-opacity: 1;
@@ -425,4 +430,5 @@ export const SplitButtonStyles = [
     FocusRing,
     Shared,
     ColorVariants,
+    DisabledCursorStyles,
 ]

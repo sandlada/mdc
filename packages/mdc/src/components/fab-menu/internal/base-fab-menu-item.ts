@@ -9,7 +9,7 @@ import { classMap } from 'lit/directives/class-map.js'
 import { ifDefined } from 'lit/directives/if-defined.js'
 import type { AriaMixinStrict } from '../../../utils/aria/aria'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
-import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
+import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
@@ -26,6 +26,8 @@ export abstract class BaseFabMenuItem extends composeMixin(
     mixinRippleOptions,
     mixinElevationOptions,
     mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IMDCFabMenuItem {
 
     @query('.item')
@@ -77,6 +79,7 @@ export abstract class BaseFabMenuItem extends composeMixin(
         return {
             'item': true,
             'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
             'has-icon': this.hasIcon,
             [this.variant]: true,
         }
@@ -86,8 +89,8 @@ export abstract class BaseFabMenuItem extends composeMixin(
         const classes = classMap(this.getRenderClasses())
         const { ariaLabel } = this as AriaMixinStrict
         const content = html`
-            ${this.renderRipple()}
-            ${this.renderFocusRing()}
+            ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
+            ${this.disabled ? nothing : this.renderFocusRing()}
             ${this.renderElevation()}
             <span class="icon" aria-hidden="true">
                 <slot name="icon" @slotchange=${this.handleIconSlotChange}></slot>
@@ -97,7 +100,7 @@ export abstract class BaseFabMenuItem extends composeMixin(
             </span>
         `
 
-        if (this.href && !this.disabled) {
+        if (this.href && !this.isDisabledOrSoftDisabled) {
             return html`
                 <a
                     class=${classes}
@@ -118,9 +121,10 @@ export abstract class BaseFabMenuItem extends composeMixin(
                 type="button"
                 role="menuitem"
                 ?disabled=${this.disabled}
-                aria-disabled=${this.disabled ? 'true' : 'false'}
+                aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : 'false'}
                 aria-label=${ifDefined(ariaLabel ?? undefined)}
                 @click=${this.handleItemClick}
+                @keydown=${this.handleItemKeyDown}
             >
                 ${content}
             </button>
@@ -133,9 +137,10 @@ export abstract class BaseFabMenuItem extends composeMixin(
     }
 
     private handleItemClick(e: Event): void {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             e.preventDefault()
             e.stopPropagation()
+            e.stopImmediatePropagation()
             return
         }
 
@@ -148,6 +153,13 @@ export abstract class BaseFabMenuItem extends composeMixin(
 
         if (!this.dispatchEvent(selectEvent)) {
             e.preventDefault()
+        }
+    }
+
+    private handleItemKeyDown(e: KeyboardEvent): void {
+        if (this.isDisabledOrSoftDisabled && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault()
+            e.stopImmediatePropagation()
         }
     }
 }

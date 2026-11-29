@@ -5,6 +5,7 @@
  */
 import { Duration, Easing } from '@sandlada/mdk'
 import { css, unsafeCSS } from 'lit'
+import { DisabledCursorStyles } from '../../../utils/behaviors'
 import type { FocusRingDefinition } from '../../focus-ring/focus-ring.definition'
 import type { IconDefinition } from '../../icon/icon.definition'
 import type { RippleDefinition } from '../../ripple/ripple.definition'
@@ -99,9 +100,14 @@ const Shared = css`
     .container.selected {
         background: var(--_enabled-container-color-selected);
     }
-    .container.disabled {
+    .container:is(.disabled, .soft-disabled) {
         cursor: default;
+    }
+    .container.disabled {
         pointer-events: none;
+    }
+    :host([disabled-cursor]) .container {
+        cursor: not-allowed;
     }
 
     /* Label — label-large. */
@@ -124,7 +130,7 @@ const Shared = css`
     .container.selected:enabled:hover .label { color: var(--_hovered-label-color-selected); }
     .container.selected:enabled:focus-visible .label { color: var(--_focused-label-color-selected); }
     .container.selected:enabled:active .label { color: var(--_pressed-label-color-selected); }
-    .container.disabled .label {
+    .container:is(.disabled, .soft-disabled) .label {
         color: var(--_disabled-label-color);
         opacity: var(--_disabled-label-opacity);
     }
@@ -193,7 +199,7 @@ const Shared = css`
     .container.selected:enabled:hover .icon { color: var(--_hovered-icon-color-selected); }
     .container.selected:enabled:focus-visible .icon { color: var(--_focused-icon-color-selected); }
     .container.selected:enabled:active .icon { color: var(--_pressed-icon-color-selected); }
-    .container.disabled .icon {
+    .container:is(.disabled, .soft-disabled) .icon {
         color: var(--_disabled-icon-color);
         opacity: var(--_disabled-icon-opacity);
     }
@@ -207,7 +213,7 @@ const Shared = css`
     .container.selected:enabled:hover .checkmark-path { stroke: var(--_hovered-icon-color-selected); }
     .container.selected:enabled:focus-visible .checkmark-path { stroke: var(--_focused-icon-color-selected); }
     .container.selected:enabled:active .checkmark-path { stroke: var(--_pressed-icon-color-selected); }
-    .container.disabled .checkmark-path { stroke: var(--_disabled-icon-color); }
+    .container:is(.disabled, .soft-disabled) .checkmark-path { stroke: var(--_disabled-icon-color); }
 
     .container.selecting .checkmark-path {
         stroke-dashoffset: ${CheckmarkLength};
@@ -260,7 +266,7 @@ const Shared = css`
     }
 
     @media (forced-colors: active) {
-        .container.disabled {
+        .container:is(.disabled, .soft-disabled) {
             --_disabled-label-opacity: 1;
             --_disabled-icon-opacity: 1;
             --_disabled-outline-opacity: 1;
@@ -278,7 +284,7 @@ const Outline = css`
         pointer-events: none;
         position: absolute;
     }
-    .container.disabled .outline {
+    .container:is(.disabled, .soft-disabled) .outline {
         border-color: var(--_disabled-outline-color);
         opacity: var(--_disabled-outline-opacity);
     }
@@ -296,4 +302,5 @@ export const SegmentedButtonStyles = [
     Icon,
     Shared,
     Outline,
+    DisabledCursorStyles,
 ]

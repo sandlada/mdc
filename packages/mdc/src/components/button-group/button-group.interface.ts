@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 
 /**
  * Visual variants of the button group.
@@ -81,7 +82,7 @@ export interface IButtonGroupInteractionEventDetail {
 /**
  * Pure input attributes contract for `mdc-button-group`.
  */
-export interface IMDCButtonGroupAttributes {
+export interface IMDCButtonGroupAttributes extends IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     /** Visual variant: 'connected' | 'standard'. */
     variant: ButtonGroupVariant
 

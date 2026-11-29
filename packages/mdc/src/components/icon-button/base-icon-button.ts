@@ -8,7 +8,7 @@ import { property, query } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import type { AriaMixinStrict } from '../../utils/aria/aria'
 import { mixinDelegatesAria } from '../../utils/aria/delegate'
-import { mixinElementInternals } from '../../utils/behaviors/element-internals'
+import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../utils/behaviors'
 import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
 import { dispatchActivationClick, isActivationClick } from '../../utils/event/form-label-activation'
 import { mixinFocusRingOptions } from '../focus-ring/focus-ring-options.mixin'
@@ -56,7 +56,9 @@ export abstract class BaseMDCIconButton extends composeMixin(
     mixinDelegatesAria,
     mixinElementInternals,
     mixinRippleOptions,
-    mixinFocusRingOptions
+    mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor
 )(LitElement) {
 
     static override styles = IconButtonStyles
@@ -119,6 +121,7 @@ export abstract class BaseMDCIconButton extends composeMixin(
             [this.width]: true,
             [this.shape]: true,
             'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
             'disable-morph': this.disableMorph,
         })
     }
@@ -137,7 +140,7 @@ export abstract class BaseMDCIconButton extends composeMixin(
                 class="${classMap(this.getRenderClasses())}"
                 id="button"
                 ?disabled=${this.disabled}
-                aria-disabled=${this.disabled}
+                aria-disabled=${this.isDisabledOrSoftDisabled}
                 aria-label=${ariaLabel || nothing}
                 aria-haspopup=${ariaHasPopup! || nothing}
                 aria-expanded=${ariaExpanded! || nothing}
@@ -171,7 +174,7 @@ export abstract class BaseMDCIconButton extends composeMixin(
     }
 
     protected async handleClick(e: MouseEvent) {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             e.stopImmediatePropagation()
             e.preventDefault()
             return

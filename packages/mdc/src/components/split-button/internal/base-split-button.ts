@@ -24,6 +24,8 @@
 import { html, isServer, LitElement, nothing, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements, queryAssignedNodes, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
+import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
+import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import {
     SplitButtonLeadingInteractionEvent,
     SplitButtonTrailingInteractionEvent,
@@ -33,7 +35,10 @@ import {
 } from '../split-button.interface'
 import { SplitButtonStyles } from './split-button.style'
 
-export abstract class BaseSplitButton extends LitElement implements ISplitButton {
+export abstract class BaseSplitButton extends composeMixin(
+    mixinSoftDisabled,
+    mixinDisabledCursor,
+)(LitElement) implements ISplitButton {
 
     static override styles = SplitButtonStyles
 
@@ -126,6 +131,7 @@ export abstract class BaseSplitButton extends LitElement implements ISplitButton
             [this.size]: true,
             'disable-morph': this.disableMorph,
             'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
         })
     }
 
@@ -135,6 +141,7 @@ export abstract class BaseSplitButton extends LitElement implements ISplitButton
             'has-icon': this.hasLeadingIcon,
             'has-label': this.hasLeadingLabel,
             'disabled': this.isLeadingDisabled,
+            'soft-disabled': !this.isLeadingDisabled && this.softDisabled,
         })
     }
 
@@ -145,6 +152,7 @@ export abstract class BaseSplitButton extends LitElement implements ISplitButton
             'has-label': this.hasTrailingLabel,
             'expanded': this.expanded,
             'disabled': this.isTrailingDisabled,
+            'soft-disabled': !this.isTrailingDisabled && this.softDisabled,
         })
     }
 
@@ -168,7 +176,7 @@ export abstract class BaseSplitButton extends LitElement implements ISplitButton
                 part="leading-button"
                 type="button"
                 ?disabled=${this.isLeadingDisabled}
-                aria-disabled=${this.isLeadingDisabled || nothing}
+                aria-disabled=${this.isLeadingDisabled || this.softDisabled ? 'true' : nothing}
                 aria-label=${this.getAttribute('aria-label') || nothing}
                 @click=${this.handleLeadingButtonClick}
             >
@@ -199,7 +207,7 @@ export abstract class BaseSplitButton extends LitElement implements ISplitButton
     }
 
     protected renderLeadingElevation(): TemplateResult {
-        if (this.disableElevation) {
+        if (this.disableElevation || this.isLeadingDisabled || this.softDisabled) {
             return html`
                 <mdc-elevation id="leading-elevation-part" ignore-global-config disabled></mdc-elevation>
             `
@@ -231,7 +239,7 @@ export abstract class BaseSplitButton extends LitElement implements ISplitButton
     }
 
     protected renderLeadingRipple(): TemplateResult {
-        if (this.disableRipple) {
+        if (this.disableRipple || this.isLeadingDisabled || this.softDisabled) {
             return html`
                 <mdc-ripple id="leading-ripple-part" ignore-global-config disabled></mdc-ripple>
             `
@@ -259,7 +267,7 @@ export abstract class BaseSplitButton extends LitElement implements ISplitButton
                 part="trailing-button"
                 type="button"
                 ?disabled=${this.isTrailingDisabled}
-                aria-disabled=${this.isTrailingDisabled || nothing}
+                aria-disabled=${this.isTrailingDisabled || this.softDisabled ? 'true' : nothing}
                 aria-haspopup="menu"
                 aria-expanded=${this.expanded}
                 aria-label=${this.trailingAriaLabel || nothing}
@@ -292,7 +300,7 @@ export abstract class BaseSplitButton extends LitElement implements ISplitButton
     }
 
     protected renderTrailingElevation(): TemplateResult {
-        if (this.disableElevation) {
+        if (this.disableElevation || this.isTrailingDisabled || this.softDisabled) {
             return html`
                 <mdc-elevation id="trailing-elevation-part" ignore-global-config disabled></mdc-elevation>
             `
@@ -324,7 +332,7 @@ export abstract class BaseSplitButton extends LitElement implements ISplitButton
     }
 
     protected renderTrailingRipple(): TemplateResult {
-        if (this.disableRipple) {
+        if (this.disableRipple || this.isTrailingDisabled || this.softDisabled) {
             return html`
                 <mdc-ripple id="trailing-ripple-part" ignore-global-config disabled></mdc-ripple>
             `
@@ -368,7 +376,7 @@ export abstract class BaseSplitButton extends LitElement implements ISplitButton
      * ------------------------------------------------------------------ */
 
     private readonly handleLeadingButtonClick = (e: Event): void => {
-        if (this.isLeadingDisabled) {
+        if (this.isLeadingDisabled || this.softDisabled) {
             e.stopImmediatePropagation()
             e.preventDefault()
             return
@@ -380,7 +388,7 @@ export abstract class BaseSplitButton extends LitElement implements ISplitButton
     }
 
     private readonly handleTrailingButtonClick = (e: Event): void => {
-        if (this.isTrailingDisabled) {
+        if (this.isTrailingDisabled || this.softDisabled) {
             e.stopImmediatePropagation()
             e.preventDefault()
             return

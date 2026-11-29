@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { css, unsafeCSS } from 'lit'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import { stringifyTokens } from '../../utils/style'
 import {
     ConnectedButtonGroupDefinition,
@@ -156,7 +157,7 @@ function getConnectedShapeStyles() {
     return unsafeCSS(rules.join('\n'))
 }
 
-export const ButtonGroupStyles = css`
+export const ButtonGroupStyles = [css`
     @layer mdc.button-group {
         :host {
             ${StandardTokenString}
@@ -254,9 +255,13 @@ export const ButtonGroupStyles = css`
 
         /* ── Disabled Container ──────────────────────────────────────── */
 
+        .container.disabled,
+        :host([soft-disabled]) .container {
+            opacity: 0.38;
+        }
+
         .container.disabled {
             pointer-events: none;
-            opacity: 0.38;
         }
 
         /* ── Accessibility ───────────────────────────────────────────── */
@@ -273,4 +278,4 @@ export const ButtonGroupStyles = css`
             }
         }
     }
-`
+`, DisabledCursorStyles]

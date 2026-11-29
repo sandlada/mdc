@@ -5,6 +5,7 @@
  */
 import { overrideTokens, stringifyTokens } from '../../utils/style'
 import { css, unsafeCSS } from 'lit'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import type { ElevationDefinition } from '../elevation/elevation.definition'
 import { FocusRingDefinition } from '../focus-ring/focus-ring.definition'
 import type { IconDefinition } from '../icon/icon.definition'
@@ -100,7 +101,7 @@ export const ButtonLayoutStyles = css`
         position: absolute;
         inset: 0;
         box-sizing: border-box;
-        cursor: pointer;
+        cursor: inherit;
         display: flex;
         outline: none;
         place-content: center;
@@ -117,9 +118,11 @@ export const ButtonLayoutStyles = css`
         transition-timing-function: cubic-bezier(0.42, 1.67, 0.21, 0.9);
     }
 
-    :host([disabled]),
-    .container.disabled {
+    :host(:is([disabled], [soft-disabled])) {
         cursor: default;
+    }
+
+    .container.disabled {
         pointer-events: none;
     }
 
@@ -200,15 +203,15 @@ const ButtonVariantRules = ButtonVariants.map((variant) => `
     .container.${variant} :is(::slotted([slot="icon"]), .icon) {
         color: var(--_enabled-${variant}-icon-color);
     }
-    .container.disabled.${variant} .background {
+    .container:is(.disabled, .soft-disabled).${variant} .background {
         background-color: var(--_disabled-${variant}-container-color);
         opacity: var(--_disabled-container-opacity);
     }
-    .container.disabled.${variant} .label {
+    .container:is(.disabled, .soft-disabled).${variant} .label {
         color: var(--_disabled-${variant}-label-color);
         opacity: var(--_disabled-label-opacity);
     }
-    .container.disabled.${variant} :is(::slotted([slot="icon"]), .icon) {
+    .container:is(.disabled, .soft-disabled).${variant} :is(::slotted([slot="icon"]), .icon) {
         color: var(--_disabled-${variant}-icon-color);
         opacity: var(--_disabled-icon-opacity);
     }
@@ -229,7 +232,7 @@ const ButtonPart = css`
     }
 
     ${unsafeCSS(ButtonElevationRules)}
-    .container.disabled.elevated mdc-elevation {
+    .container:is(.disabled, .soft-disabled).elevated mdc-elevation {
         ${elevationBridge('--_disabled-elevated-container-elevation', '--_disabled-elevated-container-shadow-color')};
     }
 
@@ -280,7 +283,7 @@ export const A11y = css`
             border: 1px solid CanvasText;
         }
 
-        :host([disabled]) {
+        :host(:is([disabled], [soft-disabled])) {
             --_disabled-filled-icon-color: GrayText;
             --_disabled-filled-tonal-icon-color: GrayText;
             --_disabled-elevated-icon-color: GrayText;
@@ -302,7 +305,7 @@ export const A11y = css`
             --_disabled-outlined-outline-color: GrayText;
         }
 
-        :host([disabled]) .container.outlined .outline {
+        :host(:is([disabled], [soft-disabled])) .container.outlined .outline {
             border-color: GrayText;
         }
 
@@ -353,5 +356,6 @@ export const ButtonStyles = [
     ButtonLayoutStyles,
     ButtonPart,
     SizePart,
-    A11y
+    A11y,
+    DisabledCursorStyles
 ]

@@ -33,10 +33,10 @@ const getElevationStyles = () => {
             ${shadowColor};
             ${setLevel('enabled-')};
         }
-        .item:not(.disabled):hover mdc-elevation { ${setLevel('hovered-')}; }
-        .item:not(.disabled):focus-within mdc-elevation { ${setLevel('focused-')}; }
-        .item:not(.disabled):active mdc-elevation { ${setLevel('pressed-')}; }
-        .item.disabled mdc-elevation { ${setLevel('disabled-')}; }
+        .item:not(.disabled, .soft-disabled):hover mdc-elevation { ${setLevel('hovered-')}; }
+        .item:not(.disabled, .soft-disabled):focus-within mdc-elevation { ${setLevel('focused-')}; }
+        .item:not(.disabled, .soft-disabled):active mdc-elevation { ${setLevel('pressed-')}; }
+        .item:is(.disabled, .soft-disabled) mdc-elevation { ${setLevel('disabled-')}; }
     `
 }
 
@@ -117,7 +117,18 @@ export const FabMenuItemStyles = [
         .item.disabled {
             cursor: default;
             pointer-events: none;
+        }
+
+        .item.soft-disabled {
+            pointer-events: auto;
+        }
+
+        .item:is(.disabled, .soft-disabled) {
             background-color: color-mix(in srgb, var(--_disabled-container-color) calc(var(--_disabled-container-opacity) * 100%), transparent);
+        }
+
+        :host([disabled-cursor]) .item {
+            cursor: not-allowed;
         }
 
         .icon {
@@ -147,20 +158,20 @@ export const FabMenuItemStyles = [
             color: var(--_enabled-label-color);
         }
 
-        .item:not(.disabled):hover .label { color: var(--_hovered-label-color); }
-        .item:not(.disabled):focus-within .label { color: var(--_focused-label-color); }
-        .item:not(.disabled):active .label { color: var(--_pressed-label-color); }
+        .item:not(.disabled, .soft-disabled):hover .label { color: var(--_hovered-label-color); }
+        .item:not(.disabled, .soft-disabled):focus-within .label { color: var(--_focused-label-color); }
+        .item:not(.disabled, .soft-disabled):active .label { color: var(--_pressed-label-color); }
 
-        .item:not(.disabled):hover .icon { color: var(--_hovered-icon-color); }
-        .item:not(.disabled):focus-within .icon { color: var(--_focused-icon-color); }
-        .item:not(.disabled):active .icon { color: var(--_pressed-icon-color); }
+        .item:not(.disabled, .soft-disabled):hover .icon { color: var(--_hovered-icon-color); }
+        .item:not(.disabled, .soft-disabled):focus-within .icon { color: var(--_focused-icon-color); }
+        .item:not(.disabled, .soft-disabled):active .icon { color: var(--_pressed-icon-color); }
 
-        .item.disabled .label {
+        .item:is(.disabled, .soft-disabled) .label {
             color: var(--_disabled-label-color);
             opacity: var(--_disabled-label-opacity);
         }
 
-        .item.disabled .icon {
+        .item:is(.disabled, .soft-disabled) .icon {
             color: var(--_disabled-icon-color);
             opacity: var(--_disabled-icon-opacity);
         }
@@ -175,16 +186,16 @@ export const FabMenuItemStyles = [
                 color: ButtonText;
                 border: 1px solid ButtonText;
             }
-            .item:not(.disabled):hover,
-            .item:not(.disabled):focus-visible {
+            .item:not(.disabled, .soft-disabled):hover,
+            .item:not(.disabled, .soft-disabled):focus-visible {
                 border-color: Highlight;
             }
-            .item.disabled {
+            .item:is(.disabled, .soft-disabled) {
                 border-color: GrayText;
                 color: GrayText;
             }
-            .item.disabled .label,
-            .item.disabled .icon {
+            .item:is(.disabled, .soft-disabled) .label,
+            .item:is(.disabled, .soft-disabled) .icon {
                 color: GrayText;
             }
         }
@@ -202,8 +213,8 @@ export const FabMenuItemStyles = [
         }
 
         @media (prefers-reduced-transparency: reduce) {
-            .item.disabled .label,
-            .item.disabled .icon {
+            .item:is(.disabled, .soft-disabled) .label,
+            .item:is(.disabled, .soft-disabled) .icon {
                 opacity: 1;
             }
         }

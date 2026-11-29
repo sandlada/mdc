@@ -8,7 +8,7 @@ import { property, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import type { AriaMixinStrict } from '../../../utils/aria/aria'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
-import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
+import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import {
     ButtonGroupInteractionEvent,
@@ -29,6 +29,8 @@ const ExpandedRatio = 0.15
 export abstract class BaseButtonGroup extends composeMixin(
     mixinDelegatesAria,
     mixinElementInternals,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IMDCButtonGroup {
 
     public static override styles = ButtonGroupStyles
@@ -210,7 +212,7 @@ export abstract class BaseButtonGroup extends composeMixin(
                 class="${classMap(this.getRenderClasses())}"
                 role="${this.getAriaRole()}"
                 aria-label="${ariaLabel || nothing}"
-                aria-disabled="${this.disabled ? 'true' : 'false'}"
+                aria-disabled="${this.isDisabledOrSoftDisabled ? 'true' : 'false'}"
             >
                 <slot @slotchange="${this.handleSlotChange}"></slot>
             </div>
@@ -250,6 +252,8 @@ export abstract class BaseButtonGroup extends composeMixin(
                     size?: string
                     shape?: string
                     disabled?: boolean
+                    softDisabled?: boolean
+                    disabledCursor?: boolean
                     disableMorph?: boolean
                 }
                 if (mdcEl.size !== undefined && !el.hasAttribute('size')) {
@@ -263,6 +267,12 @@ export abstract class BaseButtonGroup extends composeMixin(
                 }
                 if (this.disabled) {
                     mdcEl.disabled = true
+                }
+                if (this.softDisabled) {
+                    mdcEl.softDisabled = true
+                }
+                if (this.disabledCursor) {
+                    mdcEl.disabledCursor = true
                 }
             })
 

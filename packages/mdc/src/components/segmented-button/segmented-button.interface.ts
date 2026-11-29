@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 
 /**
  * A single selectable segment inside an `mdc-segmented-button-set`.
@@ -13,7 +14,7 @@ import type { LitElement } from 'lit'
  * Selection state is owned by the parent set, so a segment is only meaningful
  * inside an `mdc-segmented-button-set`.
  */
-export interface ISegmentedButton extends LitElement {
+export interface ISegmentedButton extends LitElement, IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     /** Whether this segment is currently selected. */
     selected: boolean
     /** When `true` the segment is non-interactive and dimmed. */

@@ -91,4 +91,39 @@ describe('mdc-button (DOM)', () => {
         innerButton?.click()
         expect(onClick).toHaveBeenCalledTimes(1)
     })
+
+    it('supports soft-disabled without disabling native button or pointer-events', async () => {
+        const el = await fixture<MDCButton>(html`<mdc-button soft-disabled>Soft</mdc-button>`)
+        const onClick = vi.fn()
+        el.addEventListener('click', onClick)
+
+        const innerButton = el.shadowRoot!.querySelector('button')!
+        expect(el.disabled).toBe(false)
+        expect(el.softDisabled).toBe(true)
+        expect(innerButton.disabled).toBe(false)
+        expect(innerButton.getAttribute('aria-disabled')).toBe('true')
+        expect(getComputedStyle(innerButton).pointerEvents).not.toBe('none')
+
+        innerButton.click()
+        expect(onClick).not.toHaveBeenCalled()
+    })
+
+    it('applies not-allowed cursor via disabled-cursor without blocking clicks', async () => {
+        const el = await fixture<MDCButton>(html`<mdc-button disabled-cursor>Cursor</mdc-button>`)
+        const onClick = vi.fn()
+        el.addEventListener('click', onClick)
+
+        const innerButton = el.shadowRoot!.querySelector('button')!
+        expect(getComputedStyle(el).cursor).toBe('not-allowed')
+        expect(getComputedStyle(innerButton).cursor).toBe('not-allowed')
+
+        innerButton.click()
+        expect(onClick).toHaveBeenCalledTimes(1)
+    })
+
+    it('keeps host not-allowed cursor when both disabled and disabled-cursor are set', async () => {
+        const el = await fixture<MDCButton>(html`<mdc-button disabled disabled-cursor>Both</mdc-button>`)
+        expect(getComputedStyle(el).pointerEvents).toBe('auto')
+        expect(getComputedStyle(el).cursor).toBe('not-allowed')
+    })
 })

@@ -5,6 +5,7 @@
  */
 import { overrideTokens, stringifyTokens } from '../../utils/style'
 import { css, unsafeCSS } from 'lit'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import type { RippleDefinition } from '../ripple/ripple.definition'
 import { ButtonSizeDefinition } from './button-size.definition'
 import {
@@ -74,15 +75,15 @@ const ToggleVariantRules = ButtonVariants.map((variant) => ToggleStates.map((tog
     .container.togglable.${toggle}.${variant} :is(::slotted([slot="icon"]), .icon) {
         color: var(--_enabled-${variant}-${toggle}-icon-color);
     }
-    .container.togglable.disabled.${toggle}.${variant} .background {
+    .container.togglable:is(.disabled, .soft-disabled).${toggle}.${variant} .background {
         background-color: var(--_disabled-${variant}-${toggle}-container-color);
         opacity: var(--_disabled-container-opacity);
     }
-    .container.togglable.disabled.${toggle}.${variant} .label {
+    .container.togglable:is(.disabled, .soft-disabled).${toggle}.${variant} .label {
         color: var(--_disabled-${variant}-${toggle}-label-color);
         opacity: var(--_disabled-label-opacity);
     }
-    .container.togglable.disabled.${toggle}.${variant} :is(::slotted([slot="icon"]), .icon) {
+    .container.togglable:is(.disabled, .soft-disabled).${toggle}.${variant} :is(::slotted([slot="icon"]), .icon) {
         color: var(--_disabled-${variant}-${toggle}-icon-color);
         opacity: var(--_disabled-icon-opacity);
     }
@@ -126,7 +127,7 @@ const TogglePart = css`
     }
 
     ${unsafeCSS(ToggleElevationRules)}
-    .container.togglable.disabled.elevated mdc-elevation {
+    .container.togglable:is(.disabled, .soft-disabled).elevated mdc-elevation {
         ${elevationBridge('--_disabled-elevated-unselected-container-elevation', '--_disabled-elevated-unselected-container-shadow-color')};
     }
 
@@ -148,7 +149,7 @@ export const ToggleA11y = css`
             border: 1px solid CanvasText;
         }
 
-        :host([disabled]) {
+        :host(:is([disabled], [soft-disabled])) {
             --_disabled-filled-unselected-icon-color: GrayText;
             --_disabled-filled-selected-icon-color: GrayText;
             --_disabled-filled-tonal-unselected-icon-color: GrayText;
@@ -186,7 +187,7 @@ export const ToggleA11y = css`
             --_disabled-outlined-selected-outline-color: GrayText;
         }
 
-        :host([disabled]) .container.outlined .outline {
+        :host(:is([disabled], [soft-disabled])) .container.outlined .outline {
             border-color: GrayText;
         }
 
@@ -237,5 +238,6 @@ export const ToggleButtonStyles = [
     ButtonLayoutStyles,
     TogglePart,
     SizePart,
-    ToggleA11y
+    ToggleA11y,
+    DisabledCursorStyles
 ]

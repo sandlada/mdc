@@ -123,11 +123,23 @@ export const DockedToolbarActionStyles = css`
             color: var(--_enabled-vibrant-selected-icon-color);
         }
 
-        .action:disabled {
+        .action:disabled,
+        .action.disabled {
             cursor: default;
             pointer-events: none;
+        }
+
+        .action.soft-disabled {
+            pointer-events: auto;
+        }
+
+        .action:is(:disabled, .disabled, .soft-disabled) {
             color: var(--_disabled-icon-color);
             opacity: var(--_disabled-icon-opacity);
+        }
+
+        :host([disabled-cursor]) .action {
+            cursor: not-allowed;
         }
 
         .action mdc-focus-ring {
