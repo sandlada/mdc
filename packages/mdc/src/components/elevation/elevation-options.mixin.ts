@@ -21,6 +21,7 @@ export interface IMixinElevationOptions extends IMixinElevationAttributes {
 export function mixinElevationOptions<T extends MixinBase<LitElement>>(base: T): MixinReturn<T, IMixinElevationOptions> {
     abstract class WithElevationOptions extends base implements IMixinElevationOptions {
         declare disabled?: boolean
+        declare softDisabled?: boolean
 
         private _ignoreGlobalConfig: boolean = false
         private _disableElevation: boolean = false
@@ -129,7 +130,7 @@ export function mixinElevationOptions<T extends MixinBase<LitElement>>(base: T):
         }
 
         public renderElevation(): TemplateResult {
-            const disabled = this.disableElevation || (this.disabled ?? false)
+            const disabled = this.disableElevation || (this.disabled ?? false) || (this.softDisabled ?? false)
 
             if (this.useLocalConfig) {
                 return html`

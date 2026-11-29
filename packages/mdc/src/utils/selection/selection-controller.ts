@@ -25,6 +25,7 @@ export interface ISelectionControllerHost extends HTMLElement {
     checked  : boolean
     /** When true the control is non-interactive and ignored by navigation. */
     disabled?: boolean
+    softDisabled?: boolean
     /** Used by roving-tabindex management. */
     tabIndex : number
     /** Controls that share the same `name` form a mutual-exclusion group (radio behaviour). */
@@ -183,7 +184,7 @@ export class SelectionController implements ReactiveController {
 
     /** Activates the current control and dispatches input/change when its selection changes. */
     public toggleSelection(): void {
-        if (this.host.disabled) return
+        if (this.host.disabled || this.host.softDisabled) return
         this.options.onBeforeSelect?.(this.host)
         const wasChecked = this.host.checked
         const controls = this.controls
@@ -252,7 +253,7 @@ export class SelectionController implements ReactiveController {
         const controls = this.controls
         this.syncFocus(controls)
         // A pointer-induced focus must leave the selection change to the click.
-        if (!pointerDown && !this.host.disabled && !this.host.checked && !this.options.preventSelectionDuringInitialFocus) {
+        if (!pointerDown && !this.host.disabled && !this.host.softDisabled && !this.host.checked && !this.options.preventSelectionDuringInitialFocus) {
             this.host.checked = true
             this.enforceMutex(this.host, controls)
         }

@@ -41,7 +41,7 @@ export const listenForSelection = (actions: ISelectionInteraction) => (host: ISe
     let pointerDown = false
 
     host.addEventListener('keydown', (event) => {
-        if (host.disabled) return
+        if (host.disabled || host.softDisabled) return
         if (event.key === ' ' || event.key === 'Enter') {
             event.preventDefault()
             actions.activate()
@@ -54,7 +54,7 @@ export const listenForSelection = (actions: ISelectionInteraction) => (host: ISe
     }, { signal })
 
     host.addEventListener('click', (event) => {
-        if (host.disabled) {
+        if (host.disabled || host.softDisabled) {
             event.preventDefault()
         } else if (!SelectionFeedbackEvents.has(event)) {
             actions.activate()

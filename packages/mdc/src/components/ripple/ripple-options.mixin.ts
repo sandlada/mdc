@@ -26,6 +26,7 @@ export interface IMixinRippleOptions {
 export function mixinRippleOptions<T extends MixinBase<LitElement>>(base: T): MixinReturn<T, IMixinRippleOptions & IMixinRippleAttributes> {
     abstract class WithRippleOptions extends base implements IMixinRippleOptions, IMixinRippleAttributes {
         declare disabled?: boolean
+        declare softDisabled?: boolean
 
         private _ignoreGlobalConfig: boolean = false
         private _disableRipple: boolean = false
@@ -167,7 +168,17 @@ export function mixinRippleOptions<T extends MixinBase<LitElement>>(base: T): Mi
         }
 
         public renderRipple(): TemplateResult {
+            const hostDisabled = Boolean(this.disabled || this.softDisabled)
             if (!this.useLocalConfig) {
+                if (hostDisabled) {
+                    return html`
+                        <mdc-ripple
+                            part="ripple"
+                            id="ripple-part"
+                            .disabled=${hostDisabled}
+                        ></mdc-ripple>
+                    `
+                }
                 return html`
                     <mdc-ripple
                         part="ripple"
@@ -181,7 +192,7 @@ export function mixinRippleOptions<T extends MixinBase<LitElement>>(base: T): Mi
                     part="ripple"
                     id="ripple-part"
                     ignore-global-config
-                    .disabled=${this.disableRipple}
+                    .disabled=${this.disableRipple || hostDisabled}
                     .disableHoverStateLayer=${this.disableRippleHoverStateLayer}
                     .disableFocusStateLayer=${this.disableRippleFocusStateLayer}
                     .disablePressStateLayer=${this.disableRipplePressStateLayer}
