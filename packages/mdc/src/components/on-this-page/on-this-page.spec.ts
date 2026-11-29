@@ -79,4 +79,15 @@ describe('OnThisPageItem', () => {
         expect(item.level).toBe(2)
         expect(item.index).toBe(3)
     })
+
+    it('supports softDisabled and disabledCursor defaults and updates', () => {
+        const item = new OnThisPageItem()
+        expect(item.softDisabled).toBe(false)
+        expect(item.disabledCursor).toBe(false)
+        expect(item.isDisabledOrSoftDisabled).toBe(false)
+
+        item.softDisabled = true
+        item.disabledCursor = true
+        expect(item.isDisabledOrSoftDisabled).toBe(true)
+    })
 })

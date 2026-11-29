@@ -5,6 +5,7 @@
  */
 import { Easing, State } from '@sandlada/mdk'
 import { css, unsafeCSS } from 'lit'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import type { ElevationDefinition } from '../elevation/elevation.definition'
 import type { FocusRingDefinition } from '../focus-ring/focus-ring.definition'
 import type { RippleDefinition } from '../ripple/ripple.definition'
@@ -36,7 +37,8 @@ const elevationStyles = overrideTokens<typeof ElevationDefinition>('--mdc-elevat
     'level': `var(--_enabled-container-elevation)`,
 })()
 
-export const LegacyMenuSubmenuStyles = css`
+export const LegacyMenuSubmenuStyles = [
+    css`
     @layer mdc.legacy-menu-submenu.variable {
         :host { ${legacyMenuSubmenuTokens}; }
     }
@@ -72,10 +74,17 @@ export const LegacyMenuSubmenuStyles = css`
             transition: background-color 200ms ${emphasizedEasing};
         }
 
-        .trigger.disabled {
+        .trigger:is(.disabled, .soft-disabled) {
             cursor: default;
-            pointer-events: none;
             opacity: 0.38;
+        }
+
+        .trigger:is(.disabled, .soft-disabled) {
+            pointer-events: none;
+        }
+
+        :host([disabled-cursor]) .trigger {
+            cursor: not-allowed;
         }
 
         .nested-surface {
@@ -280,7 +289,7 @@ export const LegacyMenuSubmenuStyles = css`
         .nested-surface {
             border: 1px solid CanvasText;
         }
-        .trigger.disabled {
+        .trigger:is(.disabled, .soft-disabled) {
             opacity: 1;
             color: GrayText;
         }
@@ -313,4 +322,6 @@ export const LegacyMenuSubmenuStyles = css`
             opacity: 1;
         }
     }
-`
+`,
+    DisabledCursorStyles,
+]

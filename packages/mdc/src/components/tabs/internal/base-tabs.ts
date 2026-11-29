@@ -76,10 +76,10 @@ export abstract class BaseTabs extends LitElement implements IMDCTabs {
     public get activeTab(): BaseTab | null {
         const { activeTabIndex, tabs } = this
         const candidate = tabs[activeTabIndex]
-        if (candidate && !candidate.disabled) {
+        if (candidate && !candidate.isDisabledOrSoftDisabled) {
             return candidate
         }
-        return tabs.find((tab) => !tab.disabled) ?? null
+        return tabs.find((tab) => !tab.isDisabledOrSoftDisabled) ?? null
     }
 
     protected getTabsClasses() {
@@ -111,7 +111,7 @@ export abstract class BaseTabs extends LitElement implements IMDCTabs {
         if (changedProperties.has('activeTabIndex')) {
             const { activeTabIndex, tabs } = this
             const target = tabs[activeTabIndex]
-            if (target && !target.disabled) {
+            if (target && !target.isDisabledOrSoftDisabled) {
                 void this.activateTab(target, false)
             }
         }
@@ -134,7 +134,7 @@ export abstract class BaseTabs extends LitElement implements IMDCTabs {
 
     private async activateTabAfterMicrotask(target: EventTarget | null): Promise<void> {
         await 0
-        if (!isTab(target) || target.disabled || target.active) {
+        if (!isTab(target) || target.isDisabledOrSoftDisabled || target.active) {
             return
         }
         void this.activateTab(target, true)
@@ -168,7 +168,7 @@ export abstract class BaseTabs extends LitElement implements IMDCTabs {
         }
 
         event.preventDefault()
-        if (!target.disabled && (ctrlKey || metaKey || this.autoActivate)) {
+        if (!target.isDisabledOrSoftDisabled && (ctrlKey || metaKey || this.autoActivate)) {
             void this.activateTab(target, true)
             target.focus()
         } else {
@@ -224,7 +224,7 @@ export abstract class BaseTabs extends LitElement implements IMDCTabs {
      */
     public async activateTab(tab: BaseTab, userInitiated: boolean): Promise<void> {
         const previousTab = this.tabs.find((candidate) => candidate.active) ?? null
-        if (!tab || tab.disabled || tab === previousTab) {
+        if (!tab || tab.isDisabledOrSoftDisabled || tab === previousTab) {
             return
         }
         // Because `change` is cancelable, only commit after the event is not

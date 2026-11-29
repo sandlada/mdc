@@ -352,6 +352,18 @@ describe('BaseLegacyMenuItem enterprise features & selection toggling', () => {
         const values = renderValues(item)
         expect(values).toContain('Copy')
     })
+
+    it('supports softDisabled and disabledCursor on legacy menu items', () => {
+        const item = makeItem()
+        item.softDisabled = true
+        item.disabledCursor = true
+        expect(item.isDisabled).toBe(false)
+        expect(item.isDisabledOrSoftDisabled).toBe(true)
+        const { request, activated } = listen(item)
+        activate(item)
+        expect(request).toHaveLength(0)
+        expect(activated).toHaveLength(0)
+    })
 })
 
 

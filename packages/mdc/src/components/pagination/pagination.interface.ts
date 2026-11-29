@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 
 /**
  * Visual & layout variants for `<mdc-pagination>`:
@@ -69,7 +70,9 @@ export type PaginationRangeFormatter = (info: IPaginationRangeInfo) => string
 export type PaginationPageAriaLabelFormatter = (page: number, selected: boolean, totalPages: number) => string
 export type PaginationPageTextFormatter = (page: number) => string
 
-export interface IMDCPaginationAttributes {
+export interface IMDCPaginationAttributes
+    extends IMixinSoftDisabledAttributes,
+        IMixinDisabledCursorAttributes {
     /** Layout variant (`'standard'` | `'compact'` | `'simple'` | `'dots'`). */
     variant: PaginationVariant
     /** Control size (`'small'` | `'medium'` | `'large'`). */

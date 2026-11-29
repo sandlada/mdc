@@ -33,6 +33,7 @@ import {
 import type { INavigationTab } from './navigation-tab.interface'
 import { NavigationTabVariant } from './navigation-tab.interface'
 import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { mixinDisabledCursor, mixinSoftDisabled } from '../../utils/behaviors'
 import { mixinRippleOptions } from '../ripple/ripple-options.mixin'
 import { mixinFocusRingOptions } from '../focus-ring/focus-ring-options.mixin'
 import { mixinElementInternals } from '../../utils/behaviors/element-internals'
@@ -85,6 +86,8 @@ export class MDCNavigationTab extends composeMixin(
     mixinElementInternals,
     mixinRippleOptions,
     mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements INavigationTab {
 
     static override shadowRootOptions = {
@@ -282,7 +285,7 @@ export class MDCNavigationTab extends composeMixin(
         if (this.hasUpdated && !isServer) {
             const checkedChanged = changedProperties.has('checked')
             const variantChanged = changedProperties.has('variant')
-            const disabledChanged = changedProperties.has('disabled')
+            const disabledChanged = changedProperties.has('disabled') || changedProperties.has('softDisabled')
             const badgeChanged = changedProperties.has('badge') || changedProperties.has('badgeDot')
 
             if (badgeChanged) {
@@ -312,7 +315,12 @@ export class MDCNavigationTab extends composeMixin(
             if (checkedChanged || variantChanged || disabledChanged || badgeChanged) {
                 const prevChecked = checkedChanged ? Boolean(changedProperties.get('checked')) : this.checked
                 const prevVariant = (variantChanged ? changedProperties.get('variant') : this.variant) ?? this.variant
-                const prevDisabled = disabledChanged ? Boolean(changedProperties.get('disabled')) : this.disabled
+                const prevDisabled = disabledChanged
+                    ? Boolean(
+                        (changedProperties.has('disabled') ? changedProperties.get('disabled') : this.disabled) ||
+                        (changedProperties.has('softDisabled') ? changedProperties.get('softDisabled') : this.softDisabled),
+                    )
+                    : this.isDisabledOrSoftDisabled
                 const prevBadge = (changedProperties.has('badge') ? changedProperties.get('badge') : this.badge) ?? this.badge
                 const prevBadgeDot = changedProperties.has('badgeDot') ? Boolean(changedProperties.get('badgeDot')) : this.badgeDot
 
@@ -362,7 +370,7 @@ export class MDCNavigationTab extends composeMixin(
                 {
                     checked        : this.checked,
                     variant        : this.variant,
-                    disabled       : this.disabled,
+                    disabled       : this.isDisabledOrSoftDisabled,
                     badge          : this.badge,
                     badgeDot       : this.badgeDot,
                     hasActiveIcon  : this.hasActiveIcon,
@@ -453,6 +461,7 @@ export class MDCNavigationTab extends composeMixin(
             'has-badge': Boolean(this.badge) || this.badgeDot || this.badgeExiting || this.hasBadgeSlot,
             'has-badge-dot': isDot,
             'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
         })
     }
 
@@ -468,7 +477,7 @@ export class MDCNavigationTab extends composeMixin(
         const content = html`
             <div aria-hidden="true" class="indicator"></div>
             <div aria-hidden="true" class="ripple-layer">
-                ${this.renderRipple()}
+                ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
             </div>
 
             <div class="icon-container">
@@ -496,7 +505,7 @@ export class MDCNavigationTab extends composeMixin(
                     target=${this.target || nothing}
                     aria-label=${accessibleLabel}
                     aria-current=${this.checked ? 'page' : nothing}
-                    aria-disabled=${this.disabled ? 'true' : nothing}
+                    aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
                     @click=${this.handleClick}
                 >
                     ${content}
@@ -511,7 +520,7 @@ export class MDCNavigationTab extends composeMixin(
                 ?disabled=${this.disabled}
                 aria-label=${accessibleLabel}
                 aria-current=${this.checked ? 'page' : nothing}
-                aria-disabled=${this.disabled ? 'true' : nothing}
+                aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
                 @click=${this.handleClick}
             >
                 ${content}
@@ -550,7 +559,7 @@ export class MDCNavigationTab extends composeMixin(
     }
 
     private readonly handleHostClick = (event: MouseEvent): void => {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             event.preventDefault()
             event.stopImmediatePropagation()
             return
@@ -562,7 +571,7 @@ export class MDCNavigationTab extends composeMixin(
     }
 
     private readonly handleClick = (event: MouseEvent): void => {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             event.preventDefault()
             event.stopImmediatePropagation()
             return
@@ -570,12 +579,12 @@ export class MDCNavigationTab extends composeMixin(
     }
 
     private readonly handlePointerDownCapture = () => {
-        if (this.disabled) return
+        if (this.isDisabledOrSoftDisabled) return
         this.pendingUserTrigger = 'pointer'
     }
 
     private readonly handleKeyDownCapture = (event: KeyboardEvent) => {
-        if (this.disabled) return
+        if (this.isDisabledOrSoftDisabled) return
         if (!KeyboardSelectionKeys.has(event.key)) return
 
         // Activate through the inner control exactly once; the selection

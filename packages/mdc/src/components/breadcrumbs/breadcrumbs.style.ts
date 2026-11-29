@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { css } from 'lit'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import { stringifyTokens } from '../../utils/style'
 import { BreadcrumbsDefinition } from './breadcrumbs.definition'
 
@@ -215,7 +216,7 @@ const BreadcrumbsStylePart = css`
             --mdc-ripple-pressed-opacity: var(--_pressed-state-layer-opacity);
         }
 
-        .data-item:hover:not(.disabled):not(.current) {
+        .data-item:hover:not(.disabled, .soft-disabled):not(.current) {
             color: var(--_hovered-item-label-color);
         }
 
@@ -338,7 +339,7 @@ const BreadcrumbItemStylePart = css`
             --mdc-ripple-pressed-opacity: var(--_pressed-state-layer-opacity);
         }
 
-        .item:hover:not(.disabled):not(.current) {
+        .item:hover:not(.disabled, .soft-disabled):not(.current) {
             color: var(--_hovered-item-label-color);
         }
 
@@ -348,10 +349,17 @@ const BreadcrumbItemStylePart = css`
             font-weight: 600;
         }
 
-        .item.disabled {
+        .item:is(.disabled, .soft-disabled) {
             opacity: var(--_disabled-content-opacity);
             cursor: default;
+        }
+
+        .item.disabled {
             pointer-events: none;
+        }
+
+        :host([disabled-cursor]) .item {
+            cursor: not-allowed;
         }
 
         :host([variant='tonal']) .item {
@@ -379,7 +387,7 @@ const BreadcrumbItemStylePart = css`
             display: none;
         }
 
-        .item:hover:not(.disabled):not(.current) .icon {
+        .item:hover:not(.disabled, .soft-disabled):not(.current) .icon {
             color: var(--_hovered-item-label-color);
         }
 
@@ -407,7 +415,7 @@ const BreadcrumbItemStylePart = css`
                 color: CanvasText;
                 border-color: Highlight;
             }
-            .item.disabled {
+            .item:is(.disabled, .soft-disabled) {
                 color: GrayText;
                 border-color: GrayText;
                 opacity: 1;
@@ -435,9 +443,12 @@ export const BreadcrumbsStyles = css`
     ${BreadcrumbsStylePart}
 `
 
-export const BreadcrumbItemStyles = css`
-    @layer mdc.breadcrumbs.item.variable {
-        :host { ${Tokens}; }
-    }
-    ${BreadcrumbItemStylePart}
-`
+export const BreadcrumbItemStyles = [
+    css`
+        @layer mdc.breadcrumbs.item.variable {
+            :host { ${Tokens}; }
+        }
+        ${BreadcrumbItemStylePart}
+    `,
+    DisabledCursorStyles,
+]

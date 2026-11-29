@@ -121,4 +121,23 @@ describe('mdc-pagination (DOM)', () => {
         expect(el.page).toBe(7)
         expect(onChange).toHaveBeenCalledTimes(1)
     })
+
+    it('supports soft-disabled and disabled-cursor without native button disabled', async () => {
+        const el = await fixture<MDCPagination>(html`
+            <mdc-pagination page="2" total-pages="5" soft-disabled disabled-cursor></mdc-pagination>
+        `)
+        const onChange = vi.fn()
+        el.addEventListener('page-change', onChange)
+
+        const pageBtn = el.shadowRoot?.querySelector('button.page-button') as HTMLButtonElement | null
+        expect(pageBtn).not.toBeNull()
+        expect(pageBtn?.disabled).toBe(false)
+        expect(pageBtn?.getAttribute('aria-disabled')).toBe('true')
+        expect(pageBtn?.classList.contains('soft-disabled')).toBe(true)
+
+        pageBtn?.click()
+        await el.updateComplete
+        expect(el.page).toBe(2)
+        expect(onChange).not.toHaveBeenCalled()
+    })
 })

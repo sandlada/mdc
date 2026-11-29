@@ -152,7 +152,7 @@ export abstract class BaseList extends composeMixin(
         item.focus()
         this.updateTabIndices()
 
-        if (this.selectionMode === 'none' || item.isDisabled || item.isExpandable) {
+        if (this.selectionMode === 'none' || item.isDisabledOrSoftDisabled || item.isExpandable) {
             return
         }
 

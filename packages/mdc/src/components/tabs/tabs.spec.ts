@@ -293,4 +293,22 @@ describe('Tabs & Tab Definitions (Figma / Android MD3 specs)', () => {
         expect(TabsDefinition['divider-height']).toBe('1px')
         expect(TabsDefinition['scrollable-edge-padding']).toBe('52px')
     })
+
+    it('keeps soft-disabled tabs focusable in roving tabindex without activating', () => {
+        const { tabs, items } = createMockTabs({}, {})
+        items[1].softDisabled = true
+        const rightKey = {
+            key: 'ArrowRight',
+            target: items[0],
+            defaultPrevented: false,
+            ctrlKey: false,
+            metaKey: false,
+            preventDefault: vi.fn(),
+        } as unknown as KeyboardEvent
+
+        asTabsInternals(tabs).handleKeydown(rightKey)
+        expect(items[1].tabIndex).toBe(0)
+        expect(items[1].active).toBe(false)
+        expect(items[1].focus).toHaveBeenCalled()
+    })
 })

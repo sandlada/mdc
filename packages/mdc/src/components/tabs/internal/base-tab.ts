@@ -18,7 +18,7 @@
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements, queryAssignedNodes } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
+import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import { MeasuredDimensionController, OpacityTransitionController } from '../../../utils/motion'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
@@ -40,7 +40,13 @@ const IndicatorDuration = 250
 // `aria-selected`); delegating aria to a `data-*` attribute would strip the
 // role from the accessibility tree.
 export abstract class BaseTab
-    extends composeMixin(mixinElementInternals, mixinRippleOptions, mixinFocusRingOptions)(LitElement)
+    extends composeMixin(
+        mixinElementInternals,
+        mixinRippleOptions,
+        mixinFocusRingOptions,
+        mixinSoftDisabled,
+        mixinDisabledCursor,
+    )(LitElement)
     implements IMDCTab
 {
     /**
@@ -150,9 +156,9 @@ export abstract class BaseTab
         const isPrimary = this.variant === TabVariant.Primary
 
         return html`
-            <div class="tab" part="tab" role="presentation" @click=${this.handleContentClick}>
+            <div class="tab ${classMap({ 'disabled': this.disabled, 'soft-disabled': this.softDisabled })}" part="tab" role="presentation" @click=${this.handleContentClick}>
                 ${this.renderFocusRing()}
-                ${this.disabled ? nothing : this.renderRipple()}
+                ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
                 <div class="content ${classMap(this.getContentClasses())}" role="presentation">
                     <span class="icon" aria-hidden="true">
                         <slot name="icon" @slotchange=${this.handleIconSlotChange}></slot>
@@ -174,8 +180,8 @@ export abstract class BaseTab
         if (changedProperties.has('active')) {
             this.setAttribute('aria-selected', String(this.active))
         }
-        if (changedProperties.has('disabled')) {
-            if (this.disabled) {
+        if (changedProperties.has('disabled') || changedProperties.has('softDisabled')) {
+            if (this.isDisabledOrSoftDisabled) {
                 this.setAttribute('aria-disabled', 'true')
             } else {
                 this.removeAttribute('aria-disabled')
@@ -187,7 +193,7 @@ export abstract class BaseTab
     }
 
     private readonly handleKeydown = (event: KeyboardEvent): void => {
-        if (event.defaultPrevented || this.disabled) return
+        if (event.defaultPrevented || this.isDisabledOrSoftDisabled) return
         if (event.key === 'Enter' || event.key === ' ') {
             event.preventDefault()
             this.click()
@@ -195,7 +201,7 @@ export abstract class BaseTab
     }
 
     private readonly handleContentClick = (event: Event): void => {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             event.preventDefault()
             event.stopPropagation()
             return

@@ -5,6 +5,7 @@
  */
 import { Duration } from '@sandlada/mdk'
 import { css, unsafeCSS } from 'lit'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import { overrideComponentTokens, stringifyTokens, stringTokens } from '../../utils/style'
 import type { IconDefinition } from '../icon/icon.definition'
 import type { RippleDefinition } from '../ripple/ripple.definition'
@@ -111,8 +112,11 @@ export const NavigationTabStyles = [
             z-index: 0;
         }
 
-        :host([disabled]) {
+        :host(:is([disabled], [soft-disabled])) {
             cursor: default;
+        }
+
+        .container.disabled {
             pointer-events: none;
         }
 
@@ -832,29 +836,29 @@ export const NavigationTabStyles = [
     `,
     // Disabled states (declared after base rules to win cascade cleanly)
     css`
-        :host([checked]) .container.disabled .icon {
+        :host([checked]) .container:is(.disabled, .soft-disabled) .icon {
             color: var(--_disabled-selected-icon-color);
         }
-        :host(:not([checked])) .container.disabled .icon {
+        :host(:not([checked])) .container:is(.disabled, .soft-disabled) .icon {
             color: var(--_disabled-unselected-icon-color);
         }
-        :host([checked]) .container.disabled .indicator {
+        :host([checked]) .container:is(.disabled, .soft-disabled) .indicator {
             background: var(--_disabled-selected-indicator-color);
         }
-        :host(:not([checked])) .container.disabled .indicator {
+        :host(:not([checked])) .container:is(.disabled, .soft-disabled) .indicator {
             background: var(--_disabled-unselected-indicator-color);
         }
-        :host([checked]) .container.disabled .label {
+        :host([checked]) .container:is(.disabled, .soft-disabled) .label {
             color: var(--_disabled-selected-label-color);
         }
-        :host(:not([checked])) .container.disabled .label {
+        :host(:not([checked])) .container:is(.disabled, .soft-disabled) .label {
             color: var(--_disabled-unselected-label-color);
         }
-        .container.disabled .badge-label:not(.dot) {
+        .container:is(.disabled, .soft-disabled) .badge-label:not(.dot) {
             background: var(--_disabled-badge-color);
             color: var(--_disabled-large-badge-label-color);
         }
-        .container.disabled .badge-label.dot {
+        .container:is(.disabled, .soft-disabled) .badge-label.dot {
             background: var(--_disabled-badge-color);
         }
     `,
@@ -874,7 +878,7 @@ export const NavigationTabStyles = [
         }
 
         @media (prefers-contrast: more) {
-            :host([disabled]) {
+            :host(:is([disabled], [soft-disabled])) {
                 --_disabled-selected-icon-color: GrayText;
                 --_disabled-unselected-icon-color: GrayText;
                 --_disabled-selected-label-color: GrayText;
@@ -919,7 +923,7 @@ export const NavigationTabStyles = [
         /* Forced colors is declared last so it wins over contrast rules
            when the platform reports both (Windows High Contrast). */
         @media (forced-colors: active) {
-            :host([disabled]) {
+            :host(:is([disabled], [soft-disabled])) {
                 --_disabled-selected-icon-color: GrayText;
                 --_disabled-unselected-icon-color: GrayText;
                 --_disabled-selected-label-color: GrayText;
@@ -946,10 +950,10 @@ export const NavigationTabStyles = [
                 color: HighlightText;
             }
 
-            :host([checked]) .container.disabled .label,
-            :host(:not([checked])) .container.disabled .label,
-            :host([checked]) .container.disabled .icon,
-            :host(:not([checked])) .container.disabled .icon {
+            :host([checked]) .container:is(.disabled, .soft-disabled) .label,
+            :host(:not([checked])) .container:is(.disabled, .soft-disabled) .label,
+            :host([checked]) .container:is(.disabled, .soft-disabled) .icon,
+            :host(:not([checked])) .container:is(.disabled, .soft-disabled) .icon {
                 color: GrayText;
             }
 
@@ -979,4 +983,5 @@ export const NavigationTabStyles = [
             }
         }
     `,
+    DisabledCursorStyles,
 ]

@@ -7,12 +7,14 @@
  * Styles for `mdc-on-this-page-item`.
  */
 import { css } from 'lit'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import { stringifyTokens } from '../../utils/style'
 import { OnThisPageItemDefinition } from './on-this-page.definition'
 
 const TokenString = stringifyTokens('--mdc-on-this-page-item')(OnThisPageItemDefinition)
 
-export const OnThisPageItemStyles = css`
+export const OnThisPageItemStyles = [
+    css`
     :host {
         ${TokenString};
         display: inline-flex;
@@ -82,15 +84,15 @@ export const OnThisPageItemStyles = css`
         transition: color 200ms cubic-bezier(0.2, 0, 0, 1), font-weight 200ms cubic-bezier(0.2, 0, 0, 1);
     }
 
-    :host(:hover) .item:not(.disabled) {
+    :host(:hover) .item:not(.disabled, .soft-disabled) {
         color: var(--_hovered-label-color);
     }
 
-    :host(:focus-visible) .item:not(.disabled) {
+    :host(:focus-visible) .item:not(.disabled, .soft-disabled) {
         color: var(--_focused-label-color);
     }
 
-    :host(:active) .item:not(.disabled) {
+    :host(:active) .item:not(.disabled, .soft-disabled) {
         color: var(--_pressed-label-color);
     }
 
@@ -102,13 +104,22 @@ export const OnThisPageItemStyles = css`
         font-weight: var(--_enabled-label-weight-selected);
     }
 
-    .item.disabled {
+    .item:is(.disabled, .soft-disabled) {
         color: var(--_disabled-label-color);
         cursor: default;
+    }
+
+    .item.disabled {
         pointer-events: none;
     }
 
-    .item.disabled .label {
+    :host([disabled-cursor]) .item {
+        cursor: not-allowed;
+    }
+
+    .item:is(.disabled, .soft-disabled) .label {
         opacity: var(--_disabled-label-opacity);
     }
-`
+`,
+    DisabledCursorStyles,
+]

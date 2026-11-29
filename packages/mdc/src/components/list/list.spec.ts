@@ -376,4 +376,26 @@ describe('MDCList & MDCListItem', () => {
             trigger: 'click',
         })
     })
+
+    it('supports softDisabled and disabledCursor on list items while keeping roving tabindex', () => {
+        const a = createListItem('button')
+        a.disabled = true
+        const b = createListItem('button')
+        b.softDisabled = true
+        b.disabledCursor = true
+        setupList([a, b], { selectionMode: 'single' })
+
+        expect(b.isDisabled).toBe(false)
+        expect(b.isDisabledOrSoftDisabled).toBe(true)
+
+        // Roving tabindex skips disabled item a and lands on soft-disabled item b
+        expect(a.listTabIndex).toBe(-1)
+        expect(b.listTabIndex).toBe(0)
+
+        // Activation does not select soft-disabled item
+        const preventDefault = vi.fn()
+        ;(b as unknown as ListItemInternals).handleActivation({ preventDefault, stopPropagation: vi.fn() } as unknown as Event)
+        expect(preventDefault).toHaveBeenCalledTimes(1)
+        expect(b.selected).toBe(false)
+    })
 })

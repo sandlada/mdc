@@ -5,6 +5,7 @@
  */
 import { Easing } from '@sandlada/mdk'
 import { css, unsafeCSS } from 'lit'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import { overrideTokens, stringifyTokens } from '../../utils/style'
 import type { IconDefinition } from '../icon/icon.definition'
 import type { RippleDefinition } from '../ripple/ripple.definition'
@@ -31,7 +32,8 @@ const TrailingIconStyles = overrideTokens<typeof IconDefinition>('--mdc-icon')({
     'enabled-size': `var(--_trailing-icon-size)`,
 })()
 
-export const ListItemStyles = css`
+export const ListItemStyles = [
+    css`
     @layer mdc.list-item.variable {
         :host { ${ListItemTokens}; }
     }
@@ -100,13 +102,13 @@ export const ListItemStyles = css`
             min-height: var(--_three-line-container-height);
         }
 
-        .container:is(.button, .link):not(.disabled):hover {
+        .container:is(.button, .link):not(.disabled, .soft-disabled):hover {
             background-color: var(--_hovered-container-color);
         }
-        .container:is(.button, .link):not(.disabled):focus-visible {
+        .container:is(.button, .link):not(.disabled, .soft-disabled):focus-visible {
             background-color: var(--_focused-container-color);
         }
-        .container:is(.button, .link):not(.disabled):active {
+        .container:is(.button, .link):not(.disabled, .soft-disabled):active {
             background-color: var(--_pressed-container-color);
         }
 
@@ -140,53 +142,61 @@ export const ListItemStyles = css`
         }
 
         /* Expressive interactive state shape morphing for segmented items */
-        :host([variant='segmented']) .container:is(.button, .link):not(.disabled):hover {
+        :host([variant='segmented']) .container:is(.button, .link):not(.disabled, .soft-disabled):hover {
             border-start-start-radius: var(--_hovered-container-shape-start-start);
             border-start-end-radius: var(--_hovered-container-shape-start-end);
             border-end-start-radius: var(--_hovered-container-shape-end-start);
             border-end-end-radius: var(--_hovered-container-shape-end-end);
         }
-        :host([variant='segmented']) .container:is(.button, .link):not(.disabled):focus-visible {
+        :host([variant='segmented']) .container:is(.button, .link):not(.disabled, .soft-disabled):focus-visible {
             border-start-start-radius: var(--_focused-container-shape-start-start);
             border-start-end-radius: var(--_focused-container-shape-start-end);
             border-end-start-radius: var(--_focused-container-shape-end-start);
             border-end-end-radius: var(--_focused-container-shape-end-end);
         }
-        :host([variant='segmented']) .container:is(.button, .link):not(.disabled):active {
+        :host([variant='segmented']) .container:is(.button, .link):not(.disabled, .soft-disabled):active {
             border-start-start-radius: var(--_pressed-container-shape-start-start);
             border-start-end-radius: var(--_pressed-container-shape-start-end);
             border-end-start-radius: var(--_pressed-container-shape-end-start);
             border-end-end-radius: var(--_pressed-container-shape-end-end);
         }
 
-        .container.disabled {
+        .container:is(.disabled, .soft-disabled) {
             cursor: default;
-            pointer-events: none;
             background-color: var(--_disabled-container-color);
         }
-        :host([variant='segmented']) .container.disabled {
+
+        .container.disabled {
+            pointer-events: none;
+        }
+
+        :host([disabled-cursor]) .container {
+            cursor: not-allowed;
+        }
+
+        :host([variant='segmented']) .container:is(.disabled, .soft-disabled) {
             background-color: var(--_disabled-segmented-container-color);
         }
 
         /* Swiping / swiped-open foreground card morphs to SurfaceContainer + Shape.Large */
-        .container.swiped:not(.disabled),
-        :host([swiping]) .container:not(.disabled) {
+        .container.swiped:not(.disabled, .soft-disabled),
+        :host([swiping]) .container:not(.disabled, .soft-disabled) {
             background-color: var(--_enabled-swiped-container-color);
             border-start-start-radius: var(--_enabled-swiped-container-shape-start-start);
             border-start-end-radius: var(--_enabled-swiped-container-shape-start-end);
             border-end-start-radius: var(--_enabled-swiped-container-shape-end-start);
             border-end-end-radius: var(--_enabled-swiped-container-shape-end-end);
         }
-        :host([swiping]) .container:not(.disabled) {
+        :host([swiping]) .container:not(.disabled, .soft-disabled) {
             transition: none;
         }
-        :host([variant='segmented'][swiping]) .container:not(.disabled),
-        :host([variant='segmented'][swiping]) .container:is(.button, .link):not(.disabled):hover,
-        :host([variant='segmented'][swiping]) .container:is(.button, .link):not(.disabled):focus-visible,
-        :host([variant='segmented'][swiping]) .container:is(.button, .link):not(.disabled):active,
-        :host([variant='segmented']) .container.swiped:is(.button, .link):not(.disabled):hover,
-        :host([variant='segmented']) .container.swiped:is(.button, .link):not(.disabled):focus-visible,
-        :host([variant='segmented']) .container.swiped:is(.button, .link):not(.disabled):active {
+        :host([variant='segmented'][swiping]) .container:not(.disabled, .soft-disabled),
+        :host([variant='segmented'][swiping]) .container:is(.button, .link):not(.disabled, .soft-disabled):hover,
+        :host([variant='segmented'][swiping]) .container:is(.button, .link):not(.disabled, .soft-disabled):focus-visible,
+        :host([variant='segmented'][swiping]) .container:is(.button, .link):not(.disabled, .soft-disabled):active,
+        :host([variant='segmented']) .container.swiped:is(.button, .link):not(.disabled, .soft-disabled):hover,
+        :host([variant='segmented']) .container.swiped:is(.button, .link):not(.disabled, .soft-disabled):focus-visible,
+        :host([variant='segmented']) .container.swiped:is(.button, .link):not(.disabled, .soft-disabled):active {
             border-start-start-radius: var(--_enabled-swiped-container-shape-start-start);
             border-start-end-radius: var(--_enabled-swiped-container-shape-start-end);
             border-end-start-radius: var(--_enabled-swiped-container-shape-end-start);
@@ -601,7 +611,7 @@ export const ListItemStyles = css`
     }
 
     @layer mdc.list-item.composite.selected {
-        .container.selected:not(.disabled) {
+        .container.selected:not(.disabled, .soft-disabled) {
             background-color: var(--_enabled-container-color-selected);
             color: var(--_enabled-label-color-selected);
             border-start-start-radius: var(--_enabled-selected-container-shape-start-start);
@@ -609,17 +619,17 @@ export const ListItemStyles = css`
             border-end-start-radius: var(--_enabled-selected-container-shape-end-start);
             border-end-end-radius: var(--_enabled-selected-container-shape-end-end);
         }
-        .container.selected:is(.button, .link):not(.disabled):hover {
+        .container.selected:is(.button, .link):not(.disabled, .soft-disabled):hover {
             background-color: var(--_hovered-container-color-selected);
         }
-        .container.selected:is(.button, .link):not(.disabled):focus-visible {
+        .container.selected:is(.button, .link):not(.disabled, .soft-disabled):focus-visible {
             background-color: var(--_focused-container-color-selected);
         }
-        .container.selected:is(.button, .link):not(.disabled):active {
+        .container.selected:is(.button, .link):not(.disabled, .soft-disabled):active {
             background-color: var(--_pressed-container-color-selected);
         }
 
-        .container.selected.disabled {
+        .container.selected:is(.disabled, .soft-disabled) {
             background-color: color-mix(in srgb, var(--_disabled-container-color-selected) 38%, transparent);
             border-start-start-radius: var(--_enabled-selected-container-shape-start-start);
             border-start-end-radius: var(--_enabled-selected-container-shape-start-end);
@@ -627,48 +637,48 @@ export const ListItemStyles = css`
             border-end-end-radius: var(--_enabled-selected-container-shape-end-end);
         }
 
-        .container.selected:not(.disabled) .headline {
+        .container.selected:not(.disabled, .soft-disabled) .headline {
             color: var(--_enabled-label-color-selected);
         }
-        .container.selected:not(.disabled) .overline {
+        .container.selected:not(.disabled, .soft-disabled) .overline {
             color: var(--_enabled-overline-color-selected);
         }
-        .container.selected:not(.disabled) .supporting-text {
+        .container.selected:not(.disabled, .soft-disabled) .supporting-text {
             color: var(--_enabled-supporting-text-color-selected);
         }
-        .container.selected:not(.disabled) .trailing-supporting-text {
+        .container.selected:not(.disabled, .soft-disabled) .trailing-supporting-text {
             color: var(--_enabled-trailing-supporting-text-color-selected);
         }
-        .container.selected:not(.disabled) .leading {
+        .container.selected:not(.disabled, .soft-disabled) .leading {
             color: var(--_enabled-leading-icon-color-selected);
         }
-        .container.selected:not(.disabled) .end {
+        .container.selected:not(.disabled, .soft-disabled) .end {
             color: var(--_enabled-trailing-icon-color-selected);
         }
     }
 
     @layer mdc.list-item.composite.disabled {
-        .container.disabled .headline {
+        .container:is(.disabled, .soft-disabled) .headline {
             color: var(--_disabled-label-color);
             opacity: var(--_disabled-label-opacity);
         }
-        .container.disabled .overline {
+        .container:is(.disabled, .soft-disabled) .overline {
             color: var(--_disabled-overline-color);
             opacity: var(--_disabled-label-opacity);
         }
-        .container.disabled .supporting-text {
+        .container:is(.disabled, .soft-disabled) .supporting-text {
             color: var(--_disabled-supporting-text-color);
             opacity: var(--_disabled-label-opacity);
         }
-        .container.disabled .trailing-supporting-text {
+        .container:is(.disabled, .soft-disabled) .trailing-supporting-text {
             color: var(--_disabled-trailing-supporting-text-color);
             opacity: var(--_disabled-label-opacity);
         }
-        .container.disabled .leading {
+        .container:is(.disabled, .soft-disabled) .leading {
             color: var(--_disabled-leading-icon-color);
             opacity: var(--_disabled-label-opacity);
         }
-        .container.disabled .end {
+        .container:is(.disabled, .soft-disabled) .end {
             color: var(--_disabled-trailing-icon-color);
             opacity: var(--_disabled-label-opacity);
         }
@@ -713,14 +723,16 @@ export const ListItemStyles = css`
         .container.selected .end {
             color: HighlightText;
         }
-        .container.disabled .headline,
-        .container.disabled .overline,
-        .container.disabled .supporting-text,
-        .container.disabled .trailing-supporting-text,
-        .container.disabled .leading,
-        .container.disabled .end {
+        .container:is(.disabled, .soft-disabled) .headline,
+        .container:is(.disabled, .soft-disabled) .overline,
+        .container:is(.disabled, .soft-disabled) .supporting-text,
+        .container:is(.disabled, .soft-disabled) .trailing-supporting-text,
+        .container:is(.disabled, .soft-disabled) .leading,
+        .container:is(.disabled, .soft-disabled) .end {
             opacity: 1;
             color: GrayText;
         }
     }
-`
+`,
+    DisabledCursorStyles,
+]

@@ -356,7 +356,7 @@ export abstract class BaseOnThisPage extends composeMixin(
 
     private readonly handleItemClick = (event: CustomEvent<{ item: BaseOnThisPageItem }>): void => {
         const item = event.detail.item
-        if (!item || item.disabled) return
+        if (!item || item.isDisabledOrSoftDisabled) return
 
         event.preventDefault()
         this.scrollToTarget(item)

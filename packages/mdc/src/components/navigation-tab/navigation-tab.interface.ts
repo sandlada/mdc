@@ -1,4 +1,5 @@
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 import type { FormAssociated } from '../../utils/form'
 
 export const NavigationTabVariant = {
@@ -15,7 +16,11 @@ export const NavigationTabVariant = {
 } as const
 export type NavigationTabVariant = (typeof NavigationTabVariant)[keyof typeof NavigationTabVariant]
 
-export interface INavigationTab extends LitElement, FormAssociated {
+export interface INavigationTab
+    extends LitElement,
+        FormAssociated,
+        IMixinSoftDisabledAttributes,
+        IMixinDisabledCursorAttributes {
     name           : string
     value          : string
     label          : string

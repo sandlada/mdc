@@ -24,6 +24,7 @@ import { autoUpdate, computePosition, flip, offset, shift, type Middleware } fro
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
+import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../../ripple/ripple-options.mixin'
@@ -112,6 +113,8 @@ const isLegacyMenuSubmenuNode = (node: EventTarget): boolean =>
 export abstract class BaseLegacyMenuSubmenu extends composeMixin(
     mixinRippleOptions,
     mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IMDCLegacyMenuSubmenu {
 
     public static override styles = LegacyMenuSubmenuStyles
@@ -176,7 +179,7 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
     private typeaheadTimer: ReturnType<typeof setTimeout> | null = null
 
     public override get rippleControl(): HTMLElement | null {
-        return this.disabled ? null : this.triggerElement
+        return this.isDisabledOrSoftDisabled ? null : this.triggerElement
     }
 
     public override get focusRingControl(): HTMLElement | null {
@@ -214,7 +217,7 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
 
     protected override updated(changedProperties: PropertyValues<this>): void {
         super.updated(changedProperties)
-        if (changedProperties.has('disabled') && this.disabled && this.open) {
+        if ((changedProperties.has('disabled') || changedProperties.has('softDisabled')) && this.isDisabledOrSoftDisabled && this.open) {
             void this.hide()
         }
         if (changedProperties.has('open') || changedProperties.has('placement')) {
@@ -236,6 +239,7 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
     protected getHostClasses(): Record<string, boolean> {
         return {
             'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
             'open': this.open,
             'quick': this.quick,
         }
@@ -246,6 +250,7 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         return {
             'trigger': true,
             'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
             'open': this.open,
         }
     }
@@ -281,11 +286,11 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
                 aria-haspopup="menu"
                 aria-expanded=${this.getTriggerAriaExpanded()}
                 aria-label=${this.label || nothing}
-                aria-disabled=${this.disabled ? 'true' : nothing}
+                aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
                 @click=${this.handleTriggerClick}
             >
                 ${this.renderFocusRing()}
-                ${this.renderRipple()}
+                ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
                 <slot name="trigger">
                     <span class="trigger-label">${this.label}</span>
                     <span class="trigger-icon" aria-hidden="true"></span>
@@ -310,7 +315,7 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
 
     /** Opens the nested surface. Blocked while disabled. */
     public async show(): Promise<void> {
-        if (this.disabled || (this.open && !this.isHiding)) {
+        if (this.isDisabledOrSoftDisabled || (this.open && !this.isHiding)) {
             return
         }
         this.isHiding = false
@@ -387,7 +392,7 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
      * If the submenu is open and not currently hiding, closes it. Otherwise opens it.
      */
     public async toggle(): Promise<void> {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             return
         }
         if (this.open && !this.isHiding) {
@@ -480,7 +485,7 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
      * close and opens after `openDelay` ms. Blocked while disabled.
      */
     public scheduleOpen(): void {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             return
         }
         this.clearTimer(this.closeTimer)
@@ -602,7 +607,7 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
     }
 
     protected readonly handleHostKeydown = (event: KeyboardEvent): void => {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             return
         }
         if (this.isEventFromOpenDescendant(event)) {
@@ -610,7 +615,7 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         }
         const action = resolveLegacySubmenuKeyAction(event.key, {
             open: this.open,
-            disabled: this.disabled,
+            disabled: this.isDisabledOrSoftDisabled,
             isRtl: this.isRtl(),
         })
         if (action === 'open') {
@@ -859,7 +864,12 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         )
     }
 
-    private readonly handleTriggerClick = (): void => {
+    private readonly handleTriggerClick = (event: Event): void => {
+        if (this.isDisabledOrSoftDisabled) {
+            event.preventDefault()
+            event.stopPropagation()
+            return
+        }
         void this.toggle()
     }
 }

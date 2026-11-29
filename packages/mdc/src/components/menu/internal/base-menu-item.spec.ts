@@ -385,7 +385,20 @@ describe('MenuItemStyles token bridges and state selectors', () => {
     })
 
     it('excludes text and disabled items from hover/active shape morphing', () => {
-        expect(cssText).toContain('.container:not(.text):not(.disabled):hover')
-        expect(cssText).toContain('.container:not(.text):not(.disabled):active')
+        expect(cssText).toContain('.container:not(.text):not(.disabled, .soft-disabled):hover')
+        expect(cssText).toContain('.container:not(.text):not(.disabled, .soft-disabled):active')
+        expect(cssText).toContain(':host([disabled-cursor])')
+    })
+
+    it('supports softDisabled without disabling native button', () => {
+        const item = makeItem()
+        item.softDisabled = true
+        item.disabledCursor = true
+        expect(item.isDisabled).toBe(false)
+        expect(item.isDisabledOrSoftDisabled).toBe(true)
+        const { request, activated } = listen(item)
+        activate(item)
+        expect(request).toHaveLength(0)
+        expect(activated).toHaveLength(0)
     })
 })

@@ -22,6 +22,7 @@ import { property, query, queryAssignedElements, state } from 'lit/decorators.js
 import { classMap } from 'lit/directives/class-map.js'
 import type { AriaMixinStrict } from '../../../utils/aria/aria'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../../ripple/ripple-options.mixin'
@@ -40,6 +41,8 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
     mixinDelegatesAria,
     mixinRippleOptions,
     mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IMDCLegacyMenuItem {
 
     public static override styles = LegacyMenuItemStyles
@@ -137,6 +140,11 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
         return this.disabled && this.type !== 'link'
     }
 
+    /** Whether the item is disabled or soft-disabled (always false for `link` items). */
+    public override get isDisabledOrSoftDisabled(): boolean {
+        return (this.disabled || this.softDisabled) && this.type !== 'link'
+    }
+
     /** The ARIA menuitem role for the current flags. */
     public get itemRole(): string {
         if (this.radio) {
@@ -195,6 +203,7 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
         return {
             [`type-${this.type}`]: true,
             'disabled': this.isDisabled,
+            'soft-disabled': this.softDisabled && this.type !== 'link',
             'selected': this.selected,
             'has-leading': this.hasLeading,
             'has-trailing': this.hasTrailing,
@@ -209,6 +218,7 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
             'container': true,
             [this.type]: true,
             'disabled': this.isDisabled,
+            'soft-disabled': this.softDisabled && this.type !== 'link',
             'selected': this.selected,
         }
     }
@@ -222,7 +232,7 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
         const isCheckable = this.checkable || this.radio
         const checked = isCheckable ? String(this.selected) : nothing
         const selectedAttr = !isCheckable && this.selected ? 'true' : nothing
-        const disabledAttr = this.isDisabled ? 'true' : nothing
+        const disabledAttr = this.isDisabledOrSoftDisabled ? 'true' : nothing
         const keyshortcuts = this.shortcut ? this.shortcut : nothing
 
         if (this.type === 'link') {
@@ -293,7 +303,7 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
     protected renderSurface(): TemplateResult {
         return html`
             ${this.renderFocusRing()}
-            ${this.renderRipple()}
+            ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
         `
     }
 
@@ -348,8 +358,9 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
     }
 
     private readonly handleActivation = (event: Event): void => {
-        if (this.isDisabled) {
+        if (this.isDisabledOrSoftDisabled) {
             event.preventDefault()
+            event.stopPropagation?.()
             return
         }
         if (!this.isInteractive) {
@@ -379,7 +390,11 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
     }
 
     private readonly handleKeydown = (event: KeyboardEvent): void => {
-        if (!this.isInteractive || this.isDisabled) {
+        if (!this.isInteractive || this.isDisabledOrSoftDisabled) {
+            if (this.isDisabledOrSoftDisabled && (event.key === 'Enter' || event.key === ' ')) {
+                event.preventDefault()
+                event.stopPropagation?.()
+            }
             return
         }
         // Links activate natively on Enter (click covers keyboard); an explicit
@@ -398,7 +413,7 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
     }
 
     private readonly handleKeyup = (event: KeyboardEvent): void => {
-        if (!this.isInteractive || this.isDisabled) {
+        if (!this.isInteractive || this.isDisabledOrSoftDisabled) {
             return
         }
         if (this.type !== 'button') {

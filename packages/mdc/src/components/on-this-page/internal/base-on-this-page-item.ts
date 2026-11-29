@@ -10,7 +10,7 @@ import { html, isServer, LitElement, nothing, type PropertyValues, type Template
 import { property, query } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
-import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
+import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../../ripple/ripple-options.mixin'
@@ -22,7 +22,9 @@ export abstract class BaseOnThisPageItem extends composeMixin(
     mixinDelegatesAria,
     mixinElementInternals,
     mixinRippleOptions,
-    mixinFocusRingOptions
+    mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IOnThisPageItem {
 
     static override shadowRootOptions = {
@@ -65,7 +67,7 @@ export abstract class BaseOnThisPageItem extends composeMixin(
     protected readonly labelElement!: HTMLElement | null
 
     public override get rippleControl(): HTMLElement | null {
-        return this.disabled ? null : this.itemElement
+        return this.isDisabledOrSoftDisabled ? null : this.itemElement
     }
 
     public override get focusRingControl(): HTMLElement | null {
@@ -106,6 +108,7 @@ export abstract class BaseOnThisPageItem extends composeMixin(
             'item': true,
             'active': this.active,
             'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
             [`level-${this.level}`]: this.level > 1,
         }
     }
@@ -119,13 +122,13 @@ export abstract class BaseOnThisPageItem extends composeMixin(
                 href=${resolvedHref ?? nothing}
                 role="link"
                 aria-current=${this.active ? 'true' : nothing}
-                aria-disabled=${this.disabled ? 'true' : nothing}
+                aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
                 tabindex=${this.disabled ? -1 : 0}
                 @click=${this.handleClick}
                 @keydown=${this.handleKeyDown}
             >
                 ${this.renderFocusRing()}
-                ${this.renderRipple()}
+                ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
                 <span class="label" part="label">
                     <slot>${this.label}</slot>
                 </span>
@@ -141,7 +144,7 @@ export abstract class BaseOnThisPageItem extends composeMixin(
     }
 
     private readonly handleClick = (event: MouseEvent): void => {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             event.preventDefault()
             event.stopImmediatePropagation()
             return
@@ -161,6 +164,13 @@ export abstract class BaseOnThisPageItem extends composeMixin(
     }
 
     private readonly handleKeyDown = (event: KeyboardEvent): void => {
+        if (this.isDisabledOrSoftDisabled) {
+            if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+                event.preventDefault()
+                event.stopImmediatePropagation()
+            }
+            return
+        }
         if (event.key === ' ' || event.key === 'Spacebar') {
             event.preventDefault()
             this.itemElement?.click()

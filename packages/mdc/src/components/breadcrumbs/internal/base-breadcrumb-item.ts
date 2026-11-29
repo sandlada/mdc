@@ -8,6 +8,7 @@ import { property, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { ifDefined } from 'lit/directives/if-defined.js'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import '../../focus-ring/focus-ring'
 import '../../icon/icon'
@@ -21,7 +22,9 @@ import {
 import { BreadcrumbItemStyles } from '../breadcrumbs.style'
 
 export abstract class BaseBreadcrumbItem extends composeMixin(
-    mixinDelegatesAria
+    mixinDelegatesAria,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IMDCBreadcrumbItem {
     static override styles = BreadcrumbItemStyles
 
@@ -59,15 +62,18 @@ export abstract class BaseBreadcrumbItem extends composeMixin(
     private hasSlottedIcon = false
 
     protected override render(): TemplateResult {
-        const isInteractive = !this.current && !this.disabled
+        const isInteractive = !this.current && !this.isDisabledOrSoftDisabled
+        const isFocusable = !this.current && !this.disabled
         const classes = {
             item: true,
             current: this.current,
             disabled: this.disabled && !this.current,
+            'soft-disabled': this.softDisabled && !this.current,
         }
 
         const content = html`
-            ${isInteractive ? html`<mdc-ripple></mdc-ripple><mdc-focus-ring></mdc-focus-ring>` : nothing}
+            ${isInteractive ? html`<mdc-ripple></mdc-ripple>` : nothing}
+            ${isFocusable ? html`<mdc-focus-ring></mdc-focus-ring>` : nothing}
             ${this.renderLeadingIcon()}
             <span class="label"><slot></slot></span>
         `
@@ -80,6 +86,8 @@ export abstract class BaseBreadcrumbItem extends composeMixin(
             `
         }
 
+        const ariaDisabled = this.isDisabledOrSoftDisabled ? 'true' : nothing
+
         if (this.href !== null && this.href !== '' && !this.disabled) {
             return html`
                 <a
@@ -87,6 +95,8 @@ export abstract class BaseBreadcrumbItem extends composeMixin(
                     href=${this.href}
                     target=${ifDefined(this.target ?? undefined)}
                     rel=${ifDefined(this.rel ?? undefined)}
+                    aria-disabled=${ariaDisabled}
+                    @click=${this.handleActivationClick}
                 >
                     ${content}
                 </a>
@@ -98,10 +108,19 @@ export abstract class BaseBreadcrumbItem extends composeMixin(
                 type="button"
                 class=${classMap(classes)}
                 ?disabled=${this.disabled}
+                aria-disabled=${ariaDisabled}
+                @click=${this.handleActivationClick}
             >
                 ${content}
             </button>
         `
+    }
+
+    private readonly handleActivationClick = (event: Event): void => {
+        if (this.isDisabledOrSoftDisabled) {
+            event.preventDefault()
+            event.stopPropagation()
+        }
     }
 
     private renderLeadingIcon(): TemplateResult {

@@ -7,6 +7,7 @@
  * Type contracts and event details for `mdc-on-this-page` and `mdc-on-this-page-item`.
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 
 export type OnThisPageIndicatorFit = 'content' | 'full'
 
@@ -33,7 +34,10 @@ export interface IOnThisPage extends LitElement {
     indicatorFit: OnThisPageIndicatorFit
 }
 
-export interface IOnThisPageItem extends LitElement {
+export interface IOnThisPageItem
+    extends LitElement,
+        IMixinSoftDisabledAttributes,
+        IMixinDisabledCursorAttributes {
     /** Target anchor href, e.g. "#variants". */
     href: string
     /** Optional anchor target or section element ID without leading hash. */

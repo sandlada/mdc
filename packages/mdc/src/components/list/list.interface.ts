@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 
 /**
  * Visual variants of `mdc-list`.
@@ -146,7 +147,9 @@ export interface IMDCList extends LitElement, IMDCListAttributes {
     activatePreviousItem(): void
 }
 
-export interface IMDCListItemAttributes {
+export interface IMDCListItemAttributes
+    extends IMixinSoftDisabledAttributes,
+        IMixinDisabledCursorAttributes {
     /** The interactive role of the item. */
     type: ListItemType
     /** Disables the item. Link items are never disabled. */
@@ -221,6 +224,9 @@ export interface IMDCListItem extends LitElement, IMDCListItemAttributes {
 
     /** Whether the item is disabled (always false for `link` items). */
     readonly isDisabled: boolean
+
+    /** Whether the item is disabled or soft-disabled (always false for `link` items). */
+    readonly isDisabledOrSoftDisabled: boolean
 
     /** Reveals the swipe actions on the specified side (defaults to `'end'`, or `'start'` if only start actions exist). */
     openSwipe(side?: ListSwipeSide): void

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 
 /**
  * Expressive color-style axis for `mdc-menu` and its trio.
@@ -130,7 +131,9 @@ export interface IMDCMenu extends LitElement, IMDCMenuAttributes {
     activatePreviousItem(): void
 }
 
-export interface IMDCMenuItemAttributes {
+export interface IMDCMenuItemAttributes
+    extends IMixinSoftDisabledAttributes,
+        IMixinDisabledCursorAttributes {
     /** The interactive role of the item. Defaults to `button`. */
     type: MenuItemType
     /** Disables the item. Link items are never disabled. */
@@ -188,6 +191,8 @@ export interface IMDCMenuItem extends LitElement, IMDCMenuItemAttributes {
     readonly isInteractive: boolean
     /** Whether the item is disabled (always false for `link` items). */
     readonly isDisabled: boolean
+    /** Whether the item is disabled or soft-disabled (always false for `link` items). */
+    readonly isDisabledOrSoftDisabled: boolean
     /** Focuses the item's root element. */
     focus(): void
     /** Clicks the item's root element. */
@@ -214,7 +219,9 @@ export interface IMDCMenuGroupAttributes {
  */
 export interface IMDCMenuGroup extends LitElement, IMDCMenuGroupAttributes {}
 
-export interface IMDCMenuSubmenuAttributes {
+export interface IMDCMenuSubmenuAttributes
+    extends IMixinSoftDisabledAttributes,
+        IMixinDisabledCursorAttributes {
     /** Visible label of the submenu trigger item. */
     label: string
     /** Disables the submenu trigger. */

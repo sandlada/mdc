@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { css } from 'lit'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import { overrideTokens, stringifyTokens } from '../../utils/style'
 import type { IconDefinition } from '../icon/icon.definition'
 import type { RippleDefinition } from '../ripple/ripple.definition'
@@ -95,17 +96,17 @@ const ComponentPart = css`
             padding-block: 8px;
         }
 
-        .container:not(.text):not(.disabled):hover {
+        .container:not(.text):not(.disabled, .soft-disabled):hover {
             border-start-start-radius: var(--_hovered-container-shape-start-start);
             border-start-end-radius: var(--_hovered-container-shape-start-end);
             border-end-end-radius: var(--_hovered-container-shape-end-end);
             border-end-start-radius: var(--_hovered-container-shape-end-start);
             background-color: var(--_hovered-container-color);
         }
-        .container:not(.text):not(.disabled):focus-visible {
+        .container:not(.text):not(.disabled, .soft-disabled):focus-visible {
             background-color: var(--_focused-container-color);
         }
-        .container:not(.text):not(.disabled):active {
+        .container:not(.text):not(.disabled, .soft-disabled):active {
             border-start-start-radius: var(--_pressed-container-shape-start-start);
             border-start-end-radius: var(--_pressed-container-shape-start-end);
             border-end-end-radius: var(--_pressed-container-shape-end-end);
@@ -113,13 +114,18 @@ const ComponentPart = css`
             background-color: var(--_pressed-container-color);
         }
 
-        .container.disabled {
+        .container:is(.disabled, .soft-disabled) {
             cursor: default;
-            pointer-events: none;
             background-color: var(--_disabled-container-color);
             color: var(--_disabled-label-color);
         }
-        .container.disabled .item {
+        .container.disabled {
+            pointer-events: none;
+        }
+        :host([disabled-cursor]) .container {
+            cursor: not-allowed;
+        }
+        .container:is(.disabled, .soft-disabled) .item {
             opacity: var(--_disabled-label-opacity);
         }
     }
@@ -336,7 +342,7 @@ const HcmPart = css`
             .container.selected .label {
                 color: HighlightText;
             }
-            .container.disabled {
+            .container:is(.disabled, .soft-disabled) {
                 opacity: 1;
                 color: GrayText;
                 border-color: GrayText;
@@ -392,4 +398,5 @@ export const MenuItemStyles = [
     HcmPart,
     ContrastPart,
     TransparencyPart,
+    DisabledCursorStyles,
 ]

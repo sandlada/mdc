@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 
 /**
  * Visual style variants for `<mdc-breadcrumbs>`:
@@ -142,7 +143,9 @@ export interface IMDCBreadcrumbs extends LitElement, IMDCBreadcrumbsAttributes {
     collapse(): void
 }
 
-export interface IMDCBreadcrumbItemAttributes {
+export interface IMDCBreadcrumbItemAttributes
+    extends IMixinSoftDisabledAttributes,
+        IMixinDisabledCursorAttributes {
     /** Navigation URL; when set, renders an `<a>` root. */
     href: string | null
     /** Link target attribute (e.g. `'_blank'`). */

@@ -496,5 +496,11 @@ describe('MDCNavigationTab', () => {
             expect(String(NavigationBarXRVerticalTabDefinition['selected-label-weight'].enabled)).toContain('700')
             expect(String(NavigationRailXRVerticalTabDefinition['selected-label-weight'].enabled)).toContain('700')
         })
+
+        it('includes disabled-cursor and soft-disabled styles', () => {
+            expect(cssText).toContain(':host([disabled-cursor])')
+            expect(cssText).toContain('.container:is(.disabled, .soft-disabled)')
+            expect(cssText).toContain('.container.disabled')
+        })
     })
 })

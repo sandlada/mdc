@@ -5,6 +5,7 @@
  */
 import { Easing } from '@sandlada/mdk'
 import { css, unsafeCSS } from 'lit'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import { overrideTokens, stringifyTokens } from '../../utils/style'
 import type { ElevationDefinition } from '../elevation/elevation.definition'
 import type { IconDefinition } from '../icon/icon.definition'
@@ -87,14 +88,14 @@ const ComponentPart = css`
             transition: border-radius 200ms cubic-bezier(0.2, 0, 0, 1);
         }
 
-        .trigger:not(.disabled):hover {
+        .trigger:not(.disabled, .soft-disabled):hover {
             border-start-start-radius: var(--_hovered-trigger-shape-start-start);
             border-start-end-radius: var(--_hovered-trigger-shape-start-end);
             border-end-end-radius: var(--_hovered-trigger-shape-end-end);
             border-end-start-radius: var(--_hovered-trigger-shape-end-start);
         }
 
-        .trigger:not(.disabled):active {
+        .trigger:not(.disabled, .soft-disabled):active {
             border-start-start-radius: var(--_pressed-trigger-shape-start-start);
             border-start-end-radius: var(--_pressed-trigger-shape-start-end);
             border-end-end-radius: var(--_pressed-trigger-shape-end-end);
@@ -180,10 +181,15 @@ const ComponentPart = css`
             transform: scaleX(-1);
         }
 
-        .trigger.disabled {
+        .trigger:is(.disabled, .soft-disabled) {
             cursor: default;
-            pointer-events: none;
             opacity: 0.38;
+        }
+        .trigger.disabled {
+            pointer-events: none;
+        }
+        :host([disabled-cursor]) .trigger {
+            cursor: not-allowed;
         }
 
         :host(:not([open])) .surface {
@@ -352,7 +358,7 @@ const HcmPart = css`
             .trigger {
                 border: 1px solid CanvasText;
             }
-            .trigger.disabled {
+            .trigger:is(.disabled, .soft-disabled) {
                 opacity: 1;
                 color: GrayText;
                 border-color: GrayText;
@@ -406,4 +412,5 @@ export const MenuSubmenuStyles = [
     HcmPart,
     ContrastPart,
     TransparencyPart,
+    DisabledCursorStyles,
 ]

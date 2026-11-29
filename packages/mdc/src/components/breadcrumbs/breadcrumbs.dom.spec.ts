@@ -147,4 +147,29 @@ describe('mdc-breadcrumbs (DOM)', () => {
         expect(separators?.length).toBe(2)
         expect(separators?.[0].textContent?.trim()).toBe('/')
     })
+
+    it('supports soft-disabled and disabled-cursor on mdc-breadcrumb-item', async () => {
+        document.body.innerHTML = `
+            <mdc-breadcrumbs>
+                <mdc-breadcrumb-item soft-disabled disabled-cursor>Soft</mdc-breadcrumb-item>
+                <mdc-breadcrumb-item current>Current</mdc-breadcrumb-item>
+            </mdc-breadcrumbs>
+        `
+        const breadcrumbs = document.querySelector('mdc-breadcrumbs') as MDCBreadcrumbs
+        await breadcrumbs.updateComplete
+        const item = breadcrumbs.querySelector('mdc-breadcrumb-item') as HTMLElement & {
+            softDisabled: boolean
+            disabledCursor: boolean
+            updateComplete: Promise<boolean>
+        }
+        await item.updateComplete
+
+        const button = item.shadowRoot?.querySelector('button') as HTMLButtonElement | null
+        expect(item.softDisabled).toBe(true)
+        expect(item.disabledCursor).toBe(true)
+        expect(button).not.toBeNull()
+        expect(button?.disabled).toBe(false)
+        expect(button?.getAttribute('aria-disabled')).toBe('true')
+        expect(button?.classList.contains('soft-disabled')).toBe(true)
+    })
 })

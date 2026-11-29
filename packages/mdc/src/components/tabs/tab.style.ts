@@ -19,6 +19,7 @@
  * indicator) clips itself to the container shape instead.
  */
 import { css } from 'lit'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import { FloatingTabDefinition, PrimaryTabDefinition, SecondaryTabDefinition } from './tab.definition'
 import { FocusRingDefinition } from '../focus-ring/focus-ring.definition'
 import { IconDefinition } from '../icon/icon.definition'
@@ -96,9 +97,17 @@ export const TabStyles = [
                 height: var(--_with-icon-and-label-text-container-height);
             }
 
-            :host([disabled]) {
+            :host(:is([disabled], [soft-disabled])) {
                 cursor: default;
+            }
+
+            :host([disabled]) .tab,
+            .tab.disabled {
                 pointer-events: none;
+            }
+
+            :host([disabled-cursor]) .tab {
+                cursor: not-allowed;
             }
 
             :host([icon-only]) .label {
@@ -137,7 +146,7 @@ export const TabStyles = [
             :host([active]) .tab mdc-ripple {
                 ${OverrideRipple.selected};
             }
-            :host([disabled]) .tab mdc-ripple {
+            :host(:is([disabled], [soft-disabled])) .tab mdc-ripple {
                 display: none;
             }
 
@@ -190,28 +199,28 @@ export const TabStyles = [
             :host(:not([has-icon])) .icon {
                 display: none;
             }
-            :host(:hover:not([active]):not([disabled])) .icon {
+            :host(:hover:not([active]):not([disabled], [soft-disabled])) .icon {
                 color: var(--_hovered-icon-color-unselected);
             }
-            :host(:focus-visible:not([active]):not([disabled])) .icon {
+            :host(:focus-visible:not([active]):not([disabled], [soft-disabled])) .icon {
                 color: var(--_focused-icon-color-unselected);
             }
-            :host(:active:not([active]):not([disabled])) .icon {
+            :host(:active:not([active]):not([disabled], [soft-disabled])) .icon {
                 color: var(--_pressed-icon-color-unselected);
             }
-            :host([active]:not([disabled])) .icon {
+            :host([active]:not([disabled], [soft-disabled])) .icon {
                 color: var(--_enabled-icon-color-selected);
             }
-            :host([active]:hover:not([disabled])) .icon {
+            :host([active]:hover:not([disabled], [soft-disabled])) .icon {
                 color: var(--_hovered-icon-color-selected);
             }
-            :host([active]:focus-visible:not([disabled])) .icon {
+            :host([active]:focus-visible:not([disabled], [soft-disabled])) .icon {
                 color: var(--_focused-icon-color-selected);
             }
-            :host([active]:active:not([disabled])) .icon {
+            :host([active]:active:not([disabled], [soft-disabled])) .icon {
                 color: var(--_pressed-icon-color-selected);
             }
-            :host([disabled]) .icon {
+            :host(:is([disabled], [soft-disabled])) .icon {
                 color: var(--_disabled-icon-color);
                 opacity: var(--_disabled-icon-opacity);
             }
@@ -234,28 +243,28 @@ export const TabStyles = [
                 text-overflow: ellipsis;
                 pointer-events: none;
             }
-            :host(:hover:not([active]):not([disabled])) .label {
+            :host(:hover:not([active]):not([disabled], [soft-disabled])) .label {
                 color: var(--_hovered-label-color-unselected);
             }
-            :host(:focus-visible:not([active]):not([disabled])) .label {
+            :host(:focus-visible:not([active]):not([disabled], [soft-disabled])) .label {
                 color: var(--_focused-label-color-unselected);
             }
-            :host(:active:not([active]):not([disabled])) .label {
+            :host(:active:not([active]):not([disabled], [soft-disabled])) .label {
                 color: var(--_pressed-label-color-unselected);
             }
-            :host([active]:not([disabled])) .label {
+            :host([active]:not([disabled], [soft-disabled])) .label {
                 color: var(--_enabled-label-color-selected);
             }
-            :host([active]:hover:not([disabled])) .label {
+            :host([active]:hover:not([disabled], [soft-disabled])) .label {
                 color: var(--_hovered-label-color-selected);
             }
-            :host([active]:focus-visible:not([disabled])) .label {
+            :host([active]:focus-visible:not([disabled], [soft-disabled])) .label {
                 color: var(--_focused-label-color-selected);
             }
-            :host([active]:active:not([disabled])) .label {
+            :host([active]:active:not([disabled], [soft-disabled])) .label {
                 color: var(--_pressed-label-color-selected);
             }
-            :host([disabled]) .label {
+            :host(:is([disabled], [soft-disabled])) .label {
                 color: var(--_disabled-label-color);
                 opacity: var(--_disabled-label-opacity);
             }
@@ -297,7 +306,7 @@ export const TabStyles = [
             :host(:not([active])) .indicator {
                 opacity: 0;
             }
-            :host([active][disabled]) .indicator {
+            :host([active]:is([disabled], [soft-disabled])) .indicator {
                 background-color: var(--_disabled-active-indicator-color);
                 opacity: var(--_disabled-active-indicator-opacity);
             }
@@ -360,12 +369,12 @@ export const TabStyles = [
 
         @layer mdc.tab.transparency {
             @media (prefers-reduced-transparency: reduce) {
-                :host([disabled]) .label,
-                :host([disabled]) .icon {
+                :host(:is([disabled], [soft-disabled])) .label,
+                :host(:is([disabled], [soft-disabled])) .icon {
                     opacity: 1;
                     color: color-mix(in srgb, var(--_disabled-label-color) 65%, Canvas);
                 }
-                :host([active][disabled]) .indicator {
+                :host([active]:is([disabled], [soft-disabled])) .indicator {
                     opacity: 1;
                     background-color: color-mix(in srgb, var(--_disabled-active-indicator-color) 65%, Canvas);
                 }
@@ -392,16 +401,17 @@ export const TabStyles = [
                 :host([variant="floating"][active]) .icon {
                     color: HighlightText;
                 }
-                :host([disabled]) .label,
-                :host([disabled]) .icon {
+                :host(:is([disabled], [soft-disabled])) .label,
+                :host(:is([disabled], [soft-disabled])) .icon {
                     color: GrayText;
                     opacity: 1;
                 }
-                :host([active][disabled]) .indicator {
+                :host([active]:is([disabled], [soft-disabled])) .indicator {
                     background-color: GrayText;
                     opacity: 1;
                 }
             }
         }
     `,
+    DisabledCursorStyles,
 ]

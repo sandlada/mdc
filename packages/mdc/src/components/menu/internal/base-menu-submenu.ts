@@ -29,6 +29,7 @@ import { property, query, queryAssignedElements, state } from 'lit/decorators.js
 import { classMap } from 'lit/directives/class-map.js'
 import type { AriaMixinStrict } from '../../../utils/aria/aria'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
@@ -119,7 +120,9 @@ export abstract class BaseMenuSubmenu extends composeMixin(
     mixinDelegatesAria,
     mixinElevationOptions,
     mixinRippleOptions,
-    mixinFocusRingOptions
+    mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IMDCMenuSubmenu {
 
     static override styles = MenuSubmenuStyles
@@ -188,7 +191,7 @@ export abstract class BaseMenuSubmenu extends composeMixin(
     private cleanupAutoUpdate: (() => void) | null = null
 
     public override get rippleControl(): HTMLElement | null {
-        return this.disabled ? null : this.triggerElement
+        return this.isDisabledOrSoftDisabled ? null : this.triggerElement
     }
     public override get focusRingControl(): HTMLElement | null {
         return this.disabled ? null : this.triggerElement
@@ -232,7 +235,7 @@ export abstract class BaseMenuSubmenu extends composeMixin(
         if (changedProperties.has('variant')) {
             this.propagateVariantToChildren()
         }
-        if (changedProperties.has('disabled') && this.disabled && this.open) {
+        if ((changedProperties.has('disabled') || changedProperties.has('softDisabled')) && this.isDisabledOrSoftDisabled && this.open) {
             void this.hide()
         }
         if (changedProperties.has('open') || changedProperties.has('placement')) {
@@ -254,6 +257,7 @@ export abstract class BaseMenuSubmenu extends composeMixin(
             'open': this.open,
             'quick': this.quick,
             'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
             [`placement-${this.placement}`]: true,
         }
     }
@@ -263,6 +267,7 @@ export abstract class BaseMenuSubmenu extends composeMixin(
         return {
             'trigger': true,
             'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
             'open': this.open,
         }
     }
@@ -302,10 +307,11 @@ export abstract class BaseMenuSubmenu extends composeMixin(
                 aria-expanded=${this.getTriggerAriaExpanded()}
                 aria-label=${label || nothing}
                 ?disabled=${this.disabled}
+                aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
                 @click=${this.handleTriggerClick}
             >
                 ${this.renderFocusRing()}
-                ${this.renderRipple()}
+                ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
                 <slot name="leading"></slot>
                 <span class="trigger-label">${this.label}</span>
                 <span class="trigger-chevron">
@@ -331,7 +337,7 @@ export abstract class BaseMenuSubmenu extends composeMixin(
 
     /** Opens the nested surface. Blocked while disabled. */
     public async show(): Promise<void> {
-        if (this.disabled || this.open) {
+        if (this.isDisabledOrSoftDisabled || this.open) {
             return
         }
         this.cancelHoverTimers()
@@ -448,7 +454,7 @@ export abstract class BaseMenuSubmenu extends composeMixin(
      * close and opens after `openDelay` ms. Blocked while disabled.
      */
     public scheduleOpen(): void {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             return
         }
         this.clearTimer(this.closeTimer)
@@ -582,7 +588,7 @@ export abstract class BaseMenuSubmenu extends composeMixin(
     }
 
     protected readonly handleHostKeydown = (event: KeyboardEvent): void => {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             return
         }
         if (this.isEventFromOpenDescendant(event)) {
@@ -590,7 +596,7 @@ export abstract class BaseMenuSubmenu extends composeMixin(
         }
         const action = resolveSubmenuKeyAction(event.key, {
             open: this.open,
-            disabled: this.disabled,
+            disabled: this.isDisabledOrSoftDisabled,
             isRtl: this.isRtl(),
         })
         if (action !== null) {
@@ -754,8 +760,10 @@ export abstract class BaseMenuSubmenu extends composeMixin(
         this.hasTrailing = slot.assignedElements().length > 0
     }
 
-    private readonly handleTriggerClick = (): void => {
-        if (this.disabled) {
+    private readonly handleTriggerClick = (event: Event): void => {
+        if (this.isDisabledOrSoftDisabled) {
+            event.preventDefault()
+            event.stopPropagation()
             return
         }
         this.cancelHoverTimers()

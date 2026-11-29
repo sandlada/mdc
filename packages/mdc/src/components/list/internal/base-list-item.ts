@@ -21,6 +21,7 @@ import { property, query, queryAssignedElements, queryAssignedNodes, state } fro
 import { classMap } from 'lit/directives/class-map.js'
 import type { AriaMixinStrict } from '../../../utils/aria/aria'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import { ExpansionController } from '../../../utils/expansion'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
@@ -51,7 +52,9 @@ export const ListItemChildrenChangeEvent = 'mdc-list-item-children-change'
 export abstract class BaseListItem extends composeMixin(
     mixinDelegatesAria,
     mixinRippleOptions,
-    mixinFocusRingOptions
+    mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IMDCListItem {
 
     static override styles = ListItemStyles
@@ -239,6 +242,11 @@ export abstract class BaseListItem extends composeMixin(
         return (this.disabled || this.listDisabled) && this.type !== 'link'
     }
 
+    /** Whether the item is disabled or soft-disabled (always false for `link` items). */
+    public override get isDisabledOrSoftDisabled(): boolean {
+        return (this.disabled || this.listDisabled || this.softDisabled) && this.type !== 'link'
+    }
+
     public override get rippleControl(): HTMLElement | null {
         return this.isInteractive ? this.rootElement : null
     }
@@ -302,6 +310,7 @@ export abstract class BaseListItem extends composeMixin(
             'container': true,
             [this.type]: true,
             'disabled': this.isDisabled,
+            'soft-disabled': this.softDisabled && this.type !== 'link',
             'selected': this.selected,
             'swiped': this.swiping || this.swipeState !== 'closed',
             'expandable': this.isExpandable,
@@ -327,6 +336,7 @@ export abstract class BaseListItem extends composeMixin(
         const role = isSelectable ? 'option' : 'listitem'
         const ariaSelected = isSelectable ? (this.selected ? 'true' : 'false') : nothing
         const ariaExpanded = this.isExpandable ? (this.expanded ? 'true' : 'false') : nothing
+        const ariaDisabled = this.isDisabledOrSoftDisabled ? 'true' : nothing
 
         let rowTemplate: TemplateResult
         if (this.type === 'link') {
@@ -339,6 +349,7 @@ export abstract class BaseListItem extends composeMixin(
                     aria-label=${ariaLabel || nothing}
                     aria-selected=${ariaSelected}
                     aria-expanded=${ariaExpanded}
+                    aria-disabled=${ariaDisabled}
                     tabindex=${tabIndex}
                     @click=${this.handleActivation}
                     @pointerdown=${this.handleContainerPointerDown}
@@ -358,6 +369,7 @@ export abstract class BaseListItem extends composeMixin(
                     aria-label=${ariaLabel || nothing}
                     aria-selected=${ariaSelected}
                     aria-expanded=${ariaExpanded}
+                    aria-disabled=${ariaDisabled}
                     tabindex=${tabIndex}
                     @click=${this.handleActivation}
                     @pointerdown=${this.handleContainerPointerDown}
@@ -402,7 +414,7 @@ export abstract class BaseListItem extends composeMixin(
     protected renderSurface(): TemplateResult {
         return html`
             ${this.renderFocusRing()}
-            ${this.renderRipple()}
+            ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
         `
     }
 
@@ -494,7 +506,7 @@ export abstract class BaseListItem extends composeMixin(
 
     /** Reveals the swipe actions on the specified side. */
     public openSwipe(side?: ListSwipeSide): void {
-        if (this.isDisabled || this.swipeDisabled) {
+        if (this.isDisabledOrSoftDisabled || this.swipeDisabled) {
             return
         }
         const targetSide: ListSwipeSide = side ?? (this.hasSwipeEnd ? 'end' : 'start')
@@ -786,6 +798,11 @@ export abstract class BaseListItem extends composeMixin(
     }
 
     private readonly handleHostKeydown = (event: KeyboardEvent): void => {
+        if (this.isDisabledOrSoftDisabled && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault()
+            event.stopPropagation()
+            return
+        }
         if (event.key === 'Escape' && this.swipeState !== 'closed') {
             event.stopPropagation()
             this.closeSwipe()
@@ -824,7 +841,7 @@ export abstract class BaseListItem extends composeMixin(
     }
 
     private readonly handleContainerPointerDown = (event: PointerEvent): void => {
-        if (!this.hasSwipeActions || this.isDisabled || this.swipeDisabled) {
+        if (!this.hasSwipeActions || this.isDisabledOrSoftDisabled || this.swipeDisabled) {
             return
         }
         if (event.pointerType === 'mouse' && event.button !== 0) {
@@ -1051,8 +1068,9 @@ export abstract class BaseListItem extends composeMixin(
             this.closeSwipe()
             return
         }
-        if (this.isDisabled) {
+        if (this.isDisabledOrSoftDisabled) {
             event.preventDefault()
+            event.stopPropagation()
             return
         }
         if (this.isExpandable) {

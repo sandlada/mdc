@@ -5,6 +5,7 @@
  */
 import { Easing } from '@sandlada/mdk'
 import { css, unsafeCSS } from 'lit'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import type { FocusRingDefinition } from '../focus-ring/focus-ring.definition'
 import type { IconDefinition } from '../icon/icon.definition'
 import type { RippleDefinition } from '../ripple/ripple.definition'
@@ -39,7 +40,8 @@ const trailingIconStyles = overrideTokens<typeof IconDefinition>('--mdc-icon')({
     'enabled-size': `var(--_enabled-trailing-icon-size)`,
 })()
 
-export const LegacyMenuItemStyles = css`
+export const LegacyMenuItemStyles = [
+    css`
     @layer mdc.legacy-menu-item.variable {
         :host { ${legacyMenuItemTokens}; }
     }
@@ -76,22 +78,29 @@ export const LegacyMenuItemStyles = css`
             transition: background-color 200ms ${emphasizedEasing};
         }
 
-        .container:hover {
+        .container:not(.disabled, .soft-disabled):hover {
             background-color: var(--_hovered-container-color);
         }
-        .container:focus-visible {
+        .container:not(.disabled, .soft-disabled):focus-visible {
             background-color: var(--_focused-container-color);
         }
-        .container:active {
+        .container:not(.disabled, .soft-disabled):active {
             background-color: var(--_pressed-container-color);
         }
 
-        .container.disabled {
+        .container:is(.disabled, .soft-disabled) {
             cursor: default;
-            pointer-events: none;
             background-color: var(--_disabled-container-color);
             color: var(--_disabled-label-color);
             opacity: var(--_disabled-label-opacity);
+        }
+
+        .container:is(.disabled, .soft-disabled) {
+            pointer-events: none;
+        }
+
+        :host([disabled-cursor]) .container {
+            cursor: not-allowed;
         }
     }
 
@@ -281,7 +290,7 @@ export const LegacyMenuItemStyles = css`
         .container.selected .label {
             color: HighlightText;
         }
-        .container.disabled {
+        .container:is(.disabled, .soft-disabled) {
             opacity: 1;
             color: GrayText;
         }
@@ -319,4 +328,6 @@ export const LegacyMenuItemStyles = css`
             backdrop-filter: none;
         }
     }
-`
+`,
+    DisabledCursorStyles,
+]

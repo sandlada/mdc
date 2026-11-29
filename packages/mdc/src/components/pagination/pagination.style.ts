@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { css } from 'lit'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import { stringifyTokens } from '../../utils/style'
 import { PaginationDefinition } from './pagination.definition'
 
@@ -156,11 +157,22 @@ const StylePart = css`
             border-end-start-radius: var(--_round-item-shape-end-start);
         }
 
+        .page-button:is(:disabled, .soft-disabled),
+        .control-button:is(:disabled, .soft-disabled) {
+            cursor: default;
+            opacity: var(--_disabled-content-opacity);
+        }
+
         .page-button:disabled,
         .control-button:disabled {
-            cursor: default;
             pointer-events: none;
-            opacity: var(--_disabled-content-opacity);
+        }
+
+        :host([disabled-cursor]) .page-button,
+        :host([disabled-cursor]) .control-button,
+        :host([disabled-cursor]) .dot-button,
+        :host([disabled-cursor]) .jumper-input {
+            cursor: not-allowed;
         }
 
         .page-button mdc-ripple,
@@ -233,8 +245,11 @@ const StylePart = css`
             border-width: 2px;
         }
 
-        .jumper-input:disabled {
+        .jumper-input:is(:disabled, .soft-disabled) {
             opacity: var(--_disabled-content-opacity);
+        }
+
+        .jumper-input:disabled {
             pointer-events: none;
         }
 
@@ -284,10 +299,13 @@ const StylePart = css`
             height: var(--_dot-small-size);
         }
 
-        .dot-button:disabled {
+        .dot-button:is(:disabled, .soft-disabled) {
             cursor: default;
-            pointer-events: none;
             opacity: var(--_disabled-content-opacity);
+        }
+
+        .dot-button:disabled {
+            pointer-events: none;
         }
     }
 
@@ -309,9 +327,9 @@ const StylePart = css`
                 border-color: Highlight;
             }
 
-            .page-button:disabled,
-            .control-button:disabled,
-            .dot-button:disabled {
+            .page-button:is(:disabled, .soft-disabled),
+            .control-button:is(:disabled, .soft-disabled),
+            .dot-button:is(:disabled, .soft-disabled) {
                 border-color: GrayText;
                 color: GrayText;
             }
@@ -345,4 +363,5 @@ const StylePart = css`
 export const PaginationStyles = [
     css`:host {${Tokens};}`,
     StylePart,
+    DisabledCursorStyles,
 ]

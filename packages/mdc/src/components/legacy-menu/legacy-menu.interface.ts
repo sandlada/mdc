@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 
 /**
  * Color style of an `mdc-legacy-menu`.
@@ -186,7 +187,9 @@ export interface IMDCLegacyMenu extends LitElement, IMDCLegacyMenuAttributes {
     activatePreviousItem(): void
 }
 
-export interface IMDCLegacyMenuItemAttributes {
+export interface IMDCLegacyMenuItemAttributes
+    extends IMixinSoftDisabledAttributes,
+        IMixinDisabledCursorAttributes {
     /** The interactive role of the item. */
     type: LegacyMenuItemType
 
@@ -260,6 +263,9 @@ export interface IMDCLegacyMenuItem extends LitElement, IMDCLegacyMenuItemAttrib
     /** Whether the item is disabled (always false for `link` items). */
     readonly isDisabled: boolean
 
+    /** Whether the item is disabled or soft-disabled (always false for `link` items). */
+    readonly isDisabledOrSoftDisabled: boolean
+
     /** Focuses the item's root element. */
     focus(): void
 
@@ -267,7 +273,9 @@ export interface IMDCLegacyMenuItem extends LitElement, IMDCLegacyMenuItemAttrib
     click(): void
 }
 
-export interface IMDCLegacyMenuSubmenuAttributes {
+export interface IMDCLegacyMenuSubmenuAttributes
+    extends IMixinSoftDisabledAttributes,
+        IMixinDisabledCursorAttributes {
     /** Accessible label of the submenu trigger. */
     label: string
 
