@@ -72,7 +72,7 @@ export const SwitchStyles = css`
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
         }
-        :host([disabled]) {
+        :host(:is([disabled], [soft-disabled])) {
             cursor: default;
         }
 
@@ -91,6 +91,12 @@ export const SwitchStyles = css`
             border-end-start-radius: var(--_track-shape-end-start);
             border-start-end-radius: var(--_track-shape-start-end);
             border-start-start-radius: var(--_track-shape-start-start);
+        }
+        .switch.disabled {
+            pointer-events: none;
+        }
+        .switch.soft-disabled {
+            pointer-events: auto;
         }
 
         .input {
@@ -153,37 +159,37 @@ export const SwitchStyles = css`
             ${overrideTokens<typeof IconDefinition>('--mdc-icon')({ 'enabled-size': `var(--_icon-size-unselected)` })()}
         }
 
-        .disabled .icon.icon-selected {
+        :is(.disabled, .soft-disabled) .icon.icon-selected {
             color: var(--_disabled-icon-color-selected);
             opacity: var(--_disabled-icon-opacity-selected);
         }
-        .disabled .icon.icon-unselected {
+        :is(.disabled, .soft-disabled) .icon.icon-unselected {
             color: var(--_disabled-icon-color-unselected);
             opacity: var(--_disabled-icon-opacity-unselected);
         }
 
-        .switch:not(.disabled) .icon.icon-selected {
+        .switch:not(.disabled, .soft-disabled) .icon.icon-selected {
             color: var(--_enabled-icon-color-selected);
         }
-        .switch:not(.disabled):hover .icon.icon-selected {
+        .switch:not(.disabled, .soft-disabled):hover .icon.icon-selected {
             color: var(--_hovered-icon-color-selected);
         }
-        .switch:not(.disabled):focus-within .icon.icon-selected {
+        .switch:not(.disabled, .soft-disabled):focus-within .icon.icon-selected {
             color: var(--_focused-icon-color-selected);
         }
-        .switch:not(.disabled):active .icon.icon-selected {
+        .switch:not(.disabled, .soft-disabled):active .icon.icon-selected {
             color: var(--_pressed-icon-color-selected);
         }
-        .switch:not(.disabled) .icon.icon-unselected {
+        .switch:not(.disabled, .soft-disabled) .icon.icon-unselected {
             color: var(--_enabled-icon-color-unselected);
         }
-        .switch:not(.disabled):hover .icon.icon-unselected {
+        .switch:not(.disabled, .soft-disabled):hover .icon.icon-unselected {
             color: var(--_hovered-icon-color-unselected);
         }
-        .switch:not(.disabled):focus-within .icon.icon-unselected {
+        .switch:not(.disabled, .soft-disabled):focus-within .icon.icon-unselected {
             color: var(--_focused-icon-color-unselected);
         }
-        .switch:not(.disabled):active .icon.icon-unselected {
+        .switch:not(.disabled, .soft-disabled):active .icon.icon-unselected {
             color: var(--_pressed-icon-color-unselected);
         }
     }
@@ -202,38 +208,38 @@ export const SwitchStyles = css`
             z-index: -1;
         }
 
-        .disabled .track {
+        :is(.disabled, .soft-disabled) .track {
             opacity: var(--_disabled-track-opacity)
         }
 
-        .selected:not(.disabled) .track {
+        .selected:not(.disabled, .soft-disabled) .track {
             background: var(--_enabled-track-color-selected);
         }
-        .selected.disabled .track {
+        .selected:is(.disabled, .soft-disabled) .track {
             background: var(--_disabled-track-color-selected);
         }
-        .selected:not(.disabled):hover .track {
+        .selected:not(.disabled, .soft-disabled):hover .track {
             background: var(--_hovered-track-color-selected);
         }
-        .selected:not(.disabled):focus-within .track {
+        .selected:not(.disabled, .soft-disabled):focus-within .track {
             background: var(--_focused-track-color-selected);
         }
-        .selected:not(.disabled):active .track {
+        .selected:not(.disabled, .soft-disabled):active .track {
             background: var(--_pressed-track-color-selected);
         }
-        .unselected:not(.disabled) .track {
+        .unselected:not(.disabled, .soft-disabled) .track {
             background: var(--_enabled-track-color-unselected);
         }
-        .unselected.disabled .track {
+        .unselected:is(.disabled, .soft-disabled) .track {
             background: var(--_disabled-track-color-unselected);
         }
-        .unselected:not(.disabled):hover .track {
+        .unselected:not(.disabled, .soft-disabled):hover .track {
             background: var(--_hovered-track-color-unselected);
         }
-        .unselected:not(.disabled):focus-within .track {
+        .unselected:not(.disabled, .soft-disabled):focus-within .track {
             background: var(--_focused-track-color-unselected);
         }
-        .unselected:not(.disabled):active .track {
+        .unselected:not(.disabled, .soft-disabled):active .track {
             background: var(--_pressed-track-color-unselected);
         }
 
@@ -253,23 +259,23 @@ export const SwitchStyles = css`
             z-index: 0;
             pointer-events: none;
         }
-        .unselected.disabled .outline {
+        .unselected:is(.disabled, .soft-disabled) .outline {
             border-color: var(--_disabled-track-outline-color-unselected);
             opacity: var(--_disabled-track-opacity);
         }
         .selected .outline {
             border-color: transparent;
         }
-        .unselected:not(.disabled) .outline {
+        .unselected:not(.disabled, .soft-disabled) .outline {
             border-color: var(--_enabled-track-outline-color);
         }
-        .unselected:not(.disabled):hover .outline {
+        .unselected:not(.disabled, .soft-disabled):hover .outline {
             border-color: var(--_hovered-track-outline-color-unselected);
         }
-        .unselected:not(.disabled):focus-within .outline {
+        .unselected:not(.disabled, .soft-disabled):focus-within .outline {
             border-color: var(--_focused-track-outline-color-unselected);
         }
-        .unselected:not(.disabled):active .outline {
+        .unselected:not(.disabled, .soft-disabled):active .outline {
             border-color: var(--_pressed-track-outline-color-unselected);
         }
     }
@@ -284,7 +290,7 @@ export const SwitchStyles = css`
             width: 100%;
             transition: margin 350ms ${HandleContainerEasing};
         }
-        .disabled .handle-container {
+        :is(.disabled, .soft-disabled) .handle-container {
             transition: none;
         }
 
@@ -318,41 +324,41 @@ export const SwitchStyles = css`
             height: var(--_handle-height-unselected);
             width: var(--_handle-width-unselected);
         }
-        :is(.selected, .unselected):not(.disabled):active .handle {
+        :is(.selected, .unselected):not(.disabled, .soft-disabled):active .handle {
             height: var(--_pressed-handle-height);
             width: var(--_pressed-handle-width);
         }
 
-        .selected:not(.disabled) .handle {
+        .selected:not(.disabled, .soft-disabled) .handle {
             background: var(--_enabled-handle-color-selected)
         }
-        .selected.disabled .handle {
+        .selected:is(.disabled, .soft-disabled) .handle {
             background: var(--_disabled-handle-color-selected);
             opacity: var(--_disabled-handle-opacity-selected);
         }
-        .selected:not(.disabled):hover .handle {
+        .selected:not(.disabled, .soft-disabled):hover .handle {
             background: var(--_hovered-handle-color-selected);
         }
-        .selected:not(.disabled):focus-within .handle {
+        .selected:not(.disabled, .soft-disabled):focus-within .handle {
             background: var(--_focused-handle-color-selected);
         }
-        .selected:not(.disabled):active .handle {
+        .selected:not(.disabled, .soft-disabled):active .handle {
             background: var(--_pressed-handle-color-selected);
         }
-        .unselected:not(.disabled) .handle {
+        .unselected:not(.disabled, .soft-disabled) .handle {
             background: var(--_enabled-handle-color-unselected);
         }
-        .unselected.disabled .handle {
+        .unselected:is(.disabled, .soft-disabled) .handle {
             background: var(--_disabled-handle-color-unselected);
             opacity: var(--_disabled-handle-opacity-unselected);
         }
-        .unselected:not(.disabled):hover .handle {
+        .unselected:not(.disabled, .soft-disabled):hover .handle {
             background: var(--_hovered-handle-color-unselected);
         }
-        .unselected:not(.disabled):focus-within .handle {
+        .unselected:not(.disabled, .soft-disabled):focus-within .handle {
             background: var(--_focused-handle-color-unselected);
         }
-        .unselected:not(.disabled):active .handle {
+        .unselected:not(.disabled, .soft-disabled):active .handle {
             background: var(--_pressed-handle-color-unselected);
         }
     }

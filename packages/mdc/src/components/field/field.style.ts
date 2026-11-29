@@ -48,6 +48,18 @@ export const BaseFieldStyles = css`
             border-end-end-radius: var(--_container-shape-end-end);
             cursor: text;
         }
+        .container.disabled {
+            cursor: default;
+            pointer-events: none;
+        }
+        .container.soft-disabled {
+            cursor: default;
+            pointer-events: auto;
+        }
+        :host([disabled-cursor]) .container,
+        :host([disabled-cursor]) .label {
+            cursor: not-allowed;
+        }
 
         .container.has-leading-icon {
             padding-inline-start: var(--_container-icon-padding);
@@ -81,7 +93,7 @@ export const BaseFieldStyles = css`
                         opacity 150ms ${StandardEasing};
         }
 
-        :host([disabled]) .background {
+        :host(:is([disabled], [soft-disabled])) .background {
             background-color: var(--_disabled-container-color);
             opacity: var(--_disabled-container-opacity);
         }
@@ -92,7 +104,7 @@ export const BaseFieldStyles = css`
             transition: opacity 150ms ${StandardEasing};
         }
 
-        :host([variant="filled"]:not([disabled]):hover) .state-layer {
+        :host([variant="filled"]:not([disabled], [soft-disabled]):hover) .state-layer {
             opacity: var(--_hovered-state-layer-opacity);
         }
 
@@ -122,17 +134,17 @@ export const BaseFieldStyles = css`
                         height 150ms ${StandardEasing};
         }
 
-        :host([variant="filled"]:not([focused]):not(:focus-within):not([disabled]):hover) .active-indicator::before {
+        :host([variant="filled"]:not([focused]):not(:focus-within):not([disabled], [soft-disabled]):hover) .active-indicator::before {
             height: var(--_hovered-active-indicator-height);
             background-color: var(--_hovered-active-indicator-color);
         }
 
-        :host([variant="filled"][invalid]:not([disabled])) .active-indicator::before {
+        :host([variant="filled"][invalid]:not([disabled], [soft-disabled])) .active-indicator::before {
             height: var(--_invalid-active-indicator-height);
             background-color: var(--_invalid-active-indicator-color);
         }
 
-        :host([variant="filled"][disabled]) .active-indicator::before {
+        :host([variant="filled"]:is([disabled], [soft-disabled])) .active-indicator::before {
             height: var(--_disabled-active-indicator-height);
             background-color: var(--_disabled-active-indicator-color);
             opacity: var(--_disabled-active-indicator-opacity);
@@ -150,18 +162,18 @@ export const BaseFieldStyles = css`
                         background-color 150ms ${StandardEasing};
         }
 
-        :host([variant="filled"][focused]:not([disabled])) .active-indicator::after,
-        :host([variant="filled"]:not([disabled]):focus-within) .active-indicator::after {
+        :host([variant="filled"][focused]:not([disabled], [soft-disabled])) .active-indicator::after,
+        :host([variant="filled"]:not([disabled], [soft-disabled]):focus-within) .active-indicator::after {
             transform: scaleX(1);
             opacity: 1;
         }
 
-        :host([variant="filled"][invalid]:not([disabled])) .active-indicator::after {
+        :host([variant="filled"][invalid]:not([disabled], [soft-disabled])) .active-indicator::after {
             height: var(--_invalid-focused-active-indicator-height);
             background-color: var(--_invalid-active-indicator-color);
         }
 
-        :host([variant="filled"][disabled]) .active-indicator::after {
+        :host([variant="filled"]:is([disabled], [soft-disabled])) .active-indicator::after {
             display: none;
         }
 
@@ -260,34 +272,34 @@ export const BaseFieldStyles = css`
             border-block-start-color: transparent;
         }
 
-        :host([variant="outlined"]:not([focused]):not(:focus-within):not([disabled]):hover) .outline-start::before,
-        :host([variant="outlined"]:not([focused]):not(:focus-within):not([disabled]):hover) .outline-end::before,
-        :host([variant="outlined"]:not([focused]):not(:focus-within):not([disabled]):hover) .outline-panel-inactive {
+        :host([variant="outlined"]:not([focused]):not(:focus-within):not([disabled], [soft-disabled]):hover) .outline-start::before,
+        :host([variant="outlined"]:not([focused]):not(:focus-within):not([disabled], [soft-disabled]):hover) .outline-end::before,
+        :host([variant="outlined"]:not([focused]):not(:focus-within):not([disabled], [soft-disabled]):hover) .outline-panel-inactive {
             border-color: var(--_hovered-outline-color);
         }
 
-        :host([variant="outlined"]:not([focused]):not(:focus-within):not([disabled]):hover) .container.floating-label .outline-panel-inactive {
+        :host([variant="outlined"]:not([focused]):not(:focus-within):not([disabled], [soft-disabled]):hover) .container.floating-label .outline-panel-inactive {
             border-block-start-color: transparent;
         }
 
-        :host([variant="outlined"][invalid]:not([disabled])) .outline-start::before,
-        :host([variant="outlined"][invalid]:not([disabled])) .outline-end::before,
-        :host([variant="outlined"][invalid]:not([disabled])) .outline-panel-inactive {
+        :host([variant="outlined"][invalid]:not([disabled], [soft-disabled])) .outline-start::before,
+        :host([variant="outlined"][invalid]:not([disabled], [soft-disabled])) .outline-end::before,
+        :host([variant="outlined"][invalid]:not([disabled], [soft-disabled])) .outline-panel-inactive {
             border-color: var(--_invalid-outline-color);
         }
 
-        :host([variant="outlined"][invalid]:not([disabled])) .container.floating-label .outline-panel-inactive {
+        :host([variant="outlined"][invalid]:not([disabled], [soft-disabled])) .container.floating-label .outline-panel-inactive {
             border-block-start-color: transparent;
         }
 
-        :host([variant="outlined"][disabled]) .outline-start::before,
-        :host([variant="outlined"][disabled]) .outline-end::before,
-        :host([variant="outlined"][disabled]) .outline-panel-inactive {
+        :host([variant="outlined"]:is([disabled], [soft-disabled])) .outline-start::before,
+        :host([variant="outlined"]:is([disabled], [soft-disabled])) .outline-end::before,
+        :host([variant="outlined"]:is([disabled], [soft-disabled])) .outline-panel-inactive {
             border-color: var(--_disabled-outline-color);
             opacity: var(--_disabled-outline-opacity);
         }
 
-        :host([variant="outlined"][disabled]) .container.floating-label .outline-panel-inactive {
+        :host([variant="outlined"]:is([disabled], [soft-disabled])) .container.floating-label .outline-panel-inactive {
             border-block-start-color: transparent;
         }
 
@@ -318,40 +330,40 @@ export const BaseFieldStyles = css`
             border-block-start-color: transparent;
         }
 
-        :host([variant="outlined"][focused]:not([disabled])) .outline-start::after,
-        :host([variant="outlined"][focused]:not([disabled])) .outline-end::after,
-        :host([variant="outlined"][focused]:not([disabled])) .outline-panel-active,
-        :host([variant="outlined"]:not([disabled]):focus-within) .outline-start::after,
-        :host([variant="outlined"]:not([disabled]):focus-within) .outline-end::after,
-        :host([variant="outlined"]:not([disabled]):focus-within) .outline-panel-active {
+        :host([variant="outlined"][focused]:not([disabled], [soft-disabled])) .outline-start::after,
+        :host([variant="outlined"][focused]:not([disabled], [soft-disabled])) .outline-end::after,
+        :host([variant="outlined"][focused]:not([disabled], [soft-disabled])) .outline-panel-active,
+        :host([variant="outlined"]:not([disabled], [soft-disabled]):focus-within) .outline-start::after,
+        :host([variant="outlined"]:not([disabled], [soft-disabled]):focus-within) .outline-end::after,
+        :host([variant="outlined"]:not([disabled], [soft-disabled]):focus-within) .outline-panel-active {
             opacity: 1;
         }
 
-        :host([variant="outlined"][invalid]:not([disabled])) .outline-start::after,
-        :host([variant="outlined"][invalid]:not([disabled])) .outline-end::after,
-        :host([variant="outlined"][invalid]:not([disabled])) .outline-panel-active {
+        :host([variant="outlined"][invalid]:not([disabled], [soft-disabled])) .outline-start::after,
+        :host([variant="outlined"][invalid]:not([disabled], [soft-disabled])) .outline-end::after,
+        :host([variant="outlined"][invalid]:not([disabled], [soft-disabled])) .outline-panel-active {
             border-width: var(--_invalid-focused-outline-width);
             border-color: var(--_invalid-outline-color);
         }
 
-        :host([variant="outlined"][invalid]:not([disabled])) .container.floating-label .outline-panel-active {
+        :host([variant="outlined"][invalid]:not([disabled], [soft-disabled])) .container.floating-label .outline-panel-active {
             border-block-start-color: transparent;
         }
 
-        :host([variant="outlined"][disabled]) .outline-start::after,
-        :host([variant="outlined"][disabled]) .outline-end::after,
-        :host([variant="outlined"][disabled]) .outline-panel-active {
+        :host([variant="outlined"]:is([disabled], [soft-disabled])) .outline-start::after,
+        :host([variant="outlined"]:is([disabled], [soft-disabled])) .outline-end::after,
+        :host([variant="outlined"]:is([disabled], [soft-disabled])) .outline-panel-active {
             display: none;
         }
 
         /* ---------- Disabled Host State ---------- */
-        :host([disabled]) {
+        :host(:is([disabled], [soft-disabled])) {
             pointer-events: none;
         }
-        :host([disabled]) .container {
+        :host(:is([disabled], [soft-disabled])) .container {
             cursor: default;
         }
-        :host([disabled]) .supporting-wrapper {
+        :host(:is([disabled], [soft-disabled])) .supporting-wrapper {
             opacity: var(--_disabled-supporting-text-opacity);
         }
 
@@ -505,37 +517,37 @@ export const BaseFieldStyles = css`
         .container:not(.has-leading-icon) .leading { display: none; }
         .container:not(.has-trailing-icon) .trailing { display: none; }
 
-        :host(:hover:not([disabled])) .leading {
+        :host(:hover:not([disabled], [soft-disabled])) .leading {
             color: var(--_hovered-leading-icon-color);
         }
-        :host(:hover:not([disabled])) .trailing {
+        :host(:hover:not([disabled], [soft-disabled])) .trailing {
             color: var(--_hovered-trailing-icon-color);
         }
 
-        :host([focused]:not([disabled])) .leading,
-        :host(:not([disabled]):focus-within) .leading {
+        :host([focused]:not([disabled], [soft-disabled])) .leading,
+        :host(:not([disabled], [soft-disabled]):focus-within) .leading {
             color: var(--_focused-leading-icon-color);
         }
 
-        :host([focused]:not([disabled])) .trailing,
-        :host(:not([disabled]):focus-within) .trailing {
+        :host([focused]:not([disabled], [soft-disabled])) .trailing,
+        :host(:not([disabled], [soft-disabled]):focus-within) .trailing {
             color: var(--_focused-trailing-icon-color);
         }
 
-        :host([invalid]:not([disabled])) .leading {
+        :host([invalid]:not([disabled], [soft-disabled])) .leading {
             color: var(--_invalid-leading-icon-color);
         }
 
-        :host([invalid]:not([disabled])) .trailing {
+        :host([invalid]:not([disabled], [soft-disabled])) .trailing {
             color: var(--_invalid-trailing-icon-color);
         }
 
-        :host([disabled]) .leading {
+        :host(:is([disabled], [soft-disabled])) .leading {
             color: var(--_disabled-leading-icon-color);
             opacity: var(--_disabled-leading-icon-opacity);
         }
 
-        :host([disabled]) .trailing {
+        :host(:is([disabled], [soft-disabled])) .trailing {
             color: var(--_disabled-trailing-icon-color);
             opacity: var(--_disabled-trailing-icon-opacity);
         }
@@ -570,11 +582,11 @@ export const BaseFieldStyles = css`
             padding-block-start: var(--_suffix-padding-block-start);
             padding-block-end: var(--_suffix-padding-block-end);
         }
-        :host([disabled]) .prefix {
+        :host(:is([disabled], [soft-disabled])) .prefix {
             color: var(--_disabled-prefix-color);
             opacity: var(--_disabled-content-opacity);
         }
-        :host([disabled]) .suffix {
+        :host(:is([disabled], [soft-disabled])) .suffix {
             color: var(--_disabled-suffix-color);
             opacity: var(--_disabled-content-opacity);
         }
@@ -663,20 +675,20 @@ export const BaseFieldStyles = css`
         }
 
         /* Label colors across interaction states */
-        :host(:hover:not([disabled])) .label {
+        :host(:hover:not([disabled], [soft-disabled])) .label {
             color: var(--_hovered-label-color);
         }
 
-        :host([focused]:not([disabled])) .label,
-        :host(:not([disabled]):focus-within) .label {
+        :host([focused]:not([disabled], [soft-disabled])) .label,
+        :host(:not([disabled], [soft-disabled]):focus-within) .label {
             color: var(--_focused-label-color);
         }
 
-        :host([invalid]:not([disabled])) .label {
+        :host([invalid]:not([disabled], [soft-disabled])) .label {
             color: var(--_invalid-label-color);
         }
 
-        :host([disabled]) .label {
+        :host(:is([disabled], [soft-disabled])) .label {
             color: var(--_disabled-label-color);
             opacity: var(--_disabled-label-opacity);
         }
@@ -723,17 +735,17 @@ export const BaseFieldStyles = css`
             color: var(--_enabled-counter-color);
         }
 
-        :host(:hover:not([disabled])) .supporting-wrapper {
+        :host(:hover:not([disabled], [soft-disabled])) .supporting-wrapper {
             color: var(--_hovered-supporting-text-color);
         }
-        :host([focused]:not([disabled])) .supporting-wrapper,
-        :host(:not([disabled]):focus-within) .supporting-wrapper {
+        :host([focused]:not([disabled], [soft-disabled])) .supporting-wrapper,
+        :host(:not([disabled], [soft-disabled]):focus-within) .supporting-wrapper {
             color: var(--_focused-supporting-text-color);
         }
-        :host([invalid]:not([disabled])) .supporting-text {
+        :host([invalid]:not([disabled], [soft-disabled])) .supporting-text {
             color: var(--_invalid-supporting-text-color);
         }
-        :host([invalid]:not([disabled])) .counter {
+        :host([invalid]:not([disabled], [soft-disabled])) .counter {
             color: var(--_invalid-counter-color);
         }
 
@@ -807,26 +819,26 @@ export const BaseFieldStyles = css`
             .outline-panel-active {
                 border-color: CanvasText;
             }
-            :host([disabled]) .active-indicator::before {
+            :host(:is([disabled], [soft-disabled])) .active-indicator::before {
                 background-color: GrayText;
                 opacity: 1;
             }
-            :host([disabled]) .outline-start::before,
-            :host([disabled]) .outline-end::before,
-            :host([disabled]) .outline-panel-inactive {
+            :host(:is([disabled], [soft-disabled])) .outline-start::before,
+            :host(:is([disabled], [soft-disabled])) .outline-end::before,
+            :host(:is([disabled], [soft-disabled])) .outline-panel-inactive {
                 border-color: GrayText;
                 opacity: 1;
             }
-            :host([disabled]) .label,
-            :host([disabled]) .leading,
-            :host([disabled]) .trailing,
-            :host([disabled]) .supporting-wrapper {
+            :host(:is([disabled], [soft-disabled])) .label,
+            :host(:is([disabled], [soft-disabled])) .leading,
+            :host(:is([disabled], [soft-disabled])) .trailing,
+            :host(:is([disabled], [soft-disabled])) .supporting-wrapper {
                 color: GrayText;
                 opacity: 1;
             }
-            :host([invalid]:not([disabled])) .label,
-            :host([invalid]:not([disabled])) .supporting-text,
-            :host([invalid]:not([disabled])) .trailing {
+            :host([invalid]:not([disabled], [soft-disabled])) .label,
+            :host([invalid]:not([disabled], [soft-disabled])) .supporting-text,
+            :host([invalid]:not([disabled], [soft-disabled])) .trailing {
                 color: Highlight;
             }
         }

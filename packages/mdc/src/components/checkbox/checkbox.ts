@@ -8,7 +8,7 @@ import { customElement, property, query } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import type { AriaMixinStrict } from '../../utils/aria/aria'
 import { mixinDelegatesAria } from '../../utils/aria/delegate'
-import { CreateValidator, GetValidityAnchor, mixinConstraintValidation } from '../../utils/behaviors/constraint-validation'
+import { CreateValidator, DisabledCursorStyles, GetValidityAnchor, mixinConstraintValidation, mixinDisabledCursor, mixinSoftDisabled } from '../../utils/behaviors'
 import { mixinElementInternals } from '../../utils/behaviors/element-internals'
 import { CheckboxValidator } from '../../utils/behaviors/validators/checkbox-validator'
 import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
@@ -25,6 +25,19 @@ declare global {
         "mdc-checkbox": MDCCheckbox
     }
 }
+
+const NavigationKeys = new Set([
+    'Tab',
+    'Escape',
+    'ArrowUp',
+    'ArrowDown',
+    'ArrowLeft',
+    'ArrowRight',
+    'Home',
+    'End',
+    'PageUp',
+    'PageDown',
+])
 
 /**
  *
@@ -43,9 +56,11 @@ export class MDCCheckbox extends composeMixin(
     mixinElementInternals,
     mixinRippleOptions,
     mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements ICheckbox {
 
-    static override styles = CheckboxStyles
+    static override styles = [CheckboxStyles, DisabledCursorStyles]
 
     static override shadowRootOptions: ShadowRootInit = {
         mode: 'open',
@@ -105,10 +120,11 @@ export class MDCCheckbox extends composeMixin(
         if (
             changedProperties.has('checked') ||
             changedProperties.has('disabled') ||
+            changedProperties.has('softDisabled') ||
             changedProperties.has('indeterminate')
         ) {
             this.prevChecked = changedProperties.get('checked') ?? this.checked
-            this.prevDisabled = changedProperties.get('disabled') ?? this.disabled
+            this.prevDisabled = (changedProperties.get('disabled') ?? this.disabled) || (changedProperties.get('softDisabled') ?? this.softDisabled)
             this.prevIndeterminate = changedProperties.get('indeterminate') ?? this.indeterminate
         }
         super.update(changedProperties)
@@ -123,6 +139,7 @@ export class MDCCheckbox extends composeMixin(
         return ({
             'container': true,
             'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
             'selected': isChecked || isIndeterminate,
             'unselected': !isChecked && !isIndeterminate,
             'checked': isChecked,
@@ -175,12 +192,14 @@ export class MDCCheckbox extends composeMixin(
                 .indeterminate=${isIndeterminate}
                 ?disabled=${this.disabled}
                 ?required=${this.required}
+                aria-disabled=${this.softDisabled ? 'true' : nothing}
                 aria-checked=${isIndeterminate ? 'mixed' : nothing}
                 aria-label=${ariaLabel || nothing}
                 aria-invalid=${ariaInvalid || nothing}
                 @click=${this.handleInputClick}
                 @input=${this.handleInput}
                 @change=${this.handleChange}
+                @keydown=${this.handleInputKeyDown}
             />
         `
     }
@@ -192,12 +211,23 @@ export class MDCCheckbox extends composeMixin(
         // `element.click()`, or the exposed margin when `touch-target='none'`).
         // A click directly on the inner <input> toggles natively and reaches
         // the host with `target !== currentTarget`, so it is skipped here.
-        if (!isActivationClick(event) || !this.inputElement) return
+        if (this.isDisabledOrSoftDisabled || !isActivationClick(event) || !this.inputElement) return
         this.focus()
         dispatchActivationClick(this.inputElement)
     }
 
+    private readonly handleInputKeyDown = (event: KeyboardEvent) => {
+        if (!this.isDisabledOrSoftDisabled) return
+        if (!NavigationKeys.has(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            event.preventDefault()
+        }
+    }
+
     private readonly handleInputClick = (event: MouseEvent) => {
+        if (this.isDisabledOrSoftDisabled) {
+            event.preventDefault()
+            return
+        }
         if (!this.tristate) return
         // Replace the native two-state toggle with the three-state cycle.
         event.preventDefault()
@@ -209,6 +239,13 @@ export class MDCCheckbox extends composeMixin(
 
     private readonly handleInput = (event: InputEvent) => {
         const target = event.target as HTMLInputElement
+        if (this.isDisabledOrSoftDisabled) {
+            event.preventDefault()
+            event.stopPropagation()
+            target.checked = this.checked
+            target.indeterminate = this.indeterminate
+            return
+        }
         // The native `input` event fires after the checkbox has toggled its
         // checkedness and collapsed any indeterminate dash (per the checkbox
         // activation steps), so syncing from the target is authoritative.
@@ -218,6 +255,10 @@ export class MDCCheckbox extends composeMixin(
     }
 
     private readonly handleChange = (event: Event) => {
+        if (this.isDisabledOrSoftDisabled) {
+            event.stopPropagation()
+            return
+        }
         // The native `change` event is not composed, so it does not escape the
         // shadow root — re-dispatch it from the host.
         redispatchEvent(this, event)

@@ -7,7 +7,7 @@ import { html, LitElement, nothing, type TemplateResult } from 'lit'
 import { property, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
-import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
+import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../../utils/behaviors'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import { FieldStyles } from '../field.style'
@@ -42,7 +42,9 @@ import {
 export abstract class BaseField extends composeMixin(
     mixinDelegatesAria,
     mixinElementInternals,
-    mixinFocusRingOptions
+    mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IMDCField {
 
     public static override styles = FieldStyles
@@ -176,6 +178,7 @@ export abstract class BaseField extends composeMixin(
             'has-error-text': hasError,
             'has-counter': hasCounterText,
             'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
             'required': this.required,
             'invalid': this.invalid,
             'focused': this.focused,

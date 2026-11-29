@@ -8,8 +8,15 @@ import { customElement, property, query } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import type { AriaMixinStrict } from '../../utils/aria/aria'
 import { mixinDelegatesAria } from '../../utils/aria/delegate'
-import { CreateValidator, GetValidityAnchor, mixinConstraintValidation } from '../../utils/behaviors/constraint-validation'
-import { mixinElementInternals } from '../../utils/behaviors/element-internals'
+import {
+    CreateValidator,
+    DisabledCursorStyles,
+    GetValidityAnchor,
+    mixinConstraintValidation,
+    mixinDisabledCursor,
+    mixinElementInternals,
+    mixinSoftDisabled,
+} from '../../utils/behaviors'
 import { CheckboxValidator } from '../../utils/behaviors/validators/checkbox-validator'
 import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
 import { OpacityTransitionController } from '../../utils/motion'
@@ -29,6 +36,18 @@ declare global {
 
 const KeyboardVisualKeys = new Set(['Tab', ' ', 'Enter'])
 const KeyboardPressKeys = new Set([' ', 'Enter'])
+const NavigationKeys = new Set([
+    'Tab',
+    'Escape',
+    'ArrowUp',
+    'ArrowDown',
+    'ArrowLeft',
+    'ArrowRight',
+    'Home',
+    'End',
+    'PageUp',
+    'PageDown',
+])
 const PointerModalityEvents = ['pointerdown', 'mousedown', 'touchstart'] as const
 
 let KeyboardInteractionMode = false
@@ -65,10 +84,12 @@ export class MDCSwitch extends composeMixin(
     mixinFormAssociated,
     mixinElementInternals,
     mixinRippleOptions,
-    mixinFocusRingOptions
+    mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements ISwitch {
 
-    static override styles = SwitchStyles
+    static override styles = [SwitchStyles, DisabledCursorStyles]
 
     static override shadowRootOptions: ShadowRootInit = {
         mode: 'open',
@@ -135,6 +156,7 @@ export class MDCSwitch extends composeMixin(
             'selected': this.selected,
             'unselected': !this.selected,
             'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
             'show-unselected-icon': this.showUnselectedIcon,
         }
     }
@@ -174,10 +196,13 @@ export class MDCSwitch extends composeMixin(
                 role="switch"
                 .disabled=${this.disabled}
                 .required=${this.required}
+                aria-disabled=${this.softDisabled ? 'true' : nothing}
                 aria-label=${ariaLabel || nothing}
                 aria-invalid=${ariaInvalid || nothing}
+                @click=${this.handleInputClick}
                 @input=${this.handleInput}
                 @change=${this.handleChange}
+                @keydown=${this.handleInputKeyDown}
             />
         `
     }
@@ -203,7 +228,7 @@ export class MDCSwitch extends composeMixin(
     }
 
     private handlePointerEnter() {
-        if (this.disabled) return
+        if (this.isDisabledOrSoftDisabled) return
         const ripple = this.rippleElement
         if (ripple) ripple.hovered = true
     }
@@ -226,7 +251,13 @@ export class MDCSwitch extends composeMixin(
     }
 
     private handleVisualKeyDown(event: KeyboardEvent) {
-        if (this.disabled || !KeyboardVisualKeys.has(event.key)) return
+        if (this.isDisabledOrSoftDisabled) {
+            if (this.disabled || !KeyboardVisualKeys.has(event.key)) return
+            KeyboardInteractionMode = true
+            this.queueKeyboardVisualSync(false)
+            return
+        }
+        if (!KeyboardVisualKeys.has(event.key)) return
         KeyboardInteractionMode = true
         this.queueKeyboardVisualSync(KeyboardPressKeys.has(event.key))
     }
@@ -275,28 +306,55 @@ export class MDCSwitch extends composeMixin(
         this.inputElement.ariaLabelledByElements = !ariaLabel && labels?.length
             ? Array.from(labels).filter((label): label is Element => label instanceof Element)
             : null
-        if (this.disabled) {
-            this.clearKeyboardVisuals()
+        if (this.isDisabledOrSoftDisabled) {
+            if (this.disabled) {
+                this.clearKeyboardVisuals()
+            }
 
             if (this.rippleElement) {
                 this.rippleElement.hovered = false
-                this.rippleElement.focused = false
+                if (this.disabled) {
+                    this.rippleElement.focused = false
+                }
                 this.rippleElement.pressed = false
             }
         }
     }
 
+    private handleInputKeyDown(event: KeyboardEvent) {
+        if (!this.isDisabledOrSoftDisabled) return
+        if (!NavigationKeys.has(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            event.preventDefault()
+        }
+    }
+
+    private handleInputClick(e: MouseEvent) {
+        if (this.isDisabledOrSoftDisabled) {
+            e.preventDefault()
+        }
+    }
+
     private handleInput(e: InputEvent) {
         const input = e.target as HTMLInputElement
+        if (this.isDisabledOrSoftDisabled) {
+            e.preventDefault()
+            e.stopPropagation()
+            input.checked = this.selected
+            return
+        }
         this.selected = input.checked
     }
 
     private handleChange(e: Event) {
+        if (this.isDisabledOrSoftDisabled) {
+            e.stopPropagation()
+            return
+        }
         redispatchEvent(this, e)
     }
 
     private handleClick(e: MouseEvent) {
-        if (!isActivationClick(e) || !this.inputElement) {
+        if (this.isDisabledOrSoftDisabled || !isActivationClick(e) || !this.inputElement) {
             return
         }
         this.focus()

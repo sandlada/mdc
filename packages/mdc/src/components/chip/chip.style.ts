@@ -184,8 +184,15 @@ export const ChipStyles = css`
             display: none;
         }
 
-        :host([disabled]:not([always-focusable])) {
+        :host(:not([always-focusable])) .container.disabled {
             pointer-events: none;
+        }
+
+        :host([disabled-cursor]) .container,
+        :host([disabled-cursor]) .primary-action,
+        :host([disabled-cursor]) .primary-content,
+        :host([disabled-cursor]) .trailing-action {
+            cursor: not-allowed;
         }
 
         .container {

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { customElement } from 'lit/decorators.js'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import { BaseTextField } from './internal/base-text-field'
 import { TextFieldStyles } from './text-field.style'
 
@@ -50,5 +51,5 @@ declare global {
  */
 @customElement('mdc-text-field')
 export class MDCTextField extends BaseTextField {
-    public static override styles = TextFieldStyles
+    public static override styles = [...TextFieldStyles, DisabledCursorStyles]
 }

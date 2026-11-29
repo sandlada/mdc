@@ -17,8 +17,16 @@ import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
 import { when } from 'lit/directives/when.js'
 import type { AriaMixinStrict } from '../../../utils/aria/aria'
-import { CreateValidator, GetValidityAnchor, mixinConstraintValidation } from '../../../utils/behaviors/constraint-validation'
-import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
+import {
+    CreateValidator,
+    GetValidityAnchor,
+    type IMixinDisabledCursorAttributes,
+    type IMixinSoftDisabledAttributes,
+    mixinConstraintValidation,
+    mixinDisabledCursor,
+    mixinElementInternals,
+    mixinSoftDisabled,
+} from '../../../utils/behaviors'
 import type { MixinBase, MixinReturn } from '../../../utils/behaviors/mixin'
 import { SliderValidator } from '../../../utils/behaviors/validators/slider-validator'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
@@ -188,12 +196,16 @@ function mixinSliderAttributes<T extends MixinBase<LitElement>>(base: T): MixinR
     return WithSliderAttributes
 }
 
+const RangeFocusKeys = new Set(['Tab', 'Escape'])
+
 export class BaseSlider extends composeMixin(
     mixinElementInternals,
     mixinFormAssociated,
     mixinConstraintValidation,
-    mixinSliderAttributes
-)(LitElement) {
+    mixinSliderAttributes,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
+)(LitElement) implements IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
 
     static override shadowRootOptions: ShadowRootInit = {
         ...LitElement.shadowRootOptions,
@@ -472,8 +484,8 @@ export class BaseSlider extends composeMixin(
         hover: boolean
         label: string
     }) {
-        const onTop = !this.disabled && start === this.startOnTop
-        const isOverlapping = !this.disabled && this.handlesOverlapping
+        const onTop = !this.isDisabledOrSoftDisabled && start === this.startOnTop
+        const isOverlapping = !this.isDisabledOrSoftDisabled && this.handlesOverlapping
         const name = start ? 'start' : 'end'
         const classes = {
             [name]: true,
@@ -487,7 +499,7 @@ export class BaseSlider extends composeMixin(
                 <mdc-ripple
                     for=${name}
                     class=${name}
-                    ?disabled=${this.disabled}
+                    ?disabled=${this.isDisabledOrSoftDisabled}
                 ></mdc-ripple>
                 <div class="handleNub">
                     <mdc-elevation part="elevation"></mdc-elevation>
@@ -532,6 +544,7 @@ export class BaseSlider extends composeMixin(
                 @change=${this.handleChange}
                 id=${name}
                 .disabled=${this.disabled}
+                aria-disabled=${this.softDisabled ? 'true' : nothing}
                 .min=${String(this.min)}
                 aria-valuemin=${ariaMin}
                 .max=${String(this.max)}
@@ -594,22 +607,33 @@ export class BaseSlider extends composeMixin(
     }
 
     protected handleKeydown(event: KeyboardEvent) {
+        if (this.isDisabledOrSoftDisabled) {
+            if (!RangeFocusKeys.has(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                event.preventDefault()
+            }
+            return
+        }
         this.startAction(event)
     }
 
     protected handleKeyup(event: KeyboardEvent) {
+        if (this.isDisabledOrSoftDisabled) return
         this.finishAction(event)
     }
 
     protected handleDown(event: PointerEvent) {
+        if (this.isDisabledOrSoftDisabled) {
+            event.preventDefault()
+            return
+        }
         this.startAction(event)
         this.ripplePointerId = event.pointerId
         const isStart = (event.target as HTMLInputElement) === this.inputStart
         // Since handle moves to pointer on down and there may not be a move,
         // it needs to be considered hovered..
         this.handleStartHover =
-            !this.disabled && isStart && Boolean(this.handleStart)
-        this.handleEndHover = !this.disabled && !isStart && Boolean(this.handleEnd)
+            !this.isDisabledOrSoftDisabled && isStart && Boolean(this.handleStart)
+        this.handleEndHover = !this.isDisabledOrSoftDisabled && !isStart && Boolean(this.handleEnd)
     }
 
     protected async handleUp(event: PointerEvent) {
@@ -648,7 +672,7 @@ export class BaseSlider extends composeMixin(
      * slider is updated.
      */
     protected handleMove(event: PointerEvent) {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             this.handleStartHover = false
             this.handleEndHover = false
             return
@@ -733,6 +757,21 @@ export class BaseSlider extends composeMixin(
         if (this.isRedispatchingEvent) {
             return
         }
+        if (this.isDisabledOrSoftDisabled) {
+            event.preventDefault()
+            event.stopPropagation()
+            if (this.range) {
+                if (this.inputStart && this.valueStart !== undefined) {
+                    this.inputStart.value = String(this.valueStart)
+                }
+                if (this.inputEnd && this.valueEnd !== undefined) {
+                    this.inputEnd.value = String(this.valueEnd)
+                }
+            } else if (this.inputEnd && this.value !== undefined) {
+                this.inputEnd.value = String(this.value)
+            }
+            return
+        }
         let stopPropagation = false
         let redispatch = false
         if (this.range) {
@@ -767,6 +806,10 @@ export class BaseSlider extends composeMixin(
     }
 
     protected handleChange(event: Event) {
+        if (this.isDisabledOrSoftDisabled) {
+            event.stopPropagation()
+            return
+        }
         // prevent keyboard triggered changes from dispatching for
         // clamped values; note, this only occurs for keyboard
         const changeTarget = event.target as HTMLInputElement

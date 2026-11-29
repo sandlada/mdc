@@ -5,6 +5,7 @@
  */
 
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 import type { IMixinFocusRingOption } from '../focus-ring/focus-ring-options.mixin'
 import type { FormAssociated } from '../../utils/form'
 
@@ -91,4 +92,4 @@ export interface IMDCSliderEvents {
     'change': Event
 }
 
-export interface IMDCSlider extends LitElement, FormAssociated, IMixinFocusRingOption, IMDCSliderAttributes { }
+export interface IMDCSlider extends LitElement, FormAssociated, IMixinFocusRingOption, IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes, IMDCSliderAttributes { }

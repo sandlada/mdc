@@ -12,6 +12,7 @@ import { property, query, queryAssignedElements, queryAssignedNodes, state } fro
 import { classMap } from 'lit/directives/class-map.js'
 import type { AriaMixinStrict } from '../../../utils/aria/aria'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { DisabledCursorStyles, mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import { OpacityTransitionController } from '../../../utils/motion'
 import '../../elevation/elevation'
@@ -38,10 +39,12 @@ export abstract class BaseChip extends composeMixin(
     mixinDelegatesAria,
     mixinRippleOptions,
     mixinElevationOptions,
-    mixinFocusRingOptions
+    mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IMDCChip {
 
-    static override styles = ChipStyles
+    static override styles = [ChipStyles, DisabledCursorStyles]
 
     @property({ type: String, reflect: true })
     public variant: ChipVariant = ChipVariant.Assist
@@ -51,9 +54,6 @@ export abstract class BaseChip extends composeMixin(
 
     @property({ type: Boolean, reflect: true })
     public disabled = false
-
-    @property({ type: Boolean, attribute: 'soft-disabled', reflect: true })
-    public softDisabled = false
 
     @property({ type: Boolean, attribute: 'always-focusable', reflect: true })
     public alwaysFocusable = false

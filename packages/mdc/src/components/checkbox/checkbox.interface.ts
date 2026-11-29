@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 import type { IMixinRippleOptions } from '../ripple/ripple-options.mixin'
 import type { IMixinFocusRingOption } from '../focus-ring/focus-ring-options.mixin'
 import type { FormAssociated } from '../../utils/form'
@@ -39,7 +40,7 @@ import type { FormAssociated } from '../../utils/form'
  * @cssproperty --mdc-checkbox-icon-size
  * @cssproperty --mdc-checkbox-state-layer-size
  */
-export interface ICheckbox extends LitElement, FormAssociated, IMixinRippleOptions, IMixinFocusRingOption {
+export interface ICheckbox extends LitElement, FormAssociated, IMixinRippleOptions, IMixinFocusRingOption, IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     /**
      * Whether the box is selected. Reflects to the `checked` attribute.
      * The `default-checked` attribute determines the state after form reset.

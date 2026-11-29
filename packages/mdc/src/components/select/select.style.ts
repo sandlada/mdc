@@ -45,10 +45,6 @@ const ComponentPart = css`
             -webkit-tap-highlight-color: transparent;
         }
 
-        :host([disabled]) {
-            pointer-events: none;
-        }
-
         :host([open]) {
             z-index: 1;
         }
@@ -60,6 +56,16 @@ const ComponentPart = css`
 
         :host([disabled]) .field {
             cursor: default;
+            pointer-events: none;
+        }
+
+        :host([soft-disabled]) .field {
+            cursor: default;
+            pointer-events: auto;
+        }
+
+        :host([disabled-cursor]) .field {
+            cursor: not-allowed;
         }
 
         .field-trigger {
@@ -87,7 +93,7 @@ const ComponentPart = css`
             text-align: end;
         }
 
-        :host([disabled]) .field-trigger {
+        :host(:is([disabled], [soft-disabled])) .field-trigger {
             color: var(--_disabled-display-text-color);
             opacity: var(--_disabled-display-text-opacity);
         }
@@ -121,7 +127,7 @@ const ComponentPart = css`
             color: var(--_invalid-dropdown-icon-color);
         }
 
-        :host([disabled]) .dropdown-icon-slot {
+        :host(:is([disabled], [soft-disabled])) .dropdown-icon-slot {
             color: var(--_disabled-dropdown-icon-color);
             opacity: var(--_disabled-dropdown-icon-opacity);
         }
@@ -236,14 +242,14 @@ const A11yPart = css`
             .field-trigger {
                 color: CanvasText;
             }
-            :host([disabled]) .field-trigger {
+            :host(:is([disabled], [soft-disabled])) .field-trigger {
                 color: GrayText;
                 opacity: 1;
             }
             .dropdown-icon-slot {
                 color: ButtonText;
             }
-            :host([disabled]) .dropdown-icon-slot {
+            :host(:is([disabled], [soft-disabled])) .dropdown-icon-slot {
                 color: GrayText;
                 opacity: 1;
             }

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 
 /**
  * Visual variant of the field container.
@@ -104,7 +105,7 @@ export interface IMDCFieldEvents {
  * @link
  * https://m3.material.io/components/text-fields/overview
  */
-export interface IMDCField extends LitElement, IMDCFieldAttributes {
+export interface IMDCField extends LitElement, IMDCFieldAttributes, IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     /** Whether the label should currently be in the floating position. */
     readonly shouldLabelFloat: boolean
     /** Returns the primary focusable element in the default slot, if any. */

@@ -72,7 +72,7 @@ export const CheckboxStyles = css`
                 /* Reserve space for the 48px touch target around the 18px box. */
                 margin: max(0px, ((48px - var(--_enabled-container-size)) / 2));
             }
-            :host([disabled]) {
+            :host(:is([disabled], [soft-disabled])) {
                 cursor: default;
             }
             :host([touch-target='none']) {
@@ -92,6 +92,12 @@ export const CheckboxStyles = css`
                    outline / background / focus ring all derive their radius
                    from this node. */
                 border-radius: inherit;
+            }
+            .container.disabled {
+                pointer-events: none;
+            }
+            .container.soft-disabled {
+                pointer-events: auto;
             }
 
             .outline,
@@ -333,27 +339,27 @@ export const CheckboxStyles = css`
             /* Disabled: don't animate to/from disabled states because the
                outline is hidden when selected — otherwise there'd be a flash
                when the state changes programmatically while disabled. */
-            .disabled :is(.background, .icon, .mark),
+            :is(.disabled, .soft-disabled) :is(.background, .icon, .mark),
             .prev-disabled :is(.background, .icon, .mark) {
                 animation-duration: 0s;
                 transition-delay: 0s;
                 transition-duration: 0s;
             }
-            .disabled {
+            :is(.disabled, .soft-disabled) {
                 --_unselected-outline-width: var(--_disabled-outline-width-unselected);
             }
-            .disabled .outline {
+            :is(.disabled, .soft-disabled) .outline {
                 border-color: var(--_disabled-outline-color-unselected);
                 opacity: var(--_disabled-container-opacity-unselected);
             }
-            .selected.disabled .outline {
+            .selected:is(.disabled, .soft-disabled) .outline {
                 border-color: transparent;
             }
-            .selected.disabled .background {
+            .selected:is(.disabled, .soft-disabled) .background {
                 background: var(--_disabled-container-color-selected);
                 opacity: var(--_disabled-container-opacity-selected);
             }
-            .disabled .icon {
+            :is(.disabled, .soft-disabled) .icon {
                 fill: var(--_disabled-icon-color-selected);
             }
 
@@ -398,14 +404,14 @@ export const CheckboxStyles = css`
                 .background {
                     background-color: CanvasText;
                 }
-                .selected.disabled .background {
+                .selected:is(.disabled, .soft-disabled) .background {
                     background-color: GrayText;
                     opacity: 1;
                 }
                 .outline {
                     border-color: CanvasText;
                 }
-                .disabled .outline {
+                :is(.disabled, .soft-disabled) .outline {
                     border-color: GrayText;
                     opacity: 1;
                 }

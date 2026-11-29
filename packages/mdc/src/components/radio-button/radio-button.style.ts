@@ -30,9 +30,8 @@ export const RadioButtonStyle = css`
                 margin: max(0px, ((48px - var(--_state-layer-size)) / 1));
             }
 
-            :host([disabled]) {
+            :host(:is([disabled], [soft-disabled])) {
                 cursor: default;
-                pointer-events: none;
             }
 
             :host([touch-target='none']) {
@@ -48,9 +47,16 @@ export const RadioButtonStyle = css`
                 position: relative;
                 z-index: 0;
             }
+            .container.disabled {
+                pointer-events: none;
+            }
+            .container.soft-disabled {
+                pointer-events: auto;
+            }
 
             .touch-target {
                 all: unset;
+                cursor: inherit;
                 height: 48px;
                 position: absolute;
                 width: 48px;
@@ -105,7 +111,7 @@ export const RadioButtonStyle = css`
                 transition-duration: 300ms;
             }
 
-            :host([disabled])  {
+            :host(:is([disabled], [soft-disabled]))  {
                 animation-duration: 0s;
                 transition-duration: 0s;
             }
@@ -119,7 +125,7 @@ export const RadioButtonStyle = css`
             :host(:active) .unselected .icon {
                 stroke: var(--_pressed-icon-color-unselected);
             }
-            :host([disabled]) .unselected .icon :is(.outer, .inner) {
+            :host(:is([disabled], [soft-disabled])) .unselected .icon :is(.outer, .inner) {
                 stroke: var(--_disabled-icon-color-unselected);
                 opacity: var(--_disabled-icon-opacity-unselected);
             }
@@ -133,7 +139,7 @@ export const RadioButtonStyle = css`
             :host(:active) .selected .icon {
                 stroke: var(--_pressed-icon-color-selected);
             }
-            :host([disabled]) .selected .icon :is(.outer, .inner) {
+            :host(:is([disabled], [soft-disabled])) .selected .icon :is(.outer, .inner) {
                 stroke: var(--_disabled-icon-color-selected);
                 opacity: var(--_disabled-icon-opacity-selected);
             }
@@ -146,7 +152,7 @@ export const RadioButtonStyle = css`
                     fill: CanvasText;
                 }
 
-                :host([disabled]) .icon {
+                :host(:is([disabled], [soft-disabled])) .icon {
                     fill: GrayText;
                     opacity: 1;
                 }

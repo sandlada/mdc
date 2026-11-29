@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 import type { FieldVariant, FloatingLabelBehavior } from '../field/field.interface'
 
 export type { FieldVariant, FloatingLabelBehavior }
@@ -127,7 +128,7 @@ export interface IMDCTextFieldEvents {
  * @link
  * https://m3.material.io/components/text-fields/overview
  */
-export interface IMDCTextField extends LitElement, IMDCTextFieldAttributes {
+export interface IMDCTextField extends LitElement, IMDCTextFieldAttributes, IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     /** Start index of the current text selection. */
     selectionStart: number | null
     /** End index of the current text selection. */

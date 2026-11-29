@@ -233,4 +233,23 @@ describe('mdc-select (DOM)', () => {
 
         expect((el.options[0] as MDCSelectOption).variant).toBe('vibrant')
     })
+
+    it('supports soft-disabled keeping trigger focusable and applies disabled-cursor', async () => {
+        const el = await fixture<MDCSelect>(html`
+            <mdc-select label="Fruit" soft-disabled disabled-cursor>
+                <mdc-select-option value="a">Apple</mdc-select-option>
+            </mdc-select>
+        `)
+        const trigger = el.shadowRoot!.querySelector('.field-trigger') as HTMLElement
+        const field = el.shadowRoot!.querySelector('.field') as HTMLElement
+
+        expect(trigger.getAttribute('tabindex')).toBe('0')
+        expect(trigger.getAttribute('aria-disabled')).toBe('true')
+        expect(getComputedStyle(field).cursor).toBe('not-allowed')
+        expect(getComputedStyle(trigger).cursor).toBe('not-allowed')
+
+        field.click()
+        await el.updateComplete
+        expect(el.open).toBe(false)
+    })
 })

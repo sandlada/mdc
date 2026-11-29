@@ -66,4 +66,19 @@ describe('mdc-slider (DOM)', () => {
         expect(el.valueStart).toBe(0)
         expect(el.valueEnd).toBe(50)
     })
+
+    it('supports soft-disabled keeping thumb focusable and applies disabled-cursor', async () => {
+        const el = await fixture<MDCSlider>(html`<mdc-slider soft-disabled disabled-cursor value="30"></mdc-slider>`)
+        const thumb = el.shadowRoot!.querySelector('.thumb') as HTMLElement
+        const container = el.shadowRoot!.querySelector('.container') as HTMLElement
+
+        expect(thumb.getAttribute('tabindex')).toBe('0')
+        expect(thumb.getAttribute('aria-disabled')).toBe('true')
+        expect(getComputedStyle(el).cursor).toBe('not-allowed')
+        expect(getComputedStyle(container).cursor).toBe('not-allowed')
+
+        thumb.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+        await el.updateComplete
+        expect(el.value).toBe(30)
+    })
 })

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { customElement } from 'lit/decorators.js'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import { BaseSelect } from './internal/base-select'
 import { SelectStyles } from './select.style'
 
@@ -42,5 +43,5 @@ declare global {
  */
 @customElement('mdc-select')
 export class MDCSelect extends BaseSelect {
-    public static override styles = SelectStyles
+    public static override styles = [...SelectStyles, DisabledCursorStyles]
 }

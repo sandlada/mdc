@@ -111,4 +111,16 @@ describe('mdc-field (DOM)', () => {
         expect(onLabelPointer).toHaveBeenCalledTimes(1)
         expect(focusSpy).toHaveBeenCalledTimes(1)
     })
+
+    it('supports soft-disabled and disabled-cursor on field container', async () => {
+        const el = await fixture<MDCField>(html`
+            <mdc-field label="Email" soft-disabled disabled-cursor>
+                <input />
+            </mdc-field>
+        `)
+        const container = el.shadowRoot!.querySelector('.container') as HTMLElement
+        expect(container.classList.contains('soft-disabled')).toBe(true)
+        expect(getComputedStyle(container).pointerEvents).not.toBe('none')
+        expect(getComputedStyle(container).cursor).toBe('not-allowed')
+    })
 })

@@ -13,8 +13,10 @@ import {
     CreateValidator,
     GetValidityAnchor,
     mixinConstraintValidation,
-} from '../../../utils/behaviors/constraint-validation'
-import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
+    mixinDisabledCursor,
+    mixinElementInternals,
+    mixinSoftDisabled,
+} from '../../../utils/behaviors'
 import { SelectValidator } from '../../../utils/behaviors/validators/select-validator'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import {
@@ -54,6 +56,8 @@ const MenuMaxHeightPx = 320
  * menu positioned via `@floating-ui/dom`, keyboard navigation + typeahead,
  * form association, and constraint validation via `SelectValidator`.
  */
+const SelectFocusKeys = new Set(['Tab', 'Escape'])
+
 export abstract class BaseSelect extends composeMixin(
     mixinDelegatesAria,
     mixinConstraintValidation,
@@ -61,6 +65,8 @@ export abstract class BaseSelect extends composeMixin(
     mixinElementInternals,
     mixinFocusRingOptions,
     mixinElevationOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IMDCSelect {
 
     public static override styles = SelectStyles
@@ -222,7 +228,7 @@ export abstract class BaseSelect extends composeMixin(
     }
 
     public async show(): Promise<void> {
-        if (this.open || this.disabled) {
+        if (this.open || this.isDisabledOrSoftDisabled) {
             return
         }
         const opening = new CustomEvent<IMDCSelectMenuEventDetail>('opening', {
@@ -378,7 +384,7 @@ export abstract class BaseSelect extends composeMixin(
             }
         }
 
-        if (changedProperties.has('disabled') && this.disabled && this.open) {
+        if ((changedProperties.has('disabled') || changedProperties.has('softDisabled')) && this.isDisabledOrSoftDisabled && this.open) {
             void this.close()
         }
     }
@@ -445,6 +451,8 @@ export abstract class BaseSelect extends composeMixin(
                 .prefixText=${this.prefixText}
                 .suffixText=${this.suffixText}
                 .disabled=${this.disabled}
+                .softDisabled=${this.softDisabled}
+                .disabledCursor=${this.disabledCursor}
                 .required=${this.required}
                 .noAsterisk=${this.noAsterisk}
                 .populated=${this.isPopulated()}
@@ -467,7 +475,7 @@ export abstract class BaseSelect extends composeMixin(
                     aria-haspopup="listbox"
                     aria-expanded=${this.open ? 'true' : 'false'}
                     aria-controls="listbox"
-                    aria-disabled=${this.disabled ? 'true' : 'false'}
+                    aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : 'false'}
                     aria-required=${this.required ? 'true' : 'false'}
                     aria-invalid=${ariaInvalid || (this.isInvalid() ? 'true' : nothing)}
                     aria-label=${ariaLabel || this.label || nothing}
@@ -740,7 +748,7 @@ export abstract class BaseSelect extends composeMixin(
     // ── Event Handlers ──────────────────────────────────────────────────────
 
     private readonly handleFieldClick = (event: MouseEvent): void => {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             return
         }
         event.stopPropagation()
@@ -753,7 +761,7 @@ export abstract class BaseSelect extends composeMixin(
     }
 
     private readonly handleFieldLabelPointer = (): void => {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             return
         }
         this.triggerElement?.focus()
@@ -771,7 +779,10 @@ export abstract class BaseSelect extends composeMixin(
     }
 
     private readonly handleTriggerKeydown = (event: KeyboardEvent): void => {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
+            if (!SelectFocusKeys.has(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                event.preventDefault()
+            }
             return
         }
 

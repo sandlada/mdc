@@ -34,7 +34,7 @@ export const LegacySliderStyles = [
         /* Note, opacity for active track and handle is controlled via host.
            This avoids bleed through from the handle to the track since they overlap.
            It also means the inactive track opacity is calc'd to compensate. */
-        :host([disabled]) {
+        :host(:is([disabled], [soft-disabled])) {
             opacity: var(--_disabled-active-track-opacity);
 
             ${overrideTokens<typeof ElevationDefinition>('--mdc-elevation')({
@@ -134,7 +134,7 @@ export const LegacySliderStyles = [
             );
         }
 
-        :host([disabled]) .track::before {
+        :host(:is([disabled], [soft-disabled])) .track::before {
             /* Note, the active track opacity is applied to the entire host, */
             /* so the inactive track is calc'd to compensate. */
             opacity: calc((1 / var(--_disabled-active-track-opacity)) * var(--_disabled-inactive-track-opacity));
@@ -171,11 +171,11 @@ export const LegacySliderStyles = [
             clip-path: inset(0 var(--_active-track-start-clip) 0 var(--_active-track-end-clip));
         }
 
-        :host([disabled]) .track::after {
+        :host(:is([disabled], [soft-disabled])) .track::after {
             background: var(--_disabled-active-track-color);
         }
 
-        :host([disabled]) .tickmarks::before {
+        :host(:is([disabled], [soft-disabled])) .tickmarks::before {
             background-image: radial-gradient(
                 circle at var(--_with-tick-marks-container-size) center,
                 var(--_disabled-with-tick-marks-container-color) 0,
@@ -230,7 +230,7 @@ export const LegacySliderStyles = [
             background: var(--_enabled-handle-color);
         }
 
-        :host([disabled]) .handleNub {
+        :host(:is([disabled], [soft-disabled])) .handleNub {
             background: var(--_disabled-handle-color);
         }
 
@@ -244,7 +244,7 @@ export const LegacySliderStyles = [
             background: var(--_hovered-handle-color);
         }
 
-        :host(:not([disabled])) {
+        :host(:not([disabled], [soft-disabled])) {
             input.end:active ~ .handleContainerPadded .handle.end > .handleNub,
             input.start:active ~ .handleContainerPadded .handle.start > .handleNub {
                 background: var(--_pressed-handle-color);
@@ -350,6 +350,16 @@ export const LegacySliderStyles = [
             cursor: pointer;
             pointer-events: auto;
             appearance: none;
+        }
+        :host([disabled]) input[type='range'] {
+            cursor: default;
+            pointer-events: none;
+        }
+        :host([soft-disabled]) input[type='range'] {
+            cursor: default;
+        }
+        :host([disabled-cursor]) input[type='range'] {
+            cursor: not-allowed;
         }
 
         input[type='range']:focus {

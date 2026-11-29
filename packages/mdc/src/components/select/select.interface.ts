@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 import type { FieldVariant, FloatingLabelBehavior } from '../field/field.interface'
 
 export type { FieldVariant, FloatingLabelBehavior }
@@ -150,7 +151,7 @@ export interface IMDCSelectEvents {
  * @link
  * https://m3.material.io/components/menus/overview
  */
-export interface IMDCSelect extends LitElement, IMDCSelectAttributes {
+export interface IMDCSelect extends LitElement, IMDCSelectAttributes, IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     /** All `mdc-select-option` children. */
     readonly options: IMDCSelectOption[]
     /** Currently selected `mdc-select-option` children. */

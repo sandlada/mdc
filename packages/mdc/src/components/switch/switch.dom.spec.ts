@@ -64,4 +64,21 @@ describe('mdc-switch (DOM)', () => {
         await el.updateComplete
         expect(el.shadowRoot!.querySelector('.icon-unselected')).not.toBeNull()
     })
+
+    it('supports soft-disabled without disabling native input and applies disabled-cursor', async () => {
+        const el = await fixture<MDCSwitch>('<mdc-switch soft-disabled disabled-cursor></mdc-switch>')
+        const onChange = vi.fn()
+        el.addEventListener('change', onChange)
+
+        const input = el.shadowRoot!.querySelector('input')!
+        expect(input.disabled).toBe(false)
+        expect(input.getAttribute('aria-disabled')).toBe('true')
+        expect(getComputedStyle(el).cursor).toBe('not-allowed')
+        expect(getComputedStyle(input).cursor).toBe('not-allowed')
+
+        input.click()
+        await el.updateComplete
+        expect(el.selected).toBe(false)
+        expect(onChange).not.toHaveBeenCalled()
+    })
 })

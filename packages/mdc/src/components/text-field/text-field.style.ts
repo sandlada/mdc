@@ -75,14 +75,19 @@ export const BaseTextFieldStyles = css`
             caret-color: var(--_invalid-caret-color);
         }
 
-        :host([disabled]) .input {
+        :host(:is([disabled], [soft-disabled])) .input {
             color: var(--_disabled-input-text-color);
             opacity: var(--_disabled-input-text-opacity);
         }
 
-        :host([disabled]) .input::placeholder {
+        :host(:is([disabled], [soft-disabled])) .input::placeholder {
             color: var(--_disabled-placeholder-color);
             opacity: var(--_disabled-placeholder-opacity);
+        }
+
+        :host([disabled-cursor]) .input,
+        :host([disabled-cursor]) .clear-button {
+            cursor: not-allowed;
         }
 
         :host([align-end]) .input {

@@ -6,8 +6,16 @@
 import { html, isServer, LitElement, type PropertyValues } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import { CreateValidator, GetValidityAnchor, mixinConstraintValidation } from '../../utils/behaviors/constraint-validation'
-import { Internals, mixinElementInternals } from '../../utils/behaviors/element-internals'
+import {
+    CreateValidator,
+    DisabledCursorStyles,
+    GetValidityAnchor,
+    Internals,
+    mixinConstraintValidation,
+    mixinDisabledCursor,
+    mixinElementInternals,
+    mixinSoftDisabled,
+} from '../../utils/behaviors'
 import { RadioValidator } from '../../utils/behaviors/validators/radio-validator'
 import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
 import { SelectionController } from '../../utils/selection'
@@ -25,6 +33,18 @@ declare global {
 
 const KeyboardVisualKeys = new Set(['Tab', ' ', 'Enter', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End'])
 const KeyboardPressKeys = new Set([' ', 'Enter'])
+const NavigationKeys = new Set([
+    'Tab',
+    'Escape',
+    'ArrowUp',
+    'ArrowDown',
+    'ArrowLeft',
+    'ArrowRight',
+    'Home',
+    'End',
+    'PageUp',
+    'PageDown',
+])
 const PointerModalityEvents = ['pointerdown', 'mousedown', 'touchstart'] as const
 
 let KeyboardInteractionMode = false
@@ -68,13 +88,15 @@ export class RadioButton extends composeMixin(
     mixinElementInternals,
     mixinFocusRingOptions,
     mixinRippleOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) {
     static override shadowRootOptions = {
         ...LitElement.shadowRootOptions,
         delegatesFocus: false
     }
 
-    static override styles = RadioButtonStyle
+    static override styles = [RadioButtonStyle, DisabledCursorStyles]
 
     declare disabled: boolean
     declare name: string
@@ -121,7 +143,7 @@ export class RadioButton extends composeMixin(
     protected override updated(_changedProperties: PropertyValues): void {
         super.updated(_changedProperties)
         this[Internals].ariaChecked = String(this.checked)
-        this[Internals].ariaDisabled = String(this.disabled)
+        this[Internals].ariaDisabled = String(this.isDisabledOrSoftDisabled)
         this[Internals].ariaRequired = String(this.required)
     }
 
@@ -130,6 +152,8 @@ export class RadioButton extends composeMixin(
             'container': true,
             'selected': this.checked,
             'unselected': !this.checked,
+            'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
         })
     }
 
@@ -168,7 +192,16 @@ export class RadioButton extends composeMixin(
     }
 
     private readonly handleVisualKeyDown = (event: KeyboardEvent) => {
-        if (this.disabled || !KeyboardVisualKeys.has(event.key)) return
+        if (this.isDisabledOrSoftDisabled) {
+            if (!NavigationKeys.has(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+                event.preventDefault()
+            }
+            if (this.disabled || !KeyboardVisualKeys.has(event.key)) return
+            KeyboardInteractionMode = true
+            this.queueKeyboardVisualSync(false)
+            return
+        }
+        if (!KeyboardVisualKeys.has(event.key)) return
 
         KeyboardInteractionMode = true
         this.queueKeyboardVisualSync(KeyboardPressKeys.has(event.key))
@@ -208,7 +241,7 @@ export class RadioButton extends composeMixin(
     }
 
     private async handleClick(event: Event) {
-        if (this.disabled) return
+        if (this.isDisabledOrSoftDisabled) return
         await 0;
         if (event.defaultPrevented) return
         if (isActivationClick(event)) this.focus()

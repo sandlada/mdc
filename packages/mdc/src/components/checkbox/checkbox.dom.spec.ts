@@ -100,4 +100,30 @@ describe('mdc-checkbox (DOM)', () => {
         expect(container?.classList.contains('unselected')).toBe(true)
         expect(container?.classList.contains('prev-indeterminate')).toBe(true)
     })
+
+    it('supports soft-disabled without disabling native input and blocks activation', async () => {
+        const el = await fixture<MDCCheckbox>(html`<mdc-checkbox soft-disabled></mdc-checkbox>`)
+        const onChange = vi.fn()
+        el.addEventListener('change', onChange)
+
+        const input = el.shadowRoot!.querySelector('input')!
+        expect(el.disabled).toBe(false)
+        expect(el.softDisabled).toBe(true)
+        expect(input.disabled).toBe(false)
+        expect(input.getAttribute('aria-disabled')).toBe('true')
+        expect(el.shadowRoot!.querySelector('.container')?.classList.contains('soft-disabled')).toBe(true)
+
+        input.click()
+        await el.updateComplete
+        expect(el.checked).toBe(false)
+        expect(onChange).not.toHaveBeenCalled()
+    })
+
+    it('applies not-allowed cursor via disabled-cursor', async () => {
+        const el = await fixture<MDCCheckbox>(html`<mdc-checkbox disabled disabled-cursor></mdc-checkbox>`)
+        const input = el.shadowRoot!.querySelector('input')!
+        expect(getComputedStyle(el).pointerEvents).toBe('auto')
+        expect(getComputedStyle(el).cursor).toBe('not-allowed')
+        expect(getComputedStyle(input).cursor).toBe('not-allowed')
+    })
 })

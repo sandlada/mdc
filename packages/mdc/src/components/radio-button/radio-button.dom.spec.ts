@@ -67,4 +67,26 @@ describe('mdc-radio-button (DOM)', () => {
         expect(el.checked).toBe(false)
         expect(onChange).not.toHaveBeenCalled()
     })
+
+    it('supports soft-disabled and disabled-cursor', async () => {
+        const wrapper = await fixture<HTMLDivElement>(`
+            <div>
+                <mdc-radio-button name="soft" disabled></mdc-radio-button>
+                <mdc-radio-button name="soft" soft-disabled disabled-cursor></mdc-radio-button>
+            </div>
+        `)
+        const [, el] = Array.from(wrapper.querySelectorAll('mdc-radio-button')) as RadioButton[]
+        const onChange = vi.fn()
+        el.addEventListener('change', onChange)
+
+        expect(el.softDisabled).toBe(true)
+        expect(el.tabIndex).toBe(0)
+        expect(getComputedStyle(el).cursor).toBe('not-allowed')
+        expect(getComputedStyle(el.shadowRoot!.querySelector('.touch-target')!).cursor).toBe('not-allowed')
+
+        el.click()
+        await el.updateComplete
+        expect(el.checked).toBe(false)
+        expect(onChange).not.toHaveBeenCalled()
+    })
 })

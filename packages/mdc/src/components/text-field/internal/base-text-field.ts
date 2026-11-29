@@ -12,8 +12,10 @@ import {
     CreateValidator,
     GetValidityAnchor,
     mixinConstraintValidation,
-} from '../../../utils/behaviors/constraint-validation'
-import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
+    mixinDisabledCursor,
+    mixinElementInternals,
+    mixinSoftDisabled,
+} from '../../../utils/behaviors'
 import {
     type InputState,
     type TextAreaState,
@@ -57,12 +59,27 @@ import { TextFieldStyles } from '../text-field.style'
  * @link
  * https://m3.material.io/components/text-fields/overview
  */
+const NavigationKeys = new Set([
+    'Tab',
+    'Escape',
+    'ArrowUp',
+    'ArrowDown',
+    'ArrowLeft',
+    'ArrowRight',
+    'Home',
+    'End',
+    'PageUp',
+    'PageDown',
+])
+
 export abstract class BaseTextField extends composeMixin(
     mixinDelegatesAria,
     mixinConstraintValidation,
     mixinFormAssociated,
     mixinElementInternals,
     mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IMDCTextField {
 
     public static override styles = TextFieldStyles
@@ -413,6 +430,8 @@ export abstract class BaseTextField extends composeMixin(
                 .suffixText=${this.suffixText}
                 .counterText=${this.getComputedCounterText()}
                 .disabled=${this.disabled}
+                .softDisabled=${this.softDisabled}
+                .disabledCursor=${this.disabledCursor}
                 .required=${this.required}
                 .noAsterisk=${this.noAsterisk}
                 .populated=${this.isPopulated()}
@@ -428,7 +447,7 @@ export abstract class BaseTextField extends composeMixin(
 
                 ${this.renderInputOrTextarea()}
 
-                ${this.clearable && this.value.length > 0 && !this.disabled && !this.readOnly ? html`
+                ${this.clearable && this.value.length > 0 && !this.isDisabledOrSoftDisabled && !this.readOnly ? html`
                     <span class="clear-button-wrapper" slot="trailing-icon">
                         <button
                             type="button"
@@ -471,7 +490,7 @@ export abstract class BaseTextField extends composeMixin(
                     .value=${live(this.value)}
                     ?disabled=${this.disabled}
                     ?required=${this.required}
-                    ?readonly=${this.readOnly}
+                    ?readonly=${this.readOnly || this.softDisabled}
                     placeholder=${this.placeholder || nothing}
                     minlength=${this.minLength > -1 ? this.minLength : nothing}
                     maxlength=${this.maxLength > -1 ? this.maxLength : nothing}
@@ -479,10 +498,12 @@ export abstract class BaseTextField extends composeMixin(
                     inputmode=${this.inputMode || nothing}
                     rows=${this.rows}
                     cols=${this.cols}
+                    aria-disabled=${this.softDisabled ? 'true' : nothing}
                     aria-label=${ariaLabel || this.label || nothing}
                     aria-invalid=${ariaInvalid || (this.isInvalid() ? 'true' : nothing)}
                     @input=${this.handleInput}
                     @change=${this.handleChange}
+                    @keydown=${this.handleKeyDown}
                     @focus=${this.handleFocus}
                     @blur=${this.handleBlur}
                     @select=${this.handleSelect}
@@ -499,7 +520,7 @@ export abstract class BaseTextField extends composeMixin(
                 .value=${live(this.value)}
                 ?disabled=${this.disabled}
                 ?required=${this.required}
-                ?readonly=${this.readOnly}
+                ?readonly=${this.readOnly || this.softDisabled}
                 placeholder=${this.placeholder || nothing}
                 min=${this.min || nothing}
                 max=${this.max || nothing}
@@ -510,11 +531,13 @@ export abstract class BaseTextField extends composeMixin(
                 autocomplete=${this.autocomplete || nothing}
                 ?autofocus=${this.autofocus}
                 inputmode=${this.inputMode || nothing}
+                aria-disabled=${this.softDisabled ? 'true' : nothing}
                 aria-label=${ariaLabel || this.label || nothing}
                 aria-invalid=${ariaInvalid || (this.isInvalid() ? 'true' : nothing)}
                 aria-autocomplete=${ariaAutoComplete || nothing}
                 @input=${this.handleInput}
                 @change=${this.handleChange}
+                @keydown=${this.handleKeyDown}
                 @focus=${this.handleFocus}
                 @blur=${this.handleBlur}
                 @select=${this.handleSelect}
@@ -524,13 +547,30 @@ export abstract class BaseTextField extends composeMixin(
 
     // ── Event Handlers ─────────────────────────────────────────────────────
 
+    protected handleKeyDown(event: KeyboardEvent): void {
+        if (!this.isDisabledOrSoftDisabled) return
+        if (!NavigationKeys.has(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            event.preventDefault()
+        }
+    }
+
     protected handleInput(event: Event): void {
         const target = event.target as HTMLInputElement | HTMLTextAreaElement
+        if (this.isDisabledOrSoftDisabled) {
+            event.preventDefault()
+            event.stopPropagation()
+            target.value = this.value
+            return
+        }
         this.value = target.value
         this.nativeError = !this.checkValidity()
     }
 
     protected handleChange(event: Event): void {
+        if (this.isDisabledOrSoftDisabled) {
+            event.stopPropagation()
+            return
+        }
         const target = event.target as HTMLInputElement | HTMLTextAreaElement
         this.value = target.value
         this.nativeError = !this.checkValidity()
@@ -553,6 +593,11 @@ export abstract class BaseTextField extends composeMixin(
     }
 
     protected handleClearClick(event: MouseEvent): void {
+        if (this.isDisabledOrSoftDisabled) {
+            event.preventDefault()
+            event.stopPropagation()
+            return
+        }
         event.preventDefault()
         event.stopPropagation()
         this.value = ''

@@ -113,8 +113,17 @@ export const SliderStyles = [
             --_end-handle-width: var(--_pressed-handle-width);
         }
 
-        :host([disabled]) .container {
+        :host(:is([disabled], [soft-disabled])) .container {
             cursor: default;
+        }
+        :host(:is([disabled], [soft-disabled])) .container {
+            pointer-events: none;
+        }
+        :host([soft-disabled]) .container {
+            pointer-events: auto;
+        }
+        :host([disabled-cursor]) .container {
+            cursor: not-allowed;
         }
 
         /* ── Track segments ───────────────────────────────────────────────────── */
@@ -172,7 +181,7 @@ export const SliderStyles = [
             border-start-end-radius: var(--_cap-end-radius);
         }
 
-        :host([disabled]) .track-segment[data-role='active'] {
+        :host(:is([disabled], [soft-disabled])) .track-segment[data-role='active'] {
             background-color: color-mix(
                 in srgb,
                 var(--_disabled-active-track-color) calc(var(--_disabled-active-track-opacity) * 100%),
@@ -180,7 +189,7 @@ export const SliderStyles = [
             );
         }
 
-        :host([disabled]) .track-segment[data-role='inactive'] {
+        :host(:is([disabled], [soft-disabled])) .track-segment[data-role='inactive'] {
             background-color: color-mix(
                 in srgb,
                 var(--_disabled-inactive-track-color) calc(var(--_disabled-inactive-track-opacity) * 100%),
@@ -241,7 +250,7 @@ export const SliderStyles = [
             transform: translate(-50%, -50%);
         }
 
-        :host([disabled]) .stop-indicator {
+        :host(:is([disabled], [soft-disabled])) .stop-indicator {
             background-color: color-mix(
                 in srgb,
                 var(--_disabled-stop-indicator-color) calc(var(--_disabled-stop-indicator-opacity) * 100%),
@@ -286,7 +295,7 @@ export const SliderStyles = [
             transform: translate(-50%, 50%);
         }
 
-        :host([disabled]) .tick {
+        :host(:is([disabled], [soft-disabled])) .tick {
             background-color: color-mix(
                 in srgb,
                 var(--_disabled-inactive-tick-color) calc(var(--_disabled-inactive-tick-opacity) * 100%),
@@ -294,7 +303,7 @@ export const SliderStyles = [
             );
         }
 
-        :host([disabled]) .tick[data-active='true'] {
+        :host(:is([disabled], [soft-disabled])) .tick[data-active='true'] {
             background-color: color-mix(
                 in srgb,
                 var(--_disabled-active-tick-color) calc(var(--_disabled-active-tick-opacity) * 100%),
@@ -357,7 +366,7 @@ export const SliderStyles = [
             inset-block-start: var(--_icon-leading-space);
         }
 
-        :host([disabled]) .inset-icon {
+        :host(:is([disabled], [soft-disabled])) .inset-icon {
             color: color-mix(
                 in srgb,
                 var(--_disabled-icon-color) calc(var(--_disabled-icon-opacity) * 100%),
@@ -441,7 +450,7 @@ export const SliderStyles = [
             opacity: var(--_pressed-state-layer-opacity);
         }
 
-        :host([disabled]) .state-layer {
+        :host(:is([disabled], [soft-disabled])) .state-layer {
             display: none;
         }
 
@@ -483,7 +492,7 @@ export const SliderStyles = [
             background-color: var(--_pressed-handle-color);
         }
 
-        :host([disabled]) .handle {
+        :host(:is([disabled], [soft-disabled])) .handle {
             background-color: color-mix(
                 in srgb,
                 var(--_disabled-handle-color) calc(var(--_disabled-handle-opacity) * 100%),
@@ -557,7 +566,7 @@ export const SliderStyles = [
             transform: translate(0, -50%) scale(1);
         }
 
-        :host([disabled]) .label {
+        :host(:is([disabled], [soft-disabled])) .label {
             display: none;
         }
 
@@ -621,19 +630,19 @@ export const SliderStyles = [
             .inset-icon[data-inactive-surface='true'] {
                 color: CanvasText;
             }
-            :host([disabled]) .track-segment[data-role='inactive'],
-            :host([disabled]) .track-segment[data-role='active'] {
+            :host(:is([disabled], [soft-disabled])) .track-segment[data-role='inactive'],
+            :host(:is([disabled], [soft-disabled])) .track-segment[data-role='active'] {
                 background-color: Canvas;
                 border-color: GrayText;
             }
-            :host([disabled]) .handle,
-            :host([disabled]) .stop-indicator,
-            :host([disabled]) .tick,
-            :host([disabled]) .inset-icon {
+            :host(:is([disabled], [soft-disabled])) .handle,
+            :host(:is([disabled], [soft-disabled])) .stop-indicator,
+            :host(:is([disabled], [soft-disabled])) .tick,
+            :host(:is([disabled], [soft-disabled])) .inset-icon {
                 background-color: GrayText;
                 color: GrayText;
             }
-            :host([disabled]) .inset-icon {
+            :host(:is([disabled], [soft-disabled])) .inset-icon {
                 background-color: transparent;
             }
         }

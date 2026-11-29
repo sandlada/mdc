@@ -25,8 +25,15 @@ import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
 import { when } from 'lit/directives/when.js'
 import type { AriaMixinStrict } from '../../utils/aria/aria'
-import { CreateValidator, GetValidityAnchor, mixinConstraintValidation } from '../../utils/behaviors/constraint-validation'
-import { mixinElementInternals } from '../../utils/behaviors/element-internals'
+import {
+    CreateValidator,
+    DisabledCursorStyles,
+    GetValidityAnchor,
+    mixinConstraintValidation,
+    mixinDisabledCursor,
+    mixinElementInternals,
+    mixinSoftDisabled,
+} from '../../utils/behaviors'
 import { SliderValidator } from '../../utils/behaviors/validators/slider-validator'
 import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
 import { isActivationClick } from '../../utils/event/form-label-activation'
@@ -115,9 +122,11 @@ export class MDCSlider extends composeMixin(
     mixinFormAssociated,
     mixinConstraintValidation,
     mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IMDCSlider {
 
-    static override styles = SliderStyles
+    static override styles = [SliderStyles, DisabledCursorStyles]
 
     static override shadowRootOptions: ShadowRootInit = {
         ...LitElement.shadowRootOptions,
@@ -383,10 +392,12 @@ export class MDCSlider extends composeMixin(
             this._value = snap((safeMin + safeMax) / 2)
         }
 
-        if (changed.has('disabled') && this.disabled) {
+        if ((changed.has('disabled') || changed.has('softDisabled')) && this.isDisabledOrSoftDisabled) {
             this.hoveredThumb = null
             this.pressedThumb = null
-            this.focusedThumb = null
+            if (this.disabled) {
+                this.focusedThumb = null
+            }
             this.activePointerId = null
             this.pendingCoincidentDrag = null
             this.dragStartSnapshot = null
@@ -517,7 +528,7 @@ export class MDCSlider extends composeMixin(
     }
 
     private handlePointerDown = (event: PointerEvent) => {
-        if (this.disabled || event.button !== 0) return
+        if (this.isDisabledOrSoftDisabled || event.button !== 0) return
         const container = this.containerElement
         if (!container) return
 
@@ -596,7 +607,7 @@ export class MDCSlider extends composeMixin(
     }
 
     private handlePointerMove = (event: PointerEvent) => {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             this.hoveredThumb = null
             return
         }
@@ -707,7 +718,7 @@ export class MDCSlider extends composeMixin(
     }
 
     private handleThumbKeyDown = (thumb: ThumbId) => (event: KeyboardEvent) => {
-        if (this.disabled) return
+        if (this.isDisabledOrSoftDisabled) return
 
         const delta = computeStepDelta(this.min, this.max, this.step)
         const bigDelta = Math.max(delta, (this.max - this.min) / 10)
@@ -1030,8 +1041,8 @@ export class MDCSlider extends composeMixin(
         const thumbId = `thumb-${thumb}`
         const classes = {
             thumb: true,
-            hovered: !this.disabled && this.hoveredThumb === thumb,
-            pressed: !this.disabled && this.pressedThumb === thumb,
+            hovered: !this.isDisabledOrSoftDisabled && this.hoveredThumb === thumb,
+            pressed: !this.isDisabledOrSoftDisabled && this.pressedThumb === thumb,
             focused: !this.disabled && this.focusedThumb === thumb,
         }
 
@@ -1049,7 +1060,7 @@ export class MDCSlider extends composeMixin(
                 aria-valuenow=${value}
                 aria-valuetext=${this.getAriaValueTextFor(thumb)}
                 aria-orientation=${this.direction}
-                aria-disabled=${this.disabled ? 'true' : 'false'}
+                aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : 'false'}
                 @keydown=${this.handleThumbKeyDown(thumb)}
                 @focusin=${this.handleThumbFocusIn(thumb)}
                 @focusout=${this.handleThumbFocusOut(thumb)}

@@ -120,4 +120,17 @@ describe('mdc-text-field (DOM)', () => {
         await el.updateComplete
         expect(input.classList.contains('hide-placeholder')).toBe(true)
     })
+
+    it('supports soft-disabled without disabling native input and applies disabled-cursor', async () => {
+        const el = await fixture<MDCTextField>(html`
+            <mdc-text-field soft-disabled disabled-cursor value="hello" clearable></mdc-text-field>
+        `)
+        const input = el.shadowRoot!.querySelector('input')!
+        expect(input.disabled).toBe(false)
+        expect(input.readOnly).toBe(true)
+        expect(input.getAttribute('aria-disabled')).toBe('true')
+        expect(el.shadowRoot!.querySelector('.clear-button')).toBeNull()
+        expect(getComputedStyle(el).cursor).toBe('not-allowed')
+        expect(getComputedStyle(input).cursor).toBe('not-allowed')
+    })
 })

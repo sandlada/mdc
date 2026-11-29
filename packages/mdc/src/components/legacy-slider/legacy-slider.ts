@@ -5,6 +5,7 @@
  */
 
 import { customElement } from 'lit/decorators.js'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import { BaseSlider } from './internal/base-slider'
 import { LegacySliderStyles } from './legacy-slider.style'
 
@@ -20,5 +21,5 @@ declare global {
  */
 @customElement('mdc-legacy-slider')
 export class MDCLegacySlider extends BaseSlider {
-    static override styles = LegacySliderStyles
+    static override styles = [LegacySliderStyles, DisabledCursorStyles]
 }

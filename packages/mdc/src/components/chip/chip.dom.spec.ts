@@ -21,4 +21,14 @@ describe('mdc-chip (DOM)', () => {
         await el.updateComplete
         expect(el.disabled).toBe(true)
     })
+
+    it('supports soft-disabled and disabled-cursor', async () => {
+        const el = await fixture<MDCChip>(html`<mdc-chip label="Filter" soft-disabled disabled-cursor></mdc-chip>`)
+        const primary = el.shadowRoot!.querySelector('.container') as HTMLElement
+
+        expect(el.softDisabled).toBe(true)
+        expect(primary.getAttribute('aria-disabled')).toBe('true')
+        expect(getComputedStyle(el).cursor).toBe('not-allowed')
+        expect(getComputedStyle(primary).cursor).toBe('not-allowed')
+    })
 })
