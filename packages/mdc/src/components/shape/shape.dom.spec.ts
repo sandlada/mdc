@@ -272,4 +272,40 @@ describe('mdc-shape (DOM)', () => {
         expect(el.activeShape).toBe('circle')
         expect(el.rotation).toBe(135)
     })
+
+    it('supports soft-disabled on interactive toggle shape without disabling native button or pointer-events', async () => {
+        const el = await fixture<MDCShape>(html`<mdc-shape disable-animation interactive toggle soft-disabled></mdc-shape>`)
+        const onChange = vi.fn()
+        el.addEventListener('shape-change', onChange)
+
+        const container = el.shadowRoot!.querySelector('#container') as HTMLButtonElement
+        expect(el.disabled).toBe(false)
+        expect(el.softDisabled).toBe(true)
+        expect(container.disabled).toBe(false)
+        expect(container.getAttribute('aria-disabled')).toBe('true')
+        expect(getComputedStyle(container).pointerEvents).not.toBe('none')
+
+        container.click()
+        expect(onChange).not.toHaveBeenCalled()
+        expect(el.selected).toBe(false)
+    })
+
+    it('applies not-allowed cursor via disabled-cursor without blocking clicks', async () => {
+        const el = await fixture<MDCShape>(html`<mdc-shape disable-animation interactive toggle disabled-cursor></mdc-shape>`)
+        const onChange = vi.fn()
+        el.addEventListener('shape-change', onChange)
+
+        const container = el.shadowRoot!.querySelector('#container') as HTMLButtonElement
+        expect(getComputedStyle(el).cursor).toBe('not-allowed')
+        expect(getComputedStyle(container).cursor).toBe('not-allowed')
+
+        container.click()
+        expect(onChange).toHaveBeenCalledTimes(1)
+    })
+
+    it('keeps host not-allowed cursor when both disabled and disabled-cursor are set', async () => {
+        const el = await fixture<MDCShape>(html`<mdc-shape disable-animation interactive disabled disabled-cursor></mdc-shape>`)
+        expect(getComputedStyle(el).pointerEvents).toBe('auto')
+        expect(getComputedStyle(el).cursor).toBe('not-allowed')
+    })
 })

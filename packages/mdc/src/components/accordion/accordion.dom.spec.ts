@@ -206,4 +206,50 @@ describe('MDCAccordion & MDCExpansionPanel DOM', () => {
         expect(heading).not.toBeNull()
         expect(heading?.getAttribute('aria-level')).toBe('3')
     })
+
+    it('supports soft-disabled on expansion panel without disabling native button or pointer-events', async () => {
+        const container = mountContainer(`
+            <mdc-expansion-panel headline="Soft" soft-disabled quick>Body</mdc-expansion-panel>
+        `)
+        const panel = container.querySelector('mdc-expansion-panel') as MDCExpansionPanel
+        await panel.updateComplete
+
+        const header = panel.shadowRoot!.querySelector<HTMLButtonElement>('.header')!
+        expect(panel.disabled).toBe(false)
+        expect(panel.softDisabled).toBe(true)
+        expect(header.disabled).toBe(false)
+        expect(header.getAttribute('aria-disabled')).toBe('true')
+        expect(getComputedStyle(header).pointerEvents).not.toBe('none')
+
+        header.click()
+        await panel.updateComplete
+        expect(panel.expanded).toBe(false)
+    })
+
+    it('applies not-allowed cursor via disabled-cursor without blocking clicks', async () => {
+        const container = mountContainer(`
+            <mdc-expansion-panel headline="Cursor" disabled-cursor quick>Body</mdc-expansion-panel>
+        `)
+        const panel = container.querySelector('mdc-expansion-panel') as MDCExpansionPanel
+        await panel.updateComplete
+
+        const header = panel.shadowRoot!.querySelector<HTMLButtonElement>('.header')!
+        expect(getComputedStyle(panel).cursor).toBe('not-allowed')
+        expect(getComputedStyle(header).cursor).toBe('not-allowed')
+
+        header.click()
+        await panel.updateComplete
+        expect(panel.expanded).toBe(true)
+    })
+
+    it('keeps host not-allowed cursor when both disabled and disabled-cursor are set', async () => {
+        const container = mountContainer(`
+            <mdc-expansion-panel headline="Both" disabled disabled-cursor quick>Body</mdc-expansion-panel>
+        `)
+        const panel = container.querySelector('mdc-expansion-panel') as MDCExpansionPanel
+        await panel.updateComplete
+
+        expect(getComputedStyle(panel).pointerEvents).toBe('auto')
+        expect(getComputedStyle(panel).cursor).toBe('not-allowed')
+    })
 })

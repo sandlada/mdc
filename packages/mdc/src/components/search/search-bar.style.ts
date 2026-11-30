@@ -246,6 +246,17 @@ export const SearchBarStyle = css`
             pointer-events: none;
         }
 
+        .search.is-soft-disabled {
+            opacity: var(--_disabled-container-opacity);
+            pointer-events: auto;
+        }
+
+        :host([disabled-cursor]) .search,
+        :host([disabled-cursor]) .search.is-linked .input,
+        :host([disabled-cursor]) .input {
+            cursor: not-allowed;
+        }
+
         ::slotted([slot='avatar']) {
             border-start-start-radius: var(--_enabled-avatar-container-shape-start-start);
             border-start-end-radius: var(--_enabled-avatar-container-shape-start-end);

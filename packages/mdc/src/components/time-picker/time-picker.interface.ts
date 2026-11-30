@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 import type { IMixinElevationAttributes } from '../elevation/elevation-options.mixin'
 import type { DayPeriod } from './internal/time-utils'
 
@@ -13,7 +14,7 @@ export type TimePickerOrientation = 'vertical' | 'horizontal'
 
 export type TimeSelection = 'hour' | 'minute'
 
-export interface IMDCTimePickerAttributes extends IMixinElevationAttributes {
+export interface IMDCTimePickerAttributes extends IMixinElevationAttributes, IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     variant: TimePickerVariant
     orientation: TimePickerOrientation
     open: boolean

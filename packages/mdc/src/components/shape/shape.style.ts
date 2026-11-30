@@ -178,6 +178,15 @@ const StylePart = css`
             pointer-events: none;
         }
 
+        .container.soft-disabled {
+            pointer-events: auto;
+        }
+
+        :host([disabled-cursor]) .container,
+        :host([disabled-cursor]) .container.interactive {
+            cursor: not-allowed;
+        }
+
         .shape-svg {
             position: absolute;
             inset: 0;
@@ -194,7 +203,7 @@ const StylePart = css`
             transition: fill 180ms ease;
         }
 
-        .container.disabled .shape-fill {
+        .container:is(.disabled, .soft-disabled) .shape-fill {
             opacity: var(--_disabled-container-opacity);
         }
 
@@ -220,7 +229,7 @@ const StylePart = css`
             z-index: 0;
         }
 
-        .container.disabled .content {
+        .container:is(.disabled, .soft-disabled) .content {
             opacity: var(--_disabled-content-opacity);
         }
 
@@ -251,7 +260,7 @@ const StylePart = css`
             transition: stroke 180ms ease;
         }
 
-        .container.disabled .shape-stroke {
+        .container:is(.disabled, .soft-disabled) .shape-stroke {
             opacity: var(--_disabled-content-opacity);
         }
 
@@ -298,11 +307,11 @@ const StylePart = css`
                 stroke-width: 2px;
             }
 
-            .container.disabled .shape-stroke {
+            .container:is(.disabled, .soft-disabled) .shape-stroke {
                 stroke: GrayText;
             }
 
-            .container.disabled .content {
+            .container:is(.disabled, .soft-disabled) .content {
                 color: GrayText;
             }
         }

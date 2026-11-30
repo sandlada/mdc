@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 
 /**
  * Visual style variants for `<mdc-accordion>` and `<mdc-expansion-panel>`:
@@ -73,7 +74,7 @@ export interface IMDCAccordionChangeDetail {
     expanded: boolean
 }
 
-export interface IMDCExpansionPanelAttributes {
+export interface IMDCExpansionPanelAttributes extends IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     /** Whether the panel body is expanded. */
     expanded: boolean
     /** Whether user interaction with the panel header is disabled. */

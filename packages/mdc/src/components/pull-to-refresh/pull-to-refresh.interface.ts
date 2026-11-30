@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 
 /**
  * Indicator visual style for `<mdc-pull-to-refresh>`:
@@ -72,7 +73,7 @@ export interface IMDCPullToRefreshProgressDetail {
     state: PullToRefreshState
 }
 
-export interface IMDCPullToRefreshAttributes {
+export interface IMDCPullToRefreshAttributes extends IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     /** Whether a refresh operation is currently active. Reflects to `refreshing`. */
     refreshing: boolean
     /** Disables pull-to-refresh gesture handling. Reflects to `disabled`. */

@@ -8,6 +8,7 @@ import type { PropertyValues } from 'lit'
 import { html, isServer, LitElement, nothing } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
+import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import type { DateDisplayMode, DatePickerVariant, DateSelectionMode } from '../date-picker.interface'
@@ -18,6 +19,8 @@ import '../../ripple/index'
 
 export abstract class BaseDatePicker extends composeMixin(
     mixinElevationOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) {
     public static readonly formAssociated = true
 
@@ -214,7 +217,7 @@ export abstract class BaseDatePicker extends composeMixin(
     }
 
     public async show(): Promise<void> {
-        if (this.open || this.disabled) return
+        if (this.open || this.isDisabledOrSoftDisabled) return
         const event = new CustomEvent('open', { cancelable: true, bubbles: true, composed: true })
         this.dispatchEvent(event)
         if (event.defaultPrevented) return
@@ -288,7 +291,7 @@ export abstract class BaseDatePicker extends composeMixin(
     }
 
     public async confirm(): Promise<void> {
-        if (this.disabled) throw new Error('Date picker is disabled')
+        if (this.isDisabledOrSoftDisabled) throw new Error('Date picker is disabled')
         if (this.displayMode === 'input') this.commitInputText()
         if (this.selection === 'range') {
             if (this.required && (this.pendingStart === null || this.pendingEnd === null)) throw new Error('Range start and end are required')
@@ -307,7 +310,7 @@ export abstract class BaseDatePicker extends composeMixin(
     }
 
     protected isDayDisabled(millis: number): boolean {
-        if (this.disabled) return true
+        if (this.isDisabledOrSoftDisabled) return true
         if (this.min !== null && millis < this.min) return true
         if (this.max !== null && millis > this.max) return true
         return false
@@ -448,11 +451,18 @@ export abstract class BaseDatePicker extends composeMixin(
     }
 
     protected handleTriggerClick(): void {
-        if (this.disabled) return
+        if (this.isDisabledOrSoftDisabled) return
         if (this.open) {
             this.openSubMenu = null
             void this.close('dismissed')
         } else void this.show()
+    }
+
+    protected handleTriggerKeydown(event: KeyboardEvent): void {
+        if (this.isDisabledOrSoftDisabled && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault()
+            event.stopImmediatePropagation()
+        }
     }
 
     protected renderFieldText(): string {
@@ -467,7 +477,7 @@ export abstract class BaseDatePicker extends composeMixin(
     protected renderDocked(): unknown {
         return html`
             <div class="docked-wrap">
-                <button class="docked-field" @click=${this.handleTriggerClick} ?disabled=${this.disabled} aria-haspopup="dialog" aria-expanded=${this.open ? 'true' : 'false'}>
+                <button class="docked-field ${this.softDisabled ? 'soft-disabled' : ''}" @click=${this.handleTriggerClick} @keydown=${this.handleTriggerKeydown} ?disabled=${this.disabled} aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing} aria-haspopup="dialog" aria-expanded=${this.open ? 'true' : 'false'}>
                     <span class="field-notch">Date</span>
                     <span class="field-value">${this.renderFieldText()}</span>
                     <span class="field-trailing">

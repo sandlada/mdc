@@ -91,6 +91,10 @@ const StylePart = css`
             will-change: transform;
         }
 
+        :host([disabled-cursor]) .content {
+            cursor: not-allowed;
+        }
+
         .content.animating {
             transition: transform var(--_settle-duration) var(--_settle-easing);
         }

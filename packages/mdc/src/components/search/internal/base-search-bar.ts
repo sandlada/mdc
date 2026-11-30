@@ -7,6 +7,7 @@ import { html, isServer, LitElement, nothing, type PropertyValues, type Template
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { live } from 'lit/directives/live.js'
+import { DisabledCursorStyles, mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import { redispatchEvent } from '../../../utils/event/redispatch-event'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
@@ -20,7 +21,9 @@ import { SearchBarStyle } from '../search-bar.style'
  */
 export abstract class BaseSearchBar extends composeMixin(
     mixinRippleOptions,
-    mixinFocusRingOptions
+    mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IMDCSearchBar {
 
     static override shadowRootOptions: ShadowRootInit = {
@@ -28,7 +31,7 @@ export abstract class BaseSearchBar extends composeMixin(
         delegatesFocus: true,
     }
 
-    static override styles = SearchBarStyle
+    static override styles = [SearchBarStyle, DisabledCursorStyles]
 
     public override focusRingInward: boolean = true
     public override get focusRingControl(): HTMLElement | null { return this.inputElement }
@@ -123,7 +126,7 @@ export abstract class BaseSearchBar extends composeMixin(
                 @click=${this.handleContainerClick}
             >
                 <span class="background" aria-hidden="true"></span>
-                ${this.disabled ? nothing : this.renderRipple()}
+                ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
                 ${this.renderLeadingIcon()}
                 ${this.renderInput(isLinked)}
                 ${this.renderTrailingIcon()}
@@ -171,8 +174,9 @@ export abstract class BaseSearchBar extends composeMixin(
                 aria-placeholder=${this.supportingText}
                 aria-haspopup=${isLinked ? 'dialog' : nothing}
                 aria-expanded=${isLinked ? String(this.viewOpen) : nothing}
-                ?readonly=${isLinked}
+                ?readonly=${isLinked || this.softDisabled}
                 ?disabled=${this.disabled}
+                aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
                 @focus=${this.handleInputFocus}
                 @input=${this.handleInput}
                 @change=${this.handleChange}
@@ -199,6 +203,7 @@ export abstract class BaseSearchBar extends composeMixin(
                 class="avatar"
                 aria-label="Account"
                 ?disabled=${this.disabled}
+                ?soft-disabled=${this.softDisabled}
                 @click=${this.handleAvatarClick}
             >
                 ${this.renderAvatarIcon()}
@@ -221,6 +226,7 @@ export abstract class BaseSearchBar extends composeMixin(
             'is-centered': this.alignment === SearchBarAlignment.Center,
             'is-linked': this.searchViewValue !== null,
             'is-disabled': this.disabled,
+            'is-soft-disabled': this.softDisabled,
         }
     }
 
@@ -246,7 +252,7 @@ export abstract class BaseSearchBar extends composeMixin(
     }
 
     private handleContainerClick(e: MouseEvent): void {
-        if (this.disabled || !this.searchViewValue) return
+        if (this.isDisabledOrSoftDisabled || !this.searchViewValue) return
         const path = typeof e.composedPath === 'function' ? e.composedPath() : []
         if (path.length > 0) {
             const isDefaultLeadingIcon = path.some(
@@ -275,7 +281,7 @@ export abstract class BaseSearchBar extends composeMixin(
 
     private handleAvatarClick(e: Event): void {
         e.stopPropagation()
-        if (this.disabled) return
+        if (this.isDisabledOrSoftDisabled) return
         const avatarClickEvent = new CustomEvent('avatar-click', {
             bubbles: true,
             cancelable: false,
@@ -295,14 +301,14 @@ export abstract class BaseSearchBar extends composeMixin(
     }
 
     private handleInput(e: Event): void {
-        if (this.searchViewValue || this.disabled) return
+        if (this.searchViewValue || this.isDisabledOrSoftDisabled) return
         this.value = (e.target as HTMLInputElement).value
         e.stopPropagation()
         this.dispatchValueEvent('input')
     }
 
     private handleChange(e: Event): void {
-        if (this.searchViewValue || this.disabled) return
+        if (this.searchViewValue || this.isDisabledOrSoftDisabled) return
         this.value = (e.target as HTMLInputElement).value
         e.stopPropagation()
         this.dispatchValueEvent('change')
@@ -310,7 +316,13 @@ export abstract class BaseSearchBar extends composeMixin(
     }
 
     private handleKeydown(e: KeyboardEvent): void {
-        if (this.disabled) return
+        if (this.isDisabledOrSoftDisabled) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                e.stopImmediatePropagation()
+            }
+            return
+        }
         if (this.searchViewValue) {
             if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault()

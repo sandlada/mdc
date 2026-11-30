@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 import type { IMixinElevationAttributes } from '../elevation/elevation-options.mixin'
 
 export type DatePickerVariant = 'docked' | 'modal' | 'modal-input' | 'fullscreen'
@@ -17,7 +18,7 @@ export interface IDateRange {
     end: number | null
 }
 
-export interface IMDCDatePickerAttributes extends IMixinElevationAttributes {
+export interface IMDCDatePickerAttributes extends IMixinElevationAttributes, IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     variant: DatePickerVariant
     selection: DateSelectionMode
     displayMode: DateDisplayMode

@@ -9,7 +9,7 @@ import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
 import type { AriaMixinStrict } from '../../../utils/aria/aria'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
-import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
+import { DisabledCursorStyles, mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import '../../ripple/ripple'
 import { mixinRippleOptions } from '../../ripple/ripple-options.mixin'
@@ -63,9 +63,11 @@ export abstract class BaseShape extends composeMixin(
     mixinElementInternals,
     mixinRippleOptions,
     mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) implements IMDCShape {
 
-    public static override styles = ShapeStyles
+    public static override styles = [...ShapeStyles, DisabledCursorStyles]
 
     @property({ type: String, reflect: true })
     public shape: ShapeKind = 'circle'
@@ -240,7 +242,7 @@ export abstract class BaseShape extends composeMixin(
     private scrubMorph: Morph | null = null
 
     public override get rippleControl(): HTMLElement | null {
-        return this.isInteractive && !this.disabled ? this.containerElement : null
+        return this.isInteractive && !this.isDisabledOrSoftDisabled ? this.containerElement : null
     }
 
     public override get focusRingControl(): HTMLElement | null {
@@ -252,11 +254,11 @@ export abstract class BaseShape extends composeMixin(
     }
 
     private get activeStateOverride(): ShapeKind | null {
-        if (this.disabled && this.disabledShape) return this.disabledShape
-        if (this.isPressed && !this.disabled && this.pressedShape) return this.pressedShape
+        if (this.isDisabledOrSoftDisabled && this.disabledShape) return this.disabledShape
+        if (this.isPressed && !this.isDisabledOrSoftDisabled && this.pressedShape) return this.pressedShape
         if (this.selected && this.selectedShape) return this.selectedShape
-        if (this.isFocused && !this.disabled && this.focusShape) return this.focusShape
-        if (this.isHovered && !this.disabled && this.hoverShape) return this.hoverShape
+        if (this.isFocused && !this.isDisabledOrSoftDisabled && this.focusShape) return this.focusShape
+        if (this.isHovered && !this.isDisabledOrSoftDisabled && this.hoverShape) return this.hoverShape
         return null
     }
 
@@ -433,6 +435,7 @@ export abstract class BaseShape extends composeMixin(
             toggle: this.toggle,
             selected: this.selected,
             disabled: this.disabled,
+            'soft-disabled': this.softDisabled,
             hovered: this.isHovered,
             focused: this.isFocused,
             'focused-visible': this.isFocusVisible,
@@ -461,7 +464,7 @@ export abstract class BaseShape extends composeMixin(
                 <path class="shape-fill" part="fill" d=${pathData} />
             </svg>
             <div class="clip-layer" part="clip" style=${styleMap(clipStyles)}>
-                ${this.isInteractive && !this.disabled ? html`<mdc-ripple></mdc-ripple>` : nothing}
+                ${this.isInteractive && !this.isDisabledOrSoftDisabled ? html`<mdc-ripple></mdc-ripple>` : nothing}
                 <div class="content" part="content">
                     <slot></slot>
                 </div>
@@ -487,6 +490,7 @@ export abstract class BaseShape extends composeMixin(
                     type="button"
                     class=${classes}
                     ?disabled=${this.disabled}
+                    aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
                     aria-label=${ariaLabel || nothing}
                     aria-pressed=${this.toggle ? String(this.selected) : nothing}
                     @pointerenter=${this.handlePointerEnter}
@@ -497,6 +501,7 @@ export abstract class BaseShape extends composeMixin(
                     @focus=${this.handleFocus}
                     @blur=${this.handleBlur}
                     @click=${this.handleClick}
+                    @keydown=${this.handleKeydown}
                 >${inner}</button>
             `
         }
@@ -862,7 +867,7 @@ export abstract class BaseShape extends composeMixin(
     }
 
     private readonly handlePointerEnter = (): void => {
-        if (this.disabled) return
+        if (this.isDisabledOrSoftDisabled) return
         this.isHovered = true
     }
 
@@ -872,7 +877,7 @@ export abstract class BaseShape extends composeMixin(
     }
 
     private readonly handlePointerDown = (event: PointerEvent): void => {
-        if (this.disabled || event.button !== 0) return
+        if (this.isDisabledOrSoftDisabled || event.button !== 0) return
         this.isPressed = true
     }
 
@@ -897,9 +902,10 @@ export abstract class BaseShape extends composeMixin(
     }
 
     private readonly handleClick = (event: MouseEvent): void => {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             event.preventDefault()
             event.stopPropagation()
+            event.stopImmediatePropagation()
             return
         }
         if (this.toggle) {
@@ -914,6 +920,13 @@ export abstract class BaseShape extends composeMixin(
                     composed: true,
                 }),
             )
+        }
+    }
+
+    private readonly handleKeydown = (event: KeyboardEvent): void => {
+        if (this.isDisabledOrSoftDisabled && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault()
+            event.stopImmediatePropagation()
         }
     }
 

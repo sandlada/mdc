@@ -8,6 +8,7 @@ import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
 import type { PropertyValues } from 'lit'
+import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import type { TimePickerOrientation, TimePickerVariant, TimeSelection } from '../time-picker.interface'
@@ -27,6 +28,8 @@ const positionForAngle = (angle: number, radius: number): { x: number, y: number
 
 export abstract class BaseTimePicker extends composeMixin(
     mixinElevationOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor,
 )(LitElement) {
     public static readonly formAssociated = true
 
@@ -163,7 +166,11 @@ export abstract class BaseTimePicker extends composeMixin(
     }
 
     protected getRenderClasses(): Record<string, boolean> {
-        return { 'container': true }
+        return {
+            'container': true,
+            'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
+        }
     }
 
     public override connectedCallback(): void {
@@ -177,7 +184,7 @@ export abstract class BaseTimePicker extends composeMixin(
     }
 
     public async show(): Promise<void> {
-        if (this.open) return
+        if (this.open || this.isDisabledOrSoftDisabled) return
         const event = new CustomEvent('open', { cancelable: true, bubbles: true, composed: true })
         this.dispatchEvent(event)
         if (event.defaultPrevented) return
@@ -202,7 +209,7 @@ export abstract class BaseTimePicker extends composeMixin(
     }
 
     public async confirm(): Promise<void> {
-        if (this.disabled) throw new Error('Time picker is disabled')
+        if (this.isDisabledOrSoftDisabled) throw new Error('Time picker is disabled')
         if (this.variant === 'input') this.commitInputTexts()
         this.hour = this.pendingHour
         this.minute = this.pendingMinute
@@ -287,7 +294,7 @@ export abstract class BaseTimePicker extends composeMixin(
     }
 
     protected dialValueFromEvent(event: PointerEvent): void {
-        if (!this.dial || this.disabled) return
+        if (!this.dial || this.isDisabledOrSoftDisabled) return
         const rect = this.dial.getBoundingClientRect()
         const x = event.clientX - (rect.left + rect.width / 2)
         const y = event.clientY - (rect.top + rect.height / 2)
@@ -312,7 +319,7 @@ export abstract class BaseTimePicker extends composeMixin(
     }
 
     protected handleDialPointerDown(event: PointerEvent): void {
-        if (this.disabled) return
+        if (this.isDisabledOrSoftDisabled) return
         this.dragging = true
         this.dial?.setPointerCapture(event.pointerId)
         this.dialValueFromEvent(event)
@@ -511,7 +518,7 @@ export abstract class BaseTimePicker extends composeMixin(
         return html`
             <span aria-hidden="true" class="scrim"></span>
             <dialog @cancel=${this.handleDialogCancel} @keydown=${this.handleDialogKeydown} aria-label=${this.headline}>
-                <div class=${classMap(this.getRenderClasses())}>
+                <div class=${classMap(this.getRenderClasses())} aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}>
                     ${this.renderElevation()}
                     <h2 class="headline">${this.headline}</h2>
                     <div class="body">

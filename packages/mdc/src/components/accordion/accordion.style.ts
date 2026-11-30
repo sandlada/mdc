@@ -230,10 +230,18 @@ const PanelBase = css`
             pointer-events: none;
         }
 
-        :host([disabled]) .header-content,
-        :host([disabled]) .leading-icon,
-        :host([disabled]) .trailing,
-        :host([disabled]) .expand-icon {
+        :host([soft-disabled]) .header {
+            pointer-events: auto;
+        }
+
+        :host([disabled-cursor]) .header {
+            cursor: not-allowed;
+        }
+
+        :host(:is([disabled], [soft-disabled])) .header-content,
+        :host(:is([disabled], [soft-disabled])) .leading-icon,
+        :host(:is([disabled], [soft-disabled])) .trailing,
+        :host(:is([disabled], [soft-disabled])) .expand-icon {
             opacity: var(--_disabled-content-opacity);
         }
 
@@ -505,15 +513,15 @@ const PanelAccessibility = css`
                 color: CanvasText;
             }
 
-            :host([disabled]) .panel {
+            :host(:is([disabled], [soft-disabled])) .panel {
                 border-color: GrayText;
             }
 
-            :host([disabled]) .headline,
-            :host([disabled]) .supporting-text,
-            :host([disabled]) .body,
-            :host([disabled]) .leading-icon,
-            :host([disabled]) .expand-icon {
+            :host(:is([disabled], [soft-disabled])) .headline,
+            :host(:is([disabled], [soft-disabled])) .supporting-text,
+            :host(:is([disabled], [soft-disabled])) .body,
+            :host(:is([disabled], [soft-disabled])) .leading-icon,
+            :host(:is([disabled], [soft-disabled])) .expand-icon {
                 color: GrayText;
                 opacity: 1;
             }

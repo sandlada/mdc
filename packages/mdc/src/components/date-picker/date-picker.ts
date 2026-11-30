@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { customElement } from 'lit/decorators.js'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import { BaseDatePicker } from './internal/base-date-picker'
 import { DatePickerStyles } from './date-picker.style'
 
@@ -17,5 +18,5 @@ export * from './date-picker.interface'
 
 @customElement('mdc-date-picker')
 export class DatePicker extends BaseDatePicker {
-    public static override styles = DatePickerStyles
+    public static override styles = [DatePickerStyles, DisabledCursorStyles]
 }

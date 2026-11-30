@@ -8,6 +8,7 @@ import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { DisabledCursorStyles, mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import '../../loading-indicator/loading-indicator'
 import '../../progress-indicator/progress-indicator'
@@ -33,9 +34,11 @@ import {
 } from './pull-physics'
 
 export abstract class BasePullToRefresh extends composeMixin(
-    mixinDelegatesAria
+    mixinDelegatesAria,
+    mixinSoftDisabled,
+    mixinDisabledCursor
 )(LitElement) implements IMDCPullToRefresh {
-    static override styles = PullToRefreshStyles
+    static override styles = [PullToRefreshStyles, DisabledCursorStyles]
 
     @property({ type: Boolean, reflect: true })
     public refreshing = false
@@ -109,7 +112,7 @@ export abstract class BasePullToRefresh extends composeMixin(
     }
 
     public triggerRefresh(): void {
-        if (this.disabled || this.refreshing) {
+        if (this.isDisabledOrSoftDisabled || this.refreshing) {
             return
         }
         this.enterRefreshing(true)
@@ -175,6 +178,7 @@ export abstract class BasePullToRefresh extends composeMixin(
             <div
                 class=${classMap({ content: true, animating })}
                 style=${styleMap(contentStyles)}
+                aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : 'false'}
                 @pointerdown=${this.handlePointerDown}
                 @pointermove=${this.handlePointerMove}
                 @pointerup=${this.handlePointerUp}
@@ -248,7 +252,7 @@ export abstract class BasePullToRefresh extends composeMixin(
     }
 
     private handlePointerDown(e: PointerEvent): void {
-        if (this.disabled || this.refreshing) {
+        if (this.isDisabledOrSoftDisabled || this.refreshing) {
             return
         }
         if (e.pointerType === 'mouse' && (!this.enableMouse || e.button !== 0)) {
@@ -265,7 +269,7 @@ export abstract class BasePullToRefresh extends composeMixin(
     }
 
     private handlePointerMove(e: PointerEvent): void {
-        if (this.activePointerId !== e.pointerId || this.horizontalLocked || this.disabled || this.refreshing) {
+        if (this.activePointerId !== e.pointerId || this.horizontalLocked || this.isDisabledOrSoftDisabled || this.refreshing) {
             return
         }
 

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 import type { IMixinFocusRingAttributes } from '../focus-ring/focus-ring-options.mixin'
 import type { IMixinRippleAttributes } from '../ripple/ripple-options.mixin'
 
@@ -74,7 +75,7 @@ export interface IMDCAvatarClickEventDetail {
     avatar: IMDCAvatar
 }
 
-export interface IMDCAvatarAttributes {
+export interface IMDCAvatarAttributes extends IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     /** Visual size preset. Defaults to `'medium'` (40px). */
     size: AvatarSize
     /** Corner shape: `'round'` (default) | `'square'`. */

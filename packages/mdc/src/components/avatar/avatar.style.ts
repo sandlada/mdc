@@ -190,7 +190,16 @@ const StylePart = css`
             pointer-events: none;
         }
 
-        :host([disabled]) .container::before {
+        :host([soft-disabled]) .container {
+            pointer-events: auto;
+        }
+
+        :host([disabled-cursor]) .container,
+        :host([disabled-cursor]) .container.interactive {
+            cursor: not-allowed;
+        }
+
+        :host(:is([disabled], [soft-disabled])) .container::before {
             content: '';
             position: absolute;
             inset: 0;
@@ -200,9 +209,9 @@ const StylePart = css`
             z-index: 0;
         }
 
-        :host([disabled]) .image,
-        :host([disabled]) .initials,
-        :host([disabled]) .fallback-icon {
+        :host(:is([disabled], [soft-disabled])) .image,
+        :host(:is([disabled], [soft-disabled])) .initials,
+        :host(:is([disabled], [soft-disabled])) .fallback-icon {
             opacity: var(--_disabled-content-opacity);
         }
 

@@ -77,10 +77,21 @@ const StylePart = css`
         }
 
         .container.disabled {
-            cursor: default;
-            user-select: none;
             pointer-events: none;
+            cursor: not-allowed;
+        }
+
+        .container.soft-disabled {
+            pointer-events: auto;
+        }
+
+        .container:is(.disabled, .soft-disabled) {
+            user-select: none;
             opacity: var(--_disabled-container-opacity);
+        }
+
+        :host([disabled-cursor]) .container,
+        :host([disabled-cursor]) .container.interactive {
             cursor: not-allowed;
         }
 
@@ -94,7 +105,7 @@ const StylePart = css`
             pointer-events: none;
         }
 
-        .container.disabled > .background {
+        .container:is(.disabled, .soft-disabled) > .background {
             background-color: var(--_disabled-container-color);
         }
 
@@ -111,19 +122,19 @@ const StylePart = css`
             transition: border-color 200ms ease;
         }
 
-        .container.interactive:hover > .outline {
+        .container.interactive:not(.disabled, .soft-disabled):hover > .outline {
             border-color: var(--_hovered-outline-color);
         }
 
-        .container.interactive:focus-visible > .outline {
+        .container.interactive:not(.disabled, .soft-disabled):focus-visible > .outline {
             border-color: var(--_focused-outline-color);
         }
 
-        .container.interactive:active > .outline {
+        .container.interactive:not(.disabled, .soft-disabled):active > .outline {
             border-color: var(--_pressed-outline-color);
         }
 
-        .container.disabled > .outline {
+        .container:is(.disabled, .soft-disabled) > .outline {
             border-color: var(--_disabled-outline-color);
             opacity: var(--_disabled-outline-opacity);
         }
@@ -154,7 +165,7 @@ const StylePart = css`
         .container {
             border: 1px solid CanvasText;
         }
-        .container.disabled {
+        .container:is(.disabled, .soft-disabled) {
             border-color: GrayText;
         }
         .container > .outline {
@@ -249,16 +260,16 @@ export const CardStyles = [
             transition-duration: 200ms;
             ${ElevationStyles};
         }
-        .container.interactive:hover mdc-elevation {
+        .container.interactive:not(.disabled, .soft-disabled):hover mdc-elevation {
             ${HoveredElevationStyles};
         }
-        .container.interactive:focus-visible mdc-elevation {
+        .container.interactive:not(.disabled, .soft-disabled):focus-visible mdc-elevation {
             ${FocusedElevationStyles};
         }
-        .container.interactive:active mdc-elevation {
+        .container.interactive:not(.disabled, .soft-disabled):active mdc-elevation {
             ${PressedElevationStyles};
         }
-        .container.disabled mdc-elevation {
+        .container:is(.disabled, .soft-disabled) mdc-elevation {
             ${DisabledElevationStyles};
         }
     }

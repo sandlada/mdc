@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { customElement } from 'lit/decorators.js'
+import { DisabledCursorStyles } from '../../utils/behaviors'
 import { BaseTimePicker } from './internal/base-time-picker'
 import { TimePickerStyles } from './time-picker.style'
 
@@ -17,5 +18,5 @@ export * from './time-picker.interface'
 
 @customElement('mdc-time-picker')
 export class TimePicker extends BaseTimePicker {
-    public static override styles = TimePickerStyles
+    public static override styles = [TimePickerStyles, DisabledCursorStyles]
 }

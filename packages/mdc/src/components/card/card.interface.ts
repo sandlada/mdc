@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 
 export const CardVariant = {
     Elevated: 'elevated',
@@ -18,7 +19,7 @@ export const CardShape = {
 } as const
 export type CardShape = (typeof CardShape)[keyof typeof CardShape]
 
-export interface IMDCCardAttributes {
+export interface IMDCCardAttributes extends IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     variant: CardVariant
     interactive: boolean
     disabled: boolean

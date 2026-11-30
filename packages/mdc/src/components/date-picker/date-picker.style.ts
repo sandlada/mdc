@@ -720,7 +720,20 @@ const StylePart = css`
 
         .docked-field:disabled {
             cursor: default;
+            pointer-events: none;
             opacity: var(--_disabled-field-label-opacity);
+        }
+
+        .docked-field.soft-disabled {
+            pointer-events: auto;
+            opacity: var(--_disabled-field-label-opacity);
+        }
+
+        :host([disabled-cursor]) .docked-field,
+        :host([disabled-cursor]) .day,
+        :host([disabled-cursor]) .nav-btn,
+        :host([disabled-cursor]) .month-btn {
+            cursor: not-allowed;
         }
 
         .docked-field:focus-visible {

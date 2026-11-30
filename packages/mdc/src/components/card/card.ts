@@ -8,6 +8,7 @@ import { customElement, property, query } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import type { AriaMixinStrict } from '../../utils/aria/aria'
 import { mixinDelegatesAria } from '../../utils/aria/delegate'
+import { DisabledCursorStyles, mixinDisabledCursor, mixinSoftDisabled } from '../../utils/behaviors'
 import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
 import { mixinElevationOptions } from '../elevation/elevation-options.mixin'
 import { mixinFocusRingOptions } from '../focus-ring/focus-ring-options.mixin'
@@ -67,10 +68,12 @@ export class MDCCard extends composeMixin(
     mixinDelegatesAria,
     mixinRippleOptions,
     mixinElevationOptions,
-    mixinFocusRingOptions
+    mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor
 )(LitElement) implements IMDCCard {
 
-    static override styles = CardStyles
+    static override styles = [...CardStyles, DisabledCursorStyles]
 
     static override shadowRootOptions: ShadowRootInit = {
         mode: 'open',
@@ -109,7 +112,7 @@ export class MDCCard extends composeMixin(
     }
 
     public override get rippleControl(): HTMLElement | null {
-        return this.isInteractive ? this.rootElement : null
+        return this.isInteractive && !this.isDisabledOrSoftDisabled ? this.rootElement : null
     }
 
     public override get focusRingControl(): HTMLElement | null {
@@ -141,6 +144,7 @@ export class MDCCard extends composeMixin(
             'stacked': !this.horizontal,
             'horizontal': this.horizontal,
             'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
         })
     }
 
@@ -167,7 +171,7 @@ export class MDCCard extends composeMixin(
             ${this.renderBackground()}
             ${this.variant === 'outlined' ? this.renderOutline() : nothing}
             ${this.renderElevation()}
-            ${this.isInteractive ? this.renderRipple() : nothing}
+            ${this.isInteractive && !this.isDisabledOrSoftDisabled ? this.renderRipple() : nothing}
             ${this.isInteractive ? this.renderFocusRing() : nothing}
             ${this.renderContent()}
         `
@@ -179,9 +183,10 @@ export class MDCCard extends composeMixin(
                     href=${this.href}
                     target=${this.target || nothing}
                     aria-label=${ariaLabel || nothing}
-                    aria-disabled=${this.disabled ? 'true' : nothing}
+                    aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
                     tabindex=${tabIndex}
                     @click=${this.handleClick}
+                    @keydown=${this.handleKeydown}
                 >
                     ${content}
                 </a>
@@ -195,9 +200,10 @@ export class MDCCard extends composeMixin(
                     class="${classMap(this.getRenderClasses())}"
                     ?disabled=${this.disabled}
                     aria-label=${ariaLabel || nothing}
-                    aria-disabled=${this.disabled ? 'true' : nothing}
+                    aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
                     tabindex=${tabIndex}
                     @click=${this.handleClick}
+                    @keydown=${this.handleKeydown}
                 >
                     ${content}
                 </button>
@@ -208,6 +214,7 @@ export class MDCCard extends composeMixin(
             <div
                 class="${classMap(this.getRenderClasses())}"
                 aria-label=${ariaLabel || nothing}
+                aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
             >
                 ${content}
             </div>
@@ -215,7 +222,14 @@ export class MDCCard extends composeMixin(
     }
 
     private handleClick(e: MouseEvent): void {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
+            e.preventDefault()
+            e.stopImmediatePropagation()
+        }
+    }
+
+    private handleKeydown(e: KeyboardEvent): void {
+        if (this.isDisabledOrSoftDisabled && (e.key === 'Enter' || e.key === ' ')) {
             e.preventDefault()
             e.stopImmediatePropagation()
         }

@@ -7,7 +7,7 @@ import { html, isServer, LitElement, nothing, type PropertyValues, type Template
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
-import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
+import { DisabledCursorStyles, mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import '../../focus-ring/focus-ring'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
@@ -37,10 +37,12 @@ export abstract class BaseAvatar extends composeMixin(
     mixinDelegatesAria,
     mixinElementInternals,
     mixinRippleOptions,
-    mixinFocusRingOptions
+    mixinFocusRingOptions,
+    mixinSoftDisabled,
+    mixinDisabledCursor
 )(LitElement) implements IMDCAvatar {
 
-    public static override styles = AvatarStyles
+    public static override styles = [...AvatarStyles, DisabledCursorStyles]
 
     @property({ type: String, reflect: true })
     public size: AvatarSize = 'medium'
@@ -121,11 +123,11 @@ export abstract class BaseAvatar extends composeMixin(
     private readonly defaultSlotElements!: HTMLElement[]
 
     public override get rippleControl(): HTMLElement | null {
-        return this.isInteractive ? this.containerElement : null
+        return this.isInteractive && !this.isDisabledOrSoftDisabled ? this.containerElement : null
     }
 
     public override get focusRingControl(): HTMLElement | null {
-        return this.isInteractive ? this.containerElement : null
+        return this.isInteractive && !this.disabled ? this.containerElement : null
     }
 
     public get resolvedInitials(): string {
@@ -165,7 +167,9 @@ export abstract class BaseAvatar extends composeMixin(
         const idx = this.paletteIndex
         return {
             container: true,
-            interactive: this.isInteractive && !this.disabled,
+            interactive: this.isInteractive && !this.isDisabledOrSoftDisabled,
+            disabled: this.disabled,
+            'soft-disabled': this.softDisabled,
             [`palette-${idx ?? 0}`]: idx !== null && !this.shouldRenderImage,
         }
     }
@@ -189,9 +193,10 @@ export abstract class BaseAvatar extends composeMixin(
     }
 
     private handleContainerClick(event: MouseEvent): void {
-        if (this.disabled) {
+        if (this.isDisabledOrSoftDisabled) {
             event.preventDefault()
             event.stopPropagation()
+            event.stopImmediatePropagation()
             return
         }
         if (!this.isInteractive) return
@@ -201,6 +206,13 @@ export abstract class BaseAvatar extends composeMixin(
             bubbles: true,
             composed: true,
         }))
+    }
+
+    private handleContainerKeydown(event: KeyboardEvent): void {
+        if (this.isDisabledOrSoftDisabled && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault()
+            event.stopImmediatePropagation()
+        }
     }
 
     private handleBadgeSlotChange(): void {
@@ -242,7 +254,7 @@ export abstract class BaseAvatar extends composeMixin(
         const showFallback = !this.shouldRenderImage || this.imageStatus !== 'loaded'
 
         return html`
-            ${this.isInteractive && !this.disabled ? this.renderRipple() : nothing}
+            ${this.isInteractive && !this.isDisabledOrSoftDisabled ? this.renderRipple() : nothing}
             ${this.isInteractive && !this.disabled ? this.renderFocusRing() : nothing}
             ${this.shouldRenderImage ? html`
                 <img
@@ -279,13 +291,14 @@ export abstract class BaseAvatar extends composeMixin(
                     id="container"
                     part="container"
                     class=${classes}
-                    href=${this.disabled ? nothing : this.href}
+                    href=${this.isDisabledOrSoftDisabled ? nothing : this.href}
                     target=${this.target || nothing}
                     rel=${safeRel}
                     aria-label=${label}
-                    aria-disabled=${this.disabled ? 'true' : nothing}
+                    aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
                     tabindex=${this.disabled ? '-1' : '0'}
                     @click=${this.handleContainerClick}
+                    @keydown=${this.handleContainerKeydown}
                 >${content}</a>
                 ${badgeLayer}
             `
@@ -299,8 +312,10 @@ export abstract class BaseAvatar extends composeMixin(
                     type="button"
                     class=${classes}
                     ?disabled=${this.disabled}
+                    aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
                     aria-label=${label}
                     @click=${this.handleContainerClick}
+                    @keydown=${this.handleContainerKeydown}
                 >${content}</button>
                 ${badgeLayer}
             `

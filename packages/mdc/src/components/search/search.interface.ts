@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 
 /** Text alignment for `mdc-search-bar` supporting text and input. */
 export const SearchBarAlignment = {
@@ -29,7 +30,7 @@ export interface ISearchAvatarClickDetail {
 }
 
 /** Input attributes for `mdc-search-bar`. */
-export interface IMDCSearchBarAttributes {
+export interface IMDCSearchBarAttributes extends IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     /** Placeholder / supporting text displayed when `value` is empty. */
     supportingText: string
     /** Text alignment for supporting text and input (`'start'` or `'center'`). */

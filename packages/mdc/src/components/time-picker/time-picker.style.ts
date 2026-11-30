@@ -278,6 +278,24 @@ const StylePart = css`
 
         .dial-label mdc-ripple {
             border-radius: inherit;
+        }
+
+        .container.disabled {
+            pointer-events: none;
+            opacity: 0.38;
+        }
+
+        .container.soft-disabled {
+            pointer-events: auto;
+            opacity: 0.38;
+        }
+
+        :host([disabled-cursor]) .time-cell,
+        :host([disabled-cursor]) .period-button,
+        :host([disabled-cursor]) .dial-label,
+        :host([disabled-cursor]) .dial {
+            cursor: not-allowed;
+        }
             position: absolute;
             ${DialRippleStyles};
         }

@@ -173,4 +173,39 @@ describe('mdc-pull-to-refresh (DOM)', () => {
         const content = el.shadowRoot?.querySelector('.content') as HTMLElement
         expect(content.style.transform).toContain('translate3d(0, 70px, 0)')
     })
+
+    it('supports soft-disabled by suppressing pull-to-refresh while keeping aria-disabled and pointer-events', async () => {
+        document.body.innerHTML = `<mdc-pull-to-refresh soft-disabled></mdc-pull-to-refresh>`
+        const el = document.querySelector('mdc-pull-to-refresh') as MDCPullToRefresh
+        await el.updateComplete
+
+        const content = el.shadowRoot?.querySelector('.content') as HTMLElement
+        expect(el.disabled).toBe(false)
+        expect(el.softDisabled).toBe(true)
+        expect(content.getAttribute('aria-disabled')).toBe('true')
+        expect(getComputedStyle(content).pointerEvents).not.toBe('none')
+
+        el.triggerRefresh()
+        await el.updateComplete
+        expect(el.refreshing).toBe(false)
+    })
+
+    it('applies not-allowed cursor via disabled-cursor', async () => {
+        document.body.innerHTML = `<mdc-pull-to-refresh disabled-cursor></mdc-pull-to-refresh>`
+        const el = document.querySelector('mdc-pull-to-refresh') as MDCPullToRefresh
+        await el.updateComplete
+
+        const content = el.shadowRoot?.querySelector('.content') as HTMLElement
+        expect(getComputedStyle(el).cursor).toBe('not-allowed')
+        expect(getComputedStyle(content).cursor).toBe('not-allowed')
+    })
+
+    it('keeps host not-allowed cursor when both disabled and disabled-cursor are set', async () => {
+        document.body.innerHTML = `<mdc-pull-to-refresh disabled disabled-cursor></mdc-pull-to-refresh>`
+        const el = document.querySelector('mdc-pull-to-refresh') as MDCPullToRefresh
+        await el.updateComplete
+
+        expect(getComputedStyle(el).pointerEvents).toBe('auto')
+        expect(getComputedStyle(el).cursor).toBe('not-allowed')
+    })
 })

@@ -7,6 +7,7 @@ import { html, LitElement, nothing, type PropertyValues, type TemplateResult } f
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { DisabledCursorStyles, mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import { ExpansionController } from '../../../utils/expansion'
 import '../../elevation/elevation'
@@ -29,10 +30,12 @@ import { ExpansionPanelStyles } from '../accordion.style'
 let NextPanelId = 0
 
 export abstract class BaseExpansionPanel extends composeMixin(
-    mixinDelegatesAria
+    mixinDelegatesAria,
+    mixinSoftDisabled,
+    mixinDisabledCursor
 )(LitElement) implements IMDCExpansionPanel {
 
-    public static override styles = ExpansionPanelStyles
+    public static override styles = [...ExpansionPanelStyles, DisabledCursorStyles]
 
     @property({ type: Boolean, reflect: true })
     public expanded = false
@@ -155,6 +158,7 @@ export abstract class BaseExpansionPanel extends composeMixin(
             panel   : true,
             expanded: this.expanded,
             disabled: this.disabled,
+            'soft-disabled': this.softDisabled,
         }
     }
 
@@ -172,9 +176,11 @@ export abstract class BaseExpansionPanel extends composeMixin(
                 aria-expanded=${this.expanded ? 'true' : 'false'}
                 aria-controls=${this.bodyId}
                 ?disabled=${this.disabled}
+                aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
                 @click=${this.handleHeaderClick}
+                @keydown=${this.handleHeaderKeydown}
             >
-                ${this.disabled ? nothing : html`<mdc-ripple></mdc-ripple><mdc-focus-ring></mdc-focus-ring>`}
+                ${this.isDisabledOrSoftDisabled ? html`<mdc-focus-ring></mdc-focus-ring>` : html`<mdc-ripple></mdc-ripple><mdc-focus-ring></mdc-focus-ring>`}
                 <span class="leading-icon" ?hidden=${!hasIcon} aria-hidden="true">
                     <slot name="icon" @slotchange=${this.handleIconSlotChange}>
                         ${this.icon ? html`<mdc-icon>${this.icon}</mdc-icon>` : nothing}
@@ -243,8 +249,20 @@ export abstract class BaseExpansionPanel extends composeMixin(
         this.hasSlottedActions = this.querySelector('[slot="actions"]') !== null
     }
 
-    private handleHeaderClick(): void {
+    private handleHeaderClick(event: MouseEvent): void {
+        if (this.isDisabledOrSoftDisabled) {
+            event.preventDefault()
+            event.stopImmediatePropagation()
+            return
+        }
         this.expansionController.requestToggle()
+    }
+
+    private handleHeaderKeydown(event: KeyboardEvent): void {
+        if (this.isDisabledOrSoftDisabled && (event.key === 'Enter' || event.key === ' ')) {
+            event.preventDefault()
+            event.stopImmediatePropagation()
+        }
     }
 
     private handleTrailingClick(event: Event): void {

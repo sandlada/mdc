@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
 import type { IMixinFocusRingAttributes } from '../focus-ring/focus-ring-options.mixin'
 import type { IMixinRippleAttributes } from '../ripple/ripple-options.mixin'
 import type { RoundedPolygon } from './internal/rounded-polygon'
@@ -156,7 +157,7 @@ export interface IMDCShapeChangeDetail {
     activeShape: string
 }
 
-export interface IMDCShapeAttributes {
+export interface IMDCShapeAttributes extends IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     /** Base / rest shape (`MaterialShape` or `ParametricShape`). Defaults to `'circle'`. */
     shape: ShapeKind
     /** Target shape when pointer hovers over the element. */
