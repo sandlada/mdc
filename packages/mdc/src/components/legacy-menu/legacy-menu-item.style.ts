@@ -91,6 +91,9 @@ export const LegacyMenuItemStyles = [
         .container:is(.disabled, .soft-disabled) {
             cursor: default;
             background-color: var(--_disabled-container-color);
+        }
+
+        .container.disabled {
             pointer-events: none;
         }
 
@@ -121,6 +124,7 @@ export const LegacyMenuItemStyles = [
         }
 
         :host([disabled-cursor]) .container {
+            pointer-events: auto;
             cursor: not-allowed;
         }
     }

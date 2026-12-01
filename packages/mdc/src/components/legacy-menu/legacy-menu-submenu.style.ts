@@ -85,6 +85,9 @@ export const LegacyMenuSubmenuStyles = [
 
         .trigger:is(.disabled, .soft-disabled) {
             cursor: default;
+        }
+
+        .trigger.disabled {
             pointer-events: none;
         }
 
@@ -104,6 +107,7 @@ export const LegacyMenuSubmenuStyles = [
         }
 
         :host([disabled-cursor]) .trigger {
+            pointer-events: auto;
             cursor: not-allowed;
         }
 

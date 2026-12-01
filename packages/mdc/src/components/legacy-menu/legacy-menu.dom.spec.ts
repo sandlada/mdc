@@ -122,4 +122,48 @@ describe('MDCLegacyMenu DOM integration', () => {
         ;(menu as unknown as { colorStyle: string }).colorStyle = 'vibrant'
         await expect(menu.updateComplete).rejects.toThrow(/Unsupported color-style/)
     })
+
+    it('supports soft-disabled and disabled-cursor on menu items and submenus', async () => {
+        const host = mount(`
+            <mdc-legacy-menu quick open>
+                <button slot="trigger" type="button">Open</button>
+                <mdc-legacy-menu-item id="soft" label="Soft" soft-disabled disabled-cursor></mdc-legacy-menu-item>
+                <mdc-legacy-menu-item id="cursor-only" label="Cursor" disabled-cursor></mdc-legacy-menu-item>
+                <mdc-legacy-menu-submenu id="soft-sub" label="Soft Sub" soft-disabled disabled-cursor>
+                    <mdc-legacy-menu-item label="Child"></mdc-legacy-menu-item>
+                </mdc-legacy-menu-submenu>
+            </mdc-legacy-menu>
+        `)
+        const menu = host.querySelector('mdc-legacy-menu') as MDCLegacyMenu
+        const softItem = host.querySelector('#soft') as MDCLegacyMenuItem
+        const cursorOnlyItem = host.querySelector('#cursor-only') as MDCLegacyMenuItem
+        const softSubmenu = host.querySelector('#soft-sub') as MDCLegacyMenuSubmenu
+        await Promise.all([menu.updateComplete, softItem.updateComplete, cursorOnlyItem.updateComplete, softSubmenu.updateComplete])
+
+        const softBtn = softItem.shadowRoot?.querySelector('.container') as HTMLButtonElement
+        expect(softBtn.disabled).toBe(false)
+        expect(softBtn.getAttribute('aria-disabled')).toBe('true')
+        expect(softItem.focusRingControl).toBe(softBtn)
+        expect(softItem.rippleControl).toBeNull()
+
+        let activatedCount = 0
+        menu.addEventListener('select', () => { activatedCount++ })
+
+        softBtn.click()
+        expect(activatedCount).toBe(0)
+
+        const cursorBtn = cursorOnlyItem.shadowRoot?.querySelector('.container') as HTMLButtonElement
+        cursorBtn.click()
+        await menu.updateComplete
+        expect(activatedCount).toBe(1)
+        expect(menu.open).toBe(false)
+
+        const subTrigger = softSubmenu.shadowRoot?.querySelector('.trigger') as HTMLElement
+        expect(subTrigger.getAttribute('aria-disabled')).toBe('true')
+        expect(softSubmenu.focusRingControl).toBe(subTrigger)
+        expect(softSubmenu.rippleControl).toBeNull()
+        subTrigger.click()
+        await softSubmenu.updateComplete
+        expect(softSubmenu.open).toBe(false)
+    })
 })

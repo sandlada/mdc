@@ -193,19 +193,18 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
 
     public constructor() {
         super()
-        if (isServer) {
-            return
-        }
-        this.addEventListener('keydown', this.handleKeydown)
-        this.addEventListener('request-activation', this.handleRequestActivation)
-        this.addEventListener('item-activated', this.handleItemActivated)
-        this.addEventListener('focusin', this.handleFocusIn)
-        this.addEventListener('submenu-opened', this.handleSubmenuOpened)
-        this.addEventListener('pointerover', this.handleHostPointerOver)
     }
 
     public override connectedCallback(): void {
         super.connectedCallback()
+        if (typeof window !== 'undefined') {
+            this.addEventListener('keydown', this.handleKeydown)
+            this.addEventListener('request-activation', this.handleRequestActivation)
+            this.addEventListener('item-activated', this.handleItemActivated)
+            this.addEventListener('focusin', this.handleFocusIn)
+            this.addEventListener('submenu-opened', this.handleSubmenuOpened)
+            this.addEventListener('pointerover', this.handleHostPointerOver)
+        }
         if (this.open) {
             this.mounted = true
             this.syncOpenSideEffects(false)
@@ -215,6 +214,14 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
     }
 
     public override disconnectedCallback(): void {
+        if (typeof window !== 'undefined') {
+            this.removeEventListener('keydown', this.handleKeydown)
+            this.removeEventListener('request-activation', this.handleRequestActivation)
+            this.removeEventListener('item-activated', this.handleItemActivated)
+            this.removeEventListener('focusin', this.handleFocusIn)
+            this.removeEventListener('submenu-opened', this.handleSubmenuOpened)
+            this.removeEventListener('pointerover', this.handleHostPointerOver)
+        }
         this.clearPendingAnimation()
         this.clearSiblingSubmenuCloseTimer()
         this.closeOpenSubmenus()

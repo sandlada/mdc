@@ -157,11 +157,11 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
     }
 
     public override get rippleControl(): HTMLElement | null {
-        return this.isInteractive ? this.rootElement : null
+        return this.isInteractive && !this.isDisabledOrSoftDisabled ? this.rootElement : null
     }
 
     public override get focusRingControl(): HTMLElement | null {
-        return this.isInteractive ? this.rootElement : null
+        return this.isInteractive && !this.isDisabled ? this.rootElement : null
     }
 
     public constructor() {

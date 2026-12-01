@@ -14,6 +14,8 @@ Material Design 3 `legacy-menu` component (`mdc-legacy-menu`, `mdc-legacy-menu-i
 | --- | --- | --- |
 | `type` | `LegacyMenuItemType` | `'button'` |
 | `disabled` | `—` | `false` |
+| `softDisabled` | `—` | `false` |
+| `disabledCursor` | `—` | `false` |
 | `href` | `—` | `''` |
 | `target` | `—` | `''` |
 | `selected` | `—` | `false` |
