@@ -4,31 +4,22 @@
  * SPDX-License-Identifier: MIT
  */
 import { Easing } from '@sandlada/mdk'
+import {
+    SheetScrimOpacityPeak,
+    type SheetAnimation,
+    type SheetAnimationArgs,
+} from '../../utils/sheet'
 
 /**
  * A side-sheet animation's arguments. See `Element.prototype.animate`.
  */
-export type SideSheetAnimationArgs = Parameters<Element['animate']>
+export type SideSheetAnimationArgs = SheetAnimationArgs
 
 /**
  * A collection of side-sheet animations. Each element of the sheet may have
  * multiple animations.
  */
-export interface SideSheetAnimation {
-    /**
-     * Animations for the scrim backdrop.
-     */
-    scrim?: SideSheetAnimationArgs[]
-
-    /**
-     * Animations for the container of the side sheet.
-     */
-    container?: SideSheetAnimationArgs[]
-}
-
-// Mirror --_enabled-container-opacity-modal (see side-sheet.definition.ts).
-// Centralised here so the WAAPI keyframes and the CSS rest state stay in sync.
-const ScrimOpacityPeak = 0.32
+export type SideSheetAnimation = SheetAnimation
 
 /*
  * Docked-out keyframes take explicit pixel offsets from the host, which
@@ -144,7 +135,7 @@ export const SideSheetDragSnapBackAnimation = (
         [
             [
                 { opacity: scrimCurrent },
-                { opacity: ScrimOpacityPeak },
+                { opacity: SheetScrimOpacityPeak },
             ],
             { duration: 250, easing: 'linear' },
         ],

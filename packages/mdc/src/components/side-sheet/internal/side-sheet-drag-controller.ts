@@ -6,6 +6,17 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit'
 import { resolveDockSide } from '../../../utils/docking'
 import {
+    applyRubberBand,
+    clampProgress,
+    computeVelocity,
+    SheetDistanceCommitFraction,
+    SheetDragTracker,
+    SheetRubberBandFactor,
+    SheetScrimOpacityPeak,
+    SheetVelocityCommitPxPerMs,
+    SheetVelocityWindowMs,
+} from '../../../utils/sheet'
+import {
     SideSheetDragEndEvent,
     SideSheetDragEvent,
     SideSheetDragStartEvent,
@@ -17,36 +28,6 @@ import {
     type SideSheetPosition,
     type SideSheetVariant,
 } from '../side-sheet.interface'
-
-/** Distance (CSS px) the pointer must travel from the down point before a drag engages. */
-const EngageThresholdPx = 4
-
-/**
- * Snap-decision distance: drag must exceed this fraction of container width to
- * commit close / reveal.
- */
-const DistanceCommitFraction = 0.25
-
-/**
- * Snap-decision velocity: release must exceed this px/ms in the commit
- * direction to commit (per Material Design spec).
- */
-const VelocityCommitPxPerMs = 0.5
-
-/**
- * Window over which to compute release velocity (ms).
- */
-const VelocityWindowMs = 80
-
-/**
- * Max vertical movement (px) allowed during a drag, expressed as a multiple
- * of the horizontal movement. Beyond this, the drag is canceled (vertical
- * scroll gesture likely).
- */
-const MaxVerticalRatio = 2
-
-/** Resistance factor applied to movement beyond a drag's hard boundary. */
-const RubberBandFactor = 0.2
 
 /**
  * Drag gesture mode:
@@ -102,16 +83,10 @@ export interface ISideSheetDragHost extends ReactiveControllerHost, HTMLElement 
  */
 export class SideSheetDragController implements ReactiveController {
     private readonly host: ISideSheetDragHost
-
-    // ── Pointer state ──────────────────────────────────────────────────────
-    private pointerId: number | null = null
-    private mode: DragMode = 'move'
-    private startX = 0
-    private startY = 0
-    private engaged = false
-    private canceled = false
+    private readonly tracker: SheetDragTracker
 
     // ── Drag geometry ──────────────────────────────────────────────────────
+    private mode: DragMode = 'move'
     /** Dock-agnostic push-out value (0 open, W closed, W - peek sliver). */
     private currentValue = 0
     /** Base value the gesture started from (peek sliver or 0). */
@@ -121,18 +96,17 @@ export class SideSheetDragController implements ReactiveController {
     private lastMoveValue = 0
     private releaseVelocity = 0
 
-    // ── Bound handlers ─────────────────────────────────────────────────────
-    private readonly handlePointerMoveBound: (e: PointerEvent) => void
-    private readonly handlePointerUpBound: (e: PointerEvent) => void
-    private readonly handlePointerCancelBound: (e: PointerEvent) => void
-
     public constructor(host: ISideSheetDragHost) {
         this.host = host
         host.addController(this)
 
-        this.handlePointerMoveBound = (e) => this.handlePointerMove(e)
-        this.handlePointerUpBound = (e) => this.handlePointerUp(e)
-        this.handlePointerCancelBound = (e) => this.handlePointerUp(e, true)
+        this.tracker = new SheetDragTracker({
+            axis: 'x',
+            captureTarget: () => this.host.containerRef(),
+            onEngage: () => this.handleEngage(),
+            onMove: ({ deltaX }) => this.handleMove(deltaX),
+            onEnd: ({ canceled }) => this.handleEnd(canceled),
+        })
     }
 
     public hostConnected(): void {
@@ -140,7 +114,7 @@ export class SideSheetDragController implements ReactiveController {
     }
 
     public hostDisconnected(): void {
-        this.detachWindowListeners()
+        this.tracker.reset()
         this.resetState()
     }
 
@@ -150,7 +124,7 @@ export class SideSheetDragController implements ReactiveController {
      * gesture so a stale state never leaks into the next lifecycle step.
      */
     public cancel(): void {
-        this.detachWindowListeners()
+        this.tracker.reset()
         this.resetState()
         this.host.onDragCleanup()
     }
@@ -162,7 +136,7 @@ export class SideSheetDragController implements ReactiveController {
      * `reveal` (peeked sheet).
      */
     public handlePointerDown(event: PointerEvent): void {
-        if (this.pointerId !== null) return
+        if (this.tracker.isTracking) return
         if (!this.host.dragEnabled()) return
         if (!event.isPrimary) return
 
@@ -171,73 +145,36 @@ export class SideSheetDragController implements ReactiveController {
         if (!open && !peek) return
 
         this.mode = open ? 'move' : 'reveal'
-        this.beginTracking(event)
-    }
-
-    // ── Tracking ───────────────────────────────────────────────────────────
-
-    private beginTracking(event: PointerEvent): void {
-        this.pointerId = event.pointerId
-        this.startX = event.clientX
-        this.startY = event.clientY
-        this.engaged = false
-        this.canceled = false
         this.releaseVelocity = 0
         this.lastMoveT = 0
         this.lastMoveValue = 0
         this.containerWidth = 0
-        this.baseValue = this.host.isOpen() ? 0 : this.restPeekValue()
+        this.baseValue = open ? 0 : this.restPeekValue()
         this.currentValue = this.baseValue
 
-        window.addEventListener('pointermove', this.handlePointerMoveBound)
-        window.addEventListener('pointerup', this.handlePointerUpBound)
-        window.addEventListener('pointercancel', this.handlePointerCancelBound)
+        this.tracker.start(event)
     }
 
-    private detachWindowListeners(): void {
-        window.removeEventListener('pointermove', this.handlePointerMoveBound)
-        window.removeEventListener('pointerup', this.handlePointerUpBound)
-        window.removeEventListener('pointercancel', this.handlePointerCancelBound)
+    // ── Tracker callbacks ──────────────────────────────────────────────────
+
+    private handleEngage(): void {
+        const container = this.host.containerRef()
+        if (!container) return
+        this.containerWidth = container.getBoundingClientRect().width
+
+        this.host.setAttribute('dragged', '')
+        this.host.handleRef()?.style.setProperty('cursor', 'grabbing')
+        this.host.dispatchEvent(new CustomEvent<ISideSheetDragStartEventDetail>(
+            SideSheetDragStartEvent,
+            {
+                bubbles: true,
+                composed: true,
+                detail: { position: this.host.getPosition() },
+            },
+        ))
     }
 
-    private handlePointerMove(event: PointerEvent): void {
-        if (this.pointerId !== event.pointerId) return
-        if (this.canceled) return
-
-        const deltaX = event.clientX - this.startX
-        const deltaY = Math.abs(event.clientY - this.startY)
-
-        // Vertical-dominant motion before engagement → cancel drag.
-        if (!this.engaged && deltaY > MaxVerticalRatio * Math.max(Math.abs(deltaX), 1)) {
-            this.canceled = true
-            this.handlePointerUp(event)
-            return
-        }
-
-        if (!this.engaged) {
-            if (Math.abs(deltaX) < EngageThresholdPx) return
-            const container = this.host.containerRef()
-            if (!container) return
-            try {
-                container.setPointerCapture(event.pointerId)
-            } catch {
-                // setPointerCapture can throw on detached elements; safe to ignore.
-            }
-            this.engaged = true
-            this.containerWidth = container.getBoundingClientRect().width
-
-            this.host.setAttribute('dragged', '')
-            this.host.handleRef()?.style.setProperty('cursor', 'grabbing')
-            this.host.dispatchEvent(new CustomEvent<ISideSheetDragStartEventDetail>(
-                SideSheetDragStartEvent,
-                {
-                    bubbles: true,
-                    composed: true,
-                    detail: { position: this.host.getPosition() },
-                },
-            ))
-        }
-
+    private handleMove(deltaX: number): void {
         const sign = this.host.getPosition() === 'left' ? -1 : 1
         // Dock-agnostic push-out value: pointer travel projected onto the
         // outward axis of the current dock. The sheet follows the pointer
@@ -253,51 +190,39 @@ export class SideSheetDragController implements ReactiveController {
             ? this.baseValue
             : this.containerWidth
         const inwardHard = -(viewportWidth - this.containerWidth)
-        if (value > outwardHard) {
-            value = outwardHard + (value - outwardHard) * RubberBandFactor
-        } else if (value < inwardHard) {
-            value = inwardHard + (value - inwardHard) * RubberBandFactor
-        }
+
+        value = applyRubberBand(outwardHard, SheetRubberBandFactor, 'positive')(value)
+        value = applyRubberBand(inwardHard, SheetRubberBandFactor, 'negative')(value)
 
         this.currentValue = value
 
         // Track release velocity in push-out space (outward positive).
         const now = performance.now()
-        const prevT = this.lastMoveT
-        const prevValue = this.lastMoveValue
+        this.releaseVelocity = computeVelocity(
+            this.lastMoveT,
+            this.lastMoveValue,
+            now,
+            value,
+            this.releaseVelocity,
+            SheetVelocityWindowMs,
+        )
         this.lastMoveT = now
         this.lastMoveValue = value
-        if (prevT > 0 && now - prevT < VelocityWindowMs) {
-            this.releaseVelocity = (value - prevValue) / (now - prevT)
-        } else if (now - prevT >= VelocityWindowMs) {
-            this.releaseVelocity = 0
-        }
 
         this.paint(value)
         this.emitDrag(value)
     }
 
-    private handlePointerUp(event: PointerEvent, canceled = false): void {
-        if (this.pointerId !== event.pointerId) return
-        this.detachWindowListeners()
-
-        const container = this.host.containerRef()
-
-        if (!this.engaged) {
-            this.resetState()
-            return
-        }
-
-        try { container?.releasePointerCapture(event.pointerId) } catch { /* detached */ }
-
-        if (canceled || this.canceled) {
+    private handleEnd(canceled: boolean): void {
+        if (canceled) {
             this.finishGesture(this.mode === 'reveal' ? 'peek' : 'open', false, 'cancel')
             return
         }
 
+        const container = this.host.containerRef()
         const lastValue = this.currentValue
         const width = this.containerWidth > 0 ? this.containerWidth : 1
-        const commitDistance = Math.max(40, width * DistanceCommitFraction)
+        const commitDistance = Math.max(40, width * SheetDistanceCommitFraction)
 
         let target: SideSheetDragTarget = this.mode === 'reveal' ? 'peek' : 'open'
         let reason: 'distance' | 'velocity' | undefined = undefined
@@ -312,21 +237,21 @@ export class SideSheetDragController implements ReactiveController {
 
         if (this.mode === 'reveal' && (
             lastValue < this.baseValue - commitDistance
-            || this.releaseVelocity < -VelocityCommitPxPerMs
+            || this.releaseVelocity < -SheetVelocityCommitPxPerMs
         )) {
             // Pulling the sheet out: far enough / fast enough reveals it.
             // The opened sheet re-docks to the side its center ended on.
             target = 'reveal'
-            reason = this.releaseVelocity < -VelocityCommitPxPerMs
+            reason = this.releaseVelocity < -SheetVelocityCommitPxPerMs
                 ? 'velocity'
                 : 'distance'
             if (sideByCenter !== this.host.getPosition()) relocateTo = sideByCenter
         } else if (this.mode === 'move' && (
             lastValue > commitDistance
-            || this.releaseVelocity > VelocityCommitPxPerMs
+            || this.releaseVelocity > SheetVelocityCommitPxPerMs
         )) {
             target = 'closed'
-            reason = this.releaseVelocity > VelocityCommitPxPerMs
+            reason = this.releaseVelocity > SheetVelocityCommitPxPerMs
                 ? 'velocity'
                 : 'distance'
         } else if (sideByCenter !== this.host.getPosition()) {
@@ -372,13 +297,10 @@ export class SideSheetDragController implements ReactiveController {
         const sign = this.host.getPosition() === 'left' ? -1 : 1
         const translateX = sign * value
         const width = this.containerWidth > 0 ? this.containerWidth : 1
-        let progress: number
-        if (this.mode === 'reveal') {
-            const travel = Math.max(1, width - this.host.peekWidthPx())
-            progress = Math.min(1, Math.max(0, (this.baseValue - value) / travel))
-        } else {
-            progress = Math.min(1, Math.max(0, value / width))
-        }
+        const progress = this.mode === 'reveal'
+            ? clampProgress(Math.max(1, width - this.host.peekWidthPx()))(this.baseValue - value)
+            : clampProgress(width)(value)
+
         this.host.dispatchEvent(new CustomEvent<ISideSheetDragEventDetail>(
             SideSheetDragEvent,
             {
@@ -399,11 +321,10 @@ export class SideSheetDragController implements ReactiveController {
         // The scrim only follows the OUTWARD (dismiss) direction; pulling
         // the sheet inward (negative value) must never dim it.
         const scrim = this.host.scrimRef()
-        const peak = 0.32
         if (scrim && this.host.getVariant() === 'modal' && value > 0) {
             const width = this.containerWidth > 0 ? this.containerWidth : 1
-            const progress = Math.min(1, Math.max(0, value / Math.max(1, width)))
-            scrim.style.opacity = String(peak * (1 - progress))
+            const progress = clampProgress(Math.max(1, width))(value)
+            scrim.style.opacity = String(SheetScrimOpacityPeak * (1 - progress))
         }
     }
 
@@ -414,12 +335,7 @@ export class SideSheetDragController implements ReactiveController {
     }
 
     private resetState(): void {
-        this.pointerId = null
         this.mode = 'move'
-        this.startX = 0
-        this.startY = 0
-        this.engaged = false
-        this.canceled = false
         this.currentValue = 0
         this.baseValue = 0
         this.containerWidth = 0

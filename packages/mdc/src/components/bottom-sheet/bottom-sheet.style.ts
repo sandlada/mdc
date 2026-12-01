@@ -242,6 +242,25 @@ export const BottomSheetBaseStyles = css`
 
     .focus-trap-first { inset-block-start: 0; inset-inline-start: 0; }
     .focus-trap-last  { inset-block-end: 0; inset-inline-end: 0; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .container,
+        :host([touch-action='none']) .container {
+            transition: none;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .container {
+            background: Canvas;
+            color: CanvasText;
+            border: 1px solid CanvasText;
+        }
+
+        .drag-handle-bar {
+            background: ButtonText;
+        }
+    }
 `
 
 export const BottomSheetStyles = [

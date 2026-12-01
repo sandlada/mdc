@@ -9,6 +9,13 @@ import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import {
+    mixinSheetDialog,
+    readTranslateAxis,
+    runSheetAnimation,
+    SheetScrimOpacityPeak,
+    waitForSheetTransitions,
+} from '../../../utils/sheet'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import { SideSheetStyles } from '../side-sheet.style'
 import {
@@ -24,7 +31,6 @@ import {
     SideSheetCloseAnimation,
     SideSheetOpenAnimation,
     type SideSheetAnimation,
-    type SideSheetAnimationArgs,
 } from '../side-sheet.animation'
 import {
     SideSheetActionEvent,
@@ -37,7 +43,6 @@ import {
     SideSheetRelocateEvent,
     type ISideSheet,
     type ISideSheetActionEventDetail,
-    type ISideSheetCancelEventDetail,
     type ISideSheetClosedEventDetail,
     type ISideSheetDragEndEventDetail,
     type ISideSheetRelocateEventDetail,
@@ -47,7 +52,14 @@ import {
     type SideSheetVariant,
 } from '../side-sheet.interface'
 
-const ScrimOpacityPeak = 0.32
+const readTranslateX = readTranslateAxis('x')
+
+type SideSheetSlotPresenceKey =
+    | 'hasHeadline'
+    | 'hasContent'
+    | 'hasActions'
+    | 'hasCloseIcon'
+    | 'hasBackIcon'
 
 /**
  * Abstract base for `mdc-side-sheet`. Owns the lifecycle, focus traps,
@@ -70,15 +82,13 @@ const ScrimOpacityPeak = 0.32
 export abstract class BaseSideSheet extends composeMixin(
     mixinDelegatesAria,
     mixinElevationOptions,
+    mixinSheetDialog,
 )(LitElement) implements ISideSheet, ISideSheetDragHost {
 
     public static override styles = SideSheetStyles
 
     @property({ type: String })
     public variant: SideSheetVariant = 'standard'
-
-    @property({ type: Boolean, reflect: true })
-    public open: boolean = false
 
     /**
      * Physical edge the sheet docks to. Breaking change vs the former
@@ -100,45 +110,8 @@ export abstract class BaseSideSheet extends composeMixin(
     @property({ type: Number, attribute: 'max-width' })
     public maxWidth: number = 0
 
-    @property({ type: Boolean })
-    public quick: boolean = false
-
-    /**
-     * Whether Esc and scrim taps dismiss the modal sheet. Custom string-aware
-     * converter so `cancelable="false"` is honoured (Lit default treats any
-     * present attribute as `true`).
-     */
-    @property({
-        attribute: 'cancelable',
-        converter: {
-            fromAttribute: (value: string | null) =>
-                value !== null && value !== 'false',
-            toAttribute: (value: boolean) => (value ? '' : 'false'),
-        },
-    })
-    public cancelable: boolean = true
-
-    @property({ type: Boolean, attribute: 'no-focus-trap' })
-    public noFocusTrap: boolean = false
-
-    @property({ type: String, attribute: 'return-value' })
-    public returnValue: string = ''
-
     @property({ type: Boolean, attribute: 'show-back-button' })
     public showBackButton: boolean = false
-
-    /**
-     * Handle-drag gestures (dismiss / relocate / peek reveal).
-     */
-    @property({
-        attribute: 'draggable',
-        converter: {
-            fromAttribute: (value: string | null) =>
-                value !== null && value !== 'false',
-            toAttribute: (value: boolean) => (value ? '' : 'false'),
-        },
-    })
-    public override draggable: boolean = true
 
     @state()
     protected hasHeadline: boolean = false
@@ -155,10 +128,6 @@ export abstract class BaseSideSheet extends composeMixin(
     @state()
     protected hasBackIcon: boolean = false
 
-    private lastCloseReason: SideSheetCloseReason = 'programmatic'
-
-    private previouslyFocused: Element | null = null
-
     /**
      * True while a `hide()` close transition is in flight; `updated()` must
      * not close the native dialog early (that would snap `display: none`
@@ -172,20 +141,6 @@ export abstract class BaseSideSheet extends composeMixin(
      * a second one for the same state change.
      */
     private suppressOpenAnimation = false
-
-    /**
-     * Generation counter guarding show()/hide() sequences: a stale async
-     * loop (superseded by a newer open-state change) must not dispatch
-     * lifecycle events for a state it no longer owns.
-     */
-    private session = 0
-
-    /**
-     * Cancels any in-flight WAAPI settle animations (drag commit / snap
-     * back / relocate / reveal) when a fresh one starts or the sheet
-     * disconnects.
-     */
-    protected cancelAnimations?: AbortController
 
     @query('dialog')
     protected readonly dialogEl!: HTMLDialogElement | null
@@ -297,14 +252,14 @@ export abstract class BaseSideSheet extends composeMixin(
                         ${this.renderHeadlineBackIcon()}
                         <h2 class="headline-label">
                             <slot name="headline"
-                                @slotchange=${this.handleHeadlineSlotChange}></slot>
+                                @slotchange=${(e: Event) => this.updateSlotPresence('hasHeadline', e)}></slot>
                         </h2>
                         <button class="close-icon"
                             type="button"
                             aria-label="Close"
                             @click=${this.handleCloseIconClick}>
                             <slot name="close-icon"
-                                @slotchange=${this.handleCloseIconSlotChange}>
+                                @slotchange=${(e: Event) => this.updateSlotPresence('hasCloseIcon', e)}>
                                 <svg viewBox="0 0 24 24" width="24" height="24"
                                     fill="currentColor" aria-hidden="true">
                                     <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41
@@ -318,7 +273,7 @@ export abstract class BaseSideSheet extends composeMixin(
                     <mdc-divider></mdc-divider>
 
                     <div class="content">
-                        <slot @slotchange=${this.handleContentSlotChange}></slot>
+                        <slot @slotchange=${(e: Event) => this.updateSlotPresence('hasContent', e)}></slot>
                     </div>
 
                     <footer class="actions"
@@ -326,7 +281,7 @@ export abstract class BaseSideSheet extends composeMixin(
                         <mdc-divider></mdc-divider>
                         <div class="actions-row">
                             <slot name="actions"
-                                @slotchange=${this.handleActionsSlotChange}></slot>
+                                @slotchange=${(e: Event) => this.updateSlotPresence('hasActions', e)}></slot>
                         </div>
                     </footer>
                 </div>
@@ -344,20 +299,13 @@ export abstract class BaseSideSheet extends composeMixin(
                 aria-label="Back"
                 @click=${this.handleBackIconClick}>
                 <slot name="headline-icon"
-                    @slotchange=${this.handleBackIconSlotChange}></slot>
+                    @slotchange=${(e: Event) => this.updateSlotPresence('hasBackIcon', e)}></slot>
             </button>
         `
     }
 
-    protected renderFocusTrap(position: 'first' | 'last'): TemplateResult {
-        return html`
-            <div class="focus-trap focus-trap-${position}"
-                tabindex="0"
-                @focus=${position === 'first'
-                    ? this.handleFirstFocusTrapFocus
-                    : this.handleLastFocusTrapFocus}>
-            </div>
-        `
+    protected override getCancelEventName(): string {
+        return SideSheetCancelEvent
     }
 
     public async show(): Promise<void> {
@@ -375,7 +323,7 @@ export abstract class BaseSideSheet extends composeMixin(
         //    width token.
         const fromTx = container
             ? (dialog.open
-                ? this.readTranslateX(container)
+                ? readTranslateX(container)
                 : this.readClosedTranslateX())
             : 0
         // Flip the open state BEFORE the dialog is first shown: updated()
@@ -406,7 +354,7 @@ export abstract class BaseSideSheet extends composeMixin(
         ))
         // Focus the first focusable element after the entrance animation.
         requestAnimationFrame(() => {
-            if (!this.noFocusTrap) this.focusFirstInside()
+            if (!this.noFocusTrap) this.focusFirstInside(this.closeIconEl)
         })
     }
 
@@ -421,7 +369,7 @@ export abstract class BaseSideSheet extends composeMixin(
         // Live offset before the class flip: 0 at rest, or the mid-flight
         // value of an interrupted entrance. The exit slides out from there
         // via WAAPI (see SideSheetOpenAnimation on why not CSS).
-        const fromTx = container ? this.readTranslateX(container) : 0
+        const fromTx = container ? readTranslateX(container) : 0
         this.open = false
         await this.updateComplete
         if (session !== this.session) return
@@ -430,10 +378,10 @@ export abstract class BaseSideSheet extends composeMixin(
                 this.animateSideSheet(
                     SideSheetCloseAnimation(fromTx, this.closedRestTranslateX()),
                 ),
-                this.waitForTransitions(),
+                waitForSheetTransitions(this.dialogEl, this.scrimEl),
             ])
         } else {
-            await this.waitForTransitions()
+            await waitForSheetTransitions(this.dialogEl, this.scrimEl)
         }
         this.closeTransitioning = false
         if (session !== this.session) return
@@ -445,7 +393,7 @@ export abstract class BaseSideSheet extends composeMixin(
                 composed: true,
                 detail: {
                     returnValue: this.returnValue,
-                    reason: this.lastCloseReason,
+                    reason: this.lastCloseReason as SideSheetCloseReason,
                 },
             },
         ))
@@ -524,7 +472,7 @@ export abstract class BaseSideSheet extends composeMixin(
             ? parseFloat(getComputedStyle(this.scrimEl).opacity)
             : 0
         const currentDx = fromDx ?? (this.containerEl
-            ? this.readTranslateX(this.containerEl)
+            ? readTranslateX(this.containerEl)
             : 0)
         const container = this.containerEl
         // The `dragged` attribute stays on through the settle animation so
@@ -563,9 +511,9 @@ export abstract class BaseSideSheet extends composeMixin(
     public async dragSnapBack(fromDx?: number): Promise<void> {
         const scrimCurrent = this.scrimEl
             ? parseFloat(getComputedStyle(this.scrimEl).opacity)
-            : ScrimOpacityPeak
+            : SheetScrimOpacityPeak
         const currentDx = fromDx ?? (this.containerEl
-            ? this.readTranslateX(this.containerEl)
+            ? readTranslateX(this.containerEl)
             : 0)
         const container = this.containerEl
         if (container) container.style.removeProperty('cursor')
@@ -580,7 +528,7 @@ export abstract class BaseSideSheet extends composeMixin(
     /** Snap back to the peek sliver (peek mode, closed sheet). */
     public async dragSnapToPeek(fromDx?: number): Promise<void> {
         const currentDx = fromDx ?? (this.containerEl
-            ? this.readTranslateX(this.containerEl)
+            ? readTranslateX(this.containerEl)
             : 0)
         const container = this.containerEl
         if (container) container.style.removeProperty('cursor')
@@ -594,7 +542,7 @@ export abstract class BaseSideSheet extends composeMixin(
     /** Commit opening from the peek sliver (peek mode). */
     public async dragRevealOpen(fromDx?: number): Promise<void> {
         const currentDx = fromDx ?? (this.containerEl
-            ? this.readTranslateX(this.containerEl)
+            ? readTranslateX(this.containerEl)
             : 0)
         const container = this.containerEl
         if (container) container.style.removeProperty('cursor')
@@ -610,7 +558,7 @@ export abstract class BaseSideSheet extends composeMixin(
             { bubbles: true, composed: true },
         ))
         requestAnimationFrame(() => {
-            if (!this.noFocusTrap) this.focusFirstInside()
+            if (!this.noFocusTrap) this.focusFirstInside(this.closeIconEl)
         })
     }
 
@@ -630,15 +578,6 @@ export abstract class BaseSideSheet extends composeMixin(
             void container.offsetWidth
         }
         this.removeAttribute('dragged')
-    }
-
-    private readTranslateX(el: HTMLElement): number {        const t = getComputedStyle(el).transform
-        if (!t || t === 'none') return 0
-        const match = t.match(/matrix\([^)]*\)/)
-        if (!match) return 0
-        const parts = match[0].slice(7, -1).split(',').map((s) => parseFloat(s.trim()))
-        // matrix(a, b, c, d, tx, ty)
-        return parts.length >= 5 ? parts[4] : 0
     }
 
     /**
@@ -722,16 +661,6 @@ export abstract class BaseSideSheet extends composeMixin(
         this.dragController.handlePointerDown(event)
     }
 
-    /**
-     * Close the native `<dialog>` element, removing it from the top layer.
-     * Safe to call multiple times — no-ops if the dialog is already closed.
-     */
-    private closeDialog(): void {
-        const dialog = this.dialogEl
-        if (!dialog?.open) return
-        dialog.close(this.returnValue)
-    }
-
     protected override willUpdate(changed: PropertyValues<this>): void {
         if (changed.has('open')) {
             if (this.open) {
@@ -806,7 +735,7 @@ export abstract class BaseSideSheet extends composeMixin(
         // Mid-flight exit (dialog still displayed) -> live offset; fresh
         // enter -> token-derived closed resting offset.
         const fromTx = wasDisplayed && container
-            ? this.readTranslateX(container)
+            ? readTranslateX(container)
             : this.readClosedTranslateX()
         await this.playOpenAnimation(container, fromTx)
         // A declarative close may have interrupted the entrance.
@@ -816,14 +745,14 @@ export abstract class BaseSideSheet extends composeMixin(
             { bubbles: true, composed: true },
         ))
         requestAnimationFrame(() => {
-            if (!this.noFocusTrap) this.focusFirstInside()
+            if (!this.noFocusTrap) this.focusFirstInside(this.closeIconEl)
         })
     }
 
     /**
      * Run the entrance motion: the container is WAAPI-driven (see
      * SideSheetOpenAnimation) while the scrim's CSS transition is awaited
-     * through `waitForTransitions`.
+     * through `waitForSheetTransitions`.
      */
     private async playOpenAnimation(
         container: HTMLElement | null,
@@ -832,10 +761,10 @@ export abstract class BaseSideSheet extends composeMixin(
         if (!this.quick && container) {
             await Promise.all([
                 this.animateSideSheet(SideSheetOpenAnimation(fromTx)),
-                this.waitForTransitions(),
+                waitForSheetTransitions(this.dialogEl, this.scrimEl),
             ])
         } else {
-            await this.waitForTransitions()
+            await waitForSheetTransitions(this.dialogEl, this.scrimEl)
         }
     }
 
@@ -860,155 +789,26 @@ export abstract class BaseSideSheet extends composeMixin(
 
     public override disconnectedCallback(): void {
         super.disconnectedCallback()
-        // Cancel any in-flight animations; otherwise the WAAPI Animation
-        // objects would keep ticking against a detached shadow tree.
-        this.cancelAnimations?.abort()
         this.dragController.cancel()
         this.closeDialog()
     }
 
-    /**
-     * Wait until every CSS transition started by the last open-state change
-     * is done. CSS transitions carry no awaitable handle of their own, so
-     * the live ones are gathered from the rendered dialog and awaited
-     * through the Web Animations `finished` promises.
-     */
-    private async waitForTransitions(): Promise<void> {
-        const animations = [
-            ...(this.dialogEl?.getAnimations({ subtree: true }) ?? []),
-            ...(this.scrimEl?.getAnimations() ?? []),
-        ]
-        if (animations.length === 0) return
-        await Promise.all(
-            animations.map((animation) =>
-                animation.finished.catch(() => {
-                    // Ignore intentional interruptions (replace or cancel).
-                }),
-            ),
-        )
-    }
-
     private async animateSideSheet(animation: SideSheetAnimation): Promise<void> {
-        // Abort any prior in-flight animations. Each prior Animation registered
-        // an abort listener below that calls Animation.cancel(); its
-        // `finished` Promise then rejects with AbortError, which the
-        // `.catch(() => {})` below swallows. The fresh run then takes over.
         this.cancelAnimations?.abort()
         this.cancelAnimations = new AbortController()
-        if (this.quick) return
-
-        const sheetContainer = this.containerEl
-        const scrim = this.scrimEl
-        const isModal = this.variant === 'modal'
-        // Standard variant has no scrim; the modal scrim must exist or we
-        // bail rather than animating against a missing target.
-        if (!sheetContainer || (isModal && !scrim)) return
-
-        const { scrim: scrimArgs, container: containerArgs } = animation
-
-        const targets: Array<[Element, SideSheetAnimationArgs[]]> = [
-            [sheetContainer, containerArgs ?? []],
-        ]
-        if (isModal && scrim) targets.push([scrim, scrimArgs ?? []])
-
-        const animations: Animation[] = []
-        for (const [element, args] of targets) {
-            for (const a of args) {
-                const anim = element.animate(...a)
-                this.cancelAnimations!.signal.addEventListener('abort', () => {
-                    anim.cancel()
-                })
-                animations.push(anim)
-            }
-        }
-
-        await Promise.all(
-            animations.map((anim) =>
-                anim.finished.catch(() => {
-                    // Ignore intentional AbortErrors when calling anim.cancel().
-                }),
-            ),
-        )
+        await runSheetAnimation({
+            container: this.containerEl,
+            scrim: this.scrimEl,
+            isModal: this.variant === 'modal',
+            quick: this.quick,
+            animation,
+            signal: this.cancelAnimations.signal,
+        })
     }
 
-    private focusFirstInside(): void {
-        const focusable = this.getFocusableElements()
-        const target = focusable[0] ?? this.closeIconEl
-        target?.focus()
-    }
-
-    private restoreFocus(): void {
-        const previous = this.previouslyFocused
-        if (previous && 'focus' in previous && previous instanceof HTMLElement) {
-            previous.focus()
-        }
-        this.previouslyFocused = null
-    }
-
-    private getFocusableElements(): HTMLElement[] {
-        const container = this.containerEl
-        if (!container) return []
-        const candidates = container.querySelectorAll<HTMLElement>(
-            'a[href], button, textarea, input, select, [tabindex]:not([tabindex="-1"])'
-        )
-        return Array.from(candidates).filter(
-            (el) => !el.hasAttribute('disabled')
-                && el.getAttribute('aria-hidden') !== 'true'
-                && !el.classList.contains('focus-trap')
-        )
-    }
-
-    private handleHeadlineSlotChange(event: Event): void {
+    private updateSlotPresence(key: SideSheetSlotPresenceKey, event: Event): void {
         const slot = event.target as HTMLSlotElement
-        this.hasHeadline = slot.assignedElements({ flatten: true }).length > 0
-    }
-
-    private handleContentSlotChange(event: Event): void {
-        const slot = event.target as HTMLSlotElement
-        this.hasContent = slot.assignedElements({ flatten: true }).length > 0
-    }
-
-    private handleActionsSlotChange(event: Event): void {
-        const slot = event.target as HTMLSlotElement
-        this.hasActions = slot.assignedElements({ flatten: true }).length > 0
-    }
-
-    private handleCloseIconSlotChange(event: Event): void {
-        const slot = event.target as HTMLSlotElement
-        this.hasCloseIcon = slot.assignedElements({ flatten: true }).length > 0
-    }
-
-    private handleBackIconSlotChange(event: Event): void {
-        const slot = event.target as HTMLSlotElement
-        this.hasBackIcon = slot.assignedElements({ flatten: true }).length > 0
-    }
-
-    private handleNativeCancel(event: Event): void {
-        // Always prevent the browser's default close — we manage the dialog
-        // lifecycle ourselves via show()/hide().
-        event.preventDefault()
-        if (this.variant !== 'modal' || !this.cancelable || !this.open) {
-            return
-        }
-        this.lastCloseReason = 'escape'
-        this.dispatchEvent(new CustomEvent<ISideSheetCancelEventDetail>(
-            SideSheetCancelEvent,
-            { bubbles: true, composed: true, detail: { reason: 'escape' } },
-        ))
-        void this.hide()
-    }
-
-    private handleHostClick(event: MouseEvent): void {
-        if (this.variant !== 'modal' || !this.cancelable || !this.open) return
-        const path = event.composedPath()
-        if (path.some((node) => (node as Element).classList?.contains?.('scrim'))) {
-            this.lastCloseReason = 'scrim'
-            this.dispatchEvent(new CustomEvent<ISideSheetCancelEventDetail>(
-                SideSheetCancelEvent,
-                { bubbles: true, composed: true, detail: { reason: 'scrim' } },
-            ))
-            void this.hide()
-        }
+        this[key] = slot.assignedElements({ flatten: true }).length > 0
     }
 
     private handleKeydown(_event: KeyboardEvent): void {
@@ -1033,21 +833,5 @@ export abstract class BaseSideSheet extends composeMixin(
         ))
         this.lastCloseReason = 'back-button'
         void this.hide()
-    }
-
-    private handleFirstFocusTrapFocus(): void {
-        // Wrapped from start — jump focus to the last focusable element.
-        const focusable = this.getFocusableElements()
-        if (focusable.length > 0) {
-            focusable[focusable.length - 1].focus()
-        }
-    }
-
-    private handleLastFocusTrapFocus(): void {
-        // Wrapped from end — jump focus to the first focusable element.
-        const focusable = this.getFocusableElements()
-        if (focusable.length > 0) {
-            focusable[0].focus()
-        }
     }
 }

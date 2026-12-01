@@ -5,6 +5,18 @@
  */
 import type { ReactiveController, ReactiveControllerHost } from 'lit'
 import {
+    applyRubberBand,
+    clampProgress,
+    computeVelocity,
+    SheetDistanceCommitFraction,
+    SheetDragTracker,
+    SheetRubberBandFactor,
+    SheetScrimOpacityPeak,
+    SheetVelocityCommitPxPerMs,
+    type ISheetDragEndContext,
+    type ISheetDragMoveContext,
+} from '../../../utils/sheet'
+import {
     BottomSheetDragEndEvent,
     BottomSheetDragEvent,
     BottomSheetDragStartEvent,
@@ -15,35 +27,10 @@ import {
     type IBottomSheetDragEventDetail,
     type IBottomSheetDragStartEventDetail,
 } from '../bottom-sheet.interface'
+import { resolveBottomSheetDetentMetrics } from './bottom-sheet-metrics'
 
-/** Distance (CSS px) the pointer must travel from the down point before a drag engages. */
-const EngageThresholdPx = 4
-
-/**
- * Snap-decision distance: drag must exceed this fraction of container height to
- * commit close or transition detent.
- */
-const DistanceCommitFraction = 0.25
-
-/**
- * Snap-decision velocity: release must exceed this px/ms downward or upward to commit
- * state transition (per Material Design spec).
- */
-const VelocityCommitPxPerMs = 0.5
-
-/**
- * Window over which to compute release velocity (ms). We track the last
- * move's timestamp and dy and divide (currentDy - lastMoveDy) by
- * (performance.now() - lastMoveT).
- */
-const VelocityWindowMs = 80
-
-/**
- * Max horizontal movement (px) allowed during a drag, expressed as a multiple
- * of the vertical movement. Beyond this, the drag is canceled (horizontal
- * scroll gesture likely).
- */
-const MaxHorizontalRatio = 2
+const MinCloseThresholdPx = 30
+const MinDetentThresholdPx = 40
 
 /**
  * Host contract for {@link BottomSheetDragController}.
@@ -81,39 +68,29 @@ export interface IBottomSheetDragHost extends ReactiveControllerHost, HTMLElemen
  */
 export class BottomSheetDragController implements ReactiveController {
     private readonly host: IBottomSheetDragHost
-
-    // ── Pointer state ──────────────────────────────────────────────────────
-    private pointerId: number | null = null
-    private startX = 0
-    private startY = 0
-    private engaged = false
-    private canceled = false
+    private readonly tracker: SheetDragTracker
 
     // ── Drag & 3-state geometry ────────────────────────────────────────────
     private initialDetent: BottomSheetDetent = 'peek'
     private currentDy = 0
     private containerHeight = 0
-    private fullHeight = 0
     private peekHeight = 0
     private deltaH = 0
     private lastMoveT = 0
     private lastMoveDy = 0
     private releaseVelocity = 0
 
-    // ── Bound handlers ─────────────────────────────────────────────────────
-    private readonly handlePointerDownBound: (e: PointerEvent) => void
-    private readonly handlePointerMoveBound: (e: PointerEvent) => void
-    private readonly handlePointerUpBound: (e: PointerEvent) => void
-    private readonly handlePointerCancelBound: (e: PointerEvent) => void
-
     public constructor(host: IBottomSheetDragHost) {
         this.host = host
         host.addController(this)
-
-        this.handlePointerDownBound = (e) => this.handlePointerDown(e)
-        this.handlePointerMoveBound = (e) => this.handlePointerMove(e)
-        this.handlePointerUpBound = (e) => this.handlePointerUp(e)
-        this.handlePointerCancelBound = (e) => this.handlePointerUp(e)
+        this.tracker = new SheetDragTracker({
+            axis: 'y',
+            captureTarget: () => this.host.containerRef(),
+            onEngage: () => this.handleEngage(),
+            onMove: (ctx) => this.handleMove(ctx),
+            onEnd: (ctx) => this.handleEnd(ctx),
+            onCancel: () => this.handleTrackerCancel(),
+        })
     }
 
     // ── ReactiveController lifecycle ───────────────────────────────────────
@@ -123,9 +100,7 @@ export class BottomSheetDragController implements ReactiveController {
     }
 
     public hostDisconnected(): void {
-        window.removeEventListener('pointermove', this.handlePointerMoveBound)
-        window.removeEventListener('pointerup', this.handlePointerUpBound)
-        window.removeEventListener('pointercancel', this.handlePointerCancelBound)
+        this.tracker.reset()
         this.resetState()
     }
 
@@ -137,20 +112,8 @@ export class BottomSheetDragController implements ReactiveController {
      * (the host's lifecycle events own the close path).
      */
     public cancel(): void {
-        if (this.pointerId === null) return
-        window.removeEventListener('pointermove', this.handlePointerMoveBound)
-        window.removeEventListener('pointerup', this.handlePointerUpBound)
-        window.removeEventListener('pointercancel', this.handlePointerCancelBound)
-        this.resetState()
-        const container = this.host.containerRef()
-        if (container) {
-            container.style.removeProperty('transform')
-            container.style.removeProperty('cursor')
-        }
-        const scrim = this.host.scrimRef()
-        if (scrim) scrim.style.removeProperty('opacity')
-        this.host.removeAttribute('touch-action')
-        this.host.removeAttribute('dragged-upward')
+        if (!this.tracker.isTracking && !this.tracker.isEngaged) return
+        this.tracker.cancel()
     }
 
     /**
@@ -166,151 +129,66 @@ export class BottomSheetDragController implements ReactiveController {
     // ── Pointer handlers ───────────────────────────────────────────────────
 
     public handlePointerDown(event: PointerEvent): void {
-        if (this.pointerId !== null) return
         if (!this.host.enabled()) return
-        // Only primary pointer (left mouse / first touch / pen tip).
-        if (!event.isPrimary) return
-
-        this.pointerId = event.pointerId
-        this.startX = event.clientX
-        this.startY = event.clientY
-        this.engaged = false
-        this.canceled = false
         this.initialDetent = this.host.getRestingDetent()
         this.currentDy = 0
         this.releaseVelocity = 0
         this.lastMoveT = 0
         this.lastMoveDy = 0
-
-        window.addEventListener('pointermove', this.handlePointerMoveBound)
-        window.addEventListener('pointerup', this.handlePointerUpBound)
-        window.addEventListener('pointercancel', this.handlePointerCancelBound)
+        this.tracker.start(event)
     }
 
-    private handlePointerMove(event: PointerEvent): void {
-        if (this.pointerId !== event.pointerId) return
-        if (this.canceled) return
+    private handleEngage(): void {
+        const container = this.host.containerRef()
+        if (!container) return
 
-        const deltaY = event.clientY - this.startY
-        const deltaX = Math.abs(event.clientX - this.startX)
+        this.containerHeight = container.getBoundingClientRect().height
+        const headerEl = this.host.headerRef()
+        const dragHandleEl = this.host.dragHandleRef()
+        const headerAndHandleHeight = headerEl && dragHandleEl
+            ? dragHandleEl.getBoundingClientRect().height + headerEl.getBoundingClientRect().height
+            : undefined
 
-        // Horizontal-dominant motion before engagement → cancel drag (user is scrolling horizontally).
-        if (!this.engaged && deltaX > MaxHorizontalRatio * Math.max(Math.abs(deltaY), 1)) {
-            this.canceled = true
-            this.handlePointerUp(event)
-            return
-        }
+        const metrics = resolveBottomSheetDetentMetrics({
+            viewportWidth: window.innerWidth,
+            viewportHeight: window.innerHeight,
+            containerHeight: this.containerHeight,
+            multiDetent: this.hasMultiDetent(),
+            detent: this.initialDetent,
+            headerAndHandleHeight,
+        })
 
-        if (!this.engaged) {
-            if (Math.abs(deltaY) < EngageThresholdPx) return
-            // Engage: take pointer capture so we keep getting moves off the container.
-            const container = this.host.containerRef()
-            if (!container) return
-            try {
-                container.setPointerCapture(event.pointerId)
-            } catch {
-                // setPointerCapture can throw on detached elements; safe to ignore.
-            }
-            this.engaged = true
-            this.containerHeight = container.getBoundingClientRect().height
+        this.peekHeight = metrics.peekHeight
+        this.deltaH = metrics.deltaH
 
-            // Calculate 3-state detent dimensions
-            const vh = window.innerHeight
-            const maxFull = window.innerWidth > 640
-                ? Math.min(0.96 * vh, vh - 56)
-                : Math.min(0.96 * vh, vh - 72)
-            const maxPeek = Math.min(0.40 * vh, maxFull)
+        this.host.setAttribute('touch-action', 'none')
+        container.style.cursor = 'grabbing'
+        this.host.dispatchEvent(new CustomEvent<IBottomSheetDragStartEventDetail>(
+            BottomSheetDragStartEvent,
+            {
+                bubbles: true,
+                composed: true,
+                detail: { detent: this.initialDetent },
+            },
+        ))
+    }
 
-            const multiDetent = this.hasMultiDetent()
-
-            if (!multiDetent) {
-                // When there is no lower body content (or no header), the sheet operates as a 2-stage sheet
-                this.fullHeight = this.containerHeight
-                this.peekHeight = this.containerHeight
-                this.deltaH = 0
-            } else if (this.initialDetent === 'peek') {
-                this.peekHeight = this.containerHeight
-                this.fullHeight = Math.max(this.containerHeight, maxFull)
-                this.deltaH = Math.max(0, this.fullHeight - this.peekHeight)
-            } else {
-                this.fullHeight = this.containerHeight
-                const headerEl = this.host.headerRef()
-                const dragHandleEl = this.host.dragHandleRef()
-                if (headerEl && dragHandleEl) {
-                    const headerBox = headerEl.getBoundingClientRect()
-                    const handleBox = dragHandleEl.getBoundingClientRect()
-                    this.peekHeight = Math.min(this.containerHeight, Math.max(handleBox.height + headerBox.height, maxPeek))
-                } else {
-                    this.peekHeight = Math.min(this.containerHeight, maxPeek)
-                }
-                this.deltaH = Math.max(0, this.fullHeight - this.peekHeight)
-            }
-
-            this.host.setAttribute('touch-action', 'none')
-            container.style.cursor = 'grabbing'
-            this.host.dispatchEvent(new CustomEvent<IBottomSheetDragStartEventDetail>(
-                BottomSheetDragStartEvent,
-                {
-                    bubbles: true,
-                    composed: true,
-                    detail: { detent: this.initialDetent },
-                },
-            ))
-        }
-
+    private handleMove({ deltaY }: ISheetDragMoveContext): void {
         const isStandard = this.host.getVariant() === 'standard'
         const multiDetent = this.hasMultiDetent()
 
-        // Calculate translateY based on active states mapping
-        let dy = 0
-        if (!multiDetent) {
-            // 2-Stage sheet: dragging down pulls toward closed directly in one step
-            if (deltaY <= 0) {
-                dy = deltaY * 0.2
-            } else {
-                dy = deltaY
-            }
-        } else if (this.initialDetent === 'peek') {
-            if (deltaY <= 0) {
-                // Pulling upward towards Full
-                const upward = -deltaY
-                if (upward > this.deltaH) {
-                    // Rubber-band resistance above full
-                    dy = -this.deltaH - (upward - this.deltaH) * 0.2
-                } else {
-                    dy = deltaY
-                }
-            } else {
-                // Pulling downward towards Closed
-                dy = deltaY
-            }
-        } else {
-            // initialDetent === 'full' with multiDetent
-            if (deltaY <= 0) {
-                // Pulling upward past full — rubber band
-                dy = deltaY * 0.2
-            } else {
-                // Pulling downward towards Peek (single-step transition)
-                if (deltaY > this.deltaH) {
-                    // Rubber-band resistance past peek to enforce single-step
-                    dy = this.deltaH + (deltaY - this.deltaH) * 0.2
-                } else {
-                    dy = deltaY
-                }
-            }
-        }
+        const dy = this.computeDragOffset(deltaY, multiDetent)
 
-        // Track release velocity using a moving window.
         const now = performance.now()
-        const prevT = this.lastMoveT
-        const prevDy = this.lastMoveDy
+        this.releaseVelocity = computeVelocity(
+            this.lastMoveT,
+            this.lastMoveDy,
+            now,
+            dy,
+            this.releaseVelocity,
+        )
         this.lastMoveT = now
         this.lastMoveDy = dy
-        if (prevT > 0 && now - prevT < VelocityWindowMs) {
-            this.releaseVelocity = (dy - prevDy) / (now - prevT)
-        } else if (now - prevT >= VelocityWindowMs) {
-            this.releaseVelocity = 0
-        }
 
         this.currentDy = dy
         if (dy < 0) {
@@ -321,31 +199,14 @@ export class BottomSheetDragController implements ReactiveController {
 
         const container = this.host.containerRef()
         const scrim = this.host.scrimRef()
-        const peak = 0.32
 
-        // Scrim opacity interpolation (modal only)
         if (scrim && !isStandard) {
-            if (!multiDetent) {
-                // Fades out as dy pulls toward closed
-                const progress = Math.min(1, Math.max(0, dy / Math.max(1, this.containerHeight)))
-                scrim.style.opacity = String(peak * (1 - progress))
-            } else if (this.initialDetent === 'peek') {
-                if (dy <= 0) {
-                    scrim.style.opacity = String(peak)
-                } else {
-                    const progress = Math.min(1, Math.max(0, dy / Math.max(1, this.peekHeight)))
-                    scrim.style.opacity = String(peak * (1 - progress))
-                }
-            } else {
-                // When dragging down from full to peek, scrim stays at peak opacity
-                scrim.style.opacity = String(peak)
-            }
+            scrim.style.opacity = String(this.computeScrimOpacity(dy, multiDetent))
         }
 
         if (container) container.style.transform = `translateY(${dy}px)`
 
-        const totalH = this.containerHeight > 0 ? this.containerHeight : 1
-        const progress = Math.min(1, Math.max(0, dy / totalH))
+        const progress = clampProgress(this.containerHeight)(dy)
 
         this.host.dispatchEvent(new CustomEvent<IBottomSheetDragEventDetail>(
             BottomSheetDragEvent,
@@ -357,83 +218,29 @@ export class BottomSheetDragController implements ReactiveController {
         ))
     }
 
-    private handlePointerUp(event: PointerEvent): void {
-        if (this.pointerId !== event.pointerId) return
-        window.removeEventListener('pointermove', this.handlePointerMoveBound)
-        window.removeEventListener('pointerup', this.handlePointerUpBound)
-        window.removeEventListener('pointercancel', this.handlePointerCancelBound)
-
-        const container = this.host.containerRef()
-        const scrim = this.host.scrimRef()
+    private handleEnd({ canceled }: ISheetDragEndContext): void {
         const lastDy = this.currentDy
 
-        if (!this.engaged) {
-            this.resetState()
-            return
-        }
-
-        if (this.canceled) {
-            if (container) {
-                container.style.transform = ''
-                container.style.cursor = ''
-            }
-            if (scrim) scrim.style.opacity = ''
-            this.host.removeAttribute('touch-action')
-            try { container?.releasePointerCapture(event.pointerId) } catch {}
+        if (canceled) {
+            this.clearInlineDragStyles()
             this.host.dispatchEvent(new CustomEvent<IBottomSheetDragEndEventDetail>(
                 BottomSheetDragEndEvent,
                 {
                     bubbles: true,
                     composed: true,
-                    detail: { committed: false, target: this.initialDetent, reason: 'cancel', dy: lastDy },
+                    detail: {
+                        committed: false,
+                        target: this.initialDetent,
+                        reason: 'cancel',
+                        dy: lastDy,
+                    },
                 },
             ))
             this.resetState()
             return
         }
 
-        try { container?.releasePointerCapture(event.pointerId) } catch {}
-
-        const multiDetent = this.hasMultiDetent()
-
-        // Snap Target Decision based on active states mapping
-        let target: BottomSheetDragTarget = this.initialDetent
-        let commitReason: 'distance' | 'velocity' | undefined = undefined
-
-        if (!multiDetent) {
-            // When there is no lower content (or no header), dragging down closes directly in one step!
-            const closeThreshold = Math.max(30, this.containerHeight * DistanceCommitFraction)
-            if (this.releaseVelocity > VelocityCommitPxPerMs || this.currentDy > closeThreshold) {
-                target = 'closed'
-                commitReason = this.releaseVelocity > VelocityCommitPxPerMs ? 'velocity' : 'distance'
-            } else {
-                target = this.initialDetent
-            }
-        } else if (this.initialDetent === 'full') {
-            // In 3-state 'full': can only transition down to 'peek', NEVER directly to 'closed'
-            const collapseThreshold = Math.max(40, this.deltaH * DistanceCommitFraction)
-            if (this.releaseVelocity > VelocityCommitPxPerMs || this.currentDy >= collapseThreshold) {
-                target = 'peek'
-                commitReason = this.releaseVelocity > VelocityCommitPxPerMs ? 'velocity' : 'distance'
-            } else {
-                target = 'full'
-            }
-        } else {
-            // In 3-state 'peek': can transition up to 'full' or down to 'closed'
-            const expandThreshold = Math.max(40, this.deltaH * DistanceCommitFraction)
-            const closeThreshold = Math.max(30, this.peekHeight * DistanceCommitFraction)
-
-            if (this.releaseVelocity < -VelocityCommitPxPerMs || this.currentDy < -expandThreshold) {
-                target = 'full'
-                commitReason = this.releaseVelocity < -VelocityCommitPxPerMs ? 'velocity' : 'distance'
-            } else if (this.releaseVelocity > VelocityCommitPxPerMs || this.currentDy > closeThreshold) {
-                target = 'closed'
-                commitReason = this.releaseVelocity > VelocityCommitPxPerMs ? 'velocity' : 'distance'
-            } else {
-                target = 'peek'
-            }
-        }
-
+        const { target, reason } = this.decideSnapTarget()
         const isClosing = target === 'closed'
 
         this.host.dispatchEvent(new CustomEvent<IBottomSheetDragEndEventDetail>(
@@ -444,12 +251,116 @@ export class BottomSheetDragController implements ReactiveController {
                 detail: {
                     committed: isClosing,
                     target,
-                    reason: commitReason,
+                    reason,
                     dy: lastDy,
                 },
             },
         ))
         this.resetState()
+    }
+
+    private handleTrackerCancel(): void {
+        this.clearInlineDragStyles()
+        this.resetState()
+    }
+
+    private computeDragOffset(deltaY: number, multiDetent: boolean): number {
+        if (!multiDetent) {
+            return deltaY <= 0
+                ? applyRubberBand(0, SheetRubberBandFactor, 'negative')(deltaY)
+                : deltaY
+        }
+        if (this.initialDetent === 'peek') {
+            return deltaY <= 0
+                ? applyRubberBand(-this.deltaH, SheetRubberBandFactor, 'negative')(deltaY)
+                : deltaY
+        }
+        return deltaY <= 0
+            ? applyRubberBand(0, SheetRubberBandFactor, 'negative')(deltaY)
+            : applyRubberBand(this.deltaH, SheetRubberBandFactor, 'positive')(deltaY)
+    }
+
+    private computeScrimOpacity(dy: number, multiDetent: boolean): number {
+        if (!multiDetent) {
+            const progress = clampProgress(this.containerHeight)(dy)
+            return SheetScrimOpacityPeak * (1 - progress)
+        }
+        if (this.initialDetent === 'peek') {
+            if (dy <= 0) return SheetScrimOpacityPeak
+            const progress = clampProgress(this.peekHeight)(dy)
+            return SheetScrimOpacityPeak * (1 - progress)
+        }
+        return SheetScrimOpacityPeak
+    }
+
+    private decideSnapTarget(): {
+        target: BottomSheetDragTarget
+        reason: 'distance' | 'velocity' | undefined
+    } {
+        const multiDetent = this.hasMultiDetent()
+
+        if (!multiDetent) {
+            const closeThreshold = Math.max(
+                MinCloseThresholdPx,
+                this.containerHeight * SheetDistanceCommitFraction,
+            )
+            if (this.releaseVelocity > SheetVelocityCommitPxPerMs || this.currentDy > closeThreshold) {
+                return {
+                    target: 'closed',
+                    reason: this.releaseVelocity > SheetVelocityCommitPxPerMs ? 'velocity' : 'distance',
+                }
+            }
+            return { target: this.initialDetent, reason: undefined }
+        }
+
+        if (this.initialDetent === 'full') {
+            const collapseThreshold = Math.max(
+                MinDetentThresholdPx,
+                this.deltaH * SheetDistanceCommitFraction,
+            )
+            if (this.releaseVelocity > SheetVelocityCommitPxPerMs || this.currentDy >= collapseThreshold) {
+                return {
+                    target: 'peek',
+                    reason: this.releaseVelocity > SheetVelocityCommitPxPerMs ? 'velocity' : 'distance',
+                }
+            }
+            return { target: 'full', reason: undefined }
+        }
+
+        const expandThreshold = Math.max(
+            MinDetentThresholdPx,
+            this.deltaH * SheetDistanceCommitFraction,
+        )
+        const closeThreshold = Math.max(
+            MinCloseThresholdPx,
+            this.peekHeight * SheetDistanceCommitFraction,
+        )
+
+        if (this.releaseVelocity < -SheetVelocityCommitPxPerMs || this.currentDy < -expandThreshold) {
+            return {
+                target: 'full',
+                reason: this.releaseVelocity < -SheetVelocityCommitPxPerMs ? 'velocity' : 'distance',
+            }
+        }
+        if (this.releaseVelocity > SheetVelocityCommitPxPerMs || this.currentDy > closeThreshold) {
+            return {
+                target: 'closed',
+                reason: this.releaseVelocity > SheetVelocityCommitPxPerMs ? 'velocity' : 'distance',
+            }
+        }
+        return { target: 'peek', reason: undefined }
+    }
+
+    private clearInlineDragStyles(): void {
+        const container = this.host.containerRef()
+        if (container) {
+            container.style.removeProperty('transform')
+            container.style.removeProperty('cursor')
+        }
+        const scrim = this.host.scrimRef()
+        if (scrim) scrim.style.removeProperty('opacity')
+        this.host.removeAttribute('touch-action')
+        this.host.removeAttribute('dragged-upward')
     }
 
     private resetState(): void {
@@ -458,14 +369,8 @@ export class BottomSheetDragController implements ReactiveController {
         if (container) {
             container.style.removeProperty('cursor')
         }
-        this.pointerId = null
-        this.startX = 0
-        this.startY = 0
-        this.engaged = false
-        this.canceled = false
         this.currentDy = 0
         this.containerHeight = 0
-        this.fullHeight = 0
         this.peekHeight = 0
         this.deltaH = 0
         this.releaseVelocity = 0

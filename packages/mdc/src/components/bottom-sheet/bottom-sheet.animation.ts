@@ -4,31 +4,22 @@
  * SPDX-License-Identifier: MIT
  */
 import { Easing } from '@sandlada/mdk'
+import {
+    SheetScrimOpacityPeak,
+    type SheetAnimation,
+    type SheetAnimationArgs,
+} from '../../utils/sheet'
 
 /**
  * A bottom-sheet animation's arguments. See `Element.prototype.animate`.
  */
-export type BottomSheetAnimationArgs = Parameters<Element['animate']>
+export type BottomSheetAnimationArgs = SheetAnimationArgs
 
 /**
  * A collection of bottom-sheet animations. Each element of the sheet may have
  * multiple animations.
  */
-export interface BottomSheetAnimation {
-    /**
-     * Animations for the scrim backdrop.
-     */
-    scrim?: BottomSheetAnimationArgs[]
-
-    /**
-     * Animations for the container of the bottom sheet.
-     */
-    container?: BottomSheetAnimationArgs[]
-}
-
-// Mirror --_enabled-container-opacity-modal (see bottom-sheet.definition.ts).
-// Centralised here so the WAAPI keyframes and the CSS rest state stay in sync.
-const ScrimOpacityPeak = 0.32
+export type BottomSheetAnimation = SheetAnimation
 
 /**
  * The default bottom-sheet open animation.
@@ -40,7 +31,7 @@ export const BottomSheetDefaultOpenAnimation = (): BottomSheetAnimation => ({
         [
             [
                 { opacity: 0 },
-                { opacity: ScrimOpacityPeak },
+                { opacity: SheetScrimOpacityPeak },
             ],
             { duration: 500, easing: 'linear' },
         ],
@@ -66,7 +57,7 @@ export const BottomSheetDefaultCloseAnimation = (): BottomSheetAnimation => ({
     scrim: [
         [
             [
-                { opacity: ScrimOpacityPeak },
+                { opacity: SheetScrimOpacityPeak },
                 { opacity: 0 },
             ],
             { duration: 150, easing: 'linear' },
@@ -84,19 +75,9 @@ export const BottomSheetDefaultCloseAnimation = (): BottomSheetAnimation => ({
 })
 
 /**
- * The detent-change animation (modal only). Animates `translateY` from a
- * current offset (e.g. mid-snap from a drag) back to 0 while the CSS rule
- * for the new detent's `max-height` is applied via the variant class.
- *
- *  - Container: translateY(currentOffset) -> translateY(0) over 350ms,
- *    Emphasized. Only emits a keyframes pair when `currentOffset > 0`;
- *    otherwise the caller already at-rest and no translate animation is
- *    needed (max-height transition is handled by CSS).
- *  - Scrim: no animation (opacity is the same at both detents).
- *
- * `direction` is currently informational — the host decides the new `max-height`
- * by toggling the `detent-full` / `detent-peek` class on the dialog. Kept in
- * the signature for future use (e.g. distinct expand vs collapse easings).
+ * The detent-change animation. Animates `translateY` from a current offset
+ * (e.g. mid-snap from a drag) back to 0 while the CSS rule for the new detent's
+ * `max-height` is applied via the variant class.
  */
 export const BottomSheetDetentChangeAnimation = (
     direction: 'expand' | 'collapse',
@@ -122,10 +103,6 @@ export const BottomSheetDetentChangeAnimation = (
  * The drag-snap-back animation. Animates the container from the current drag
  * offset back to its resting position, and the scrim from its current
  * (interpolated) opacity back to the peak.
- *
- *  - Scrim: opacity scrimCurrent -> 0.32 over 250ms, linear.
- *  - Container: translateY(fromDy) -> translateY(0) over 250ms,
- *    EmphasizedDecelerate.
  */
 export const BottomSheetDragSnapBackAnimation = (
     fromDy: number,
@@ -135,7 +112,7 @@ export const BottomSheetDragSnapBackAnimation = (
         [
             [
                 { opacity: scrimCurrent },
-                { opacity: ScrimOpacityPeak },
+                { opacity: SheetScrimOpacityPeak },
             ],
             { duration: 250, easing: 'linear' },
         ],
@@ -154,10 +131,6 @@ export const BottomSheetDragSnapBackAnimation = (
 /**
  * The drag-commit-close animation. Animates the container from the current
  * drag offset out the bottom of the viewport, and fades the scrim to 0.
- *
- *  - Scrim: opacity scrimCurrent -> 0 over 200ms, linear.
- *  - Container: translateY(fromDy) -> translateY(100%) over 200ms,
- *    EmphasizedAccelerate.
  */
 export const BottomSheetDragCommitCloseAnimation = (
     fromDy: number,

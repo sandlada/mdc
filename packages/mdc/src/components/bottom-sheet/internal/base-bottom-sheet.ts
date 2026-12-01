@@ -9,20 +9,26 @@ import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import {
+    mixinSheetDialog,
+    readTranslateAxis,
+    runSheetAnimation,
+    SheetScrimOpacityPeak,
+    type SheetAnimation,
+} from '../../../utils/sheet'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import { BottomSheetStyles } from '../bottom-sheet.style'
 import {
     BottomSheetDragController,
     type IBottomSheetDragHost,
 } from './bottom-sheet-drag-controller'
+import { resolveBottomSheetDetentMetrics } from './bottom-sheet-metrics'
 import {
     BottomSheetDefaultCloseAnimation,
     BottomSheetDefaultOpenAnimation,
     BottomSheetDetentChangeAnimation,
     BottomSheetDragCommitCloseAnimation,
     BottomSheetDragSnapBackAnimation,
-    type BottomSheetAnimation,
-    type BottomSheetAnimationArgs,
 } from '../bottom-sheet.animation'
 import {
     BottomSheetCancelEvent,
@@ -35,12 +41,11 @@ import {
     type BottomSheetDetent,
     type BottomSheetVariant,
     type IBottomSheet,
-    type IBottomSheetCancelEventDetail,
     type IBottomSheetClosedEventDetail,
     type IBottomSheetDragEndEventDetail,
 } from '../bottom-sheet.interface'
 
-const ScrimOpacityPeak = 0.32
+const ReadTranslateY = readTranslateAxis('y')
 
 /**
  * Abstract base for `mdc-bottom-sheet`. Owns the lifecycle, focus traps,
@@ -54,6 +59,7 @@ const ScrimOpacityPeak = 0.32
  * https://m3.material.io/components/bottom-sheets/overview
  */
 export abstract class BaseBottomSheet extends composeMixin(
+    mixinSheetDialog,
     mixinDelegatesAria,
     mixinElevationOptions,
 )(LitElement) implements IBottomSheet, IBottomSheetDragHost {
@@ -63,48 +69,8 @@ export abstract class BaseBottomSheet extends composeMixin(
     @property({ type: String })
     public variant: BottomSheetVariant = 'modal'
 
-    @property({ type: Boolean, reflect: true })
-    public open: boolean = false
-
     @property({ type: String })
     public detent: BottomSheetDetent = 'peek'
-
-    @property({ type: Boolean })
-    public quick: boolean = false
-
-    /**
-     * String-aware converter so `cancelable="false"` is honoured (Lit default
-     * treats any present attribute as `true`).
-     */
-    @property({
-        attribute: 'cancelable',
-        converter: {
-            fromAttribute: (value: string | null) =>
-                value !== null && value !== 'false',
-            toAttribute: (value: boolean) => (value ? '' : 'false'),
-        },
-    })
-    public cancelable: boolean = true
-
-    @property({ type: Boolean, attribute: 'no-focus-trap' })
-    public noFocusTrap: boolean = false
-
-    @property({ type: String, attribute: 'return-value' })
-    public returnValue: string = ''
-
-    /**
-     * Swipe-to-dismiss from the drag handle. Modal default is `true` per
-     * the MD3 spec — the handle is the swipe affordance.
-     */
-    @property({
-        attribute: 'draggable',
-        converter: {
-            fromAttribute: (value: string | null) =>
-                value !== null && value !== 'false',
-            toAttribute: (value: boolean) => (value ? '' : 'false'),
-        },
-    })
-    public override draggable: boolean = true
 
     /**
      * Hide the visual drag-handle bar. The handle element stays in the
@@ -121,15 +87,6 @@ export abstract class BaseBottomSheet extends composeMixin(
 
     @state()
     protected hasContent: boolean = false
-
-    private lastCloseReason: BottomSheetCloseReason = 'programmatic'
-    private previouslyFocused: Element | null = null
-
-    /**
-     * Cancels any in-flight WAAPI animations (scrim + container) when a fresh
-     * `show()` or `hide()` interrupts them. Mirrors side-sheet's pattern.
-     */
-    protected cancelAnimations?: AbortController
 
     @query('dialog')
     protected readonly dialogEl!: HTMLDialogElement | null
@@ -149,6 +106,8 @@ export abstract class BaseBottomSheet extends composeMixin(
     public declare ariaLabel: string | null
 
     private readonly dragController: BottomSheetDragController
+    private detentTransitionOffset: number | null = null
+    private isProgrammaticHide = false
 
     public constructor() {
         super()
@@ -157,8 +116,6 @@ export abstract class BaseBottomSheet extends composeMixin(
     }
 
     // ── IBottomSheetDragHost implementation ─────────────────────────────────
-    // The drag controller reads these each pointerdown, so they return the
-    // current refs rather than caching.
     public dragHandleRef(): HTMLElement | null { return this.dragHandleEl }
     public containerRef(): HTMLElement | null { return this.containerEl }
     public headerRef(): HTMLElement | null { return this.headerEl }
@@ -172,6 +129,20 @@ export abstract class BaseBottomSheet extends composeMixin(
     public getRestingDetent(): BottomSheetDetent { return this.detent }
     public hasHeaderContent(): boolean { return this.hasHeader }
     public hasBodyContent(): boolean { return this.hasContent }
+
+    protected override getCancelEventName(): string {
+        return BottomSheetCancelEvent
+    }
+
+    protected override getFocusableElements(): HTMLElement[] {
+        const selector = 'a[href], button, textarea, input, select, [tabindex]:not([tabindex="-1"])'
+        const shadowFocusable = super.getFocusableElements()
+        const lightCandidates = this.querySelectorAll<HTMLElement>(selector)
+        const lightFocusable = Array.from(lightCandidates).filter(
+            (el) => !el.hasAttribute('disabled') && el.getAttribute('aria-hidden') !== 'true',
+        )
+        return [...shadowFocusable, ...lightFocusable]
+    }
 
     protected getRenderClasses(): Record<string, boolean | string> {
         return {
@@ -229,17 +200,6 @@ export abstract class BaseBottomSheet extends composeMixin(
         `
     }
 
-    protected renderFocusTrap(position: 'first' | 'last'): TemplateResult {
-        return html`
-            <div class="focus-trap focus-trap-${position}"
-                tabindex="0"
-                @focus=${position === 'first'
-                    ? this.handleFirstFocusTrapFocus
-                    : this.handleLastFocusTrapFocus}>
-            </div>
-        `
-    }
-
     // ── Lifecycle: open / close ─────────────────────────────────────────────
 
     public async show(detent?: BottomSheetDetent): Promise<void> {
@@ -247,45 +207,41 @@ export abstract class BaseBottomSheet extends composeMixin(
             this.detent = detent
         }
         if (this.open) return
+        const currentSession = ++this.session
         this.open = true
         await this.updateComplete
-        const dialog = this.dialogEl
-        if (!dialog) return
-        if (!dialog.open) {
-            if (this.variant === 'modal') {
-                dialog.showModal()
-            } else {
-                dialog.show()
-            }
-        }
-        await this.animateBottomSheet(BottomSheetDefaultOpenAnimation())
+        if (this.session !== currentSession || !this.open) return
+
+        this.openDialog()
+        await this.animateSheet(BottomSheetDefaultOpenAnimation())
+        if (this.session !== currentSession || !this.open) return
+
         this.dispatchEvent(new Event(BottomSheetOpenedEvent, {
             bubbles: true, composed: true,
         }))
         requestAnimationFrame(() => {
-            if (this.variant === 'modal' && !this.noFocusTrap) this.focusFirstInside()
+            if (this.session === currentSession && this.open && this.variant === 'modal' && !this.noFocusTrap) {
+                this.focusFirstInside()
+            }
         })
     }
 
     public async hide(): Promise<void> {
         if (!this.open) return
-        // Cancel any in-flight drag before tearing down.
+        const currentSession = ++this.session
         this.dragController.cancel()
+        this.isProgrammaticHide = true
         this.open = false
         await this.updateComplete
-        await this.animateBottomSheet(BottomSheetDefaultCloseAnimation())
+        this.isProgrammaticHide = false
+        if (this.session !== currentSession || this.open) return
+
+        await this.animateSheet(BottomSheetDefaultCloseAnimation())
+        if (this.session !== currentSession || this.open) return
+
         this.closeDialog()
-        this.dispatchEvent(new CustomEvent<IBottomSheetClosedEventDetail>(
-            BottomSheetClosedEvent, {
-                bubbles: true,
-                composed: true,
-                detail: {
-                    returnValue: this.returnValue,
-                    reason: this.lastCloseReason,
-                },
-            },
-        ))
-        if (!this.noFocusTrap) this.restoreFocus()
+        this.dispatchClosedEvent(this.lastCloseReason as BottomSheetCloseReason)
+        if (!this.noFocusTrap && this.variant === 'modal') this.restoreFocus()
     }
 
     public async close(returnValue?: string): Promise<void> {
@@ -293,143 +249,144 @@ export abstract class BaseBottomSheet extends composeMixin(
         await this.hide()
     }
 
-    private closeDialog(): void {
+    private openDialog(): void {
         const dialog = this.dialogEl
-        if (!dialog?.open) return
-        dialog.close(this.returnValue)
+        if (!dialog || dialog.open) return
+        if (this.variant === 'modal') {
+            dialog.showModal()
+        } else {
+            dialog.show()
+        }
     }
 
-    // ── Drag-committed close / snap-back (invoked by drag controller) ───────
-
-    public async dragCommittedClose(fromDy?: number): Promise<void> {
-        if (!this.open) return
-        const scrimCurrent = this.scrimEl
-            ? parseFloat(getComputedStyle(this.scrimEl).opacity)
-            : 0
-        const currentDy = fromDy ?? (this.containerEl
-            ? this.readTranslateY(this.containerEl)
-            : 0)
-        // Reset the inline styles the drag controller wrote so the WAAPI
-        // animation can drive the container / scrim.
-        if (this.containerEl) {
-            this.containerEl.style.removeProperty('transform')
-            this.containerEl.style.removeProperty('cursor')
-        }
-        if (this.scrimEl) this.scrimEl.style.removeProperty('opacity')
-        this.removeAttribute('touch-action')
-        await this.animateBottomSheet(
-            BottomSheetDragCommitCloseAnimation(currentDy, scrimCurrent),
-        )
-        this.lastCloseReason = 'drag'
-        this.open = false
-        await this.updateComplete
-        this.closeDialog()
+    private dispatchClosedEvent(reason: BottomSheetCloseReason): void {
         this.dispatchEvent(new CustomEvent<IBottomSheetClosedEventDetail>(
             BottomSheetClosedEvent, {
                 bubbles: true,
                 composed: true,
                 detail: {
                     returnValue: this.returnValue,
-                    reason: 'drag',
+                    reason,
                 },
             },
         ))
-        if (!this.noFocusTrap) this.restoreFocus()
     }
 
-    private detentTransitionOffset: number | null = null
+    // ── Drag-committed close / snap-back (invoked by drag controller) ───────
 
-    public async dragSnapToFull(fromDy?: number): Promise<void> {
-        if (!this.open) return
-        const currentDy = fromDy ?? (this.containerEl ? this.readTranslateY(this.containerEl) : 0)
+    private onDragCleanup(): void {
         if (this.containerEl) {
             this.containerEl.style.removeProperty('transform')
             this.containerEl.style.removeProperty('cursor')
         }
-        if (this.scrimEl) this.scrimEl.style.removeProperty('opacity')
+        if (this.scrimEl) {
+            this.scrimEl.style.removeProperty('opacity')
+        }
         this.removeAttribute('touch-action')
+        this.removeAttribute('dragged-upward')
+    }
+
+    public async dragCommittedClose(fromDy?: number): Promise<void> {
+        if (!this.open) return
+        const currentSession = ++this.session
+        const scrimCurrent = this.scrimEl
+            ? parseFloat(getComputedStyle(this.scrimEl).opacity)
+            : 0
+        const currentDy = fromDy ?? (this.containerEl
+            ? ReadTranslateY(this.containerEl)
+            : 0)
+        this.onDragCleanup()
+
+        await this.animateSheet(
+            BottomSheetDragCommitCloseAnimation(currentDy, scrimCurrent),
+        )
+        if (this.session !== currentSession || !this.open) return
+
+        this.lastCloseReason = 'drag'
+        this.isProgrammaticHide = true
+        this.open = false
+        await this.updateComplete
+        this.isProgrammaticHide = false
+        if (this.session !== currentSession || this.open) return
+
+        this.closeDialog()
+        this.dispatchClosedEvent('drag')
+        if (!this.noFocusTrap && this.variant === 'modal') this.restoreFocus()
+    }
+
+    public async dragSnapToFull(fromDy?: number): Promise<void> {
+        if (!this.open) return
+        const currentDy = fromDy ?? (this.containerEl ? ReadTranslateY(this.containerEl) : 0)
+        this.onDragCleanup()
 
         if (this.detent === 'full') {
-            await this.animateBottomSheet(
-                BottomSheetDragSnapBackAnimation(currentDy, ScrimOpacityPeak),
+            await this.animateSheet(
+                BottomSheetDragSnapBackAnimation(currentDy, SheetScrimOpacityPeak),
             )
-        } else {
-            const vh = window.innerHeight
-            const maxFull = window.innerWidth > 640 ? Math.min(0.96 * vh, vh - 56) : Math.min(0.96 * vh, vh - 72)
-            const peekH = this.containerEl ? this.containerEl.getBoundingClientRect().height : 0.4 * vh
-            const deltaH = Math.max(0, maxFull - peekH)
-            this.detentTransitionOffset = deltaH + currentDy
-            this.detent = 'full'
-            await this.updateComplete
+            return
         }
+
+        const metrics = resolveBottomSheetDetentMetrics({
+            viewportWidth: window.innerWidth,
+            viewportHeight: window.innerHeight,
+            containerHeight: this.containerEl
+                ? this.containerEl.getBoundingClientRect().height
+                : 0.4 * window.innerHeight,
+            multiDetent: true,
+            detent: 'peek',
+        })
+        this.detentTransitionOffset = metrics.deltaH + currentDy
+        this.detent = 'full'
+        await this.updateComplete
     }
 
     public async dragSnapToPeek(fromDy?: number): Promise<void> {
         if (!this.open) return
-        const currentDy = fromDy ?? (this.containerEl ? this.readTranslateY(this.containerEl) : 0)
-        if (this.containerEl) {
-            this.containerEl.style.removeProperty('transform')
-            this.containerEl.style.removeProperty('cursor')
-        }
-        if (this.scrimEl) this.scrimEl.style.removeProperty('opacity')
-        this.removeAttribute('touch-action')
+        const currentDy = fromDy ?? (this.containerEl ? ReadTranslateY(this.containerEl) : 0)
+        this.onDragCleanup()
 
         if (this.detent === 'peek') {
-            await this.animateBottomSheet(
-                BottomSheetDragSnapBackAnimation(currentDy, ScrimOpacityPeak),
+            await this.animateSheet(
+                BottomSheetDragSnapBackAnimation(currentDy, SheetScrimOpacityPeak),
             )
-        } else {
-            const vh = window.innerHeight
-            const maxFull = window.innerWidth > 640 ? Math.min(0.96 * vh, vh - 56) : Math.min(0.96 * vh, vh - 72)
-            let peekH = 0
-            if (this.headerEl && this.dragHandleEl) {
-                peekH = this.dragHandleEl.offsetHeight + this.headerEl.offsetHeight
-            } else {
-                peekH = Math.min(0.40 * vh, maxFull)
-            }
-            const currentFullH = this.containerEl ? this.containerEl.getBoundingClientRect().height : maxFull
-            const deltaH = Math.max(0, currentFullH - peekH)
-            this.detentTransitionOffset = currentDy - deltaH
-            this.detent = 'peek'
-            await this.updateComplete
+            return
         }
+
+        const headerAndHandleHeight = this.headerEl && this.dragHandleEl
+            ? this.dragHandleEl.offsetHeight + this.headerEl.offsetHeight
+            : undefined
+        const metrics = resolveBottomSheetDetentMetrics({
+            viewportWidth: window.innerWidth,
+            viewportHeight: window.innerHeight,
+            containerHeight: this.containerEl
+                ? this.containerEl.getBoundingClientRect().height
+                : window.innerHeight,
+            multiDetent: true,
+            detent: 'full',
+            headerAndHandleHeight,
+        })
+        this.detentTransitionOffset = currentDy - metrics.deltaH
+        this.detent = 'peek'
+        await this.updateComplete
     }
 
     public async dragSnapBack(fromDy?: number): Promise<void> {
         const scrimCurrent = this.scrimEl
             ? parseFloat(getComputedStyle(this.scrimEl).opacity)
-            : ScrimOpacityPeak
+            : SheetScrimOpacityPeak
         const currentDy = fromDy ?? (this.containerEl
-            ? this.readTranslateY(this.containerEl)
+            ? ReadTranslateY(this.containerEl)
             : 0)
-        if (this.containerEl) {
-            this.containerEl.style.removeProperty('transform')
-            this.containerEl.style.removeProperty('cursor')
-        }
-        if (this.scrimEl) this.scrimEl.style.removeProperty('opacity')
-        this.removeAttribute('touch-action')
-        await this.animateBottomSheet(
+        this.onDragCleanup()
+        await this.animateSheet(
             BottomSheetDragSnapBackAnimation(currentDy, scrimCurrent),
         )
     }
 
-    /**
-     * Read the y-translation component from a `matrix(a, b, c, d, e, f)` transform.
-     * Returns 0 when no inline transform has been set.
-     */
-    private readTranslateY(el: HTMLElement): number {
-        const t = getComputedStyle(el).transform
-        if (!t || t === 'none') return 0
-        const match = t.match(/matrix\([^)]*\)/)
-        if (!match) return 0
-        const parts = match[0].slice(7, -1).split(',').map((s) => parseFloat(s.trim()))
-        // matrix(a, b, c, d, tx, ty)
-        return parts.length >= 6 ? parts[5] : 0
-    }
-
-    // ── willUpdate: open / detent ──────────────────────────────────────────
+    // ── willUpdate / updated: open / detent / slot sync ────────────────────
 
     protected override willUpdate(changed: PropertyValues<this>): void {
+        this.syncSlotPresenceFromChildren()
         if (changed.has('open')) {
             if (this.open) {
                 this.lastCloseReason = 'programmatic'
@@ -444,90 +401,47 @@ export abstract class BaseBottomSheet extends composeMixin(
             }
         }
         if (changed.has('detent') && this.open) {
-            // Detent changed while open (standard or modal) — animate between detents.
             const currentOffset = this.detentTransitionOffset !== null
                 ? this.detentTransitionOffset
-                : (this.containerEl ? this.readTranslateY(this.containerEl) : 0)
+                : (this.containerEl ? ReadTranslateY(this.containerEl) : 0)
             this.detentTransitionOffset = null
             const direction: 'expand' | 'collapse' =
                 this.detent === 'full' ? 'expand' : 'collapse'
-            void this.animateBottomSheet(BottomSheetDetentChangeAnimation(direction, currentOffset))
+            void this.animateSheet(BottomSheetDetentChangeAnimation(direction, currentOffset))
         }
     }
 
-    public override disconnectedCallback(): void {
-        super.disconnectedCallback()
-        this.cancelAnimations?.abort()
+    protected override updated(changed: PropertyValues<this>): void {
+        if (changed.has('open')) {
+            if (this.open) {
+                this.openDialog()
+            } else if (!this.isProgrammaticHide) {
+                this.closeDialog()
+            }
+        }
+    }
+
+    private syncSlotPresenceFromChildren(): void {
+        if (this.children.length === 0) return
+        const hasHeaderChild = this.querySelector('[slot="header"]') !== null
+        const hasBodyChild = Array.from(this.children).some((el) => !el.hasAttribute('slot'))
+        if (hasHeaderChild && !this.hasHeader) this.hasHeader = true
+        if (hasBodyChild && !this.hasContent) this.hasContent = true
     }
 
     // ── Animation helper ───────────────────────────────────────────────────
 
-    private async animateBottomSheet(animation: BottomSheetAnimation): Promise<void> {
+    private async animateSheet(animation: SheetAnimation): Promise<void> {
         this.cancelAnimations?.abort()
         this.cancelAnimations = new AbortController()
-        if (this.quick) return
-
-        const sheetContainer = this.containerEl
-        const scrim = this.scrimEl
-        const isModal = this.variant === 'modal'
-        if (!sheetContainer || (isModal && !scrim)) return
-
-        const { scrim: scrimArgs, container: containerArgs } = animation
-
-        const targets: Array<[Element, BottomSheetAnimationArgs[]]> = [
-            [sheetContainer, containerArgs ?? []],
-        ]
-        if (isModal && scrim) targets.push([scrim, scrimArgs ?? []])
-
-        const animations: Animation[] = []
-        for (const [element, args] of targets) {
-            for (const a of args) {
-                const anim = element.animate(...a)
-                this.cancelAnimations!.signal.addEventListener('abort', () => {
-                    anim.cancel()
-                })
-                animations.push(anim)
-            }
-        }
-
-        await Promise.all(
-            animations.map((anim) =>
-                anim.finished.catch(() => {
-                    // Ignore intentional AbortErrors when calling anim.cancel().
-                }),
-            ),
-        )
-    }
-
-    // ── Focus helpers ──────────────────────────────────────────────────────
-
-    private focusFirstInside(): void {
-        const focusable = this.getFocusableElements()
-        const target = focusable[0]
-        target?.focus()
-    }
-
-    private restoreFocus(): void {
-        if (this.variant !== 'modal') return
-        const previous = this.previouslyFocused
-        if (previous && 'focus' in previous && previous instanceof HTMLElement) {
-            previous.focus()
-        }
-        this.previouslyFocused = null
-    }
-
-    private getFocusableElements(): HTMLElement[] {
-        const container = this.containerEl
-        if (!container) return []
-        const candidates = container.querySelectorAll<HTMLElement>(
-            'a[href], button, textarea, input, select, [tabindex]:not([tabindex="-1"])'
-        )
-        return Array.from(candidates).filter(
-            (el) => !el.hasAttribute('disabled')
-                && el.getAttribute('aria-hidden') !== 'true'
-                && !el.classList.contains('focus-trap')
-                && !el.classList.contains('drag-handle')
-        )
+        await runSheetAnimation({
+            container: this.containerEl,
+            scrim: this.scrimEl,
+            isModal: this.variant === 'modal',
+            quick: this.quick,
+            animation,
+            signal: this.cancelAnimations.signal,
+        })
     }
 
     // ── Slot change handlers ───────────────────────────────────────────────
@@ -544,50 +458,8 @@ export abstract class BaseBottomSheet extends composeMixin(
 
     // ── Host-level event handlers ──────────────────────────────────────────
 
-    private handleNativeCancel(event: Event): void {
-        event.preventDefault()
-        if (this.variant !== 'modal' || !this.cancelable || !this.open) return
-        this.lastCloseReason = 'escape'
-        this.dispatchEvent(new CustomEvent<IBottomSheetCancelEventDetail>(
-            BottomSheetCancelEvent, {
-                bubbles: true, composed: true,
-                detail: { reason: 'escape' },
-            },
-        ))
-        void this.hide()
-    }
-
-    private handleHostClick(event: MouseEvent): void {
-        if (this.variant !== 'modal' || !this.cancelable || !this.open) return
-        const path = event.composedPath()
-        if (path.some((node) => (node as Element).classList?.contains?.('scrim'))) {
-            this.lastCloseReason = 'scrim'
-            this.dispatchEvent(new CustomEvent<IBottomSheetCancelEventDetail>(
-                BottomSheetCancelEvent, {
-                    bubbles: true, composed: true,
-                    detail: { reason: 'scrim' },
-                },
-            ))
-            void this.hide()
-        }
-    }
-
     private handleKeydown(_event: KeyboardEvent): void {
         // Reserved for future hotkeys; intentionally a no-op in v1.
-    }
-
-    private handleFirstFocusTrapFocus(): void {
-        const focusable = this.getFocusableElements()
-        if (focusable.length > 0) {
-            focusable[focusable.length - 1].focus()
-        }
-    }
-
-    private handleLastFocusTrapFocus(): void {
-        const focusable = this.getFocusableElements()
-        if (focusable.length > 0) {
-            focusable[0].focus()
-        }
     }
 
     private handleDragHandlePointerDown(event: PointerEvent): void {
@@ -605,7 +477,5 @@ export abstract class BaseBottomSheet extends composeMixin(
         } else if (detail.reason !== 'cancel') {
             void this.dragSnapBack(detail.dy)
         }
-        // 'cancel' reason (horizontal-dominant): drag controller already
-        // cleared inline styles; nothing more to do.
     }
 }
