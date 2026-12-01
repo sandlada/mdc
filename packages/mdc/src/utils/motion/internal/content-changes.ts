@@ -28,7 +28,12 @@ const observe = (host: Element): IHostChanges => {
         }),
         frame: null,
     }
-    changes.observer.observe(host, { childList: true, subtree: true, characterData: true })
+    changes.observer.observe(host, {
+        childList: true,
+        subtree: true,
+        characterData: true,
+        attributes: true,
+    })
     HostChanges.set(host, changes)
     return changes
 }

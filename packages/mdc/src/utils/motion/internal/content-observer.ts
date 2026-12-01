@@ -62,6 +62,15 @@ const readNodeContent = (node: Node): string => {
         if (el.localName === 'svg') {
             return el.outerHTML
         }
+        if (el.localName === 'mdc-icon') {
+            const name = el.getAttribute('name') ?? ''
+            const filled = el.hasAttribute('filled') ? '1' : '0'
+            let children = ''
+            for (const child of el.childNodes) {
+                children += readNodeContent(child)
+            }
+            return `mdc-icon:${name}:${filled}:${children}`
+        }
         let result = ''
         for (const child of el.childNodes) {
             result += readNodeContent(child)

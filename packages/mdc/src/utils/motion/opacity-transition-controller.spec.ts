@@ -327,4 +327,26 @@ describe('OpacityTransitionController', () => {
         c.hostDisconnected()
         expect(animations[0].cancel).not.toHaveBeenCalled()
     })
+
+    it('animates when a descendant mdc-icon changes its name or filled attribute', async () => {
+        const icon = document.createElement('mdc-icon')
+        icon.setAttribute('name', 'home')
+        target.textContent = ''
+        target.appendChild(icon)
+        host.appendChild(target)
+
+        const c = Setup()
+        c.hostUpdated()
+        expect(target.animate).not.toHaveBeenCalled()
+
+        icon.setAttribute('name', 'favorite')
+        await new Promise((r) => setTimeout(r))
+        Flush()
+        expect(target.animate).toHaveBeenCalledTimes(1)
+
+        icon.setAttribute('filled', '')
+        await new Promise((r) => setTimeout(r))
+        Flush()
+        expect(target.animate).toHaveBeenCalledTimes(2)
+    })
 })
