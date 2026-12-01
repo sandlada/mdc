@@ -288,6 +288,14 @@ export class DocsSidebar extends LitElement {
                                 aria-current=${this.active === 'form-qa' ? 'page' : nothing}>
                                 <span>Form QA</span>
                             </a>
+                            <a href="/opacity-controller-qa.html"
+                                aria-current=${this.active === 'opacity-controller-qa' ? 'page' : nothing}>
+                                <span>Opacity Controller QA</span>
+                            </a>
+                            <a href="/dimension-controller-qa.html"
+                                aria-current=${this.active === 'dimension-controller-qa' ? 'page' : nothing}>
+                                <span>Dimension Controller QA</span>
+                            </a>
                         </section>
                     </nav>
                 </div>

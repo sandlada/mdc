@@ -1,0 +1,195 @@
+/**
+ * @license
+ * Copyright 2026 Kai-Orion & Sandlada
+ * SPDX-License-Identifier: MIT
+ */
+
+.motion-qa {
+    max-inline-size: 90rem;
+    margin-inline: auto;
+    display: grid;
+    gap: 1rem;
+}
+
+.motion-qa :is(h1, h2, h3, p) {
+    margin: 0;
+}
+
+.motion-qa-banner {
+    padding: .75rem 1rem;
+    border-radius: .75rem;
+    border: 1px solid var(--md-sys-color-error);
+    background: var(--md-sys-color-error-container);
+    color: var(--md-sys-color-on-error-container);
+}
+
+.motion-qa-controls {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    gap: .875rem;
+    padding: 1rem;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: .75rem;
+    background: var(--md-sys-color-surface-container-low);
+}
+
+.motion-qa-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.motion-qa-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+}
+
+.motion-qa-group-label {
+    font-size: .875rem;
+    font-weight: 600;
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.motion-qa-texts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: .75rem;
+}
+
+.motion-qa-text-field {
+    display: grid;
+    gap: .375rem;
+    padding: .625rem .75rem;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    border-radius: .5rem;
+    background: var(--md-sys-color-surface-container);
+}
+
+.motion-qa-text-field[data-active='true'] {
+    border-color: var(--md-sys-color-primary);
+    background: var(--md-sys-color-surface-container-high);
+}
+
+.motion-qa-text-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    font-size: .8125rem;
+    font-weight: 600;
+}
+
+.motion-qa-text-field input {
+    min-inline-size: 0;
+    inline-size: 100%;
+    min-block-size: 2rem;
+    padding: .25rem .5rem;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: .375rem;
+    background: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
+    font: inherit;
+}
+
+.motion-qa-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1rem;
+}
+
+.motion-qa-card {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: .875rem;
+    padding: 1rem;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: .75rem;
+    background: var(--md-sys-color-surface-container-low);
+    min-inline-size: 0;
+}
+
+.motion-qa-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+.motion-qa-card-head h2 {
+    font-size: 1.0625rem;
+}
+
+.motion-qa-stage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem;
+    min-block-size: 4.5rem;
+    padding: 1rem;
+    border: 1px dashed var(--md-sys-color-outline-variant);
+    border-radius: .5rem;
+    background: var(--md-sys-color-surface);
+}
+
+.motion-qa-card-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    font-size: .8125rem;
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.motion-qa-telemetry {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .75rem;
+    padding: .25rem .5rem;
+    border-radius: .375rem;
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+}
+
+.motion-qa button {
+    min-block-size: 2rem;
+    padding: .25rem .75rem;
+    border: 1px solid var(--md-sys-color-outline);
+    border-radius: 999px;
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface);
+    font: inherit;
+    font-size: .875rem;
+    cursor: pointer;
+}
+
+.motion-qa button[aria-pressed='true'] {
+    border-color: var(--md-sys-color-primary);
+    background: var(--md-sys-color-primary-container);
+    color: var(--md-sys-color-on-primary-container);
+    font-weight: 600;
+}
+
+.motion-qa button:focus-visible,
+.motion-qa input:focus-visible {
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: 2px;
+}
+
+@media (prefers-contrast: more) {
+    .motion-qa-card,
+    .motion-qa-controls,
+    .motion-qa-text-field {
+        border-width: 2px;
+    }
+}
+
+@media (forced-colors: active) {
+    .motion-qa button[aria-pressed='true'] {
+        border: 2px solid Highlight;
+    }
+}

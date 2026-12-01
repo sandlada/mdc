@@ -178,6 +178,8 @@ function collectHtmlInputs(devAppRoot: string): Record<string, string> {
     const inputs: Record<string, string> = {
         main: join(devAppRoot, 'index.html'),
         'form-qa': join(devAppRoot, 'form-qa.html'),
+        'opacity-controller-qa': join(devAppRoot, 'opacity-controller-qa.html'),
+        'dimension-controller-qa': join(devAppRoot, 'dimension-controller-qa.html'),
     }
     const compsDir = join(devAppRoot, 'components')
     for (const name of readdirSync(compsDir)) {

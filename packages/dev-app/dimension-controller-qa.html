@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dimension Controller QA — MDC Docs</title>
+    <link rel="stylesheet" href="/shared/styles.css" />
+    <link rel="stylesheet" href="/shared/motion-qa.css" />
+    <script type="module" src="/shared/dimension-controller-qa.ts"></script>
+</head>
+<body>
+    <mdc-docs-shell active="dimension-controller-qa" pageTitle="Dimension Controller QA">
+        <div class="motion-qa">
+            <h1>Dimension Controller QA</h1>
+            <p>验证所有接入 <code>MeasuredDimensionController</code> 的组件在图标与文本切换时是否正确执行尺寸过渡动画。</p>
+
+            <div id="qa-reduced-motion-banner" class="motion-qa-banner" hidden>
+                当前系统开启了 <code>prefers-reduced-motion: reduce</code>，控制器会主动跳过过渡动画。
+            </div>
+
+            <section class="motion-qa-controls" aria-label="Test controls">
+                <div class="motion-qa-toolbar">
+                    <div class="motion-qa-group" role="group" aria-label="Switch speed">
+                        <span class="motion-qa-group-label">切换速度</span>
+                        <button type="button" data-speed="100" aria-pressed="false">100ms</button>
+                        <button type="button" data-speed="250" aria-pressed="true">250ms</button>
+                        <button type="button" data-speed="500" aria-pressed="false">500ms</button>
+                    </div>
+                    <div class="motion-qa-group" role="group" aria-label="Switch mode">
+                        <span class="motion-qa-group-label">切换内容</span>
+                        <button type="button" data-mode="both" aria-pressed="true">图标 + 文本</button>
+                        <button type="button" data-mode="icon" aria-pressed="false">仅图标</button>
+                        <button type="button" data-mode="text" aria-pressed="false">仅文本</button>
+                    </div>
+                    <div class="motion-qa-group">
+                        <button type="button" id="qa-toggle-auto" aria-pressed="false">Start Auto</button>
+                        <button type="button" id="qa-step">Step</button>
+                        <button type="button" id="qa-reset-texts">恢复默认文本</button>
+                    </div>
+                </div>
+
+                <div class="motion-qa-texts">
+                    <div class="motion-qa-text-field" data-text-field="0" data-active="true">
+                        <div class="motion-qa-text-head">
+                            <label for="qa-text-0">状态 1（默认 A，支持空白）</label>
+                            <button type="button" data-jump-state="0">切换至此</button>
+                        </div>
+                        <input id="qa-text-0" type="text" data-text-state="0" placeholder="留空测试空白状态" />
+                    </div>
+                    <div class="motion-qa-text-field" data-text-field="1" data-active="false">
+                        <div class="motion-qa-text-head">
+                            <label for="qa-text-1">状态 2（默认 B，支持空白）</label>
+                            <button type="button" data-jump-state="1">切换至此</button>
+                        </div>
+                        <input id="qa-text-1" type="text" data-text-state="1" placeholder="留空测试空白状态" />
+                    </div>
+                    <div class="motion-qa-text-field" data-text-field="2" data-active="false">
+                        <div class="motion-qa-text-head">
+                            <label for="qa-text-2">状态 3（默认 C，支持空白）</label>
+                            <button type="button" data-jump-state="2">切换至此</button>
+                        </div>
+                        <input id="qa-text-2" type="text" data-text-state="2" placeholder="留空测试空白状态" />
+                    </div>
+                </div>
+            </section>
+
+            <div class="motion-qa-grid">
+                <section class="motion-qa-card">
+                    <div class="motion-qa-card-head">
+                        <h2>mdc-button</h2>
+                        <button type="button" data-card-step="button">单步切换</button>
+                    </div>
+                    <div class="motion-qa-stage">
+                        <mdc-button id="dim-btn-filled" variant="filled">
+                            <mdc-icon slot="icon" name="home"></mdc-icon>
+                            <span class="qa-label">A</span>
+                        </mdc-button>
+                        <mdc-button id="dim-btn-outlined" variant="outlined">
+                            <mdc-icon slot="icon" name="home"></mdc-icon>
+                            <span class="qa-label">A</span>
+                        </mdc-button>
+                        <mdc-button id="dim-btn-tonal" variant="filled-tonal">
+                            <mdc-icon slot="icon" name="home"></mdc-icon>
+                            <span class="qa-label">A</span>
+                        </mdc-button>
+                    </div>
+                    <div class="motion-qa-card-foot">
+                        <span>label width</span>
+                        <span class="motion-qa-telemetry" data-telemetry-for="dim-btn-filled">#0 | idle</span>
+                    </div>
+                </section>
+
+                <section class="motion-qa-card">
+                    <div class="motion-qa-card-head">
+                        <h2>mdc-toggle-button</h2>
+                        <button type="button" data-card-step="toggle-button">单步切换</button>
+                    </div>
+                    <div class="motion-qa-stage">
+                        <mdc-toggle-button id="dim-toggle-btn" variant="outlined">
+                            <mdc-icon slot="icon" name="home"></mdc-icon>
+                            <span class="qa-label">A</span>
+                        </mdc-toggle-button>
+                    </div>
+                    <div class="motion-qa-card-foot">
+                        <span>label width</span>
+                        <span class="motion-qa-telemetry" data-telemetry-for="dim-toggle-btn">#0 | idle</span>
+                    </div>
+                </section>
+
+                <section class="motion-qa-card">
+                    <div class="motion-qa-card-head">
+                        <h2>mdc-fab</h2>
+                        <button type="button" data-card-step="fab">单步切换</button>
+                    </div>
+                    <div class="motion-qa-stage">
+                        <mdc-fab id="dim-fab" open extended>
+                            <mdc-icon slot="icon" name="home"></mdc-icon>
+                            <span class="qa-label">A</span>
+                        </mdc-fab>
+                    </div>
+                    <div class="motion-qa-card-foot">
+                        <span>extended label width</span>
+                        <span class="motion-qa-telemetry" data-telemetry-for="dim-fab">#0 | idle</span>
+                    </div>
+                </section>
+
+                <section class="motion-qa-card">
+                    <div class="motion-qa-card-head">
+                        <h2>mdc-badge</h2>
+                        <button type="button" data-card-step="badge">单步切换</button>
+                    </div>
+                    <div class="motion-qa-stage">
+                        <mdc-badge id="dim-badge" size="large" value="A"></mdc-badge>
+                    </div>
+                    <div class="motion-qa-card-foot">
+                        <span>badge width</span>
+                        <span class="motion-qa-telemetry" data-telemetry-for="dim-badge">#0 | idle</span>
+                    </div>
+                </section>
+
+                <section class="motion-qa-card">
+                    <div class="motion-qa-card-head">
+                        <h2>mdc-tab</h2>
+                        <button type="button" data-card-step="tab">单步切换</button>
+                    </div>
+                    <div class="motion-qa-stage">
+                        <mdc-tabs>
+                            <mdc-tab id="dim-tab-primary" variant="primary" active>
+                                <mdc-icon slot="icon" name="home"></mdc-icon>
+                                <span class="qa-label">A</span>
+                            </mdc-tab>
+                            <mdc-tab id="dim-tab-secondary" variant="secondary">
+                                <mdc-icon slot="icon" name="home"></mdc-icon>
+                                <span class="qa-label">A</span>
+                            </mdc-tab>
+                        </mdc-tabs>
+                    </div>
+                    <div class="motion-qa-card-foot">
+                        <span>tab label width</span>
+                        <span class="motion-qa-telemetry" data-telemetry-for="dim-tab-primary">#0 | idle</span>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </mdc-docs-shell>
+</body>
+</html>
