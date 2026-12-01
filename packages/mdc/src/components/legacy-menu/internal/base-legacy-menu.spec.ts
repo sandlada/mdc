@@ -347,8 +347,8 @@ describe('BaseLegacyMenu item motion delays', () => {
         expect(delayFor(items[0], '--_menu-item-open-delay')).toBeCloseTo(0)
         expect(delayFor(items[1], '--_menu-item-open-delay')).toBeCloseTo(250 / 3)
         expect(delayFor(items[2], '--_menu-item-open-delay')).toBeCloseTo(500 / 3)
-        expect(delayFor(items[0], '--_menu-item-close-delay')).toBeCloseTo(50 + 100 / 3)
-        expect(delayFor(items[1], '--_menu-item-close-delay')).toBeCloseTo(50 + 50 / 3)
+        expect(delayFor(items[0], '--_menu-item-close-delay')).toBeCloseTo(50 + 160 / 3)
+        expect(delayFor(items[1], '--_menu-item-close-delay')).toBeCloseTo(50 + 80 / 3)
         expect(delayFor(items[2], '--_menu-item-close-delay')).toBeCloseTo(50)
     })
 
@@ -364,8 +364,8 @@ describe('BaseLegacyMenu item motion delays', () => {
         expect(delayFor(items[1], '--_menu-item-open-delay')).toBeCloseTo(250 / 3)
         expect(delayFor(items[2], '--_menu-item-open-delay')).toBeCloseTo(0)
         expect(delayFor(items[0], '--_menu-item-close-delay')).toBeCloseTo(50)
-        expect(delayFor(items[1], '--_menu-item-close-delay')).toBeCloseTo(50 + 50 / 3)
-        expect(delayFor(items[2], '--_menu-item-close-delay')).toBeCloseTo(50 + 100 / 3)
+        expect(delayFor(items[1], '--_menu-item-close-delay')).toBeCloseTo(50 + 80 / 3)
+        expect(delayFor(items[2], '--_menu-item-close-delay')).toBeCloseTo(50 + 160 / 3)
     })
 })
 
@@ -579,7 +579,7 @@ describe('BaseLegacyMenu positioning (floating-ui)', () => {
         update()
         await flush()
         const afterUpdate = readPositionGlobals()
-        expect(afterUpdate.computePositionCalls).toBe(1)
+        expect(afterUpdate.computePositionCalls).toBe(2)
         expect(afterUpdate.computePositionArgs?.[0]).toBe(anchor)
         expect(afterUpdate.computePositionArgs?.[1]).toBe(surface)
         expect(afterUpdate.computePositionArgs?.[2]).toMatchObject({ strategy: 'fixed', placement: 'top' })
@@ -651,7 +651,7 @@ describe('BaseLegacyMenu positioning (floating-ui)', () => {
         expect(openDuringAnimation).toBe(false)
     })
 
-    it('recomputes open submenu positions after the surface height transition settles', () => {
+    it('recomputes open submenu positions after the surface enter animation settles', () => {
         const menu = makeMenu()
         const surface = {}
         patchSurface(menu, surface)
@@ -660,28 +660,22 @@ describe('BaseLegacyMenu positioning (floating-ui)', () => {
         ;(menu as unknown as { querySelectorAll: () => unknown[] }).querySelectorAll = () =>
             [openSubmenu, closedSubmenu]
         menu.open = true
-        const handler = (menu as unknown as { handleSurfaceTransitionEnd(e: TransitionEvent): void })
-            .handleSurfaceTransitionEnd
+        const handler = (menu as unknown as { handleSurfaceAnimationEnd(e: AnimationEvent): void })
+            .handleSurfaceAnimationEnd
 
-        const transition = (target: unknown, propertyName: string): TransitionEvent =>
-            ({ target, propertyName }) as unknown as TransitionEvent
+        const anim = (target: unknown, animationName: string): AnimationEvent =>
+            ({ target, animationName }) as unknown as AnimationEvent
 
-        handler(transition(surface, 'height'))
+        handler(anim(surface, 'mdc-legacy-menu-enter'))
         expect(openSubmenu.reposition).toHaveBeenCalledTimes(1)
         expect(closedSubmenu.reposition).not.toHaveBeenCalled()
 
-        // Non-height transitions (opacity / display / item fades) do not move
-        // the trigger row and must not cause extra positioning work.
-        handler(transition(surface, 'opacity'))
+        // Exit animations do not reposition submenus.
+        handler(anim(surface, 'mdc-legacy-menu-exit'))
         expect(openSubmenu.reposition).toHaveBeenCalledTimes(1)
 
-        // A bubbled transition from a descendant is not the surface's own.
-        handler(transition({}, 'height'))
-        expect(openSubmenu.reposition).toHaveBeenCalledTimes(1)
-
-        // Closing menus keep the last anchored positions until hide settles.
-        menu.open = false
-        handler(transition(surface, 'height'))
+        // A bubbled animation from a descendant is not the surface's own.
+        handler(anim({}, 'mdc-legacy-menu-enter'))
         expect(openSubmenu.reposition).toHaveBeenCalledTimes(1)
     })
 })

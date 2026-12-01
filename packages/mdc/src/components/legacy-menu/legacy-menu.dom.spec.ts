@@ -1,0 +1,125 @@
+// @vitest-environment happy-dom
+/**
+ * @license
+ * Copyright 2026 Kai-Orion & Sandlada
+ * SPDX-License-Identifier: MIT
+ */
+import { afterEach, describe, expect, it } from 'vitest'
+import './index'
+import type { MDCLegacyMenu } from './legacy-menu'
+import type { MDCLegacyMenuItem } from './legacy-menu-item'
+import type { MDCLegacyMenuSubmenu } from './legacy-menu-submenu'
+
+describe('MDCLegacyMenu DOM integration', () => {
+    const cleanups: HTMLElement[] = []
+
+    afterEach(() => {
+        for (const el of cleanups.splice(0)) {
+            el.remove()
+        }
+    })
+
+    const mount = (markup: string): HTMLElement => {
+        const container = document.createElement('div')
+        container.innerHTML = markup
+        document.body.appendChild(container)
+        cleanups.push(container)
+        return container
+    }
+
+    it('collects slotted items on first update and renders top-layer popover', async () => {
+        const host = mount(`
+            <mdc-legacy-menu quick label="Actions">
+                <button slot="trigger" type="button">Open</button>
+                <mdc-legacy-menu-item label="Cut"></mdc-legacy-menu-item>
+                <mdc-legacy-menu-item label="Copy"></mdc-legacy-menu-item>
+                <mdc-legacy-menu-item label="Paste"></mdc-legacy-menu-item>
+            </mdc-legacy-menu>
+        `)
+        const menu = host.querySelector('mdc-legacy-menu') as MDCLegacyMenu
+        await menu.updateComplete
+
+        expect(menu.items.length).toBe(3)
+
+        const layer = menu.shadowRoot?.querySelector('.layer') as HTMLElement | null
+        const surface = menu.shadowRoot?.querySelector('.surface') as HTMLElement | null
+        expect(layer?.getAttribute('popover')).toBe('manual')
+        expect(layer?.classList.contains('is-mounted')).toBe(false)
+
+        await menu.show()
+        await menu.updateComplete
+
+        expect(menu.open).toBe(true)
+        expect(layer?.classList.contains('is-mounted')).toBe(true)
+        expect(surface?.classList.contains('open')).toBe(true)
+
+        await menu.hide()
+        await menu.updateComplete
+
+        expect(menu.open).toBe(false)
+        expect(layer?.classList.contains('is-mounted')).toBe(false)
+    })
+
+    it('staggers item delays forward when opening downward and reversed when opening upward', async () => {
+        const host = mount(`
+            <mdc-legacy-menu quick placement="top-start">
+                <button slot="trigger" type="button">Open</button>
+                <mdc-legacy-menu-item label="First"></mdc-legacy-menu-item>
+                <mdc-legacy-menu-item label="Second"></mdc-legacy-menu-item>
+                <mdc-legacy-menu-item label="Third"></mdc-legacy-menu-item>
+            </mdc-legacy-menu>
+        `)
+        const menu = host.querySelector('mdc-legacy-menu') as MDCLegacyMenu
+        await menu.updateComplete
+        await menu.show()
+        await menu.updateComplete
+
+        const items = Array.from(host.querySelectorAll('mdc-legacy-menu-item')) as MDCLegacyMenuItem[]
+        const firstOpenDelay = parseFloat(items[0].style.getPropertyValue('--_menu-item-open-delay'))
+        const thirdOpenDelay = parseFloat(items[2].style.getPropertyValue('--_menu-item-open-delay'))
+
+        const surface = menu.shadowRoot?.querySelector('.surface') as HTMLElement | null
+        expect(surface?.classList.contains('is-above')).toBe(true)
+        expect(firstOpenDelay).toBeGreaterThan(thirdOpenDelay)
+    })
+
+    it('does not close submenu when clicking trigger while opening/open or when trigger is focused', async () => {
+        const host = mount(`
+            <mdc-legacy-menu quick open>
+                <button slot="trigger" type="button">Open</button>
+                <mdc-legacy-menu-submenu quick label="Share">
+                    <mdc-legacy-menu-item label="Email"></mdc-legacy-menu-item>
+                </mdc-legacy-menu-submenu>
+            </mdc-legacy-menu>
+        `)
+        const submenu = host.querySelector('mdc-legacy-menu-submenu') as MDCLegacyMenuSubmenu
+        await submenu.updateComplete
+
+        const trigger = submenu.shadowRoot?.querySelector('.trigger') as HTMLElement
+        trigger.click()
+        await submenu.updateComplete
+        expect(submenu.open).toBe(true)
+
+        // Clicking trigger again while open/entering must not close submenu.
+        trigger.click()
+        await submenu.updateComplete
+        expect(submenu.open).toBe(true)
+
+        // Focusing the trigger protects against hover-leave auto close.
+        trigger.focus()
+        submenu.scheduleClose()
+        await new Promise((resolve) => setTimeout(resolve, submenu.closeDelay + 30))
+        expect(submenu.open).toBe(true)
+    })
+
+    it('throws on unsupported color-style or layout', async () => {
+        const host = mount(`
+            <mdc-legacy-menu quick></mdc-legacy-menu>
+        `)
+        const menu = host.querySelector('mdc-legacy-menu') as MDCLegacyMenu
+        await menu.updateComplete
+
+        ;(menu as unknown as { colorStyle: string }).colorStyle = 'vibrant'
+        await expect(menu.updateComplete).rejects.toThrow(/Unsupported color-style/)
+    })
+})

@@ -149,12 +149,12 @@ describe('MDCLegacyMenuSubmenu cascade', () => {
         vi.useRealTimers()
     })
 
-    it('has the spec-TODO delay defaults and right-start placement', () => {
+    it('has the hover-intent delay defaults and right-start placement', () => {
         const submenu = new TestLegacyMenuSubmenu()
         expect(submenu.open).toBe(false)
         expect(submenu.quick).toBe(false)
-        expect(submenu.openDelay).toBe(120)
-        expect(submenu.closeDelay).toBe(220)
+        expect(submenu.openDelay).toBe(200)
+        expect(submenu.closeDelay).toBe(150)
         expect(submenu.placement).toBe('right-start')
         expect(submenu.disabled).toBe(false)
         expect(submenu.getEffectivePlacement()).toBe('right-start')
@@ -168,7 +168,7 @@ describe('MDCLegacyMenuSubmenu cascade', () => {
         })
         submenu.scheduleOpen()
         expect(submenu.open).toBe(false)
-        vi.advanceTimersByTime(119)
+        vi.advanceTimersByTime(199)
         expect(submenu.open).toBe(false)
         vi.advanceTimersByTime(1)
         expect(submenu.open).toBe(true)
@@ -199,7 +199,7 @@ describe('MDCLegacyMenuSubmenu cascade', () => {
         })
         await submenu.show()
         submenu.scheduleClose()
-        vi.advanceTimersByTime(219)
+        vi.advanceTimersByTime(149)
         expect(submenu.open).toBe(true)
         vi.advanceTimersByTime(1)
         expect(submenu.open).toBe(false)
@@ -366,7 +366,7 @@ describe('MDCLegacyMenuSubmenu positioning (floating-ui)', () => {
         update()
         await flush()
         const afterUpdate = readLegacySubmenuPositionGlobals()
-        expect(afterUpdate.computePositionCalls).toBe(1)
+        expect(afterUpdate.computePositionCalls).toBe(2)
         expect(afterUpdate.computePositionArgs?.[0]).toBe(anchor)
         expect(afterUpdate.computePositionArgs?.[1]).toBe(surface)
         expect(afterUpdate.computePositionArgs?.[2]).toMatchObject({ strategy: 'fixed', placement: 'right-start' })
@@ -398,7 +398,7 @@ describe('MDCLegacyMenuSubmenu positioning (floating-ui)', () => {
         expect(surface.style.removeProperty).toHaveBeenCalledWith('top')
     })
 
-    it('recomputes open nested submenu positions after the surface inline-size transition settles', () => {
+    it('recomputes open nested submenu positions after the surface enter animation settles', () => {
         const submenu = new TestLegacyMenuSubmenu()
         const surface = {}
         submenu.stubSurface = surface as unknown as HTMLElement
@@ -406,23 +406,23 @@ describe('MDCLegacyMenuSubmenu positioning (floating-ui)', () => {
         const closedChild: LegacyMenuSubmenuNested = { open: false, hide: vi.fn(), reposition: vi.fn() }
         submenu.stubSubmenus = [openChild, closedChild]
         submenu.open = true
-        const handler = (submenu as unknown as { handleSurfaceTransitionEnd(e: TransitionEvent): void })
-            .handleSurfaceTransitionEnd
+        const handler = (submenu as unknown as { handleSurfaceAnimationEnd(e: AnimationEvent): void })
+            .handleSurfaceAnimationEnd
 
-        const transition = (target: unknown, propertyName: string): TransitionEvent =>
-            ({ target, propertyName }) as unknown as TransitionEvent
+        const anim = (target: unknown, animationName: string): AnimationEvent =>
+            ({ target, animationName }) as unknown as AnimationEvent
 
-        handler(transition(surface, 'inline-size'))
+        handler(anim(surface, 'mdc-legacy-submenu-enter'))
         expect(openChild.reposition).toHaveBeenCalledTimes(1)
         expect(closedChild.reposition).not.toHaveBeenCalled()
 
-        handler(transition(surface, 'opacity'))
-        handler(transition({}, 'inline-size'))
+        handler(anim(surface, 'mdc-legacy-submenu-exit'))
+        handler(anim({}, 'mdc-legacy-submenu-enter'))
         expect(openChild.reposition).toHaveBeenCalledTimes(1)
 
         submenu.open = false
-        handler(transition(surface, 'inline-size'))
-        expect(openChild.reposition).toHaveBeenCalledTimes(1)
+        handler(anim(surface, 'mdc-legacy-submenu-enter'))
+        expect(openChild.reposition).toHaveBeenCalledTimes(2)
     })
 
     it('keeps the floating position until the close animation settles', async () => {

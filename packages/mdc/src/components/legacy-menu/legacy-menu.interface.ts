@@ -290,13 +290,13 @@ export interface IMDCLegacyMenuSubmenuAttributes
 
     /**
      * Hover-intent delay in ms before opening.
-     * Defaults to 120. Spec-TODO: no M3 value, pending sign-off.
+     * Defaults to 200.
      */
     openDelay: number
 
     /**
      * Hover-intent delay in ms before closing.
-     * Defaults to 220. Spec-TODO: no M3 value, pending sign-off.
+     * Defaults to 150.
      */
     closeDelay: number
 

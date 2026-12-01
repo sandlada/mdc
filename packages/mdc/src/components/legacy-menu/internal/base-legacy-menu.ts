@@ -5,26 +5,10 @@
  *
  * @fileoverview
  * Internal base class for `mdc-legacy-menu` — the MD3 Baseline standard menu.
- *
- * Static render (M3): an anchor `trigger` slot plus a `SurfaceContainer`
- * surface (4dp corners, Level2) hosting `section-label`, default item, and
- * `surface`-override slots.
- *
- * M4 container behavior lives here: cancelable `show()` / `hide()` with
- * `showing` / `hiding` + `opened` / `closed` events, floating-ui
- * offset / flip / shift positioning with autoUpdate, outside-pointerdown
- * dismiss, Escape-to-close with focus-return-to-anchor, roving tabindex with
- * ArrowUp / ArrowDown / ArrowLeft / ArrowRight / Home / End plus a typeahead
- * buffer, and the keep-open (checkable / radio) vs close-on-select policy.
- * Item coordination is events-only: the legacy item files are owned by
- * another track, so `listTabIndex` is assigned duck-typed (present once the
- * item track lands) and `focus()` is called through a structural type.
- * Motion itself is M5: `quick` (and `prefers-reduced-motion`) skips the
- * `animateSurface()` hook, which currently only awaits live CSS animations.
  */
 import { autoUpdate, computePosition, flip, offset, shift, type Middleware } from '@floating-ui/dom'
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
-import { property, query, queryAssignedElements } from 'lit/decorators.js'
+import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import {
     LegacyMenuItemElement,
@@ -40,14 +24,22 @@ import {
 import { assertLegacyMenuLayout, assertLegacyMenuVariant } from '../legacy-menu.definition'
 import { LegacyMenuStyles } from '../legacy-menu.style'
 
-/** Gap in pixels between the anchor and the menu surface (popup-controller idiom). */
-const POSITION_OFFSET = 6
+/** Gap in pixels between the anchor and the menu surface. */
+const PositionOffset = 6
 /** Viewport padding in pixels for the floating-ui shift middleware. */
-const POSITION_SHIFT_PADDING = 8
+const PositionShiftPadding = 8
 /** Idle time in ms after which the typeahead buffer resets. */
-const TYPEAHEAD_RESET_MS = 500
+const TypeaheadResetMs = 500
+/** Delay in ms before closing an open submenu when hovering a non-submenu sibling. */
+const SiblingSubmenuCloseDelayMs = 250
+/** Menu enter / exit animation durations matching `legacy-menu.style.ts`. */
+const MenuEnterMs = 500
+const MenuExitMs = 250
+const RowEnterSpanMs = 250
+const RowExitLeadMs = 50
+const RowExitSpanMs = 80
 
-/** Legacy menu child as the container drives it (item files owned by another track). */
+/** Legacy menu child as the container drives it. */
 type LegacyMenuChild = (IMDCLegacyMenuItem | IMDCLegacyMenuSubmenu) & {
     readonly isInteractive?: boolean
     readonly isDisabled?: boolean
@@ -56,8 +48,8 @@ type LegacyMenuChild = (IMDCLegacyMenuItem | IMDCLegacyMenuSubmenu) & {
     listTabIndex?: number
 }
 
-/** Selector covering the roving set: items plus submenu triggers (F1). */
-const LEGACY_MENU_ROVING_SELECTOR = 'mdc-legacy-menu-item, mdc-legacy-menu-submenu'
+/** Selector covering the roving set: items plus submenu triggers. */
+const LegacyMenuRovingSelector = 'mdc-legacy-menu-item, mdc-legacy-menu-submenu'
 
 const isLegacyMenuSubmenuNode = (node: EventTarget): boolean =>
     typeof (node as Element).tagName === 'string' && (node as Element).tagName === 'MDC-LEGACY-MENU-SUBMENU'
@@ -139,7 +131,7 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
 
     /** Delay in ms before resetting typeahead buffer. */
     @property({ type: Number, attribute: 'typeahead-delay' })
-    public typeaheadDelay = TYPEAHEAD_RESET_MS
+    public typeaheadDelay = TypeaheadResetMs
 
     /** The element to focus by default when opened. */
     @property({ attribute: 'default-focus' })
@@ -153,11 +145,29 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
     @property({ type: Boolean, attribute: 'no-vertical-flip' })
     public noVerticalFlip = false
 
-    @queryAssignedElements({ selector: LEGACY_MENU_ROVING_SELECTOR, flatten: true })
+    @state()
+    private mounted = false
+
+    @state()
+    private placed = false
+
+    @state()
+    private entering = false
+
+    @state()
+    private closing = false
+
+    @state()
+    private resolvedPlacement?: LegacyMenuPlacement
+
+    @queryAssignedElements({ selector: LegacyMenuRovingSelector, flatten: true })
     private readonly assignedItems!: LegacyMenuChild[]
 
     @queryAssignedElements({ slot: 'trigger', flatten: true })
     private readonly triggerElements!: HTMLElement[]
+
+    @query('.layer')
+    private readonly layerElement!: HTMLElement | null
 
     @query('.surface')
     private readonly surfaceElement!: HTMLElement | null
@@ -172,6 +182,9 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
     private returnFocusElement: HTMLElement | null = null
     private typeaheadBuffer = ''
     private typeaheadTimer: ReturnType<typeof setTimeout> | null = null
+    private siblingSubmenuCloseTimer: ReturnType<typeof setTimeout> | null = null
+    private pendingAnimationResolve: (() => void) | null = null
+    private pendingAnimationTimer: ReturnType<typeof setTimeout> | null = null
 
     /** The slotted `mdc-legacy-menu-item` / `mdc-legacy-menu-submenu` children, flattened. */
     public get items(): IMDCLegacyMenuItem[] {
@@ -188,11 +201,13 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         this.addEventListener('item-activated', this.handleItemActivated)
         this.addEventListener('focusin', this.handleFocusIn)
         this.addEventListener('submenu-opened', this.handleSubmenuOpened)
+        this.addEventListener('pointerover', this.handleHostPointerOver)
     }
 
     public override connectedCallback(): void {
         super.connectedCallback()
         if (this.open) {
+            this.mounted = true
             this.syncOpenSideEffects(false)
         } else {
             this.closeOpenSubmenus()
@@ -200,8 +215,11 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
     }
 
     public override disconnectedCallback(): void {
+        this.clearPendingAnimation()
+        this.clearSiblingSubmenuCloseTimer()
         this.closeOpenSubmenus()
         this.stopPositionTracking()
+        this.hideLayer()
         this.detachDismissListeners()
         this.clearTypeaheadTimer()
         super.disconnectedCallback()
@@ -211,6 +229,26 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         super.willUpdate(changedProperties)
         assertLegacyMenuVariant(this.colorStyle)
         assertLegacyMenuLayout(this.layout)
+        this.collectAssignedItems()
+        if (changedProperties.has('placement')) {
+            this.resolvedPlacement = this.placement
+        }
+        if (changedProperties.has('open')) {
+            if (this.open) {
+                this.mounted = true
+                this.placed = true
+            } else if (!this.isHiding) {
+                this.mounted = false
+                this.placed = false
+                this.entering = false
+                this.closing = false
+            }
+        }
+    }
+
+    protected override firstUpdated(changedProperties: PropertyValues<this>): void {
+        super.firstUpdated(changedProperties)
+        this.handleSlotChange()
     }
 
     protected override updated(changedProperties: PropertyValues<this>): void {
@@ -250,6 +288,15 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         }
     }
 
+    /** Render-root classes for the menu layer (non-host, used with classMap). */
+    protected getLayerClasses(): Record<string, boolean> {
+        return {
+            'layer': true,
+            'is-mounted': this.mounted || this.open,
+            'is-unplaced': !this.placed && (this.mounted || this.open),
+        }
+    }
+
     /** Render-root classes for the menu surface (non-host, used with classMap). */
     protected getRenderClasses(): Record<string, boolean> {
         return {
@@ -257,6 +304,9 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
             'open': this.open,
             'quick': this.quick,
             'has-overflow': this.hasOverflow,
+            'is-entering': this.entering,
+            'is-closing': this.closing,
+            'is-above': this.isBlockEndAnchored(this.resolvedPlacement),
         }
     }
 
@@ -266,18 +316,27 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
                 <slot name="trigger"></slot>
             </div>
             <div
-                class="${classMap(this.getRenderClasses())}"
-                role="menu"
-                tabindex="-1"
-                aria-label=${this.label ?? nothing}
-                @transitionend=${this.handleSurfaceTransitionEnd}
+                class="${classMap(this.getLayerClasses())}"
+                popover="manual"
             >
-                <mdc-elevation aria-hidden="true"></mdc-elevation>
-                <div class="items">
-                    <div class="item-padding">
-                        <slot name="section-label"></slot>
-                        <slot @slotchange=${this.handleSlotChange}></slot>
-                        <slot name="surface"></slot>
+                <div
+                    class="${classMap(this.getRenderClasses())}"
+                    role="menu"
+                    tabindex="-1"
+                    aria-label=${this.label ?? nothing}
+                    aria-hidden=${this.closing ? 'true' : nothing}
+                    ?inert=${this.closing}
+                    @animationend=${this.handleSurfaceAnimationEnd}
+                >
+                    <mdc-elevation aria-hidden="true"></mdc-elevation>
+                    <div class="clip">
+                        <div class="items">
+                            <div class="item-padding">
+                                <slot name="section-label"></slot>
+                                <slot @slotchange=${this.handleSlotChange}></slot>
+                                <slot name="surface"></slot>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -285,15 +344,16 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
     }
 
     /**
-     * Opens the menu surface: cancelable `showing`, then positioning,
-     * roving-tabindex init and (unless `quick` or reduced motion) the open
-     * animation hook, finally `opened`. Stale generations never complete.
+     * Opens the menu surface: cancelable `showing`, mounts top-layer popover,
+     * positions against anchor, calculates directional stagger delays, runs
+     * enter animation unless `quick` or reduced motion, finally emits `opened`.
      */
     public async show(): Promise<void> {
         if (this.open && !this.isHiding) {
             return
         }
         this.isHiding = false
+        this.clearPendingAnimation()
         const generation = ++this.lifecycle
         const showing = new CustomEvent(
             'showing',
@@ -309,7 +369,11 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
             return
         }
         this.rememberReturnFocus()
-        this.syncItemMotionDelays()
+        this.closing = false
+        this.entering = false
+        this.placed = false
+        this.mounted = true
+        this.resolvedPlacement = this.placement
         this.open = true
         if (this.isConnected) {
             await this.updateComplete
@@ -317,33 +381,48 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         if (generation !== this.lifecycle) {
             return
         }
+        this.showLayer()
         this.startPositionTracking()
+        if (this.getAnchorElement() && this.getPositionTargetElement()) {
+            await this.updatePosition()
+            if (generation !== this.lifecycle) {
+                return
+            }
+        }
+        this.placed = true
+        this.syncItemMotionDelays()
         this.attachDismissListeners()
         this.applyDefaultFocus()
         this.updateTabIndices()
         if (!this.quick && !this.prefersReducedMotion()) {
+            this.entering = true
+            if (this.isConnected) {
+                await this.updateComplete
+            }
+            if (generation !== this.lifecycle) {
+                return
+            }
             await this.animateSurface('open', generation)
-        }
-        if (generation !== this.lifecycle) {
-            return
+            if (generation !== this.lifecycle) {
+                return
+            }
+            this.entering = false
         }
         this.dispatchEvent(new CustomEvent('opened', { bubbles: true, composed: true }))
     }
 
     /**
-     * Closes the menu surface: cancelable `hiding`, closes and awaits open
-     * submenus (cascading the surfaces outward-in before the parent height
-     * contracts), clears `open` (starting the CSS exit transition), then the
-     * close animation hook (skipped when `quick` or reduced motion),
-     * focus-return-to-anchor, finally `closed`. The floating position is kept
-     * until the transition settles so the surface neither jumps nor resizes
-     * while animating out. Stale generations never complete.
+     * Closes the menu surface: cancelable `hiding`, cascades open submenus
+     * outward-in, clears `open`, runs exit animation unless `quick` or reduced
+     * motion, unmounts top-layer popover, restores focus, emits `closed`.
      */
     public async hide(): Promise<void> {
         if (!this.open || this.isHiding) {
             return
         }
         this.isHiding = true
+        this.clearPendingAnimation()
+        this.clearSiblingSubmenuCloseTimer()
         const generation = ++this.lifecycle
         const hiding = new CustomEvent(
             'hiding',
@@ -361,32 +440,36 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         }
         const closingSubmenus = this.closeOpenSubmenus()
         if (closingSubmenus.length > 0) {
-            // Finish the nested close animations before the menu surface
-            // starts contracting. This keeps the cascade outward-in and keeps
-            // a still-visible fixed submenu from chasing a moving trigger.
             await Promise.all(closingSubmenus)
             if (generation !== this.lifecycle) {
                 return
             }
         }
-        // Flip the state first so the close transition starts while the
-        // surface is still fixed to its anchored geometry. Removing the
-        // floating position before the transition settles drops the surface
-        // back into flow, which resizes it mid-animation (visible width jump).
         this.open = false
-        if (this.isConnected) {
-            await this.updateComplete
-        }
-        if (generation !== this.lifecycle) {
-            return
-        }
+        this.entering = false
         if (!this.quick && !this.prefersReducedMotion()) {
+            this.closing = true
+            if (this.isConnected) {
+                await this.updateComplete
+            }
+            if (generation !== this.lifecycle) {
+                return
+            }
             await this.animateSurface('close', generation)
-        }
-        if (generation !== this.lifecycle) {
-            return
+            if (generation !== this.lifecycle) {
+                return
+            }
+        } else if (this.isConnected) {
+            await this.updateComplete
+            if (generation !== this.lifecycle) {
+                return
+            }
         }
         this.isHiding = false
+        this.closing = false
+        this.placed = false
+        this.mounted = false
+        this.hideLayer()
         this.stopPositionTracking()
         this.detachDismissListeners()
         this.returnFocusToAnchor()
@@ -430,42 +513,40 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
 
     /**
      * Recomputes the floating-ui position of the surface against the anchor.
-     * Public so tests and M5 motion can drive it without a full show cycle.
      */
     public async updatePosition(): Promise<void> {
         const anchor = this.getAnchorElement()
-        const surface = this.getSurfaceElement()
-        if (!anchor || !surface) {
+        const target = this.getPositionTargetElement()
+        if (!anchor || !target) {
             return
         }
-        const { x, y, placement } = await computePosition(anchor, surface, {
+        const { x, y, placement } = await computePosition(anchor, target, {
             strategy: 'fixed',
             placement: this.placement,
             middleware: this.createPositionMiddleware(),
         })
-        const bounds = surface.getBoundingClientRect?.()
+        if (placement) {
+            this.resolvedPlacement = placement as LegacyMenuPlacement
+        }
+        const bounds = target.getBoundingClientRect?.()
         if (placement?.startsWith('left')) {
-            // Anchor to the inline-end edge while the surface grows / shrinks
-            // so the edge nearest the trigger does not chase the width.
             const width = bounds?.width ?? 0
             const viewportWidth = typeof window === 'undefined' ? 0 : window.innerWidth
-            surface.style?.removeProperty('left')
-            surface.style?.setProperty('right', `${viewportWidth - x - width}px`)
+            target.style?.removeProperty('left')
+            target.style?.setProperty('right', `${viewportWidth - x - width}px`)
         } else {
-            surface.style?.removeProperty('right')
-            surface.style?.setProperty('left', `${x}px`)
+            target.style?.removeProperty('right')
+            target.style?.setProperty('left', `${x}px`)
         }
         if (this.isBlockEndAnchored(placement)) {
-            // Anchor to the bottom edge while the surface grows / shrinks so
-            // the block-end edge does not chase the changing height.
             const height = bounds?.height ?? 0
             const viewportHeight = typeof window === 'undefined' ? 0 : window.innerHeight
-            surface.style?.removeProperty('top')
-            surface.style?.setProperty('bottom', `${viewportHeight - y - height}px`)
+            target.style?.removeProperty('top')
+            target.style?.setProperty('bottom', `${viewportHeight - y - height}px`)
             return
         }
-        surface.style?.removeProperty('bottom')
-        surface.style?.setProperty('top', `${y}px`)
+        target.style?.removeProperty('bottom')
+        target.style?.setProperty('top', `${y}px`)
     }
 
     private isBlockEndAnchored(placement: string | undefined): boolean {
@@ -488,7 +569,7 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
      */
     protected createPositionMiddleware(): Middleware[] {
         const isHorizontal = this.placement.startsWith('left') || this.placement.startsWith('right')
-        const mainAxisOffset = isHorizontal ? POSITION_OFFSET + this.xOffset : POSITION_OFFSET + this.yOffset
+        const mainAxisOffset = isHorizontal ? PositionOffset + this.xOffset : PositionOffset + this.yOffset
         const crossAxisOffset = isHorizontal ? this.yOffset : this.xOffset
         const checkMainAxis = isHorizontal ? !this.noHorizontalFlip : !this.noVerticalFlip
         const checkCrossAxis = isHorizontal ? !this.noVerticalFlip : !this.noHorizontalFlip
@@ -502,17 +583,16 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
                 mainAxis: checkMainAxis,
                 crossAxis: checkCrossAxis,
             }),
-            shift({ padding: POSITION_SHIFT_PADDING }),
+            shift({ padding: PositionShiftPadding }),
         ]
     }
 
     /**
-     * Motion hook for M5. The default only awaits live CSS animations;
-     * `quick` and `prefers-reduced-motion` skip the call entirely at the
-     * logic level.
+     * Motion hook: awaits live CSS animations or `animationend` on `.surface`.
+     * `quick` and `prefers-reduced-motion` skip this hook at the logic level.
      */
-    protected async animateSurface(_mode: 'open' | 'close', _generation: number): Promise<void> {
-        await this.waitForAnimations()
+    protected async animateSurface(mode: 'open' | 'close', generation: number): Promise<void> {
+        await this.waitForAnimations(mode, generation)
     }
 
     /** Logic-level reduced-motion gate (mirrors the CSS media query). */
@@ -523,10 +603,6 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         return matchMedia('(prefers-reduced-motion: reduce)').matches
     }
 
-    /**
-     * The anchor the surface positions against: the first `trigger`-slotted
-     * element. Overridable for tests (shadow slot queries need rendering).
-     */
     protected getAnchorElement(): HTMLElement | null {
         if (this.anchorElement) {
             return this.anchorElement
@@ -572,7 +648,16 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         return this.surfaceElement ?? null
     }
 
-    /** RTL context for ArrowLeft / ArrowRight mirroring (base-list idiom). */
+    /** The layer element hosting the top-layer popover. Overridable for tests. */
+    protected getLayerElement(): HTMLElement | null {
+        return this.layerElement ?? null
+    }
+
+    private getPositionTargetElement(): HTMLElement | null {
+        return this.getLayerElement() ?? this.getSurfaceElement()
+    }
+
+    /** RTL context for ArrowLeft / ArrowRight mirroring. */
     protected isRtlContext(): boolean {
         const dir = this.getAttribute?.('dir')
         if (dir === 'rtl') {
@@ -591,20 +676,67 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         return false
     }
 
+    private collectAssignedItems(): void {
+        try {
+            const items = this.assignedItems
+            if (Array.isArray(items) && items.length > 0) {
+                this.cachedItems = [...items] as LegacyMenuChild[]
+                return
+            }
+        } catch {
+            // Fall through to light-DOM fallback in non-rendered unit tests.
+        }
+        if (typeof this.querySelectorAll === 'function') {
+            const direct = Array.from(this.querySelectorAll(LegacyMenuRovingSelector))
+                .filter((el) => el.parentElement === this) as unknown as LegacyMenuChild[]
+            if (direct.length > 0) {
+                this.cachedItems = direct
+            }
+        }
+    }
+
+    private showLayer(): void {
+        const layer = this.getLayerElement()
+        if (!layer || typeof layer.showPopover !== 'function') {
+            return
+        }
+        if (layer.matches?.(':popover-open')) {
+            return
+        }
+        try {
+            layer.showPopover()
+        } catch {
+            // Ignore when element is detached or popover is unsupported in test environment.
+        }
+    }
+
+    private hideLayer(): void {
+        const layer = this.getLayerElement()
+        if (!layer || typeof layer.hidePopover !== 'function') {
+            return
+        }
+        if (!layer.matches?.(':popover-open')) {
+            return
+        }
+        try {
+            layer.hidePopover()
+        } catch {
+            // Ignore when element is already closed or detached.
+        }
+    }
+
     private syncOpenSideEffects(restart: boolean): void {
         if (!this.open) {
             this.closeOpenSubmenus()
-            // `hide()` clears `open` before the exit transition runs. Keep
-            // the floating position until that transition settles so the
-            // surface does not fall back into flow and change size / origin;
-            // `hide()` stops tracking itself once the animation completes.
             if (!this.isHiding) {
+                this.hideLayer()
                 this.stopPositionTracking()
             }
             this.detachDismissListeners()
             return
         }
         if (restart || !this.isPositionTracking()) {
+            this.showLayer()
             this.startPositionTracking()
             this.applyDefaultFocus()
         }
@@ -619,16 +751,16 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
     private startPositionTracking(): void {
         this.stopPositionTracking()
         const anchor = this.getAnchorElement()
-        const surface = this.getSurfaceElement()
-        if (!anchor || !surface) {
+        const target = this.getPositionTargetElement()
+        if (!anchor || !target) {
             return
         }
-        surface.style?.setProperty('position', 'fixed')
-        surface.style?.setProperty('left', '0')
-        surface.style?.setProperty('top', '0')
-        surface.style?.removeProperty('right')
-        surface.style?.removeProperty('bottom')
-        this.cleanupAutoUpdate = autoUpdate(anchor, surface, () => {
+        target.style?.setProperty('position', 'fixed')
+        target.style?.setProperty('left', '0')
+        target.style?.setProperty('top', '0')
+        target.style?.removeProperty('right')
+        target.style?.removeProperty('bottom')
+        this.cleanupAutoUpdate = autoUpdate(anchor, target, () => {
             void this.updatePosition()
         })
     }
@@ -636,12 +768,12 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
     private stopPositionTracking(): void {
         this.cleanupAutoUpdate?.()
         this.cleanupAutoUpdate = null
-        const surface = this.getSurfaceElement()
-        surface?.style?.removeProperty('position')
-        surface?.style?.removeProperty('left')
-        surface?.style?.removeProperty('right')
-        surface?.style?.removeProperty('top')
-        surface?.style?.removeProperty('bottom')
+        const target = this.getPositionTargetElement()
+        target?.style?.removeProperty('position')
+        target?.style?.removeProperty('left')
+        target?.style?.removeProperty('right')
+        target?.style?.removeProperty('top')
+        target?.style?.removeProperty('bottom')
     }
 
     private attachDismissListeners(): void {
@@ -704,21 +836,67 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         return closing
     }
 
-    /**
-     * Waits until every CSS transition started by the last state change is
-     * done (dialog.base idiom). When nothing animates, resolves at once.
-     */
-    private async waitForAnimations(): Promise<void> {
+    private async waitForAnimations(mode: 'open' | 'close', generation: number): Promise<void> {
         const surface = this.getSurfaceElement()
         const animations = surface?.getAnimations?.({ subtree: true }) ?? []
         if (animations.length === 0) {
             return
         }
-        await Promise.all(
-            animations.map((animation) =>
-                animation.finished.catch(() => undefined),
+        const timeoutMs = (mode === 'open' ? MenuEnterMs : MenuExitMs) + 40
+        await Promise.race([
+            Promise.all(
+                animations.map((animation) =>
+                    animation.finished.catch(() => undefined),
+                ),
             ),
-        )
+            new Promise<void>((resolve) => {
+                this.pendingAnimationResolve = resolve
+                this.pendingAnimationTimer = setTimeout(() => {
+                    this.pendingAnimationTimer = null
+                    this.pendingAnimationResolve = null
+                    resolve()
+                }, timeoutMs)
+            }),
+        ])
+        if (generation === this.lifecycle) {
+            this.clearPendingAnimation()
+        }
+    }
+
+    private clearPendingAnimation(): void {
+        if (this.pendingAnimationTimer !== null) {
+            clearTimeout(this.pendingAnimationTimer)
+            this.pendingAnimationTimer = null
+        }
+        if (this.pendingAnimationResolve !== null) {
+            const resolve = this.pendingAnimationResolve
+            this.pendingAnimationResolve = null
+            resolve()
+        }
+    }
+
+    private readonly handleSurfaceAnimationEnd = (event: AnimationEvent): void => {
+        if (event.target !== this.getSurfaceElement()) {
+            return
+        }
+        if (event.animationName === 'mdc-legacy-menu-enter') {
+            this.clearPendingAnimation()
+            this.repositionOpenSubmenus()
+        } else if (event.animationName === 'mdc-legacy-menu-exit') {
+            this.clearPendingAnimation()
+        }
+    }
+
+    private repositionOpenSubmenus(): void {
+        if (typeof this.querySelectorAll !== 'function') {
+            return
+        }
+        const submenus = Array.from(this.querySelectorAll(LegacyMenuSubmenuElement)) as unknown as IMDCLegacyMenuSubmenu[]
+        for (const submenu of submenus) {
+            if (submenu.open) {
+                void submenu.reposition()
+            }
+        }
     }
 
     private readonly handleSlotChange = (): void => {
@@ -728,11 +906,9 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
     }
 
     /**
-     * Material staggers item fades across the 500ms open / 150ms close window.
-     * The delays depend on the item count and on whether the menu grows
-     * upwards, so they cannot use `sibling-index()` (the trigger and named
-     * slots are siblings too). Inline custom properties keep the choreography
-     * in CSS while the container only supplies the timing values.
+     * Staggers item fades across the enter / exit window.
+     * Uses the resolved placement (after flip) so upward-opening menus
+     * stagger bottom-to-top on enter and top-to-bottom on exit.
      */
     private syncItemMotionDelays(): void {
         const items = this.cachedItems
@@ -741,20 +917,69 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         }
         const count = items.length
         const upwards = this.isOpeningUpwards()
-        const openStep = 250 / count
-        const closeStep = 50 / count
+        const openStep = RowEnterSpanMs / count
+        const closeStep = RowExitSpanMs / count
         for (let index = 0; index < count; index++) {
             const element = items[index] as unknown as HTMLElement
             const openIndex = upwards ? count - 1 - index : index
             const closeIndex = upwards ? index : count - 1 - index
             element.style?.setProperty('--_menu-item-open-delay', `${openStep * openIndex}ms`)
-            element.style?.setProperty('--_menu-item-close-delay', `${50 + closeStep * closeIndex}ms`)
+            element.style?.setProperty('--_menu-item-close-delay', `${RowExitLeadMs + closeStep * closeIndex}ms`)
         }
     }
 
     private isOpeningUpwards(): boolean {
-        return this.placement.startsWith('top') ||
-            ((this.placement.startsWith('left') || this.placement.startsWith('right')) && this.placement.endsWith('-end'))
+        return this.isBlockEndAnchored(this.resolvedPlacement ?? this.placement)
+    }
+
+    private readonly handleHostPointerOver = (event: Event): void => {
+        if (!this.open || this.isHiding) {
+            return
+        }
+        const target = event.target as HTMLElement | null
+        if (!target || typeof target.closest !== 'function') {
+            return
+        }
+        const submenu = target.closest(LegacyMenuSubmenuElement)
+        if (submenu) {
+            this.clearSiblingSubmenuCloseTimer()
+            return
+        }
+        const item = target.closest(LegacyMenuItemElement)
+        if (!item || !this.cachedItems.includes(item as unknown as LegacyMenuChild)) {
+            return
+        }
+        this.clearSiblingSubmenuCloseTimer()
+        if (this.hasOpenSubmenu()) {
+            this.siblingSubmenuCloseTimer = setTimeout(() => {
+                this.siblingSubmenuCloseTimer = null
+                if (typeof this.querySelectorAll !== 'function') {
+                    return
+                }
+                const submenus = Array.from(this.querySelectorAll(LegacyMenuSubmenuElement)) as unknown as (HTMLElement & IMDCLegacyMenuSubmenu)[]
+                for (const openSubmenu of submenus) {
+                    const focused = typeof openSubmenu.matches === 'function' && openSubmenu.matches(':focus-within')
+                    if (openSubmenu.open && !focused) {
+                        void openSubmenu.hide()
+                    }
+                }
+            }, SiblingSubmenuCloseDelayMs)
+        }
+    }
+
+    private hasOpenSubmenu(): boolean {
+        if (typeof this.querySelectorAll !== 'function') {
+            return false
+        }
+        const submenus = Array.from(this.querySelectorAll(LegacyMenuSubmenuElement)) as unknown as IMDCLegacyMenuSubmenu[]
+        return submenus.some((submenu) => submenu.open)
+    }
+
+    private clearSiblingSubmenuCloseTimer(): void {
+        if (this.siblingSubmenuCloseTimer !== null) {
+            clearTimeout(this.siblingSubmenuCloseTimer)
+            this.siblingSubmenuCloseTimer = null
+        }
     }
 
     private readonly handleFocusIn = (): void => {
@@ -766,16 +991,10 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         if (!item || !this.cachedItems.includes(item)) {
             return
         }
-        // Promote the activating item (or submenu trigger) to the roving tabindex slot.
         item.focus()
         this.updateTabIndices()
     }
 
-    /**
-     * Close-on-select policy, coordinated via events only (item files are
-     * owned by another track): plain items close the menu, checkable / radio
-     * items stay open so the selection change remains visible.
-     */
     private readonly handleItemActivated = (event: Event): void => {
         const item = (event as CustomEvent<IMDCLegacyMenuSelectDetail>).detail?.item
         if (!item) {
@@ -865,33 +1084,6 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         }
     }
 
-    /**
-     * A submenu opened while the menu surface was still growing (initial
-     * `open`, fast hover) tracks a moving trigger row. Recompute the nested
-     * positions once the height transition settles and the anchor is stable.
-     */
-    private readonly handleSurfaceTransitionEnd = (event: TransitionEvent): void => {
-        if (!this.open || event.target !== this.getSurfaceElement()) {
-            return
-        }
-        if (event.propertyName !== 'height') {
-            return
-        }
-        this.repositionOpenSubmenus()
-    }
-
-    private repositionOpenSubmenus(): void {
-        if (typeof this.querySelectorAll !== 'function') {
-            return
-        }
-        const submenus = Array.from(this.querySelectorAll(LegacyMenuSubmenuElement)) as unknown as IMDCLegacyMenuSubmenu[]
-        for (const submenu of submenus) {
-            if (submenu.open) {
-                void submenu.reposition()
-            }
-        }
-    }
-
     private readonly handleDocumentKeydown = (event: KeyboardEvent): void => {
         if (event.key === 'Escape' && this.open) {
             if (this.isEventFromOpenDescendant(event)) {
@@ -955,10 +1147,8 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
             } else if (isDown) {
                 delta = 1
             } else if (isLeft) {
-                // ArrowLeft moves backwards in LTR, forwards in RTL.
                 delta = isRtl ? 1 : -1
             } else {
-                // ArrowRight moves forwards in LTR, backwards in RTL.
                 delta = isRtl ? -1 : 1
             }
             nextItem = this.activateRelativeItem(delta)
@@ -1053,24 +1243,12 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         return typeof (item as unknown as HTMLElement).matches === 'function' && (item as unknown as HTMLElement).matches(':focus-within')
     }
 
-    /**
-     * True when the child can take roving focus: menu-items via
-     * `isInteractive` / `isDisabled`, submenu triggers via `disabled`
-     * (missing `isInteractive` defaults to true). Duck-typed so the
-     * container never imports the submenu files.
-     */
     private isRovingFocusable(item: LegacyMenuChild): boolean {
         const interactive = item.isInteractive ?? true
         const disabled = item.isDisabled ?? item.disabled ?? false
         return interactive && !disabled
     }
 
-    /**
-     * True when the event targets an open `mdc-legacy-menu-submenu`
-     * descendant: the inner level handles Escape first (innermost-first
-     * hierarchy mirroring `base-legacy-menu-submenu.ts`). The container
-     * closes only when no open descendant is in the event path.
-     */
     private isEventFromOpenDescendant(event: KeyboardEvent): boolean {
         if (typeof event.composedPath !== 'function') {
             return false
@@ -1079,13 +1257,6 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
             node !== this && isLegacyMenuSubmenuNode(node) && (node as IMDCLegacyMenuSubmenu).open)
     }
 
-    /**
-     * Assigns the roving tab-stop when the child exposes `listTabIndex`
-     * (menu-item). Submenu triggers without `listTabIndex` keep a single
-     * tab-stop via container focus discipline: the container moves focus
-     * with `focus()` to exactly one member, so no extra tab-stop is added
-     * here (documented choice for F1).
-     */
     private setRovingTabIndex(item: LegacyMenuChild, value: 0 | -1): void {
         if ('listTabIndex' in item) {
             item.listTabIndex = value

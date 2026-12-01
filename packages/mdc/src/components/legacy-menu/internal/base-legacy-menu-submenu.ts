@@ -5,24 +5,10 @@
  *
  * @fileoverview
  * Internal base class for `mdc-legacy-menu-submenu` — the MD3 Baseline submenu.
- *
- * A menu-item-like trigger row plus a nested `SurfaceContainer` surface
- * (4dp corners, Level2) at `right-start` (mirrored in RTL via
- * `getEffectivePlacement()` and logical CSS properties, clamped to the
- * viewport with floating-ui offset / flip / shift tracked with autoUpdate).
- * The `quick` prop skips the open / close animation hooks (legacy-container
- * idiom). The hover-intent
- * open / close delays (120 / 220 defaults, spec-TODO: no M3 value, pending
- * sign-off) drive the pointer hover-intent timers.
- *
- * Right / Enter opens and focuses the first nested item, Left / Escape
- * closes and refocuses the trigger. Nested submenus compose recursively
- * with no depth cap; Escape closes the innermost open level first.
- * A disabled trigger never expands.
  */
 import { autoUpdate, computePosition, flip, offset, shift, type Middleware } from '@floating-ui/dom'
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
-import { property, query } from 'lit/decorators.js'
+import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
@@ -34,13 +20,19 @@ import { LegacyMenuSubmenuStyles } from '../legacy-menu-submenu.style'
 /** Tag name of the legacy submenu element (used for descendant lookup). */
 export const LegacyMenuSubmenuElement = 'mdc-legacy-menu-submenu'
 
-/** Gap in pixels between the trigger and the nested surface (legacy-container idiom). */
-const POSITION_OFFSET = 6
+/** Gap in pixels between the trigger and the nested surface. */
+const PositionOffset = 4
 /** Viewport padding in pixels for the floating-ui shift middleware. */
-const POSITION_SHIFT_PADDING = 8
+const PositionShiftPadding = 8
+/** Menu enter / exit durations matching `legacy-menu-submenu.style.ts`. */
+const SubmenuEnterMs = 500
+const SubmenuExitMs = 250
+const RowEnterSpanMs = 250
+const RowExitLeadMs = 50
+const RowExitSpanMs = 80
 
 /** Selector matching the directly usable nested children (items + submenus). */
-const NESTED_CHILD_SELECTOR = 'mdc-legacy-menu-item, mdc-legacy-menu-submenu'
+const NestedChildSelector = 'mdc-legacy-menu-item, mdc-legacy-menu-submenu'
 
 /** Structural contract of a nested submenu descendant (open state + close). */
 export interface LegacyMenuSubmenuNested {
@@ -131,29 +123,19 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
     @property({ type: String, reflect: true })
     public placement: LegacyMenuPlacement = 'right-start'
 
-    /**
-     * Hover-intent delay in ms before opening.
-     * Defaults to 120. Spec-TODO: no M3 value, pending sign-off.
-     */
+    /** Hover-intent delay in ms before opening. Defaults to 200. */
     @property({ type: Number, attribute: 'open-delay' })
-    public openDelay = 120
+    public openDelay = 200
 
-    /**
-     * Hover-intent delay in ms before closing.
-     * Defaults to 220. Spec-TODO: no M3 value, pending sign-off.
-     */
+    /** Hover-intent delay in ms before closing. Defaults to 150. */
     @property({ type: Number, attribute: 'close-delay' })
-    public closeDelay = 220
+    public closeDelay = 150
 
     /** Whether the nested submenu surface is open. */
     @property({ type: Boolean, reflect: true })
     public open = false
 
-    /**
-     * Skips the open / close animation hooks (mirrors the legacy menu
-     * container `quick`). The `.nested-surface.quick` CSS rules then apply
-     * with no transition.
-     */
+    /** Skips the open / close animation hooks. */
     @property({ type: Boolean, reflect: true })
     public quick = false
 
@@ -165,10 +147,35 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
     @property({ type: Number, attribute: 'typeahead-delay' })
     public typeaheadDelay = 500
 
+    @state()
+    private mounted = false
+
+    @state()
+    private placed = false
+
+    @state()
+    private entering = false
+
+    @state()
+    private closing = false
+
+    @state()
+    private resolvedPlacement?: LegacyMenuPlacement
+
+    @state()
+    protected hasLeading = false
+
     @query('.trigger')
     protected readonly triggerElement!: HTMLElement | null
+
+    @query('.nested-layer')
+    protected readonly layerElement!: HTMLElement | null
+
     @query('.nested-surface')
     protected readonly surfaceElement!: HTMLElement | null
+
+    @queryAssignedElements({ slot: 'leading', flatten: true })
+    private readonly assignedLeading!: HTMLElement[]
 
     private lifecycle = 0
     private isHiding = false
@@ -177,6 +184,8 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
     private cleanupAutoUpdate: (() => void) | null = null
     private typeaheadBuffer = ''
     private typeaheadTimer: ReturnType<typeof setTimeout> | null = null
+    private pendingAnimationResolve: (() => void) | null = null
+    private pendingAnimationTimer: ReturnType<typeof setTimeout> | null = null
 
     public override get rippleControl(): HTMLElement | null {
         return this.isDisabledOrSoftDisabled ? null : this.triggerElement
@@ -197,22 +206,51 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
     public override connectedCallback(): void {
         super.connectedCallback()
         if (this.open) {
+            this.mounted = true
             this.startPositionTracking()
         }
         this.addEventListener('pointerenter', this.handleHostPointerEnter)
         this.addEventListener('pointerleave', this.handleHostPointerLeave)
+        this.addEventListener('focusin', this.handleHostFocusIn)
         this.addEventListener('keydown', this.handleHostKeydown)
     }
 
     public override disconnectedCallback(): void {
+        this.clearPendingAnimation()
         this.cancelHoverTimers()
         this.closeOpenDescendants()
         this.stopPositionTracking()
+        this.hideLayer()
         this.clearTypeaheadTimer()
         this.removeEventListener('pointerenter', this.handleHostPointerEnter)
         this.removeEventListener('pointerleave', this.handleHostPointerLeave)
+        this.removeEventListener('focusin', this.handleHostFocusIn)
         this.removeEventListener('keydown', this.handleHostKeydown)
         super.disconnectedCallback()
+    }
+
+    protected override willUpdate(changedProperties: PropertyValues<this>): void {
+        super.willUpdate(changedProperties)
+        if (changedProperties.has('placement')) {
+            this.resolvedPlacement = this.getEffectivePlacement()
+        }
+        if (changedProperties.has('open')) {
+            if (this.open) {
+                this.mounted = true
+                this.placed = true
+            } else if (!this.isHiding) {
+                this.mounted = false
+                this.placed = false
+                this.entering = false
+                this.closing = false
+            }
+        }
+    }
+
+    protected override firstUpdated(changedProperties: PropertyValues<this>): void {
+        super.firstUpdated(changedProperties)
+        this.handleLeadingSlotChange()
+        this.syncNestedItemMotionDelays()
     }
 
     protected override updated(changedProperties: PropertyValues<this>): void {
@@ -222,10 +260,11 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         }
         if (changedProperties.has('open') || changedProperties.has('placement')) {
             if (this.open) {
+                this.showLayer()
                 this.startPositionTracking()
+                this.syncNestedItemMotionDelays()
             } else if (!this.isHiding) {
-                // `hide()` clears `open` before the exit transition runs;
-                // keep the floating position until the animation settles.
+                this.hideLayer()
                 this.stopPositionTracking()
             }
         }
@@ -255,12 +294,24 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         }
     }
 
+    /** Render-root classes for the nested layer (non-host, used with classMap). */
+    protected getLayerClasses(): Record<string, boolean> {
+        return {
+            'nested-layer': true,
+            'is-mounted': this.mounted || this.open,
+            'is-unplaced': !this.placed && (this.mounted || this.open),
+        }
+    }
+
     /** Render-root classes for the nested surface (non-host, used with classMap). */
     protected getRenderClasses(): Record<string, boolean> {
         return {
             'nested-surface': true,
             'open': this.open,
             'quick': this.quick,
+            'is-entering': this.entering,
+            'is-closing': this.closing,
+            'is-above': this.isBlockEndAnchored(this.resolvedPlacement),
         }
     }
 
@@ -292,21 +343,38 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
                 ${this.renderFocusRing()}
                 ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
                 <slot name="trigger">
+                    <span class="trigger-leading" ?hidden=${!this.hasLeading}>
+                        <slot name="leading" @slotchange=${this.handleLeadingSlotChange}></slot>
+                    </span>
                     <span class="trigger-label">${this.label}</span>
-                    <span class="trigger-icon" aria-hidden="true"></span>
+                    <span class="trigger-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path d="M10 17l5-5-5-5v10z"></path>
+                        </svg>
+                    </span>
                 </slot>
             </div>
             <div
-                class="${classMap(this.getRenderClasses())}"
-                role="menu"
-                aria-label=${this.label || nothing}
-                @transitionend=${this.handleSurfaceTransitionEnd}
+                class="${classMap(this.getLayerClasses())}"
+                popover="manual"
+                @pointerover=${this.handleNestedPointerOver}
             >
-                <mdc-elevation aria-hidden="true"></mdc-elevation>
-                <div class="nested-items">
-                    <div class="nested-padding">
-                        <slot></slot>
-                        <slot name="surface"></slot>
+                <div
+                    class="${classMap(this.getRenderClasses())}"
+                    role="menu"
+                    aria-label=${this.label || nothing}
+                    aria-hidden=${this.closing ? 'true' : nothing}
+                    ?inert=${this.closing}
+                    @animationend=${this.handleSurfaceAnimationEnd}
+                >
+                    <mdc-elevation aria-hidden="true"></mdc-elevation>
+                    <div class="nested-clip">
+                        <div class="nested-items">
+                            <div class="nested-padding">
+                                <slot @slotchange=${this.handleNestedSlotChange}></slot>
+                                <slot name="surface"></slot>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -319,52 +387,21 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
             return
         }
         this.isHiding = false
+        this.clearPendingAnimation()
         const generation = ++this.lifecycle
         this.cancelHoverTimers()
+        this.closing = false
+        this.entering = false
+        this.placed = false
+        this.mounted = true
+        this.resolvedPlacement = this.getEffectivePlacement()
         this.open = true
-        this.startPositionTracking()
         this.dispatchEvent(new CustomEvent<void>(
             'submenu-opened',
             {
                 bubbles: true,
                 composed: true,
-            }
-        ))
-        // The opened event stays synchronous (hover-intent timers assert sync
-        // emission); the animation hook settles afterwards unless `quick` or
-        // reduced motion skips it — the legacy-container gate idiom.
-        if (!this.quick && !this.prefersReducedMotion()) {
-            await this.animateSurface('open')
-        }
-        if (generation !== this.lifecycle) {
-            return
-        }
-    }
-
-    /**
-     * Closes the nested surface and any open nested descendants first
-     * (recursive cascade, no depth cap). The floating position is kept until
-     * the exit transition settles so the surface does not jump or resize.
-     */
-    public async hide(): Promise<void> {
-        this.cancelHoverTimers()
-        if (!this.open || this.isHiding) {
-            return
-        }
-        this.isHiding = true
-        const generation = ++this.lifecycle
-        this.closeOpenDescendants()
-        // Flip the state first so the close transition starts while the
-        // surface still uses the floating position. Restoring the in-flow
-        // position before the transition settles makes the surface jump /
-        // resize mid-animation.
-        this.open = false
-        this.dispatchEvent(new CustomEvent<void>(
-            'submenu-closed',
-            {
-                bubbles: true,
-                composed: true,
-            }
+            },
         ))
         if (this.isConnected) {
             await this.updateComplete
@@ -372,13 +409,77 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         if (generation !== this.lifecycle) {
             return
         }
-        if (!this.quick && !this.prefersReducedMotion()) {
-            await this.animateSurface('close')
+        this.showLayer()
+        this.startPositionTracking()
+        if (this.getAnchorElement() && this.getPositionTargetElement()) {
+            await this.updatePosition()
+            if (generation !== this.lifecycle) {
+                return
+            }
         }
-        if (generation !== this.lifecycle) {
+        this.placed = true
+        this.syncNestedItemMotionDelays()
+        if (!this.quick && !this.prefersReducedMotion()) {
+            this.entering = true
+            if (this.isConnected) {
+                await this.updateComplete
+            }
+            if (generation !== this.lifecycle) {
+                return
+            }
+            await this.animateSurface('open', generation)
+            if (generation !== this.lifecycle) {
+                return
+            }
+            this.entering = false
+        }
+    }
+
+    /**
+     * Closes the nested surface and any open nested descendants first
+     * (recursive cascade, no depth cap).
+     */
+    public async hide(): Promise<void> {
+        this.cancelHoverTimers()
+        if (!this.open || this.isHiding) {
             return
         }
+        this.isHiding = true
+        this.clearPendingAnimation()
+        const generation = ++this.lifecycle
+        this.closeOpenDescendants()
+        this.open = false
+        this.entering = false
+        this.dispatchEvent(new CustomEvent<void>(
+            'submenu-closed',
+            {
+                bubbles: true,
+                composed: true,
+            },
+        ))
+        if (!this.quick && !this.prefersReducedMotion()) {
+            this.closing = true
+            if (this.isConnected) {
+                await this.updateComplete
+            }
+            if (generation !== this.lifecycle) {
+                return
+            }
+            await this.animateSurface('close', generation)
+            if (generation !== this.lifecycle) {
+                return
+            }
+        } else if (this.isConnected) {
+            await this.updateComplete
+            if (generation !== this.lifecycle) {
+                return
+            }
+        }
         this.isHiding = false
+        this.closing = false
+        this.placed = false
+        this.mounted = false
+        this.hideLayer()
         this.stopPositionTracking()
     }
 
@@ -389,7 +490,6 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
 
     /**
      * Toggles the nested submenu surface between open and closed states.
-     * If the submenu is open and not currently hiding, closes it. Otherwise opens it.
      */
     public async toggle(): Promise<void> {
         if (this.isDisabledOrSoftDisabled) {
@@ -409,54 +509,69 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
 
     /**
      * Recomputes the floating-ui position of the nested surface against the
-     * trigger, with overflow flip / shift clamping. Public so tests and
-     * motion can drive it without a full show cycle.
+     * trigger, with overflow flip / shift clamping.
      */
     public async updatePosition(): Promise<void> {
         const anchor = this.getAnchorElement()
-        const surface = this.getSurfaceElement()
-        if (!anchor || !surface) {
+        const target = this.getPositionTargetElement()
+        if (!anchor || !target) {
             return
         }
-        const { x, y, placement } = await computePosition(anchor, surface, {
+        const { x, y, placement } = await computePosition(anchor, target, {
             strategy: 'fixed',
             placement: this.getEffectivePlacement(),
             middleware: this.createPositionMiddleware(),
         })
-        if (placement?.startsWith('left')) {
-            // Keep the trigger-side edge fixed while the inline-size animation
-            // grows the nested surface leftward.
-            const width = surface.getBoundingClientRect?.().width ?? 0
-            const viewportWidth = typeof window === 'undefined' ? 0 : window.innerWidth
-            surface.style?.setProperty('left', 'auto')
-            surface.style?.setProperty('right', `${viewportWidth - x - width}px`)
-        } else {
-            surface.style?.removeProperty('right')
-            surface.style?.setProperty('left', `${x}px`)
+        if (placement) {
+            this.resolvedPlacement = placement as LegacyMenuPlacement
         }
-        surface.style?.setProperty('top', `${y}px`)
+        const bounds = target.getBoundingClientRect?.()
+        if (placement?.startsWith('left')) {
+            const width = bounds?.width ?? 0
+            const viewportWidth = typeof window === 'undefined' ? 0 : window.innerWidth
+            target.style?.removeProperty('left')
+            target.style?.setProperty('right', `${viewportWidth - x - width}px`)
+        } else {
+            target.style?.removeProperty('right')
+            target.style?.setProperty('left', `${x}px`)
+        }
+        if (this.isBlockEndAnchored(placement)) {
+            const height = bounds?.height ?? 0
+            const viewportHeight = typeof window === 'undefined' ? 0 : window.innerHeight
+            target.style?.removeProperty('top')
+            target.style?.setProperty('bottom', `${viewportHeight - y - height}px`)
+            return
+        }
+        target.style?.removeProperty('bottom')
+        target.style?.setProperty('top', `${y}px`)
+    }
+
+    private isBlockEndAnchored(placement: string | undefined): boolean {
+        if (!placement) {
+            return false
+        }
+        return placement === 'top' ||
+            placement.startsWith('top-') ||
+            ((placement.startsWith('left') || placement.startsWith('right')) && placement.endsWith('-end'))
     }
 
     /**
      * The floating-ui middleware chain: gap offset, overflow flip, viewport
-     * shift. Same values as the legacy menu container. Split out so specs can
-     * assert the chain without DOM measurements.
+     * shift.
      */
     protected createPositionMiddleware(): Middleware[] {
         return [
-            offset(POSITION_OFFSET),
+            offset(PositionOffset),
             flip(),
-            shift({ padding: POSITION_SHIFT_PADDING }),
+            shift({ padding: PositionShiftPadding }),
         ]
     }
 
     /**
-     * Motion hook (inline-size + fade via CSS). The default only awaits live
-     * CSS animations; `quick` and `prefers-reduced-motion` skip the call
-     * entirely at the logic level (legacy-container idiom).
+     * Motion hook: awaits live CSS animations or `animationend` on `.nested-surface`.
      */
-    protected async animateSurface(_mode: 'open' | 'close'): Promise<void> {
-        await this.waitForAnimations()
+    protected async animateSurface(mode: 'open' | 'close', generation?: number): Promise<void> {
+        await this.waitForAnimations(mode, generation ?? this.lifecycle)
     }
 
     /** Logic-level reduced-motion gate (mirrors the CSS media query). */
@@ -467,17 +582,20 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         return matchMedia('(prefers-reduced-motion: reduce)').matches
     }
 
-    /**
-     * The trigger the nested surface positions against. Overridable for
-     * tests (shadow queries need rendering).
-     */
     protected getAnchorElement(): HTMLElement | null {
         return this.triggerElement ?? null
     }
 
-    /** The rendered nested surface. Overridable for tests. */
     protected getSurfaceElement(): HTMLElement | null {
         return this.surfaceElement ?? null
+    }
+
+    protected getLayerElement(): HTMLElement | null {
+        return this.layerElement ?? null
+    }
+
+    private getPositionTargetElement(): HTMLElement | null {
+        return this.getLayerElement() ?? this.getSurfaceElement()
     }
 
     /**
@@ -505,17 +623,20 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
 
     /**
      * Starts (or re-arms) the hover-intent close timer: cancels a pending
-     * open and closes after `closeDelay` ms.
+     * open and closes after `closeDelay` ms, unless focus is currently within
+     * the submenu (e.g. trigger focused/clicked or child item focused).
      */
     public scheduleClose(): void {
         this.clearTimer(this.openTimer)
         this.openTimer = undefined
-        if (!this.open || this.closeTimer !== undefined) {
+        if (!this.open || this.closeTimer !== undefined || this.hasFocusWithin()) {
             return
         }
         this.closeTimer = setTimeout(() => {
             this.closeTimer = undefined
-            void this.hide()
+            if (!this.hasFocusWithin()) {
+                void this.hide()
+            }
         }, this.closeDelay)
     }
 
@@ -543,7 +664,6 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         this.triggerElement?.click()
     }
 
-    /** Nested submenu descendants (all depths); overridable for testing. */
     protected getNestedSubmenus(): LegacyMenuSubmenuNested[] {
         if (typeof this.querySelectorAll !== 'function') {
             return []
@@ -551,16 +671,14 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         return Array.from(this.querySelectorAll(LegacyMenuSubmenuElement)) as unknown as LegacyMenuSubmenuNested[]
     }
 
-    /** Focusable nested children in document order; overridable for testing. */
     protected getNestedFocusableItems(): LegacyMenuSubmenuFocusableChild[] {
         if (typeof this.querySelectorAll !== 'function') {
             return []
         }
-        const items = Array.from(this.querySelectorAll(NESTED_CHILD_SELECTOR)) as unknown as (HTMLElement & LegacyMenuSubmenuFocusableChild)[]
+        const items = Array.from(this.querySelectorAll(NestedChildSelector)) as unknown as (HTMLElement & LegacyMenuSubmenuFocusableChild)[]
         return items.filter((el) => el.parentElement?.closest(LegacyMenuSubmenuElement) === (this as unknown))
     }
 
-    /** Closes every open nested submenu descendant (recursive via `hide`). */
     protected closeOpenDescendants(): void {
         for (const child of this.getNestedSubmenus()) {
             if (child.open) {
@@ -586,10 +704,6 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         return false
     }
 
-    /**
-     * True when the event targets an open nested submenu descendant: the
-     * inner level handles the key first (Escape hierarchy).
-     */
     protected isEventFromOpenDescendant(event: KeyboardEvent): boolean {
         if (typeof event.composedPath !== 'function') {
             return false
@@ -598,12 +712,59 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
             node !== this && isLegacyMenuSubmenuNode(node) && (node as IMDCLegacyMenuSubmenu).open)
     }
 
+    protected hasFocusWithin(): boolean {
+        try {
+            if (typeof this.matches === 'function' && this.matches(':focus-within')) {
+                return true
+            }
+        } catch {
+            // Ignore environments where :focus-within is unsupported.
+        }
+        return this.shadowRoot?.activeElement != null
+    }
+
     protected readonly handleHostPointerEnter = (): void => {
         this.scheduleOpen()
     }
 
     protected readonly handleHostPointerLeave = (): void => {
         this.scheduleClose()
+    }
+
+    protected readonly handleHostFocusIn = (): void => {
+        this.clearTimer(this.closeTimer)
+        this.closeTimer = undefined
+    }
+
+    private readonly handleNestedPointerOver = (): void => {
+        this.clearTimer(this.closeTimer)
+        this.closeTimer = undefined
+    }
+
+    private readonly handleLeadingSlotChange = (): void => {
+        this.hasLeading = (this.assignedLeading?.length ?? 0) > 0
+    }
+
+    private readonly handleNestedSlotChange = (): void => {
+        this.syncNestedItemMotionDelays()
+    }
+
+    private syncNestedItemMotionDelays(): void {
+        const items = this.getNestedFocusableItems()
+        if (items.length === 0) {
+            return
+        }
+        const count = items.length
+        const upwards = this.isBlockEndAnchored(this.resolvedPlacement || this.getEffectivePlacement())
+        const openStep = RowEnterSpanMs / count
+        const closeStep = RowExitSpanMs / count
+        for (let index = 0; index < count; index++) {
+            const element = items[index] as unknown as HTMLElement
+            const openIndex = upwards ? count - 1 - index : index
+            const closeIndex = upwards ? index : count - 1 - index
+            element.style?.setProperty('--_menu-item-open-delay', `${openStep * openIndex}ms`)
+            element.style?.setProperty('--_menu-item-close-delay', `${RowExitLeadMs + closeStep * closeIndex}ms`)
+        }
     }
 
     protected readonly handleHostKeydown = (event: KeyboardEvent): void => {
@@ -800,37 +961,49 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         }
     }
 
-    /**
-     * A nested submenu opened while this surface was still growing tracks a
-     * moving trigger row. Recompute after the inline-size transition settles
-     * so the nested position is anchored to the final geometry.
-     */
-    protected readonly handleSurfaceTransitionEnd = (event: TransitionEvent): void => {
-        if (!this.open || event.target !== this.getSurfaceElement()) {
+    private showLayer(): void {
+        const layer = this.getLayerElement()
+        if (!layer || typeof layer.showPopover !== 'function') {
             return
         }
-        if (event.propertyName !== 'inline-size') {
+        if (layer.matches?.(':popover-open')) {
             return
         }
-        for (const child of this.getNestedSubmenus()) {
-            if (child.open) {
-                void child.reposition?.()
-            }
+        try {
+            layer.showPopover()
+        } catch {
+            // Ignore when element is detached or popover is unsupported.
+        }
+    }
+
+    private hideLayer(): void {
+        const layer = this.getLayerElement()
+        if (!layer || typeof layer.hidePopover !== 'function') {
+            return
+        }
+        if (!layer.matches?.(':popover-open')) {
+            return
+        }
+        try {
+            layer.hidePopover()
+        } catch {
+            // Ignore when element is detached or already closed.
         }
     }
 
     private startPositionTracking(): void {
         this.stopPositionTracking()
         const anchor = this.getAnchorElement()
-        const surface = this.getSurfaceElement()
-        if (!anchor || !surface) {
+        const target = this.getPositionTargetElement()
+        if (!anchor || !target) {
             return
         }
-        surface.style?.setProperty('position', 'fixed')
-        surface.style?.setProperty('left', '0')
-        surface.style?.setProperty('top', '0')
-        surface.style?.removeProperty('right')
-        this.cleanupAutoUpdate = autoUpdate(anchor, surface, () => {
+        target.style?.setProperty('position', 'fixed')
+        target.style?.setProperty('left', '0')
+        target.style?.setProperty('top', '0')
+        target.style?.removeProperty('right')
+        target.style?.removeProperty('bottom')
+        this.cleanupAutoUpdate = autoUpdate(anchor, target, () => {
             void this.updatePosition()
         })
     }
@@ -838,30 +1011,67 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
     private stopPositionTracking(): void {
         this.cleanupAutoUpdate?.()
         this.cleanupAutoUpdate = null
-        const surface = this.getSurfaceElement()
-        surface?.style?.removeProperty('position')
-        surface?.style?.removeProperty('left')
-        surface?.style?.removeProperty('right')
-        surface?.style?.removeProperty('top')
+        const target = this.getPositionTargetElement()
+        target?.style?.removeProperty('position')
+        target?.style?.removeProperty('left')
+        target?.style?.removeProperty('right')
+        target?.style?.removeProperty('top')
+        target?.style?.removeProperty('bottom')
     }
 
-    /**
-     * Waits until every CSS transition started by the last state change is
-     * done. A replaced or canceled transition rejects `finished`, which
-     * counts as "no longer animating". When nothing animates (`quick`,
-     * reduced motion, zero durations), resolves at once.
-     */
-    private async waitForAnimations(): Promise<void> {
+    private async waitForAnimations(mode: 'open' | 'close', generation: number): Promise<void> {
         const surface = this.getSurfaceElement()
         const animations = surface?.getAnimations?.({ subtree: true }) ?? []
         if (animations.length === 0) {
             return
         }
-        await Promise.all(
-            animations.map((animation) =>
-                animation.finished.catch(() => undefined),
+        const timeoutMs = (mode === 'open' ? SubmenuEnterMs : SubmenuExitMs) + 40
+        await Promise.race([
+            Promise.all(
+                animations.map((animation) =>
+                    animation.finished.catch(() => undefined),
+                ),
             ),
-        )
+            new Promise<void>((resolve) => {
+                this.pendingAnimationResolve = resolve
+                this.pendingAnimationTimer = setTimeout(() => {
+                    this.pendingAnimationTimer = null
+                    this.pendingAnimationResolve = null
+                    resolve()
+                }, timeoutMs)
+            }),
+        ])
+        if (generation === this.lifecycle) {
+            this.clearPendingAnimation()
+        }
+    }
+
+    private clearPendingAnimation(): void {
+        if (this.pendingAnimationTimer !== null) {
+            clearTimeout(this.pendingAnimationTimer)
+            this.pendingAnimationTimer = null
+        }
+        if (this.pendingAnimationResolve !== null) {
+            const resolve = this.pendingAnimationResolve
+            this.pendingAnimationResolve = null
+            resolve()
+        }
+    }
+
+    private readonly handleSurfaceAnimationEnd = (event: AnimationEvent): void => {
+        if (event.target !== this.getSurfaceElement()) {
+            return
+        }
+        if (event.animationName === 'mdc-legacy-submenu-enter') {
+            this.clearPendingAnimation()
+            for (const child of this.getNestedSubmenus()) {
+                if (child.open) {
+                    void child.reposition?.()
+                }
+            }
+        } else if (event.animationName === 'mdc-legacy-submenu-exit') {
+            this.clearPendingAnimation()
+        }
     }
 
     private readonly handleTriggerClick = (event: Event): void => {
@@ -870,6 +1080,9 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
             event.stopPropagation()
             return
         }
-        void this.toggle()
+        this.cancelHoverTimers()
+        if (!this.open || this.isHiding) {
+            void this.show()
+        }
     }
 }

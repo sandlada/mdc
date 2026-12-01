@@ -28,8 +28,8 @@ Material Design 3 `legacy-menu` component (`mdc-legacy-menu`, `mdc-legacy-menu-i
 | `label` | `—` | `''` |
 | `typeaheadText` | `—` | `''` |
 | `placement` | `LegacyMenuPlacement` | `'right-start'` |
-| `openDelay` | `—` | `120` |
-| `closeDelay` | `—` | `220` |
+| `openDelay` | `—` | `200` |
+| `closeDelay` | `—` | `150` |
 | `open` | `—` | `false` |
 | `quick` | `—` | `false` |
 | `typeaheadDelay` | `—` | `500` |

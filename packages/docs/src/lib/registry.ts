@@ -112,7 +112,7 @@ const ComponentFamilies = [
     { Id: 'app-bars', Label: 'App Bars', Members: ['appbar', 'bottom-appbar'] },
     { Id: 'buttons', Label: 'Buttons', Members: ['button', 'button-group', 'icon-button', 'segmented-button', 'split-button'] },
     { Id: 'fabs', Label: 'FABs', Members: ['fab', 'fab-menu'] },
-    { Id: 'menus', Label: 'Menus', Members: ['context-menu', 'menu'] },
+    { Id: 'menus', Label: 'Menus', Members: ['context-menu', 'legacy-menu', 'menu'] },
     { Id: 'sheets', Label: 'Sheets', Members: ['bottom-sheet', 'side-sheet'] },
     { Id: 'scaffolds', Label: 'Scaffolds', Members: ['pane-scaffold', 'scaffold'] },
     { Id: 'sliders', Label: 'Sliders', Members: ['legacy-slider', 'slider'] },

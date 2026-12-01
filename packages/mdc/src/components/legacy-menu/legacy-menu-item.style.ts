@@ -60,7 +60,7 @@ export const LegacyMenuItemStyles = [
             display: flex;
             align-items: stretch;
             width: 100%;
-            height: var(--_enabled-container-height);
+            min-height: var(--_enabled-container-height);
             padding-inline-start: var(--_enabled-container-padding-inline-start);
             padding-inline-end: var(--_enabled-container-padding-inline-end);
             padding-block-start: var(--_enabled-container-padding-block-start);
@@ -91,12 +91,33 @@ export const LegacyMenuItemStyles = [
         .container:is(.disabled, .soft-disabled) {
             cursor: default;
             background-color: var(--_disabled-container-color);
+            pointer-events: none;
+        }
+
+        .container:is(.disabled, .soft-disabled) .label {
             color: var(--_disabled-label-color);
             opacity: var(--_disabled-label-opacity);
         }
 
-        .container:is(.disabled, .soft-disabled) {
-            pointer-events: none;
+        .container:is(.disabled, .soft-disabled) .supporting {
+            color: var(--_disabled-supporting-text-color);
+            opacity: var(--_disabled-supporting-text-opacity);
+        }
+
+        .container:is(.disabled, .soft-disabled) .shortcut,
+        .container:is(.disabled, .soft-disabled) .badge {
+            color: var(--_disabled-shortcut-label-color);
+            opacity: var(--_disabled-shortcut-label-opacity);
+        }
+
+        .container:is(.disabled, .soft-disabled) .leading {
+            color: var(--_disabled-leading-icon-color);
+            opacity: var(--_disabled-leading-icon-opacity);
+        }
+
+        .container:is(.disabled, .soft-disabled) .end {
+            color: var(--_disabled-trailing-icon-color);
+            opacity: var(--_disabled-trailing-icon-opacity);
         }
 
         :host([disabled-cursor]) .container {
@@ -146,6 +167,7 @@ export const LegacyMenuItemStyles = [
             align-self: stretch;
             flex: 1;
             min-width: 0;
+            padding-block: 8px;
         }
 
         :host(:not([has-supporting])) .supporting {
@@ -215,12 +237,12 @@ export const LegacyMenuItemStyles = [
 
         .supporting {
             display: block;
-            font-family: var(--_enabled-label-font);
-            font-size: var(--_enabled-label-size);
-            font-weight: var(--_enabled-label-weight);
-            letter-spacing: var(--_enabled-label-tracking);
-            line-height: var(--_enabled-label-leading);
-            color: var(--_enabled-shortcut-label-color);
+            font-family: var(--_enabled-supporting-text-font);
+            font-size: var(--_enabled-supporting-text-size);
+            font-weight: var(--_enabled-supporting-text-weight);
+            letter-spacing: var(--_enabled-supporting-text-tracking);
+            line-height: var(--_enabled-supporting-text-leading);
+            color: var(--_enabled-supporting-text-color);
         }
 
         .shortcut,
@@ -267,6 +289,13 @@ export const LegacyMenuItemStyles = [
 
         .container.selected .label {
             color: var(--_enabled-label-color-selected);
+        }
+        .container.selected .supporting {
+            color: var(--_enabled-supporting-text-color-selected);
+        }
+        .container.selected .shortcut,
+        .container.selected .badge {
+            color: var(--_enabled-shortcut-label-color-selected);
         }
         .container.selected .leading {
             color: var(--_enabled-leading-icon-color-selected);

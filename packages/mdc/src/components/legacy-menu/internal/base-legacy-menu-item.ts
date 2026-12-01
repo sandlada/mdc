@@ -35,7 +35,7 @@ import {
 } from '../legacy-menu.interface'
 import { LegacyMenuItemStyles } from '../legacy-menu-item.style'
 
-const VALID_TYPES: readonly string[] = ['text', 'button', 'link']
+const ValidTypes: readonly string[] = ['text', 'button', 'link']
 
 export abstract class BaseLegacyMenuItem extends composeMixin(
     mixinDelegatesAria,
@@ -177,7 +177,7 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
         if (this.href) {
             this.type = 'link'
         }
-        if (!VALID_TYPES.includes(this.type)) {
+        if (!ValidTypes.includes(this.type)) {
             throw new Error(`[mdc-legacy-menu-item] Unsupported type "${String(this.type)}". Menu items support only "text" | "button" | "link".`)
         }
     }

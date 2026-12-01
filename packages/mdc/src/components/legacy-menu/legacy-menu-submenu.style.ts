@@ -8,6 +8,7 @@ import { css, unsafeCSS } from 'lit'
 import { DisabledCursorStyles } from '../../utils/behaviors'
 import type { ElevationDefinition } from '../elevation/elevation.definition'
 import type { FocusRingDefinition } from '../focus-ring/focus-ring.definition'
+import type { IconDefinition } from '../icon/icon.definition'
 import type { RippleDefinition } from '../ripple/ripple.definition'
 import { LegacyMenuSubmenuDefinition } from './legacy-menu-submenu.definition'
 import { overrideTokens, stringifyTokens } from '../../utils/style'
@@ -15,7 +16,6 @@ import { overrideTokens, stringifyTokens } from '../../utils/style'
 const legacyMenuSubmenuTokens = stringifyTokens('--mdc-legacy-menu-submenu')(LegacyMenuSubmenuDefinition)
 
 const emphasizedEasing = unsafeCSS(Easing.Emphasized.ToCSSValue())
-const emphasizedAccelerateEasing = unsafeCSS(Easing.EmphasizedAccelerate.ToCSSValue())
 
 const rippleStyles = overrideTokens<typeof RippleDefinition>('--mdc-ripple')({
     'enabled-hovered-color': `var(--_enabled-trigger-label-color)`,
@@ -37,6 +37,10 @@ const elevationStyles = overrideTokens<typeof ElevationDefinition>('--mdc-elevat
     'level': `var(--_enabled-container-elevation)`,
 })()
 
+const leadingIconStyles = overrideTokens<typeof IconDefinition>('--mdc-icon')({
+    'enabled-size': `var(--_enabled-trigger-leading-icon-size)`,
+})()
+
 export const LegacyMenuSubmenuStyles = [
     css`
     @layer mdc.legacy-menu-submenu.variable {
@@ -48,7 +52,6 @@ export const LegacyMenuSubmenuStyles = [
             display: block;
             outline: none;
             -webkit-tap-highlight-color: transparent;
-            interpolate-size: allow-keywords;
         }
 
         .host {
@@ -62,10 +65,11 @@ export const LegacyMenuSubmenuStyles = [
             box-sizing: border-box;
             display: flex;
             align-items: center;
+            gap: var(--_enabled-trigger-leading-icon-label-space);
             width: 100%;
-            min-height: 48px;
+            min-height: var(--_enabled-trigger-container-height);
             padding-inline: 12px;
-            background-color: transparent;
+            background-color: var(--_enabled-trigger-container-color);
             color: var(--_enabled-trigger-label-color);
             text-align: start;
             cursor: pointer;
@@ -74,27 +78,63 @@ export const LegacyMenuSubmenuStyles = [
             transition: background-color 200ms ${emphasizedEasing};
         }
 
-        .trigger:is(.disabled, .soft-disabled) {
-            cursor: default;
-            opacity: 0.38;
+        :host([open]) .trigger {
+            background-color: var(--_enabled-trigger-container-color-open);
+            color: var(--_enabled-trigger-label-color-open);
         }
 
         .trigger:is(.disabled, .soft-disabled) {
+            cursor: default;
             pointer-events: none;
+        }
+
+        .trigger:is(.disabled, .soft-disabled) .trigger-label {
+            color: var(--_disabled-trigger-label-color);
+            opacity: var(--_disabled-trigger-label-opacity);
+        }
+
+        .trigger:is(.disabled, .soft-disabled) .trigger-leading {
+            color: var(--_disabled-trigger-leading-icon-color);
+            opacity: var(--_disabled-trigger-leading-icon-opacity);
+        }
+
+        .trigger:is(.disabled, .soft-disabled) .trigger-icon {
+            color: var(--_disabled-trigger-icon-color);
+            opacity: var(--_disabled-trigger-icon-opacity);
         }
 
         :host([disabled-cursor]) .trigger {
             cursor: not-allowed;
         }
 
-        .nested-surface {
-            position: absolute;
-            inset-inline-start: 100%;
-            top: 0;
-            box-sizing: border-box;
+        .nested-layer {
+            position: fixed;
+            z-index: 1;
+            inset: auto;
+            width: max-content;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            overflow: visible;
+            background: transparent;
+            color: inherit;
+        }
+
+        .nested-layer:not(.is-mounted) {
             display: none;
-            flex-direction: column;
-            min-inline-size: 0;
+        }
+
+        .nested-layer.is-unplaced {
+            opacity: 0;
+        }
+
+        .nested-surface {
+            position: relative;
+            box-sizing: border-box;
+            display: grid;
+            grid-template-rows: 1fr;
+            min-inline-size: var(--_enabled-container-min-width);
             max-inline-size: var(--_enabled-container-max-width);
             max-block-size: var(--_enabled-container-max-height);
             overflow: visible;
@@ -106,9 +146,18 @@ export const LegacyMenuSubmenuStyles = [
             outline: none;
         }
 
-        .nested-items {
+        .nested-clip {
             position: relative;
             z-index: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            max-block-size: inherit;
+            overflow: hidden;
+            border-radius: inherit;
+        }
+
+        .nested-items {
             display: flex;
             flex: 1 1 auto;
             flex-direction: column;
@@ -117,8 +166,13 @@ export const LegacyMenuSubmenuStyles = [
             min-block-size: 0;
             max-inline-size: inherit;
             max-block-size: inherit;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        .nested-surface.is-entering .nested-items,
+        .nested-surface.is-closing .nested-items {
             overflow: hidden;
-            border-radius: inherit;
         }
 
         .nested-padding {
@@ -139,6 +193,33 @@ export const LegacyMenuSubmenuStyles = [
             display: contents;
         }
 
+        .trigger-leading {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--_enabled-trigger-leading-icon-color);
+            ${leadingIconStyles};
+        }
+
+        .trigger-leading[hidden] {
+            display: none;
+        }
+
+        :host([open]) .trigger-leading {
+            color: var(--_enabled-trigger-leading-icon-color-open);
+        }
+
+        ::slotted([slot='leading']) {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            inline-size: var(--_enabled-trigger-leading-icon-size);
+            block-size: var(--_enabled-trigger-leading-icon-size);
+            font-size: var(--_enabled-trigger-leading-icon-size);
+        }
+
         .trigger-label {
             flex: 1;
             min-width: 0;
@@ -148,27 +229,27 @@ export const LegacyMenuSubmenuStyles = [
         }
 
         .trigger-icon {
-            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             flex-shrink: 0;
             width: var(--_enabled-trigger-icon-size);
             height: var(--_enabled-trigger-icon-size);
             color: var(--_enabled-trigger-icon-color);
         }
 
-        .trigger-icon::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            inset-inline-start: 50%;
-            width: 8px;
-            height: 8px;
-            border-top: 2px solid currentColor;
-            border-inline-end: 2px solid currentColor;
-            transform: translate(-50%, -50%) rotate(45deg);
+        :host([open]) .trigger-icon {
+            color: var(--_enabled-trigger-icon-color-open);
         }
 
-        :dir(rtl) .trigger-icon::after {
-            transform: translate(-50%, -50%) rotate(225deg);
+        .trigger-icon svg {
+            width: var(--_enabled-trigger-icon-size);
+            height: var(--_enabled-trigger-icon-size);
+            fill: currentColor;
+        }
+
+        :dir(rtl) .trigger-icon svg {
+            transform: scaleX(-1);
         }
     }
 
@@ -180,6 +261,10 @@ export const LegacyMenuSubmenuStyles = [
             letter-spacing: var(--_enabled-trigger-label-tracking);
             line-height: var(--_enabled-trigger-label-leading);
             color: var(--_enabled-trigger-label-color);
+        }
+
+        :host([open]) .trigger-label {
+            color: var(--_enabled-trigger-label-color-open);
         }
     }
 
@@ -211,63 +296,94 @@ export const LegacyMenuSubmenuStyles = [
     }
 
     @layer mdc.legacy-menu-submenu.motion {
-        .nested-surface {
-            /* The submenu transposes Material's root-menu height animation to
-            the inline axis: it grows from the trigger edge instead of growing
-            vertically like a top-level menu. Closed at 35% of its full width,
-            matching the root close choreography. */
-            inline-size: calc-size(auto, size * 0.35);
-            opacity: 0;
-            transition:
-                display 150ms allow-discrete,
-                inline-size 150ms ${emphasizedAccelerateEasing},
-                opacity 50ms linear 100ms;
+        .nested-surface.is-entering {
+            animation: mdc-legacy-submenu-enter 500ms cubic-bezier(0.3, 0, 0, 1);
         }
-        .nested-items {
-            transition: overflow 0s allow-discrete;
+
+        .nested-surface.is-closing {
+            animation:
+                mdc-legacy-submenu-exit 250ms cubic-bezier(0.3, 0, 0.8, 0.15) forwards,
+                mdc-legacy-submenu-fade-exit 50ms linear 200ms forwards;
+            pointer-events: none;
         }
-        :host(:not([open])) .nested-surface {
-            display: none;
+
+        .nested-surface.is-entering ::slotted(mdc-legacy-menu-item),
+        .nested-surface.is-entering ::slotted(mdc-legacy-menu-submenu) {
+            animation: mdc-legacy-submenu-row-enter 250ms cubic-bezier(0.2, 0, 0, 1) both;
+            animation-delay: var(--_menu-item-open-delay, 0ms);
         }
-        :host([open]) .nested-surface,
-        .nested-surface.open {
-            display: flex;
-            inline-size: auto;
-            opacity: 1;
-            transition:
-                display 500ms allow-discrete,
-                inline-size 500ms ${emphasizedEasing},
-                opacity 50ms linear;
+
+        .nested-surface.is-closing ::slotted(mdc-legacy-menu-item),
+        .nested-surface.is-closing ::slotted(mdc-legacy-menu-submenu) {
+            animation: mdc-legacy-submenu-row-exit 120ms linear both;
+            animation-delay: var(--_menu-item-close-delay, 0ms);
         }
-        :host([open]) .nested-items,
-        .nested-surface.open .nested-items {
-            overflow-y: auto;
-            transition: overflow 0s 500ms allow-discrete;
+
+        .nested-surface.is-above ::slotted(mdc-legacy-menu-item),
+        .nested-surface.is-above ::slotted(mdc-legacy-menu-submenu) {
+            --_menu-item-rise: 4px;
         }
-        /* Quick skips all transitions. These rules must stay after the
-        open-state blocks to win the specificity tie. */
-        :host([open]) .nested-surface.quick,
-        .nested-surface.open.quick,
-        .nested-surface.quick {
-            transition: none;
+
+        .nested-surface.quick,
+        .nested-surface.quick.is-entering,
+        .nested-surface.quick.is-closing {
+            animation: none;
         }
-        .nested-surface.quick .nested-items {
-            transition: none;
+
+        .nested-surface.quick ::slotted(mdc-legacy-menu-item),
+        .nested-surface.quick ::slotted(mdc-legacy-menu-submenu) {
+            animation: none;
         }
-        /* Starting styles for the open transition. Declared after the main rules:
-        starting-style declarations take part in the normal cascade, so a block
-        placed earlier would lose to the matching open-state rules and the
-        before-change value would equal the open value, killing the transition. */
-        @starting-style {
-            :host([open]) .nested-surface,
-            .nested-surface.open {
-                inline-size: 0;
+
+        @keyframes mdc-legacy-submenu-enter {
+            from {
+                grid-template-rows: 0fr;
                 opacity: 0;
             }
-            :host([open]) .nested-items,
-            .nested-surface.open .nested-items {
-                overflow: hidden;
-                transition: overflow 0s 500ms allow-discrete;
+            10% {
+                opacity: 1;
+            }
+            to {
+                grid-template-rows: 1fr;
+                opacity: 1;
+            }
+        }
+
+        @keyframes mdc-legacy-submenu-exit {
+            from {
+                grid-template-rows: 1fr;
+            }
+            to {
+                grid-template-rows: 0fr;
+            }
+        }
+
+        @keyframes mdc-legacy-submenu-fade-exit {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+            }
+        }
+
+        @keyframes mdc-legacy-submenu-row-enter {
+            from {
+                opacity: 0;
+                transform: translateY(var(--_menu-item-rise, -4px));
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes mdc-legacy-submenu-row-exit {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
             }
         }
     }
@@ -275,13 +391,15 @@ export const LegacyMenuSubmenuStyles = [
     @media (prefers-reduced-motion: reduce) {
         .trigger,
         .nested-surface,
-        :host([open]) .nested-surface,
-        .nested-surface.open {
+        .nested-surface.is-entering,
+        .nested-surface.is-closing {
             scroll-behavior: auto;
             transition: none;
+            animation: none;
         }
-        .nested-items {
-            transition: none;
+        .nested-surface ::slotted(mdc-legacy-menu-item),
+        .nested-surface ::slotted(mdc-legacy-menu-submenu) {
+            animation: none;
         }
     }
 

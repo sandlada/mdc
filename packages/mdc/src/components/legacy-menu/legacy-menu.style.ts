@@ -3,14 +3,10 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { Easing } from '@sandlada/mdk'
-import { css, unsafeCSS } from 'lit'
+import { css } from 'lit'
 import type { ElevationDefinition } from '../elevation/elevation.definition'
 import { LegacyMenuDefinition } from './legacy-menu.definition'
 import { overrideTokens, stringifyTokens } from '../../utils/style'
-
-const emphasizedEasing = unsafeCSS(Easing.Emphasized.ToCSSValue())
-const emphasizedAccelerateEasing = unsafeCSS(Easing.EmphasizedAccelerate.ToCSSValue())
 
 const legacyMenuTokens = stringifyTokens('--mdc-legacy-menu')(LegacyMenuDefinition)
 
@@ -25,27 +21,43 @@ export const LegacyMenuStyles = css`
 
     @layer mdc.legacy-menu.base {
         :host {
-            display: block;
-            outline: none;
-            -webkit-tap-highlight-color: transparent;
-            interpolate-size: allow-keywords;
-        }
-
-        .host {
-            position: relative;
             display: inline-block;
             max-width: 100%;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .anchor {
             display: contents;
         }
 
+        .layer {
+            position: fixed;
+            z-index: 1;
+            inset: auto;
+            width: max-content;
+            max-width: none;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            overflow: visible;
+            background: transparent;
+            color: inherit;
+        }
+
+        .layer:not(.is-mounted) {
+            display: none;
+        }
+
+        .layer.is-unplaced {
+            opacity: 0;
+        }
+
         .surface {
             position: relative;
             box-sizing: border-box;
-            display: none;
-            flex-direction: column;
+            display: grid;
+            grid-template-rows: 1fr;
             min-width: var(--_enabled-container-min-width);
             max-width: var(--_enabled-container-max-width);
             max-height: var(--_enabled-container-max-height);
@@ -58,17 +70,36 @@ export const LegacyMenuStyles = css`
             outline: none;
         }
 
-        .items {
+        .clip {
             position: relative;
             z-index: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            max-height: inherit;
+            overflow: hidden;
+            border-radius: inherit;
+        }
+
+        .items {
             display: flex;
             flex: 1 1 auto;
             flex-direction: column;
             box-sizing: border-box;
             min-height: 0;
             max-height: inherit;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        :host([has-overflow]) .surface .items,
+        .surface.has-overflow .items {
+            overflow: visible;
+        }
+
+        .surface.is-entering .items,
+        .surface.is-closing .items {
             overflow: hidden;
-            border-radius: inherit;
         }
 
         .item-padding {
@@ -81,7 +112,6 @@ export const LegacyMenuStyles = css`
             padding-inline-start: var(--_enabled-container-padding-inline-start);
             padding-inline-end: var(--_enabled-container-padding-inline-end);
         }
-
     }
 
     @layer mdc.legacy-menu.layout {
@@ -129,119 +159,104 @@ export const LegacyMenuStyles = css`
     }
 
     @layer mdc.legacy-menu.motion {
-        .surface {
-            /* Closed state values: the close transition animates towards these.
-            Material shrinks the surface to 35% of its full height before
-            hiding it. */
-            height: calc-size(auto, size * 0.35);
-            opacity: 0;
-            transition:
-                display 150ms allow-discrete,
-                height 150ms ${emphasizedAccelerateEasing},
-                opacity 50ms linear 100ms;
-        }
-        .items {
-            transition: overflow 0s allow-discrete;
-        }
-        :host(:not([open])) .surface {
-            display: none;
-        }
-        :host([open]) .surface,
-        .surface.open {
-            display: flex;
-            height: auto;
-            opacity: 1;
-            transition:
-                display 500ms allow-discrete,
-                height 500ms ${emphasizedEasing},
-                opacity 50ms linear;
-        }
-        :host([open]) .items,
-        .surface.open .items {
-            overflow-y: auto;
-            transition: overflow 0s 500ms allow-discrete;
-        }
-        :host([open][has-overflow]) .items,
-        .surface.open.has-overflow .items {
-            overflow: visible;
-        }
-        /* Quick skips all transitions. These rules must stay after the
-        open-state blocks to win the specificity tie. */
-        :host([open]) .surface.quick,
-        .surface.open.quick,
-        .surface.quick {
-            transition: none;
-        }
-        .surface.quick .items {
-            transition: none;
-        }
-        /* Starting styles for the open transition. Declared after the main rules:
-        starting-style declarations take part in the normal cascade, so a block
-        placed earlier would lose to the matching open-state rules and the
-        before-change value would equal the open value, killing the transition. */
-        @starting-style {
-            :host([open]) .surface,
-            .surface.open {
-                height: 0;
-                opacity: 0;
-            }
-            /* The items surface is first rendered when the menu leaves
-            display: none. Keep its overflow clipped for the whole grow
-            transition so a scrollbar cannot appear while the box is smaller
-            than its content. */
-            :host([open]) .items,
-            .surface.open .items,
-            :host([has-overflow][open]) .items,
-            .surface.open.has-overflow .items {
-                overflow: hidden;
-                transition: overflow 0s 500ms allow-discrete;
-            }
+        .surface.is-entering {
+            animation: mdc-legacy-menu-enter 500ms cubic-bezier(0.3, 0, 0, 1);
         }
 
-        /* Item fade, copied from Material's menu choreography: items enter
-        bottom-last over 250ms and leave bottom-first over 50ms, while the
-        surface itself expands / contracts. The container supplies the
-        count-dependent delay through custom properties. */
-        ::slotted(mdc-legacy-menu-item),
-        ::slotted(mdc-legacy-menu-submenu) {
-            animation: mdc-legacy-menu-item-out 50ms linear forwards;
-            animation-delay: var(--_menu-item-close-delay);
+        .surface.is-closing {
+            animation:
+                mdc-legacy-menu-exit 250ms cubic-bezier(0.3, 0, 0.8, 0.15) forwards,
+                mdc-legacy-menu-fade-exit 50ms linear 200ms forwards;
+            pointer-events: none;
         }
-        :host([open]) .surface ::slotted(mdc-legacy-menu-item),
-        :host([open]) .surface ::slotted(mdc-legacy-menu-submenu),
-        .surface.open ::slotted(mdc-legacy-menu-item),
-        .surface.open ::slotted(mdc-legacy-menu-submenu) {
-            animation-name: mdc-legacy-menu-item-in;
-            animation-duration: 250ms;
-            animation-timing-function: linear;
-            animation-fill-mode: backwards;
-            animation-delay: var(--_menu-item-open-delay);
+
+        .surface.is-entering ::slotted(mdc-legacy-menu-item),
+        .surface.is-entering ::slotted(mdc-legacy-menu-submenu) {
+            animation: mdc-legacy-menu-row-enter 250ms cubic-bezier(0.2, 0, 0, 1) both;
+            animation-delay: var(--_menu-item-open-delay, 0ms);
         }
+
+        .surface.is-closing ::slotted(mdc-legacy-menu-item),
+        .surface.is-closing ::slotted(mdc-legacy-menu-submenu) {
+            animation: mdc-legacy-menu-row-exit 120ms linear both;
+            animation-delay: var(--_menu-item-close-delay, 0ms);
+        }
+
+        .surface.is-above ::slotted(mdc-legacy-menu-item),
+        .surface.is-above ::slotted(mdc-legacy-menu-submenu) {
+            --_menu-item-rise: 4px;
+        }
+
+        .surface.quick,
+        .surface.quick.is-entering,
+        .surface.quick.is-closing {
+            animation: none;
+        }
+
         .surface.quick ::slotted(mdc-legacy-menu-item),
         .surface.quick ::slotted(mdc-legacy-menu-submenu) {
             animation: none;
         }
 
-        @keyframes mdc-legacy-menu-item-in {
-            from { opacity: 0; }
-            to { opacity: 1; }
+        @keyframes mdc-legacy-menu-enter {
+            from {
+                grid-template-rows: 0fr;
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            to {
+                grid-template-rows: 1fr;
+                opacity: 1;
+            }
         }
 
-        @keyframes mdc-legacy-menu-item-out {
-            from { opacity: 1; }
-            to { opacity: 0; }
+        @keyframes mdc-legacy-menu-exit {
+            from {
+                grid-template-rows: 1fr;
+            }
+            to {
+                grid-template-rows: 0fr;
+            }
+        }
+
+        @keyframes mdc-legacy-menu-fade-exit {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+            }
+        }
+
+        @keyframes mdc-legacy-menu-row-enter {
+            from {
+                opacity: 0;
+                transform: translateY(var(--_menu-item-rise, -4px));
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes mdc-legacy-menu-row-exit {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+            }
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
         .surface,
-        :host([open]) .surface,
-        .surface.open {
+        .surface.is-entering,
+        .surface.is-closing {
             scroll-behavior: auto;
-            transition: none;
-        }
-        .items {
-            transition: none;
+            animation: none;
         }
         .surface ::slotted(mdc-legacy-menu-item),
         .surface ::slotted(mdc-legacy-menu-submenu) {

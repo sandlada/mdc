@@ -30,7 +30,7 @@ import { createStyleDefinition, expandPadding, expandShape, expandTypescale } fr
 export const LegacyMenuItemDefinition = createStyleDefinition({
     'enabled-container-height': `48px`,
 
-    ...expandShape('enabled-container-shape')('4px'),
+    ...expandShape('enabled-container-shape')('0px'),
 
     ...expandPadding('enabled-container-padding')({ block: `0px`, inline: `12px` }),
 
@@ -53,16 +53,30 @@ export const LegacyMenuItemDefinition = createStyleDefinition({
     'disabled-label-color'            : Color.OnSurface,
     'disabled-label-opacity'          : State.DisabledStateLayerOpacity,
 
-    // Shortcut hint
+    // Supporting text — body-small
+    ...expandTypescale('enabled-supporting-text')(Typescale.BodySmall),
+    'enabled-supporting-text-color'   : Color.OnSurfaceVariant,
+    'enabled-supporting-text-color-selected': Color.OnSecondaryContainer,
+    'disabled-supporting-text-color'  : Color.OnSurface,
+    'disabled-supporting-text-opacity': State.DisabledStateLayerOpacity,
+
+    // Shortcut hint & badge
     'enabled-shortcut-label-color'    : Color.OnSurfaceVariant,
+    'enabled-shortcut-label-color-selected': Color.OnSecondaryContainer,
+    'disabled-shortcut-label-color'   : Color.OnSurface,
+    'disabled-shortcut-label-opacity' : State.DisabledStateLayerOpacity,
 
     // Leading / trailing icons — 24dp (baseline menu spec)
     'enabled-leading-icon-size'                 : `24px`,
     'enabled-trailing-icon-size'                : `24px`,
     'enabled-leading-icon-color'              : Color.OnSurfaceVariant,
     'enabled-leading-icon-color-selected'     : Color.OnSecondaryContainer,
+    'disabled-leading-icon-color'             : Color.OnSurface,
+    'disabled-leading-icon-opacity'           : State.DisabledStateLayerOpacity,
     'enabled-trailing-icon-color'             : Color.OnSurfaceVariant,
     'enabled-trailing-icon-color-selected'    : Color.OnSecondaryContainer,
+    'disabled-trailing-icon-color'            : Color.OnSurface,
+    'disabled-trailing-icon-opacity'          : State.DisabledStateLayerOpacity,
 
     // Icon-to-label spacing
     'enabled-leading-icon-label-space'        : `12px`,

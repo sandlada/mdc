@@ -63,7 +63,7 @@ export const LegacyMenuDefinition = createStyleDefinition({
 
     'enabled-container-min-width' : `112px`,
     'enabled-container-max-width' : `280px`,
-    'enabled-container-max-height': `calc(100vh - 48px)`,
+    'enabled-container-max-height': `calc(100dvh - 48px)`,
 
     'enabled-divider-color'    : Color.OutlineVariant,
     'enabled-divider-thickness': `1px`,
