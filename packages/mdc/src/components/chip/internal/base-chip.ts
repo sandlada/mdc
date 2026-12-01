@@ -146,18 +146,21 @@ export abstract class BaseChip extends composeMixin(
             this.normalizedVariant,
         ],
         duration: 200,
+        observeContent: true,
     })
 
     protected readonly checkmarkOpacityController = new OpacityTransitionController(this, {
         target: () => this.opacityTargetForCheckmark,
         watch: () => [this.showFilterCheckmark, this.animState === 'deselecting'],
         duration: 200,
+        observeContent: true,
     })
 
     protected readonly trailingIconOpacityController = new OpacityTransitionController(this, {
         target: () => this.opacityTargetForTrailingIcon,
         watch: () => [this.hasTrailingRemoveAction, this.hasTrailingIcon],
         duration: 200,
+        observeContent: true,
     })
 
     @queryAssignedElements({ slot: 'icon', flatten: true })

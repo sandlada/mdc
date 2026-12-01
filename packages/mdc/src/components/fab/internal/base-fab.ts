@@ -12,6 +12,7 @@ import { mixinDelegatesAria } from '../../../utils/aria/delegate'
 import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
 import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
 import { dispatchActivationClick, isActivationClick } from '../../../utils/event/form-label-activation'
+import { OpacityTransitionController } from '../../../utils/motion'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../../ripple/ripple-options.mixin'
@@ -51,6 +52,14 @@ export abstract class BaseFab extends composeMixin(
 
     @query('button')
     protected buttonElement!: HTMLElement | null
+    @query('.icon')
+    protected readonly iconElement!: HTMLElement | null
+
+    protected readonly iconOpacityController = new OpacityTransitionController(this, {
+        target: () => this.iconElement,
+        watch: 'hasIcon',
+        observeContent: true,
+    })
 
     public override get focusRingControl() { return this.buttonElement }
 

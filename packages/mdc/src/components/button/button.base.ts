@@ -108,6 +108,8 @@ export abstract class BaseButton extends composeMixin(
 
     @query('.container')
     protected readonly buttonElement!: HTMLElement | null
+    @query('.icon')
+    protected readonly iconElement!: HTMLElement | null
     @query('.label')
     protected readonly labelElement!: HTMLElement | null
     @query('.label > slot')
@@ -118,6 +120,11 @@ export abstract class BaseButton extends composeMixin(
     protected readonly opacityController = new OpacityTransitionController(this, {
         target: () => this.labelElement,
         watch: 'hasLabel',
+        observeContent: true,
+    })
+    protected readonly iconOpacityController = new OpacityTransitionController(this, {
+        target: () => this.iconElement,
+        watch: 'hasIcon',
         observeContent: true,
     })
 
