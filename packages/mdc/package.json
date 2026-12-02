@@ -79,6 +79,11 @@
             "import": "./build/components/avatar/index.js",
             "default": "./build/components/avatar/index.js"
         },
+        "./components/backdrop/index": {
+            "types": "./build/components/backdrop/index.d.ts",
+            "import": "./build/components/backdrop/index.js",
+            "default": "./build/components/backdrop/index.js"
+        },
         "./components/badge/index": {
             "types": "./build/components/badge/index.d.ts",
             "import": "./build/components/badge/index.js",
