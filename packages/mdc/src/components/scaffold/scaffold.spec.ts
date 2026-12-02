@@ -161,6 +161,10 @@ describe('resolveScaffoldNavigationType (NavigationSuiteScaffoldDefaults parity)
         expect(resolveScaffoldNavigationType('extra-large', 'expanded', allSlots)).toBe('navigation-drawer')
         expect(resolveScaffoldNavigationType('large', 'medium', { hasRail: true, hasNavigationBar: true })).toBe('navigation-rail')
     })
+
+    it('prefers navigation-bar in tabletop posture even on large screens', () => {
+        expect(resolveScaffoldNavigationType('large', 'expanded', { ...allSlots, isTabletop: true })).toBe('navigation-bar')
+    })
 })
 
 describe('normalizeScaffoldFabPosition (Compose FabPosition parity)', () => {

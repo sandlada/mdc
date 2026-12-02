@@ -4,6 +4,12 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import {
+    WindowHeightBreakpoints,
+    WindowWidthBreakpoints,
+    type AdaptiveBreakpointSource,
+    type IWindowAdaptiveInfo,
+} from '../../utils/adaptive'
 
 /**
  * Anchor position for the floating action button (FAB).
@@ -132,10 +138,10 @@ export type ScaffoldContentPaddingMode = (typeof ScaffoldContentPaddingMode)[key
  * Mirrors Android `WindowSizeClass.WIDTH_DP_*_LOWER_BOUND`.
  */
 export const ScaffoldBreakpoints = {
-    Medium    : 600,
-    Expanded  : 840,
-    Large     : 1200,
-    ExtraLarge: 1600,
+    Medium    : WindowWidthBreakpoints.Medium,
+    Expanded  : WindowWidthBreakpoints.Expanded,
+    Large     : WindowWidthBreakpoints.Large,
+    ExtraLarge: WindowWidthBreakpoints.ExtraLarge,
 } as const
 export type ScaffoldBreakpoints = typeof ScaffoldBreakpoints
 
@@ -144,8 +150,8 @@ export type ScaffoldBreakpoints = typeof ScaffoldBreakpoints
  * Mirrors Android `WindowSizeClass.HEIGHT_DP_*_LOWER_BOUND`.
  */
 export const ScaffoldHeightBreakpoints = {
-    Medium  : 480,
-    Expanded: 900,
+    Medium  : WindowHeightBreakpoints.Medium,
+    Expanded: WindowHeightBreakpoints.Expanded,
 } as const
 export type ScaffoldHeightBreakpoints = typeof ScaffoldHeightBreakpoints
 
@@ -205,12 +211,13 @@ export const resolveScaffoldNavigationType = (
         hasDrawer?       : boolean
         hasRail?         : boolean
         hasNavigationBar?: boolean
+        isTabletop?      : boolean
     } = {},
 ): ScaffoldNavigationType => {
-    const { hasDrawer = false, hasRail = false, hasNavigationBar = false } = options
+    const { hasDrawer = false, hasRail = false, hasNavigationBar = false, isTabletop = false } = options
     if (!hasDrawer && !hasRail && !hasNavigationBar) return 'none'
 
-    if (widthMode === 'compact' || heightMode === 'compact') {
+    if (isTabletop || widthMode === 'compact' || heightMode === 'compact') {
         if (hasNavigationBar) return 'navigation-bar'
         if (hasRail) return 'navigation-rail'
         return 'navigation-drawer'
@@ -343,6 +350,8 @@ export interface IMDCScaffoldAttributes {
     scrollMode        : ScaffoldScrollMode
     /** Responsive layout mode. `auto` resolves via width breakpoints. */
     layoutMode        : ScaffoldLayoutMode
+    /** Source used to evaluate breakpoints when `layoutMode` is `auto` (`container` or `viewport`). */
+    breakpointSource  : AdaptiveBreakpointSource
     /** Adaptive navigation chrome coordination mode. */
     adaptiveNavigation: ScaffoldAdaptiveNavigation
     /** How Compose-style `innerPadding` is applied to body content. */
@@ -371,6 +380,8 @@ export interface IMDCScaffold extends LitElement, IMDCScaffoldAttributes {
     readonly effectiveHeightMode    : ScaffoldHeightMode
     /** Effective adaptive navigation chrome type. */
     readonly effectiveNavigationType: ScaffoldNavigationType
+    /** Current MD3 `WindowAdaptiveInfo` snapshot for the scaffold. */
+    readonly adaptiveInfo           : IWindowAdaptiveInfo
 
     /** Slot presence state */
     hasAppbar      : boolean

@@ -9,6 +9,10 @@ import { customElement, property } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { repeat } from 'lit/directives/repeat.js'
 import { styleMap } from 'lit/directives/style-map.js'
+import {
+    AdaptiveBreakpointSource, calculateWindowAdaptiveInfo, readViewportAdaptiveInfo,
+    type IWindowAdaptiveInfo, type IWindowSizeClass,
+} from '../../utils/adaptive'
 import { cancelTrackedAnimations } from '../../utils/motion'
 import {
     animatePaneBounds, animatePaneDeparture, backGestureProgress, capturePaneMotion, clampExpansionWidth, expandWithDecayAndSpring, expansionWidth,
@@ -105,6 +109,12 @@ export class MDCPaneScaffold extends LitElement implements IMDCPaneScaffold {
     @property({ type: Boolean, attribute: 'animate-panes', reflect: true })
     public animatePanes = false
 
+    @property({ attribute: 'breakpoint-source', reflect: true })
+    public breakpointSource: AdaptiveBreakpointSource = AdaptiveBreakpointSource.Container
+
+    @property({ type: Boolean, attribute: 'two-panes-on-medium-width', reflect: true })
+    public twoPanesOnMediumWidth = false
+
     @property({ attribute: false })
     public layoutDirective?: IPaneScaffoldDirective
 
@@ -151,6 +161,9 @@ export class MDCPaneScaffold extends LitElement implements IMDCPaneScaffold {
     private reportedLevitated?: PaneScaffoldRole
     private width = 0
     private height = 0
+    private viewportWidth = 0
+    private viewportHeight = 0
+    private viewportObserved = false
     private widths: number[] = []
     private proportions = new Map<string, number[]>()
     private paneExpansions = new Map<string, PaneScaffoldSavedExpansion>()
@@ -201,6 +214,19 @@ export class MDCPaneScaffold extends LitElement implements IMDCPaneScaffold {
 
     public get currentDestination(): IPaneScaffoldDestination {
         return { ...(this.scaffoldValue?.destination ?? this.history.at(-1)!.destination) }
+    }
+
+    public get windowSizeClass(): IWindowSizeClass {
+        return this.adaptiveInfo.windowSizeClass
+    }
+
+    public get adaptiveInfo(): IWindowAdaptiveInfo {
+        if (this.breakpointSource === AdaptiveBreakpointSource.Viewport) {
+            const view = this.ownerDocument.defaultView ?? undefined
+            if (view) return readViewportAdaptiveInfo(view)
+            return calculateWindowAdaptiveInfo({ width: this.viewportWidth, height: this.viewportHeight })
+        }
+        return calculateWindowAdaptiveInfo({ width: this.width, height: this.height })
     }
 
     public get currentScaffoldValue(): IPaneScaffoldValue {
@@ -584,6 +610,7 @@ export class MDCPaneScaffold extends LitElement implements IMDCPaneScaffold {
             this.requestUpdate()
         })
         this.observer.observe(this)
+        this.syncViewportObserver()
         this.requestUpdate()
     }
 
@@ -597,9 +624,49 @@ export class MDCPaneScaffold extends LitElement implements IMDCPaneScaffold {
         this.exitingPaneBounds.clear()
         this.exitingPaneTransitions.clear()
         this.observer?.disconnect()
+        this.disconnectViewportObserver()
         this.reducedMotion?.removeEventListener('change', this.onMotionPreferenceChange)
         this.reducedMotion = undefined
         super.disconnectedCallback()
+    }
+
+    private syncViewportObserver(): void {
+        if (this.breakpointSource === AdaptiveBreakpointSource.Viewport) {
+            const view = this.ownerDocument.defaultView
+            if (view) {
+                this.viewportWidth = Number.isFinite(view.innerWidth) && view.innerWidth >= 0 ? view.innerWidth : 0
+                this.viewportHeight = Number.isFinite(view.innerHeight) && view.innerHeight >= 0 ? view.innerHeight : 0
+                if (!this.viewportObserved) {
+                    view.addEventListener('resize', this.onViewportResize)
+                    this.viewportObserved = true
+                }
+            }
+        } else {
+            this.disconnectViewportObserver()
+        }
+    }
+
+    private disconnectViewportObserver(): void {
+        if (!this.viewportObserved) return
+        this.ownerDocument.defaultView?.removeEventListener('resize', this.onViewportResize)
+        this.viewportObserved = false
+    }
+
+    private readonly onViewportResize = (): void => {
+        const view = this.ownerDocument.defaultView
+        if (!view) return
+        const width = Number.isFinite(view.innerWidth) && view.innerWidth >= 0 ? view.innerWidth : 0
+        const height = Number.isFinite(view.innerHeight) && view.innerHeight >= 0 ? view.innerHeight : 0
+        if (width === this.viewportWidth && height === this.viewportHeight) return
+        this.stopDrag()
+        this.stopFloatingDrag()
+        this.stopFloatingSizeMotion()
+        this.clearPanePreview()
+        this.stopExpansionMotion()
+        this.viewportWidth = width
+        this.viewportHeight = height
+        this.paneMeasureChanged = true
+        this.requestUpdate()
     }
 
     public navigateTo(pane: PaneScaffoldRole, contentKey?: string): void {
@@ -690,11 +757,19 @@ export class MDCPaneScaffold extends LitElement implements IMDCPaneScaffold {
         if (this.expansionStateKey != null && (typeof this.expansionStateKey !== 'string' || !this.expansionStateKey.trim())) {
             throw new Error('Pane expansion state key must be a nonempty string')
         }
+        if (changed.has('breakpointSource')) {
+            if (this.breakpointSource !== AdaptiveBreakpointSource.Container
+                && this.breakpointSource !== AdaptiveBreakpointSource.Viewport) {
+                throw new Error(`Invalid pane breakpoint source: ${String(this.breakpointSource)}`)
+            }
+            if (this.isConnected) this.syncViewportObserver()
+        }
         const expansionChanged = changed.has('expansionAnchors') || changed.has('initialExpansionAnchor')
             || changed.has('expansionStateKey')
         if (changed.has('pattern') || changed.has('layoutDirective') || changed.has('adaptStrategies') || changed.has('ignoreDestinationHistory')
+            || changed.has('breakpointSource') || changed.has('twoPanesOnMediumWidth')
             || expansionChanged) this.clearPanePreview()
-        if (changed.has('layoutDirective') || expansionChanged) {
+        if (changed.has('layoutDirective') || changed.has('breakpointSource') || changed.has('twoPanesOnMediumWidth') || expansionChanged) {
             this.stopDrag()
             this.stopExpansionMotion()
         }
@@ -974,8 +1049,10 @@ export class MDCPaneScaffold extends LitElement implements IMDCPaneScaffold {
                 this.presenceOrigin, this.paneRectangles(layout, rtl, this.widths))
             : undefined
         const formatColumns = (columns: number[]) => columns.length ? columns.map(width => `${width}px`).join(' ') : 'minmax(0, 1fr)'
+        const { widthSizeClass, heightSizeClass } = this.windowSizeClass
         return html`
-            <div class=${classMap(this.getRenderClasses())} @focusin=${this.rememberFocus} @keydown=${this.handleLevitationKeys}
+            <div class=${classMap(this.getRenderClasses())} data-width-class=${widthSizeClass} data-height-class=${heightSizeClass}
+                @focusin=${this.rememberFocus} @keydown=${this.handleLevitationKeys}
                 @transitionend=${this.finishPresenceMotion} style=${styleMap({
                 '--_pane-tracks': partitionColumns ? formatColumns(partitionColumns)
                     : this.visible.length <= 1 ? 'minmax(0, 1fr)' : tracks,
@@ -1124,8 +1201,22 @@ export class MDCPaneScaffold extends LitElement implements IMDCPaneScaffold {
         return Math.min(this.effectiveDirective.minimumWidth, this.availablePaneWidth / Math.max(1, this.visible.length))
     }
 
+    private get directiveOptions() {
+        if (this.breakpointSource === AdaptiveBreakpointSource.Viewport) {
+            const view = this.ownerDocument.defaultView
+            const bpWidth = view && Number.isFinite(view.innerWidth) && view.innerWidth >= 0 ? view.innerWidth : this.viewportWidth
+            const bpHeight = view && Number.isFinite(view.innerHeight) && view.innerHeight >= 0 ? view.innerHeight : this.viewportHeight
+            return {
+                twoPanesOnMediumWidth: this.twoPanesOnMediumWidth,
+                breakpointWidth: bpWidth,
+                breakpointHeight: bpHeight,
+            }
+        }
+        return { twoPanesOnMediumWidth: this.twoPanesOnMediumWidth }
+    }
+
     private get effectiveDirective() {
-        return resolveDirective(this.width, this.height)(this.layoutDirective)
+        return resolveDirective(this.width, this.height, this.directiveOptions)(this.layoutDirective)
     }
 
     private panePartitionTracks(
@@ -1141,7 +1232,7 @@ export class MDCPaneScaffold extends LitElement implements IMDCPaneScaffold {
     private previewRectangles(target: PanePreviewTarget, layout: PaneLayout): Map<PaneScaffoldRole, PaneRectangle> {
         const rtl = this.partitions ? this.matches(':dir(rtl)') : this.direction < 0
         const prior = 'index' in target && target.index === this.scene?.previousSceneIndex ? this.scene?.previousDirective : undefined
-        const directive = prior ? resolveDirective(this.width, this.height)(prior) : this.effectiveDirective
+        const directive = prior ? resolveDirective(this.width, this.height, this.directiveOptions)(prior) : this.effectiveDirective
         const bounds = this.paneRectangles(layout, rtl, this.widthsFor(layout.expanded, directive), directive)
         for (const [role, rect] of bounds) {
             const adjusted = this.marginsFor(role, rtl, rect)?.box

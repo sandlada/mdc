@@ -392,6 +392,11 @@
             "import": "./build/components/wavy-progress-indicator/index.js",
             "default": "./build/components/wavy-progress-indicator/index.js"
         },
+        "./utils/adaptive": {
+            "types": "./build/utils/adaptive/index.d.ts",
+            "import": "./build/utils/adaptive/index.js",
+            "default": "./build/utils/adaptive/index.js"
+        },
         "./utils/attachment": {
             "types": "./build/utils/attachment/index.d.ts",
             "import": "./build/utils/attachment/index.js",
@@ -432,6 +437,8 @@
             "import": "./build/utils/trigger/index.js",
             "default": "./build/utils/trigger/index.js"
         },
+        "./utils/adaptive/*": null,
+        "./build/utils/adaptive/*": null,
         "./utils/attachment/*": null,
         "./build/utils/attachment/*": null,
         "./utils/edge-slide/*": null,

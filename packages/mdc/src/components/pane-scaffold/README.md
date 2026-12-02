@@ -18,6 +18,7 @@ import '@sandlada/mdc/components/pane-scaffold/index'
 | --- | --- |
 | `list-detail` (default) | `list`, `detail`, `extra` |
 | `supporting-pane` | `main`, `supporting`, `extra` |
+| `feed` | `feed`, `detail`, `extra` |
 
 Place pane elements directly inside the scaffold. Only populated panes participate in layout. Slotted elements stay mounted across resizes, so their local state stays with them.
 
@@ -29,6 +30,10 @@ Place pane elements directly inside the scaffold. Only populated panes participa
 | `resizable` | Shows draggable, keyboard-operable handles in the 24px between panes. |
 | `disable-auto-focus` | Leaves focus management to the application. |
 | `animate-panes` | Animates entering and exiting panes, changes to retained pane bounds, and floating handle size cycles. Respects the system's reduced-motion preference. |
+| `breakpoint-source` | Selects whether adaptive breakpoints measure the scaffold's own content box (`container`, default) or the browser viewport (`viewport`). |
+| `two-panes-on-medium-width` | Declaratively enables two horizontal panes at medium widths (`600–839px`), matching AndroidX `calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth`. |
+| `windowSizeClass` | Readonly `IWindowSizeClass` snapshot (`compact`, `medium`, `expanded`, `large`, `extra-large` width; `compact`, `medium`, `expanded` height). |
+| `adaptiveInfo` | Readonly `IWindowAdaptiveInfo` combining `windowSizeClass` and `posture`. |
 | `layoutDirective` | JavaScript property for overriding horizontal partitions, spacing, preferred widths, and automatic focus. |
 | `goBack(behavior?)` | Returns to the matching previous destination. Enable your back control when `canGoBack` or `canNavigateBack(behavior)` is true. Calling without a matching entry throws. |
 | `canPreviewBack(behavior?)` | Checks whether the back target can be previewed inside the scaffold. A scene may allow `goBack()` while handing the preview for an unrelated scene to the application router. |
@@ -165,7 +170,7 @@ inbox.layoutDirective = {
 
 Use `layoutDirective.excludedBounds` for vertical hinges or other vertical dividers. Supply rectangles in physical CSS pixels relative to the scaffold content box, including `left`, `top`, `right`, and `bottom`. An intersecting rectangle divides the inline layout at its horizontal edges. In RTL, use `dir="rtl"` on the scaffold or an ancestor to reverse pane order while keeping the exclusion at its physical position.
 
-Use `calculatePaneScaffoldDirective(windowInfo, options)` to derive the Material partition limits from width, height, and fold posture. The `twoPanesOnMediumWidth` option enables the denser two-pane layout at 600–839px. `verticalHingePolicy` and `horizontalHingePolicy` accept `avoid-separating` (the default), `avoid-occluding`, `always-avoid`, and `never-avoid`. The tabletop flag enables two vertical partitions for reflow.
+Use `calculatePaneScaffoldDirective(windowInfo, options)` (or `calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth(windowInfo, options)`) to derive the Material partition limits from width, height, and fold posture, or directly from an `IWindowAdaptiveInfo` snapshot. The `twoPanesOnMediumWidth` option enables the denser two-pane layout at 600–839px. `verticalHingePolicy` and `horizontalHingePolicy` accept `avoid-separating` (the default), `avoid-occluding`, `always-avoid`, and `never-avoid`. The tabletop flag enables two vertical partitions for reflow.
 
 The calculated directive sets `minimumPaneWidth: 0` to match Material's proportional sizing when preferred widths exceed the available space. This also applies within a partition next to an exclusion. With a hand-written directive, the default minimum is 240px for ordinary measurement and divider adjustment. Set `minimumPaneWidth` to override either default.
 

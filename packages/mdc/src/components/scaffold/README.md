@@ -46,11 +46,13 @@ Web equivalent of Android Jetpack Compose Material 3 `Scaffold` plus
 | `fabPosition` | `ScaffoldFabPosition` | `'end'` |
 | `scrollMode` | `ScaffoldScrollMode` | `'body'` |
 | `layoutMode` | `ScaffoldLayoutMode` | `'auto'` |
+| `breakpointSource` | `AdaptiveBreakpointSource` | `'container'` |
 | `adaptiveNavigation` | `ScaffoldAdaptiveNavigation` | `'auto'` |
 | `contentPaddingMode` | `ScaffoldContentPaddingMode` | `'inset'` |
 | `effectiveLayoutMode` | `Exclude<ScaffoldLayoutMode, 'auto'>` (readonly) | `'compact'` |
 | `effectiveHeightMode` | `ScaffoldHeightMode` (readonly) | `'medium'` |
 | `effectiveNavigationType` | `ScaffoldNavigationType` (readonly) | `'none'` |
+| `adaptiveInfo` | `IWindowAdaptiveInfo` (readonly) | compact/medium |
 | `avoidSafeArea` | `boolean` | `false` |
 
 ## Events

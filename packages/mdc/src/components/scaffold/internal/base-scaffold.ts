@@ -7,6 +7,12 @@ import { html, LitElement, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import {
+    AdaptiveBreakpointSource,
+    calculateWindowAdaptiveInfo,
+    readViewportAdaptiveInfo,
+    type IWindowAdaptiveInfo,
+} from '../../../utils/adaptive'
+import {
     computeScaffoldBottomOffsets,
     isScaffoldFabCentered,
     isScaffoldFabOverlay,
@@ -47,6 +53,9 @@ export abstract class BaseScaffold extends LitElement implements IMDCScaffold {
 
     @property({ type: String, attribute: 'layout-mode', reflect: true })
     public layoutMode: ScaffoldLayoutMode = 'auto'
+
+    @property({ type: String, attribute: 'breakpoint-source', reflect: true })
+    public breakpointSource: AdaptiveBreakpointSource = AdaptiveBreakpointSource.Container
 
     @property({ type: String, attribute: 'adaptive-navigation', reflect: true })
     public adaptiveNavigation: ScaffoldAdaptiveNavigation = 'auto'
@@ -121,6 +130,9 @@ export abstract class BaseScaffold extends LitElement implements IMDCScaffold {
     protected readonly bottomSheetAreaElement!: HTMLDivElement | null
 
     private resizeObserver: ResizeObserver | null = null
+    private viewportObserved: boolean = false
+    private measuredWidth: number = 0
+    private measuredHeight: number = 0
     private hasInitializedLightDomSlots: boolean = false
     private hasMeasuredHostSize: boolean = false
     private restingTopBarHeight: number = 0
@@ -170,10 +182,21 @@ export abstract class BaseScaffold extends LitElement implements IMDCScaffold {
         return this.hasDockedBottomBar || this.showNavigationBar
     }
 
+    public get adaptiveInfo(): IWindowAdaptiveInfo {
+        if (this.breakpointSource === AdaptiveBreakpointSource.Viewport) {
+            return readViewportAdaptiveInfo(this.ownerDocument?.defaultView ?? undefined)
+        }
+        return calculateWindowAdaptiveInfo({
+            width : this.measuredWidth,
+            height: this.measuredHeight,
+        })
+    }
+
     public override disconnectedCallback(): void {
         super.disconnectedCallback()
         this.resizeObserver?.disconnect()
         this.resizeObserver = null
+        this.disconnectViewportObserver()
         this.clearWiredScrollTargets()
         this.autoScrollTarget = null
     }
@@ -186,10 +209,25 @@ export abstract class BaseScaffold extends LitElement implements IMDCScaffold {
             this.refreshSlotPresenceFromLightDom()
         }
 
+        if (changedProperties.has('breakpointSource')) {
+            if (this.breakpointSource !== AdaptiveBreakpointSource.Container
+                && this.breakpointSource !== AdaptiveBreakpointSource.Viewport) {
+                throw new Error(`Invalid scaffold breakpoint source: ${String(this.breakpointSource)}`)
+            }
+            if (this.isConnected) {
+                this.syncViewportObserver()
+                this.updateSizeModes()
+            }
+        }
+
         if (changedProperties.has('layoutMode')) {
             if (this.layoutMode !== 'auto') {
                 this.effectiveLayoutMode = this.layoutMode as Exclude<ScaffoldLayoutMode, 'auto'>
+            } else if (this.breakpointSource === AdaptiveBreakpointSource.Viewport) {
+                this.updateSizeModes()
             } else if (!this.hasMeasuredHostSize && typeof this.offsetWidth === 'number' && this.offsetWidth > 0) {
+                this.measuredWidth = this.offsetWidth
+                this.measuredHeight = this.offsetHeight > 0 ? this.offsetHeight : 0
                 this.effectiveLayoutMode = resolveScaffoldLayoutMode(this.offsetWidth)
                 this.effectiveHeightMode = this.offsetHeight > 0
                     ? resolveScaffoldHeightMode(this.offsetHeight)
@@ -204,6 +242,8 @@ export abstract class BaseScaffold extends LitElement implements IMDCScaffold {
     protected override firstUpdated(changedProperties: PropertyValues<this>): void {
         super.firstUpdated(changedProperties)
         this.setupResizeObserver()
+        this.syncViewportObserver()
+        this.updateSizeModes()
         this.updateLayoutMeasurements()
         this.syncScrollTarget()
         this.emitLayoutChangeIfNeeded()
@@ -397,6 +437,7 @@ export abstract class BaseScaffold extends LitElement implements IMDCScaffold {
             hasDrawer       : this.hasDrawer,
             hasRail         : this.hasRail,
             hasNavigationBar: this.hasNavigationBar,
+            isTabletop      : this.adaptiveInfo.posture.isTabletop,
         })
     }
 
@@ -472,10 +513,44 @@ export abstract class BaseScaffold extends LitElement implements IMDCScaffold {
         if (this.bottomSheetAreaElement) this.resizeObserver.observe(this.bottomSheetAreaElement)
     }
 
+    private syncViewportObserver(): void {
+        if (this.breakpointSource === AdaptiveBreakpointSource.Viewport) {
+            const view = this.ownerDocument?.defaultView
+            if (view && !this.viewportObserved) {
+                view.addEventListener('resize', this.onViewportResize)
+                this.viewportObserved = true
+            }
+        } else {
+            this.disconnectViewportObserver()
+        }
+    }
+
+    private disconnectViewportObserver(): void {
+        if (!this.viewportObserved) return
+        this.ownerDocument?.defaultView?.removeEventListener('resize', this.onViewportResize)
+        this.viewportObserved = false
+    }
+
+    private readonly onViewportResize = (): void => {
+        this.updateSizeModes()
+        this.effectiveNavigationType = this.computeNavigationType()
+        this.updateLayoutMeasurements()
+        this.emitLayoutChangeIfNeeded()
+    }
+
     private updateSizeModes(): void {
+        const useViewport = this.breakpointSource === AdaptiveBreakpointSource.Viewport
+        const view = this.ownerDocument?.defaultView
         const rect = this.containerElement?.getBoundingClientRect?.()
-        const width = rect?.width ?? (this as unknown as HTMLElement).offsetWidth ?? 0
-        const height = rect?.height ?? (this as unknown as HTMLElement).offsetHeight ?? 0
+        const width = useViewport && view
+            ? (Number.isFinite(view.innerWidth) && view.innerWidth >= 0 ? view.innerWidth : 0)
+            : (rect?.width ?? (this as unknown as HTMLElement).offsetWidth ?? 0)
+        const height = useViewport && view
+            ? (Number.isFinite(view.innerHeight) && view.innerHeight >= 0 ? view.innerHeight : 0)
+            : (rect?.height ?? (this as unknown as HTMLElement).offsetHeight ?? 0)
+
+        this.measuredWidth = width > 0 ? width : 0
+        this.measuredHeight = height > 0 ? height : 0
 
         if (width > 0 || height > 0) {
             this.hasMeasuredHostSize = true

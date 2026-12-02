@@ -3,7 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { ScaffoldBreakpoints, ScaffoldHeightBreakpoints } from '../../scaffold'
+import { WindowHeightBreakpoints, WindowWidthBreakpoints } from '../../../utils/adaptive'
 import {
     PaneScaffoldBackNavigationBehavior as BackBehavior,
     PaneExpansionAnchorType,
@@ -15,6 +15,7 @@ import {
 export const PaneRoles = {
     'list-detail': ['list', 'detail', 'extra'],
     'supporting-pane': ['main', 'supporting', 'extra'],
+    feed: ['feed', 'detail', 'extra'],
 } as const
 
 export const paneExpansionLayoutKey = (pattern: PaneScaffoldPattern) => (roles: readonly PaneScaffoldRole[]): string =>
@@ -51,8 +52,17 @@ export const findBackDestination = (
     })
 }
 
-const panePriority = (pattern: PaneScaffoldPattern): readonly PaneScaffoldRole[] =>
-    pattern === 'list-detail' ? ['detail', 'list', 'extra'] : PaneRoles[pattern]
+const panePriority = (pattern: PaneScaffoldPattern): readonly PaneScaffoldRole[] => {
+    if (pattern === 'list-detail') return ['detail', 'list', 'extra']
+    if (pattern === 'feed') return ['detail', 'feed', 'extra']
+    return PaneRoles[pattern]
+}
+
+export interface ResolveDirectiveOptions {
+    readonly twoPanesOnMediumWidth?: boolean
+    readonly breakpointWidth?: number
+    readonly breakpointHeight?: number
+}
 
 export type PanePreferredLengths = Readonly<Partial<Record<PaneScaffoldRole, number>>>
 
@@ -66,15 +76,19 @@ const resolvePreferredLengths = (available: number) =>
             throw new Error(`Invalid preferred size for pane: ${role}`)
         }))
 
-export const resolveDirective = (width: number, height: number) => (directive?: IPaneScaffoldDirective) => {
+export const resolveDirective = (width: number, height: number, options: ResolveDirectiveOptions = {}) => (directive?: IPaneScaffoldDirective) => {
+    const bpWidth = options.breakpointWidth ?? width
+    const bpHeight = options.breakpointHeight ?? height
+    const denseMedium = Boolean(options.twoPanesOnMediumWidth)
+        && bpWidth >= WindowWidthBreakpoints.Medium && bpWidth < WindowWidthBreakpoints.Expanded
     const partitions = directive?.maxHorizontalPartitions
-        ?? (width < ScaffoldBreakpoints.Expanded ? 1 : width < ScaffoldBreakpoints.Large ? 2 : 3)
+        ?? (bpWidth >= WindowWidthBreakpoints.Large ? 3 : bpWidth >= WindowWidthBreakpoints.Expanded || denseMedium ? 2 : 1)
     const singlePane = partitions === 1
     const spacer = directive?.horizontalPartitionSpacerSize ?? PaneSpacer
     const minimumWidth = directive?.minimumPaneWidth ?? PaneMinimum
     const preferred = directive?.defaultPanePreferredWidth
-        ?? (width < ScaffoldBreakpoints.Large ? PanePreferredWidth : PanePreferredWidthXL)
-    const verticalPartitions = directive?.maxVerticalPartitions ?? (singlePane && height >= ScaffoldHeightBreakpoints.Expanded ? 2 : 1)
+        ?? (bpWidth < WindowWidthBreakpoints.Large ? PanePreferredWidth : PanePreferredWidthXL)
+    const verticalPartitions = directive?.maxVerticalPartitions ?? (singlePane && bpHeight >= WindowHeightBreakpoints.Expanded ? 2 : 1)
     const verticalSpacer = directive?.verticalPartitionSpacerSize ?? PaneSpacer
     const preferredHeight = directive?.defaultPanePreferredHeight ?? PanePreferredHeight
     if (![1, 2, 3].includes(partitions)) throw new Error('Pane scaffold requires one to three horizontal partitions')

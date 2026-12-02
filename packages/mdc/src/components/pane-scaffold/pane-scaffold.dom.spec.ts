@@ -6,8 +6,13 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import './pane-scaffold'
+import { calculateWindowAdaptiveInfo } from '../../utils/adaptive'
 import { resolvePaneScaffoldScene } from './pane-scaffold.scene'
-import { calculatePaneScaffoldDirective, panePostureFromViewportSegments } from './index'
+import {
+    calculatePaneScaffoldDirective,
+    calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth,
+    panePostureFromViewportSegments,
+} from './index'
 import type { IPaneSceneEntry } from './pane-scaffold.interface'
 
 let resize: ResizeObserverCallback
@@ -1960,5 +1965,85 @@ describe('mdc-pane-scaffold', () => {
         expect(scaffold.currentDestination).toEqual({ pane: 'main', contentKey: undefined })
         expect(scaffold.canGoBack).toBe(false)
         expect(visibleSlots(scaffold)).toEqual(['main'])
+    })
+
+    it('supports the canonical feed pattern across compact, expanded, and large breakpoints with history', async () => {
+        const scaffold = document.createElement('mdc-pane-scaffold')
+        scaffold.setAttribute('pattern', 'feed')
+        scaffold.innerHTML = '<section slot="feed"><button>Card</button></section><article slot="detail"><input></article><aside slot="extra"><a href="#info">Info</a></aside>'
+        document.body.append(scaffold)
+        setWidth(520)
+        await scaffold.updateComplete
+        expect(scaffold.currentDestination).toEqual({ pane: 'feed', contentKey: undefined })
+        expect(visibleSlots(scaffold)).toEqual(['feed'])
+
+        scaffold.navigateTo('detail', 'item-1')
+        await scaffold.updateComplete
+        expect(visibleSlots(scaffold)).toEqual(['detail'])
+        expect(scaffold.canGoBack).toBe(true)
+
+        setWidth(900)
+        await scaffold.updateComplete
+        expect(visibleSlots(scaffold)).toEqual(['feed', 'detail'])
+
+        setWidth(1280)
+        await scaffold.updateComplete
+        expect(visibleSlots(scaffold)).toEqual(['feed', 'detail', 'extra'])
+
+        scaffold.goBack('pop-latest')
+        await scaffold.updateComplete
+        expect(scaffold.currentDestination).toEqual({ pane: 'feed', contentKey: undefined })
+    })
+
+    it('enables two panes on medium width declaratively and exposes live windowSizeClass and data attributes', async () => {
+        const scaffold = mount()
+        setSize(700, 920)
+        await scaffold.updateComplete
+        expect(scaffold.windowSizeClass.widthSizeClass).toBe('medium')
+        expect(scaffold.windowSizeClass.heightSizeClass).toBe('expanded')
+        expect(scaffold.shadowRoot!.querySelector('.grid')?.getAttribute('data-width-class')).toBe('medium')
+        expect(scaffold.shadowRoot!.querySelector('.grid')?.getAttribute('data-height-class')).toBe('expanded')
+        expect(visibleSlots(scaffold)).toEqual(['list'])
+
+        scaffold.twoPanesOnMediumWidth = true
+        await scaffold.updateComplete
+        expect(visibleSlots(scaffold)).toEqual(['list', 'detail'])
+
+        setSize(560, 420)
+        await scaffold.updateComplete
+        expect(scaffold.windowSizeClass.widthSizeClass).toBe('compact')
+        expect(scaffold.windowSizeClass.heightSizeClass).toBe('compact')
+        expect(visibleSlots(scaffold)).toEqual(['list'])
+    })
+
+    it('switches breakpoints between container and viewport sources', async () => {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 1320 })
+        Object.defineProperty(window, 'innerHeight', { configurable: true, writable: true, value: 800 })
+        const scaffold = mount()
+        setSize(520, 600)
+        await scaffold.updateComplete
+        expect(visibleSlots(scaffold)).toEqual(['list'])
+        expect(scaffold.windowSizeClass.widthSizeClass).toBe('compact')
+
+        scaffold.breakpointSource = 'viewport'
+        await scaffold.updateComplete
+        expect(scaffold.windowSizeClass.widthSizeClass).toBe('large')
+        expect(visibleSlots(scaffold)).toEqual(['list', 'detail', 'extra'])
+
+        Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 500 })
+        window.dispatchEvent(new Event('resize'))
+        await scaffold.updateComplete
+        expect(scaffold.windowSizeClass.widthSizeClass).toBe('compact')
+        expect(visibleSlots(scaffold)).toEqual(['list'])
+    })
+
+    it('accepts WindowAdaptiveInfo in calculatePaneScaffoldDirective and provides TwoPanesOnMediumWidth helper', () => {
+        const mediumInfo = calculateWindowAdaptiveInfo({ width: 700, height: 600 })
+        expect(calculatePaneScaffoldDirective(mediumInfo).maxHorizontalPartitions).toBe(1)
+        expect(calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth(mediumInfo).maxHorizontalPartitions).toBe(2)
+
+        const largeInfo = calculateWindowAdaptiveInfo({ width: 1280, height: 920 })
+        expect(calculatePaneScaffoldDirective(largeInfo).maxHorizontalPartitions).toBe(3)
+        expect(calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth(largeInfo).maxHorizontalPartitions).toBe(3)
     })
 })

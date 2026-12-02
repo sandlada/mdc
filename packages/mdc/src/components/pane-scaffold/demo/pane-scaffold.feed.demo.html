@@ -1,0 +1,146 @@
+<style>
+    .feed-demo {
+        color: var(--md-sys-color-on-surface);
+        background: var(--md-sys-color-surface);
+    }
+    .feed-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 16px;
+        margin-block-end: 12px;
+    }
+    .feed-controls label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    #pane-feed {
+        --feed-max-width: 1280px;
+        inline-size: min(100%, var(--feed-max-width));
+        block-size: 24rem;
+        margin-inline: auto;
+    }
+    #pane-feed::part(pane) {
+        border-radius: 16px;
+        background: var(--md-sys-color-surface-container);
+        padding: 16px;
+    }
+    #pane-feed::part(pane-detail) {
+        background: var(--md-sys-color-surface-container-low);
+    }
+    .feed-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: 12px;
+    }
+    .feed-card {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 12px;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        border-radius: 12px;
+        background: var(--md-sys-color-surface);
+        color: inherit;
+        text-align: start;
+        cursor: pointer;
+    }
+    .feed-card[aria-pressed='true'] {
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+        border-color: var(--md-sys-color-primary);
+    }
+    @media (forced-colors: active) {
+        .feed-card[aria-pressed='true'] {
+            border-color: Highlight;
+        }
+    }
+</style>
+<section class="feed-demo" aria-label="Adaptive feed layout">
+    <div class="feed-controls">
+        <label>Width <input id="feed-width" type="range" min="360" max="1360" value="720"></label>
+        <label><input id="feed-dense-medium" type="checkbox" checked> Two panes on medium width</label>
+        <label>
+            Breakpoint source
+            <select id="feed-source">
+                <option value="container" selected>container</option>
+                <option value="viewport">viewport</option>
+            </select>
+        </label>
+        <output id="feed-status" aria-live="off"></output>
+    </div>
+    <mdc-pane-scaffold id="pane-feed" pattern="feed" two-panes-on-medium-width resizable animate-panes>
+        <section slot="feed" aria-label="Stories">
+            <h3>Explore Feed</h3>
+            <div class="feed-grid">
+                <button type="button" class="feed-card" data-story="1" aria-pressed="false">
+                    <strong>Coastal Trails</strong>
+                    <small>12 min read</small>
+                </button>
+                <button type="button" class="feed-card" data-story="2" aria-pressed="false">
+                    <strong>Alpine Bridges</strong>
+                    <small>8 min read</small>
+                </button>
+                <button type="button" class="feed-card" data-story="3" aria-pressed="false">
+                    <strong>Night Sky Atlas</strong>
+                    <small>15 min read</small>
+                </button>
+            </div>
+        </section>
+        <article slot="detail">
+            <mdc-button variant="text" data-feed-back disabled>Back</mdc-button>
+            <h3 data-story-title>Select a story</h3>
+            <p data-story-body>Choose a card from the feed to inspect its details.</p>
+        </article>
+        <aside slot="extra">
+            <h3>Related Notes</h3>
+            <p data-story-notes>Supplementary metadata appears in large and extra-large layouts.</p>
+        </aside>
+    </mdc-pane-scaffold>
+</section>
+<script>
+    const feedScaffold = root.querySelector('#pane-feed')
+    const widthInput = root.querySelector('#feed-width')
+    const denseMedium = root.querySelector('#feed-dense-medium')
+    const sourceSelect = root.querySelector('#feed-source')
+    const statusOutput = root.querySelector('#feed-status')
+    const backButton = feedScaffold.querySelector('[data-feed-back]')
+    const stories = {
+        1: { title: 'Coastal Trails', body: 'Surveyed ridge paths along the western cliffs with seasonal access updates.', notes: 'Elevation gain: 420m · Distance: 11.4 km' },
+        2: { title: 'Alpine Bridges', body: 'Suspension footbridges rebuilt for high-altitude crossings.', notes: 'Elevation gain: 780m · Distance: 16.2 km' },
+        3: { title: 'Night Sky Atlas', body: 'Dark-sky observation points rated by horizon clarity.', notes: 'Bortle Class 2 · Best season: Autumn' },
+    }
+    const syncStatus = () => {
+        const size = feedScaffold.windowSizeClass
+        statusOutput.value = `${size.widthSizeClass} (${Math.round(size.width)}px) · ${feedScaffold.currentScaffoldValue.expandedPanes.join(' + ')}`
+        backButton.disabled = !feedScaffold.canGoBack
+    }
+    widthInput.addEventListener('input', () => {
+        feedScaffold.style.setProperty('--feed-max-width', `${widthInput.value}px`)
+    })
+    denseMedium.addEventListener('change', () => {
+        feedScaffold.twoPanesOnMediumWidth = denseMedium.checked
+    })
+    sourceSelect.addEventListener('change', () => {
+        feedScaffold.breakpointSource = sourceSelect.value
+    })
+    for (const card of feedScaffold.querySelectorAll('[data-story]')) {
+        card.addEventListener('click', () => {
+            feedScaffold.navigateTo('detail', card.dataset.story)
+        })
+    }
+    backButton.addEventListener('click', () => feedScaffold.goBack())
+    feedScaffold.addEventListener('pane-change', ({ detail: { destination } }) => {
+        const story = stories[destination.contentKey]
+        feedScaffold.querySelector('[data-story-title]').textContent = story?.title ?? 'Select a story'
+        feedScaffold.querySelector('[data-story-body]').textContent = story?.body ?? 'Choose a card from the feed to inspect its details.'
+        feedScaffold.querySelector('[data-story-notes]').textContent = story?.notes ?? 'Supplementary metadata appears in large and extra-large layouts.'
+        for (const card of feedScaffold.querySelectorAll('[data-story]')) {
+            card.setAttribute('aria-pressed', String(card.dataset.story === destination.contentKey))
+        }
+        syncStatus()
+    })
+    feedScaffold.addEventListener('pane-layout-change', syncStatus)
+    void feedScaffold.updateComplete.then(syncStatus)
+</script>

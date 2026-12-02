@@ -198,4 +198,28 @@ describe('mdc-scaffold (DOM)', () => {
         expect(el.shadowRoot?.querySelectorAll('aside').length).toBe(0)
         expect(el.shadowRoot?.querySelector('main.body-area')).not.toBeNull()
     })
+
+    it('supports viewport breakpoint-source and exposes live adaptiveInfo', async () => {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 1280 })
+        Object.defineProperty(window, 'innerHeight', { configurable: true, writable: true, value: 920 })
+        const el = await fixture<MDCScaffold>(html`
+            <mdc-scaffold breakpoint-source="viewport">
+                <div slot="drawer">Drawer</div>
+                <div slot="rail">Rail</div>
+                <div slot="navigation-bar">Nav</div>
+                <div>Body</div>
+            </mdc-scaffold>
+        `)
+        await el.updateComplete
+        expect(el.effectiveLayoutMode).toBe('large')
+        expect(el.effectiveHeightMode).toBe('expanded')
+        expect(el.effectiveNavigationType).toBe('navigation-drawer')
+        expect(el.adaptiveInfo.windowSizeClass.widthSizeClass).toBe('large')
+
+        Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: 480 })
+        window.dispatchEvent(new Event('resize'))
+        await el.updateComplete
+        expect(el.effectiveLayoutMode).toBe('compact')
+        expect(el.effectiveNavigationType).toBe('navigation-bar')
+    })
 })

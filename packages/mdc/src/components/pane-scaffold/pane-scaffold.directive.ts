@@ -5,24 +5,48 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: Apache-2.0
  */
-import { ScaffoldBreakpoints, ScaffoldHeightBreakpoints } from '../scaffold'
+import { WindowHeightBreakpoints, WindowWidthBreakpoints, type IPosture, type IWindowAdaptiveInfo } from '../../utils/adaptive'
 import { PanePreferredHeight, PanePreferredWidth, PanePreferredWidthXL, PaneSpacer, transposePaneBounds, validatePaneBounds } from './internal'
 import {
     PaneHingePolicy, type IPaneScaffoldDirective, type IPaneScaffoldDirectiveOptions, type IPaneScaffoldExcludedBounds,
     type IPaneScaffoldHinge, type IPaneScaffoldPosture, type IPaneScaffoldWindowInfo,
 } from './pane-scaffold.interface'
 
-/** Derives Material partition limits and exclusions from CSS pixel dimensions and optional fold posture. */
+const toPanePosture = (posture: IPosture): IPaneScaffoldPosture => ({
+    isTabletop: posture.isTabletop,
+    verticalHinges: posture.verticalHinges.map(hinge => ({
+        bounds: { ...hinge.bounds },
+        separating: hinge.isSeparating,
+        occluding: hinge.isOccluding,
+    })),
+    horizontalHinges: posture.horizontalHinges.map(hinge => ({
+        bounds: { ...hinge.bounds },
+        separating: hinge.isSeparating,
+        occluding: hinge.isOccluding,
+    })),
+})
+
+const normalizeWindowInfo = (input: IPaneScaffoldWindowInfo | IWindowAdaptiveInfo): IPaneScaffoldWindowInfo =>
+    'windowSizeClass' in input
+        ? {
+            width: input.windowSizeClass.width,
+            height: input.windowSizeClass.height,
+            posture: toPanePosture(input.posture),
+        }
+        : input
+
+/** Derives Material partition limits and exclusions from CSS pixel dimensions (or `IWindowAdaptiveInfo`) and optional fold posture. */
 export const calculatePaneScaffoldDirective = (
-    { width, height, posture }: IPaneScaffoldWindowInfo,
+    input: IPaneScaffoldWindowInfo | IWindowAdaptiveInfo,
     { twoPanesOnMediumWidth, verticalHingePolicy = PaneHingePolicy.AvoidSeparating,
         horizontalHingePolicy = PaneHingePolicy.AvoidSeparating }: IPaneScaffoldDirectiveOptions = {},
 ): IPaneScaffoldDirective => {
+    const { width, height, posture } = normalizeWindowInfo(input)
     if (![width, height].every(value => Number.isFinite(value) && value >= 0)) throw new Error('Invalid pane scaffold dimensions')
-    const denseMedium = twoPanesOnMediumWidth && width >= ScaffoldBreakpoints.Medium && width < ScaffoldBreakpoints.Expanded
-    const large = width >= ScaffoldBreakpoints.Large
-    const maxHorizontalPartitions = large ? 3 : width >= ScaffoldBreakpoints.Expanded || denseMedium ? 2 : 1
-    const twoVertical = posture?.isTabletop || (maxHorizontalPartitions === 1 && height >= ScaffoldHeightBreakpoints.Expanded)
+    const denseMedium = twoPanesOnMediumWidth && width >= WindowWidthBreakpoints.Medium && width < WindowWidthBreakpoints.Expanded
+    const large = width >= WindowWidthBreakpoints.Large
+    const maxHorizontalPartitions = large ? 3 : width >= WindowWidthBreakpoints.Expanded || denseMedium ? 2 : 1
+    const twoVertical = posture?.isTabletop || (maxHorizontalPartitions === 1 && height >= WindowHeightBreakpoints.Expanded)
     return {
         maxHorizontalPartitions,
         horizontalPartitionSpacerSize: maxHorizontalPartitions > 1 ? PaneSpacer : 0,
@@ -35,6 +59,15 @@ export const calculatePaneScaffoldDirective = (
         horizontalExcludedBounds: excludedHinges(horizontalHingePolicy)(posture?.horizontalHinges ?? []),
     }
 }
+
+/**
+ * Convenience wrapper aligned with AndroidX `calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth`,
+ * enabling a two-pane horizontal layout at medium widths (`600–839px`).
+ */
+export const calculatePaneScaffoldDirectiveWithTwoPanesOnMediumWidth = (
+    input: IPaneScaffoldWindowInfo | IWindowAdaptiveInfo,
+    options: Omit<IPaneScaffoldDirectiveOptions, 'twoPanesOnMediumWidth'> = {},
+): IPaneScaffoldDirective => calculatePaneScaffoldDirective(input, { ...options, twoPanesOnMediumWidth: true })
 
 const excludedHinges = (policy: PaneHingePolicy) => (hinges: readonly IPaneScaffoldHinge[]): IPaneScaffoldExcludedBounds[] => {
     if (!Object.values(PaneHingePolicy).includes(policy)) throw new Error('Invalid pane hinge policy')

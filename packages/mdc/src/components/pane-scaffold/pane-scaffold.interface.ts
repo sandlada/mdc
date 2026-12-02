@@ -5,11 +5,12 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { AdaptiveBreakpointSource, IWindowAdaptiveInfo, IWindowSizeClass } from '../../utils/adaptive'
 
-export const PaneScaffoldPattern = { ListDetail: 'list-detail', SupportingPane: 'supporting-pane' } as const
+export const PaneScaffoldPattern = { ListDetail: 'list-detail', SupportingPane: 'supporting-pane', Feed: 'feed' } as const
 export type PaneScaffoldPattern = (typeof PaneScaffoldPattern)[keyof typeof PaneScaffoldPattern]
 
-export const PaneScaffoldRole = { List: 'list', Detail: 'detail', Main: 'main', Supporting: 'supporting', Extra: 'extra' } as const
+export const PaneScaffoldRole = { List: 'list', Detail: 'detail', Main: 'main', Supporting: 'supporting', Feed: 'feed', Extra: 'extra' } as const
 export type PaneScaffoldRole = (typeof PaneScaffoldRole)[keyof typeof PaneScaffoldRole]
 
 export const PaneScaffoldBackNavigationBehavior = {
@@ -281,6 +282,8 @@ export interface IMDCPaneScaffoldAttributes {
     resizable: boolean
     disableAutoFocus: boolean
     animatePanes: boolean
+    breakpointSource: AdaptiveBreakpointSource
+    twoPanesOnMediumWidth: boolean
     initialExpansionAnchor?: string | null
     expansionStateKey?: string | null
 }
@@ -313,6 +316,8 @@ export interface IMDCPaneScaffold extends LitElement, IMDCPaneScaffoldAttributes
     setFirstPaneProportion(proportion: number): void
     clearPaneExpansion(): void
     readonly canGoBack: boolean
+    readonly windowSizeClass: IWindowSizeClass
+    readonly adaptiveInfo: IWindowAdaptiveInfo
     readonly currentDestination: IPaneScaffoldDestination
     readonly currentScaffoldValue: IPaneScaffoldValue
     isPaneInteractable(pane: PaneScaffoldRole): boolean
