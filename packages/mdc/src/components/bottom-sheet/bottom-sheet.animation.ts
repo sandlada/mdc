@@ -21,16 +21,23 @@ export type BottomSheetAnimationArgs = SheetAnimationArgs
  */
 export type BottomSheetAnimation = SheetAnimation
 
+const formatTranslateY = (value: number | string): string =>
+    typeof value === 'number' ? `${value}px` : value
+
 /**
  * The default bottom-sheet open animation.
- *  - Scrim: opacity 0 -> 0.32 over 500ms, linear.
- *  - Container: translateY(100%) -> translateY(0) over 500ms, Emphasized.
+ *  - Scrim: opacity `fromScrim` -> 0.32 over 500ms, linear.
+ *  - Container: `translateY(fromY)` -> `translateY(toY)` over 500ms, Emphasized.
  */
-export const BottomSheetDefaultOpenAnimation = (): BottomSheetAnimation => ({
+export const BottomSheetDefaultOpenAnimation = (
+    toY: number = 0,
+    fromY: number | string = '100%',
+    fromScrim: number = 0,
+): BottomSheetAnimation => ({
     scrim: [
         [
             [
-                { opacity: 0 },
+                { opacity: fromScrim },
                 { opacity: SheetScrimOpacityPeak },
             ],
             { duration: 500, easing: 'linear' },
@@ -39,8 +46,8 @@ export const BottomSheetDefaultOpenAnimation = (): BottomSheetAnimation => ({
     container: [
         [
             [
-                { transform: 'translateY(100%)' },
-                { transform: 'translateY(0)' },
+                { transform: `translateY(${formatTranslateY(fromY)})` },
+                { transform: `translateY(${toY}px)` },
             ],
             { duration: 500, easing: Easing.Emphasized.ToCSSValue() },
         ],
@@ -50,14 +57,17 @@ export const BottomSheetDefaultOpenAnimation = (): BottomSheetAnimation => ({
 /**
  * The default bottom-sheet close animation. Mirror of `BottomSheetDefaultOpenAnimation`
  * with shorter durations and the accelerating easing curve.
- *  - Scrim: opacity 0.32 -> 0 over 150ms, linear.
- *  - Container: translateY(0) -> translateY(100%) over 150ms, EmphasizedAccelerate.
+ *  - Scrim: opacity `fromScrim` -> 0 over 150ms, linear.
+ *  - Container: `translateY(fromY)` -> `translateY(100%)` over 150ms, EmphasizedAccelerate.
  */
-export const BottomSheetDefaultCloseAnimation = (): BottomSheetAnimation => ({
+export const BottomSheetDefaultCloseAnimation = (
+    fromY: number = 0,
+    fromScrim: number = SheetScrimOpacityPeak,
+): BottomSheetAnimation => ({
     scrim: [
         [
             [
-                { opacity: SheetScrimOpacityPeak },
+                { opacity: fromScrim },
                 { opacity: 0 },
             ],
             { duration: 150, easing: 'linear' },
@@ -66,7 +76,7 @@ export const BottomSheetDefaultCloseAnimation = (): BottomSheetAnimation => ({
     container: [
         [
             [
-                { transform: 'translateY(0)' },
+                { transform: `translateY(${fromY}px)` },
                 { transform: 'translateY(100%)' },
             ],
             { duration: 150, easing: Easing.EmphasizedAccelerate.ToCSSValue() },
@@ -75,43 +85,53 @@ export const BottomSheetDefaultCloseAnimation = (): BottomSheetAnimation => ({
 })
 
 /**
- * The detent-change animation. Animates `translateY` from a current offset
- * (e.g. mid-snap from a drag) back to 0 while the CSS rule for the new detent's
- * `max-height` is applied via the variant class.
+ * The detent-change animation. Animates `translateY` from `fromY` to `toY`
+ * over 350ms Emphasized and restores scrim to `0.32` whenever `|fromY - toY| > 0.5`.
  */
 export const BottomSheetDetentChangeAnimation = (
-    direction: 'expand' | 'collapse',
-    currentOffset: number,
+    fromY: number,
+    toY: number,
+    fromScrim: number = SheetScrimOpacityPeak,
 ): BottomSheetAnimation => {
-    void direction
+    if (Math.abs(fromY - toY) <= 0.5) {
+        return { container: [] }
+    }
     return {
-        container: Math.abs(currentOffset) > 0.5
-            ? [
+        scrim: [
+            [
                 [
-                    [
-                        { transform: `translateY(${currentOffset}px)` },
-                        { transform: 'translateY(0)' },
-                    ],
-                    { duration: 350, easing: Easing.Emphasized.ToCSSValue() },
+                    { opacity: fromScrim },
+                    { opacity: SheetScrimOpacityPeak },
                 ],
-            ]
-            : [],
+                { duration: 350, easing: 'linear' },
+            ],
+        ],
+        container: [
+            [
+                [
+                    { transform: `translateY(${fromY}px)` },
+                    { transform: `translateY(${toY}px)` },
+                ],
+                { duration: 350, easing: Easing.Emphasized.ToCSSValue() },
+            ],
+        ],
     }
 }
 
 /**
- * The drag-snap-back animation. Animates the container from the current drag
- * offset back to its resting position, and the scrim from its current
- * (interpolated) opacity back to the peak.
+ * The drag-snap-back animation. Animates the container from `fromY`
+ * to `toY` (`0` for `full` or `deltaH` for `peek`), and the scrim from
+ * `fromScrim` back to the peak.
  */
 export const BottomSheetDragSnapBackAnimation = (
-    fromDy: number,
-    scrimCurrent: number,
+    fromY: number,
+    toY: number = 0,
+    fromScrim: number = SheetScrimOpacityPeak,
 ): BottomSheetAnimation => ({
     scrim: [
         [
             [
-                { opacity: scrimCurrent },
+                { opacity: fromScrim },
                 { opacity: SheetScrimOpacityPeak },
             ],
             { duration: 250, easing: 'linear' },
@@ -120,8 +140,8 @@ export const BottomSheetDragSnapBackAnimation = (
     container: [
         [
             [
-                { transform: `translateY(${fromDy}px)` },
-                { transform: 'translateY(0)' },
+                { transform: `translateY(${fromY}px)` },
+                { transform: `translateY(${toY}px)` },
             ],
             { duration: 250, easing: Easing.EmphasizedDecelerate.ToCSSValue() },
         ],
@@ -129,17 +149,17 @@ export const BottomSheetDragSnapBackAnimation = (
 })
 
 /**
- * The drag-commit-close animation. Animates the container from the current
- * drag offset out the bottom of the viewport, and fades the scrim to 0.
+ * The drag-commit-close animation. Animates the container from `fromY`
+ * out the bottom of the viewport, and fades the scrim from `fromScrim` to 0.
  */
 export const BottomSheetDragCommitCloseAnimation = (
-    fromDy: number,
-    scrimCurrent: number,
+    fromY: number,
+    fromScrim: number = SheetScrimOpacityPeak,
 ): BottomSheetAnimation => ({
     scrim: [
         [
             [
-                { opacity: scrimCurrent },
+                { opacity: fromScrim },
                 { opacity: 0 },
             ],
             { duration: 200, easing: 'linear' },
@@ -148,7 +168,7 @@ export const BottomSheetDragCommitCloseAnimation = (
     container: [
         [
             [
-                { transform: `translateY(${fromDy}px)` },
+                { transform: `translateY(${fromY}px)` },
                 { transform: 'translateY(100%)' },
             ],
             { duration: 200, easing: Easing.EmphasizedAccelerate.ToCSSValue() },

@@ -158,3 +158,57 @@
 
 <mdc-button onclick="this.getRootNode().querySelector('#bs-detent-peek').show()"><span>Peek (File List)</span></mdc-button>
 <mdc-button onclick="this.getRootNode().querySelector('#bs-detent-full').show()"><span>Full (Data Table)</span></mdc-button>
+
+<div style="margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+    <mdc-button
+        variant="filled"
+        onclick="this.getRootNode().querySelector('#bs-3state').transitionTo('peek')"
+    ><span>3-State: Peek</span></mdc-button>
+    <mdc-button
+        variant="tonal"
+        onclick="this.getRootNode().querySelector('#bs-3state').transitionTo('full')"
+    ><span>3-State: Full</span></mdc-button>
+    <mdc-button
+        variant="outlined"
+        onclick="this.getRootNode().querySelector('#bs-3state').transitionTo('closed')"
+    ><span>3-State: Close</span></mdc-button>
+    <span id="bs-3state-badge" style="font: var(--mdc-typescale-label-large, 500 0.875rem/1.25rem system-ui); padding: 4px 10px; border-radius: 999px; background: var(--mdc-color-surface-container-high, #ece6f0);">
+        state: closed
+    </span>
+</div>
+
+<mdc-bottom-sheet
+    id="bs-3state"
+    variant="modal"
+    onbottom-sheet-state-change="this.getRootNode().querySelector('#bs-3state-badge').textContent = 'state: ' + event.detail.state + ' (' + event.detail.source + ')'"
+>
+    <div slot="header" class="demo-sheet-header">
+        <div>
+            <h2 class="demo-sheet-title">Seamless 3-State Bottom Sheet</h2>
+            <span style="font: var(--mdc-typescale-body-small); opacity: 0.7;">Drag continuously across Full ↔ Peek ↔ Closed, or use buttons</span>
+        </div>
+        <div style="display: flex; gap: 4px;">
+            <mdc-button variant="text" onclick="this.closest('mdc-bottom-sheet').transitionTo('peek')"><span>Peek</span></mdc-button>
+            <mdc-button variant="text" onclick="this.closest('mdc-bottom-sheet').transitionTo('full')"><span>Full</span></mdc-button>
+            <mdc-button variant="text" onclick="this.closest('mdc-bottom-sheet').transitionTo('closed')"><span>Close</span></mdc-button>
+        </div>
+    </div>
+
+    <mdc-list aria-label="3-state demo items">
+        <mdc-list-item type="button">
+            <mdc-icon slot="start">swipe_vertical</mdc-icon>
+            <span>Continuous Dragging</span>
+            <span slot="supporting-text">Drag down from Full through Peek straight to Closed</span>
+        </mdc-list-item>
+        <mdc-list-item type="button">
+            <mdc-icon slot="start">animation</mdc-icon>
+            <span>Unified translateY Coordinate</span>
+            <span slot="supporting-text">Content glides smoothly into view without layout jumps</span>
+        </mdc-list-item>
+        <mdc-list-item type="button">
+            <mdc-icon slot="start">touch_app</mdc-icon>
+            <span>Mid-Animation Grab</span>
+            <span slot="supporting-text">Grabbing the handle mid-transition catches the live frame</span>
+        </mdc-list-item>
+    </mdc-list>
+</mdc-bottom-sheet>

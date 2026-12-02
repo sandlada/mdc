@@ -9,6 +9,7 @@ import { html } from 'lit'
 import { fixture } from '../../utils/testing/fixture'
 import './bottom-sheet'
 import type { BottomSheet } from './bottom-sheet'
+import { BottomSheetStyles } from './bottom-sheet.style'
 import {
     BottomSheetCancelEvent,
     BottomSheetClosedEvent,
@@ -17,9 +18,12 @@ import {
     BottomSheetDragStartEvent,
     BottomSheetOpenedEvent,
     BottomSheetOpeningEvent,
+    BottomSheetStateChangeEvent,
     type IBottomSheetCancelEventDetail,
     type IBottomSheetClosedEventDetail,
     type IBottomSheetDragEndEventDetail,
+    type IBottomSheetDragEventDetail,
+    type IBottomSheetStateChangeEventDetail,
 } from './bottom-sheet.interface'
 
 interface IMockAnimation {
@@ -394,7 +398,7 @@ describe('mdc-bottom-sheet (DOM)', () => {
             `)
             const container = el.shadowRoot!.querySelector('.container') as HTMLElement
             vi.spyOn(container, 'getBoundingClientRect').mockReturnValue({
-                width: 400, height: 240, top: 560, left: 0, right: 400, bottom: 800, x: 0, y: 560, toJSON: () => ({}),
+                width: 400, height: 700, top: 100, left: 0, right: 400, bottom: 800, x: 0, y: 100, toJSON: () => ({}),
             })
             const handle = el.shadowRoot!.querySelector('.drag-handle') as HTMLElement
 
@@ -414,22 +418,293 @@ describe('mdc-bottom-sheet (DOM)', () => {
                 target: 'full',
             })
 
-            // Now at full detent: drag downward -> peek (never directly closed)
+            // Now at full detent: drag downward -> peek (never directly closed for moderate drag)
             el.detent = 'full'
             await el.updateComplete
             vi.spyOn(container, 'getBoundingClientRect').mockReturnValue({
                 width: 400, height: 700, top: 100, left: 0, right: 400, bottom: 800, x: 0, y: 100, toJSON: () => ({}),
             })
 
+            // Mock slow drag (>80ms window) so velocity stays 0 and distance threshold decides peek
+            let now = 1000
+            vi.spyOn(performance, 'now').mockImplementation(() => now)
+
             dispatchPointer(handle, 'pointerdown', 100, 100)
+            now += 20
             dispatchPointer(window, 'pointermove', 100, 110)
-            dispatchPointer(window, 'pointermove', 100, 260) // dy = +160
+            now += 100
+            dispatchPointer(window, 'pointermove', 100, 260) // y = +160 (< deltaH)
             dispatchPointer(window, 'pointerup', 100, 260)
 
             expect(dragEndDetail).toMatchObject({
                 committed: false,
                 target: 'peek',
             })
+        })
+    })
+
+    describe('seamless 3-state transitions (closed <-> peek <-> full)', () => {
+        function dispatchPointer(
+            target: EventTarget,
+            type: string,
+            clientX: number,
+            clientY: number,
+            pointerId = 1,
+        ): void {
+            target.dispatchEvent(new PointerEvent(type, {
+                bubbles: true,
+                composed: true,
+                isPrimary: true,
+                pointerId,
+                clientX,
+                clientY,
+            }))
+        }
+
+        it('synchronizes state <-> open/detent bidirectionally', async () => {
+            const el = await fixture<BottomSheet>(html`
+                <mdc-bottom-sheet state="full" quick>
+                    <div slot="header">Header</div>
+                    <p>Body</p>
+                </mdc-bottom-sheet>
+            `)
+            expect(el.state).toBe('full')
+            expect(el.open).toBe(true)
+            expect(el.detent).toBe('full')
+
+            el.state = 'peek'
+            await el.updateComplete
+            expect(el.open).toBe(true)
+            expect(el.detent).toBe('peek')
+
+            el.detent = 'full'
+            await el.updateComplete
+            expect(el.state).toBe('full')
+
+            el.open = false
+            await el.updateComplete
+            expect(el.state).toBe('closed')
+        })
+
+        it('animates closed -> peek -> full -> peek -> closed and emits bottom-sheet-state-change', async () => {
+            const el = await fixture<BottomSheet>(html`
+                <mdc-bottom-sheet>
+                    <div slot="header">Header</div>
+                    <p>Body</p>
+                </mdc-bottom-sheet>
+            `)
+            const container = el.shadowRoot!.querySelector('.container') as HTMLElement
+            vi.spyOn(container, 'getBoundingClientRect').mockReturnValue({
+                width: 400, height: 700, top: 100, left: 0, right: 400, bottom: 800, x: 0, y: 100, toJSON: () => ({}),
+            })
+
+            const stateChanges: IBottomSheetStateChangeEventDetail[] = []
+            el.addEventListener(BottomSheetStateChangeEvent, (e) => {
+                stateChanges.push((e as CustomEvent<IBottomSheetStateChangeEventDetail>).detail)
+            })
+
+            await el.transitionTo('peek')
+            expect(el.state).toBe('peek')
+            expect(el.open).toBe(true)
+            expect(el.detent).toBe('peek')
+
+            const animateSpy = Element.prototype.animate as unknown as ReturnType<typeof vi.fn>
+            animateSpy.mockClear()
+
+            await el.transitionTo('full')
+            expect(el.state).toBe('full')
+            expect(el.detent).toBe('full')
+            // Must animate container with non-zero translateY delta for peek -> full
+            expect(animateSpy).toHaveBeenCalled()
+
+            animateSpy.mockClear()
+            await el.transitionTo('peek')
+            expect(el.state).toBe('peek')
+            expect(el.detent).toBe('peek')
+            expect(animateSpy).toHaveBeenCalled()
+
+            await el.transitionTo('closed')
+            expect(el.state).toBe('closed')
+            expect(el.open).toBe(false)
+
+            expect(stateChanges).toEqual([
+                { previousState: 'closed', state: 'peek', source: 'programmatic' },
+                { previousState: 'peek', state: 'full', source: 'programmatic' },
+                { previousState: 'full', state: 'peek', source: 'programmatic' },
+                { previousState: 'peek', state: 'closed', source: 'programmatic' },
+            ])
+        })
+
+        it('keeps .content rendered (not display: none) in peek state', async () => {
+            const el = await fixture<BottomSheet>(html`
+                <mdc-bottom-sheet state="peek" quick>
+                    <div slot="header">Header</div>
+                    <p>Body content</p>
+                </mdc-bottom-sheet>
+            `)
+            const content = el.shadowRoot!.querySelector('.content') as HTMLElement
+            expect(getComputedStyle(content).display).not.toBe('none')
+        })
+
+        it('interrupts in-flight peek -> full transition when state changes to closed', async () => {
+            const pendingAnims: IMockAnimation[] = []
+            Element.prototype.animate = vi.fn(() => {
+                const anim = createControllableAnimation()
+                pendingAnims.push(anim)
+                return anim as unknown as Animation
+            }) as unknown as typeof Element.prototype.animate
+
+            const el = await fixture<BottomSheet>(html`
+                <mdc-bottom-sheet>
+                    <div slot="header">Header</div>
+                    <p>Body</p>
+                </mdc-bottom-sheet>
+            `)
+            const container = el.shadowRoot!.querySelector('.container') as HTMLElement
+            vi.spyOn(container, 'getBoundingClientRect').mockReturnValue({
+                width: 400, height: 700, top: 100, left: 0, right: 400, bottom: 800, x: 0, y: 100, toJSON: () => ({}),
+            })
+
+            const openP = el.transitionTo('peek')
+            await el.updateComplete
+            for (const anim of pendingAnims) anim.resolve()
+            await openP
+            pendingAnims.length = 0
+
+            const toFullP = el.transitionTo('full')
+            await el.updateComplete
+            const toClosedP = el.transitionTo('closed')
+            await el.updateComplete
+
+            for (const anim of pendingAnims) anim.resolve()
+            await Promise.all([toFullP, toClosedP])
+
+            expect(el.state).toBe('closed')
+            expect(el.open).toBe(false)
+            expect(pendingAnims[0].cancel).toHaveBeenCalled()
+        })
+
+        it('supports continuous drag from full -> closed in one gesture and keeps scrim continuous', async () => {
+            const el = await fixture<BottomSheet>(html`
+                <mdc-bottom-sheet variant="modal" state="full">
+                    <div slot="header">Header</div>
+                    <p>Body</p>
+                </mdc-bottom-sheet>
+            `)
+            const container = el.shadowRoot!.querySelector('.container') as HTMLElement
+            const scrim = el.shadowRoot!.querySelector('.scrim') as HTMLElement
+            vi.spyOn(container, 'getBoundingClientRect').mockReturnValue({
+                width: 400, height: 700, top: 100, left: 0, right: 400, bottom: 800, x: 0, y: 100, toJSON: () => ({}),
+            })
+            const handle = el.shadowRoot!.querySelector('.drag-handle') as HTMLElement
+
+            const dragDetails: IBottomSheetDragEventDetail[] = []
+            let dragEndDetail: IBottomSheetDragEndEventDetail | null = null
+            el.addEventListener('bottom-sheet-drag', (e) => {
+                dragDetails.push((e as CustomEvent<IBottomSheetDragEventDetail>).detail)
+            })
+            el.addEventListener(BottomSheetDragEndEvent, (e) => {
+                dragEndDetail = (e as CustomEvent<IBottomSheetDragEndEventDetail>).detail
+            })
+
+            // Drag down past peek (deltaH ~ 393) + closeThreshold (~77) => dy = 520
+            dispatchPointer(handle, 'pointerdown', 100, 100)
+            dispatchPointer(window, 'pointermove', 100, 110) // engage
+            // Between full (0) and peek (~393), scrim stays 0.32
+            dispatchPointer(window, 'pointermove', 100, 300) // y = 200
+            expect(parseFloat(scrim.style.opacity)).toBeCloseTo(0.32, 2)
+
+            // Past peek (y = 520), scrim fades smoothly below 0.32
+            dispatchPointer(window, 'pointermove', 100, 620) // y = 520
+            expect(parseFloat(scrim.style.opacity)).toBeLessThan(0.32)
+            expect(parseFloat(scrim.style.opacity)).toBeGreaterThan(0)
+            expect(dragDetails[dragDetails.length - 1].offsetY).toBe(520)
+
+            dispatchPointer(window, 'pointerup', 100, 620)
+            expect(dragEndDetail).toMatchObject({
+                committed: true,
+                target: 'closed',
+            })
+        })
+
+        it('sets peek offset to fullHeight - headerAndHandleHeight when header and drag-handle have measured heights', async () => {
+            const el = await fixture<BottomSheet>(html`
+                <mdc-bottom-sheet quick>
+                    <div slot="header">Header</div>
+                    <p>Body content</p>
+                </mdc-bottom-sheet>
+            `)
+            const dialog = el.shadowRoot!.querySelector('dialog') as HTMLDialogElement
+            const container = el.shadowRoot!.querySelector('.container') as HTMLElement
+            const dragHandle = el.shadowRoot!.querySelector('.drag-handle') as HTMLElement
+            const header = el.shadowRoot!.querySelector('.header') as HTMLElement
+
+            vi.spyOn(container, 'getBoundingClientRect').mockReturnValue({
+                width: 400, height: 700, top: 100, left: 0, right: 400, bottom: 800, x: 0, y: 100, toJSON: () => ({}),
+            })
+            vi.spyOn(dragHandle, 'getBoundingClientRect').mockReturnValue({
+                width: 400, height: 36, top: 100, left: 0, right: 400, bottom: 136, x: 0, y: 100, toJSON: () => ({}),
+            })
+            vi.spyOn(header, 'getBoundingClientRect').mockReturnValue({
+                width: 400, height: 84, top: 136, left: 0, right: 400, bottom: 220, x: 0, y: 136, toJSON: () => ({}),
+            })
+
+            await el.transitionTo('peek')
+            expect(el.state).toBe('peek')
+            expect(dialog.style.getPropertyValue('--_sheet-offset-y')).toBe('580px')
+        })
+
+        it('uses overflow: clip on dialog and position: fixed on .scrim to prevent modal peek scroll jump', () => {
+            const cssText = BottomSheetStyles.map((s) => s.cssText).join('\n')
+            expect(cssText).toMatch(/dialog\s*\{[^}]*overflow:\s*clip/)
+            expect(cssText).toMatch(/\.scrim\s*\{[^}]*position:\s*fixed/)
+        })
+
+        it('calls focus({ preventScroll: true }) and skips clipped body focusables in modal peek state', async () => {
+            const el = await fixture<BottomSheet>(html`
+                <mdc-bottom-sheet variant="modal" quick>
+                    <div slot="header">
+                        <button id="header-btn">Header Action</button>
+                    </div>
+                    <div>
+                        <button id="body-btn">Body Action</button>
+                    </div>
+                </mdc-bottom-sheet>
+            `)
+            const container = el.shadowRoot!.querySelector('.container') as HTMLElement
+            const dragHandle = el.shadowRoot!.querySelector('.drag-handle') as HTMLElement
+            const header = el.shadowRoot!.querySelector('.header') as HTMLElement
+
+            vi.spyOn(container, 'getBoundingClientRect').mockReturnValue({
+                width: 400, height: 700, top: 100, left: 0, right: 400, bottom: 800, x: 0, y: 100, toJSON: () => ({}),
+            })
+            vi.spyOn(dragHandle, 'getBoundingClientRect').mockReturnValue({
+                width: 400, height: 36, top: 100, left: 0, right: 400, bottom: 136, x: 0, y: 100, toJSON: () => ({}),
+            })
+            vi.spyOn(header, 'getBoundingClientRect').mockReturnValue({
+                width: 400, height: 84, top: 136, left: 0, right: 400, bottom: 220, x: 0, y: 136, toJSON: () => ({}),
+            })
+
+            const headerBtn = el.querySelector('#header-btn') as HTMLButtonElement
+            const bodyBtn = el.querySelector('#body-btn') as HTMLButtonElement
+            const headerFocusSpy = vi.spyOn(headerBtn, 'focus')
+            const bodyFocusSpy = vi.spyOn(bodyBtn, 'focus')
+
+            await el.show('peek')
+            await new Promise((r) => requestAnimationFrame(() => r(undefined)))
+
+            expect(headerFocusSpy).toHaveBeenCalledWith({ preventScroll: true })
+
+            // Focus trap in peek state with sheetOffsetY > 0 must wrap to headerBtn, not clipped bodyBtn
+            const firstTrap = el.shadowRoot!.querySelector('.focus-trap-first') as HTMLElement
+            firstTrap.dispatchEvent(new FocusEvent('focus'))
+            expect(bodyFocusSpy).not.toHaveBeenCalled()
+            expect(headerFocusSpy).toHaveBeenLastCalledWith({ preventScroll: true })
+
+            // In full state, bodyBtn is reachable via focus trap
+            await el.transitionTo('full')
+            firstTrap.dispatchEvent(new FocusEvent('focus'))
+            expect(bodyFocusSpy).toHaveBeenCalledWith({ preventScroll: true })
         })
     })
 })

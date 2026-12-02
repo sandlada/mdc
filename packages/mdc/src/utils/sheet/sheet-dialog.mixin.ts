@@ -115,7 +115,7 @@ export function mixinSheetDialog<T extends MixinBase<LitElement>>(
         protected focusFirstInside(fallback?: HTMLElement | null): void {
             const focusable = this.getFocusableElements()
             const target = focusable[0] ?? fallback
-            target?.focus()
+            target?.focus({ preventScroll: true })
         }
 
         /**
@@ -175,14 +175,14 @@ export function mixinSheetDialog<T extends MixinBase<LitElement>>(
         protected handleFirstFocusTrapFocus(): void {
             const focusable = this.getFocusableElements()
             if (focusable.length > 0) {
-                focusable[focusable.length - 1].focus()
+                focusable[focusable.length - 1].focus({ preventScroll: true })
             }
         }
 
         protected handleLastFocusTrapFocus(): void {
             const focusable = this.getFocusableElements()
             if (focusable.length > 0) {
-                focusable[0].focus()
+                focusable[0].focus({ preventScroll: true })
             }
         }
 

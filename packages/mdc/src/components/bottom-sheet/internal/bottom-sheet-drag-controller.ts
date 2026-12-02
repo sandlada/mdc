@@ -8,11 +8,8 @@ import {
     applyRubberBand,
     clampProgress,
     computeVelocity,
-    SheetDistanceCommitFraction,
     SheetDragTracker,
     SheetRubberBandFactor,
-    SheetScrimOpacityPeak,
-    SheetVelocityCommitPxPerMs,
     type ISheetDragEndContext,
     type ISheetDragMoveContext,
 } from '../../../utils/sheet'
@@ -21,16 +18,16 @@ import {
     BottomSheetDragEvent,
     BottomSheetDragStartEvent,
     type BottomSheetDetent,
-    type BottomSheetDragTarget,
     type BottomSheetVariant,
     type IBottomSheetDragEndEventDetail,
     type IBottomSheetDragEventDetail,
     type IBottomSheetDragStartEventDetail,
 } from '../bottom-sheet.interface'
-import { resolveBottomSheetDetentMetrics } from './bottom-sheet-metrics'
-
-const MinCloseThresholdPx = 30
-const MinDetentThresholdPx = 40
+import {
+    computeBottomSheetScrimOpacity,
+    resolveBottomSheetDetentMetrics,
+    resolveBottomSheetDragTarget,
+} from './bottom-sheet-metrics'
 
 /**
  * Host contract for {@link BottomSheetDragController}.
@@ -57,14 +54,17 @@ export interface IBottomSheetDragHost extends ReactiveControllerHost, HTMLElemen
     hasHeaderContent: () => boolean
     /** Whether the default body slot has assigned content. */
     hasBodyContent: () => boolean
+    /** Abort any in-flight WAAPI transition and return the live `translateY` in px. */
+    interruptTransition: () => number
+    /** Configured `max-height` ceiling in CSS px (`0` when unset). */
+    getMaxHeight: () => number
 }
 
 /**
- * 3-State pointer-driven drag controller for bottom-sheet (both standard and modal).
- * Tracks vertical pointer movement, engages after 4px threshold, applies live
- * translateY during drag (supporting upward expansion from peek to full, downward
- * collapse from full to peek, and dismissal to closed), and decides 3-state snap target
- * on release using distance and velocity heuristics per M3 specifications.
+ * Continuous 3-state pointer-driven drag controller for bottom-sheet (both standard and modal).
+ * Tracks vertical pointer movement in the unified `y in [0, fullHeight]` coordinate system,
+ * supports grabbing mid-animation, continuous dragging across `full <-> peek <-> closed`,
+ * and delegates snap decisions to {@link resolveBottomSheetDragTarget}.
  */
 export class BottomSheetDragController implements ReactiveController {
     private readonly host: IBottomSheetDragHost
@@ -72,12 +72,13 @@ export class BottomSheetDragController implements ReactiveController {
 
     // ── Drag & 3-state geometry ────────────────────────────────────────────
     private initialDetent: BottomSheetDetent = 'peek'
-    private currentDy = 0
+    private startOffsetY = 0
+    private currentY = 0
     private containerHeight = 0
     private peekHeight = 0
     private deltaH = 0
     private lastMoveT = 0
-    private lastMoveDy = 0
+    private lastMoveY = 0
     private releaseVelocity = 0
 
     public constructor(host: IBottomSheetDragHost) {
@@ -116,12 +117,6 @@ export class BottomSheetDragController implements ReactiveController {
         this.tracker.cancel()
     }
 
-    /**
-     * Whether the bottom sheet supports multi-detent (3-stage) transitions.
-     * True only when BOTH header and lower body content are provided.
-     * When there is no lower content (or no header), the sheet operates as a 2-stage
-     * sheet (closed <-> full/header) and downward drag closes directly in one step.
-     */
     private hasMultiDetent(): boolean {
         return this.host.hasHeaderContent() && this.host.hasBodyContent()
     }
@@ -131,10 +126,11 @@ export class BottomSheetDragController implements ReactiveController {
     public handlePointerDown(event: PointerEvent): void {
         if (!this.host.enabled()) return
         this.initialDetent = this.host.getRestingDetent()
-        this.currentDy = 0
+        this.startOffsetY = 0
+        this.currentY = 0
         this.releaseVelocity = 0
         this.lastMoveT = 0
-        this.lastMoveDy = 0
+        this.lastMoveY = 0
         this.tracker.start(event)
     }
 
@@ -142,11 +138,17 @@ export class BottomSheetDragController implements ReactiveController {
         const container = this.host.containerRef()
         if (!container) return
 
+        this.startOffsetY = this.host.interruptTransition()
+        this.currentY = this.startOffsetY
         this.containerHeight = container.getBoundingClientRect().height
+
         const headerEl = this.host.headerRef()
         const dragHandleEl = this.host.dragHandleRef()
-        const headerAndHandleHeight = headerEl && dragHandleEl
+        const measuredHeaderAndHandle = headerEl && dragHandleEl
             ? dragHandleEl.getBoundingClientRect().height + headerEl.getBoundingClientRect().height
+            : 0
+        const headerAndHandleHeight = measuredHeaderAndHandle > 0
+            ? measuredHeaderAndHandle
             : undefined
 
         const metrics = resolveBottomSheetDetentMetrics({
@@ -156,6 +158,7 @@ export class BottomSheetDragController implements ReactiveController {
             multiDetent: this.hasMultiDetent(),
             detent: this.initialDetent,
             headerAndHandleHeight,
+            maxHeight: this.host.getMaxHeight(),
         })
 
         this.peekHeight = metrics.peekHeight
@@ -175,23 +178,24 @@ export class BottomSheetDragController implements ReactiveController {
 
     private handleMove({ deltaY }: ISheetDragMoveContext): void {
         const isStandard = this.host.getVariant() === 'standard'
-        const multiDetent = this.hasMultiDetent()
-
-        const dy = this.computeDragOffset(deltaY, multiDetent)
+        const rawY = this.startOffsetY + deltaY
+        const y = rawY < 0
+            ? applyRubberBand(0, SheetRubberBandFactor, 'negative')(rawY)
+            : rawY
 
         const now = performance.now()
         this.releaseVelocity = computeVelocity(
             this.lastMoveT,
-            this.lastMoveDy,
+            this.lastMoveY,
             now,
-            dy,
+            y,
             this.releaseVelocity,
         )
         this.lastMoveT = now
-        this.lastMoveDy = dy
+        this.lastMoveY = y
+        this.currentY = y
 
-        this.currentDy = dy
-        if (dy < 0) {
+        if (y < 0) {
             this.host.setAttribute('dragged-upward', '')
         } else {
             this.host.removeAttribute('dragged-upward')
@@ -201,25 +205,35 @@ export class BottomSheetDragController implements ReactiveController {
         const scrim = this.host.scrimRef()
 
         if (scrim && !isStandard) {
-            scrim.style.opacity = String(this.computeScrimOpacity(dy, multiDetent))
+            const opacity = computeBottomSheetScrimOpacity(
+                y,
+                this.deltaH,
+                this.peekHeight,
+                this.containerHeight,
+            )
+            scrim.style.opacity = String(opacity)
         }
 
-        if (container) container.style.transform = `translateY(${dy}px)`
+        if (container) container.style.transform = `translateY(${y}px)`
 
-        const progress = clampProgress(this.containerHeight)(dy)
+        const progress = clampProgress(this.containerHeight)(y)
 
         this.host.dispatchEvent(new CustomEvent<IBottomSheetDragEventDetail>(
             BottomSheetDragEvent,
             {
                 bubbles: true,
                 composed: true,
-                detail: { dy, progress },
+                detail: {
+                    dy: y - this.startOffsetY,
+                    offsetY: y,
+                    progress,
+                },
             },
         ))
     }
 
     private handleEnd({ canceled }: ISheetDragEndContext): void {
-        const lastDy = this.currentDy
+        const lastY = this.currentY
 
         if (canceled) {
             this.clearInlineDragStyles()
@@ -232,7 +246,7 @@ export class BottomSheetDragController implements ReactiveController {
                         committed: false,
                         target: this.initialDetent,
                         reason: 'cancel',
-                        dy: lastDy,
+                        dy: lastY,
                     },
                 },
             ))
@@ -240,8 +254,15 @@ export class BottomSheetDragController implements ReactiveController {
             return
         }
 
-        const { target, reason } = this.decideSnapTarget()
-        const isClosing = target === 'closed'
+        const { target, reason } = resolveBottomSheetDragTarget({
+            y: this.currentY,
+            startY: this.startOffsetY,
+            velocity: this.releaseVelocity,
+            fullHeight: this.containerHeight,
+            peekHeight: this.peekHeight,
+            deltaH: this.deltaH,
+            initialDetent: this.initialDetent,
+        })
 
         this.host.dispatchEvent(new CustomEvent<IBottomSheetDragEndEventDetail>(
             BottomSheetDragEndEvent,
@@ -249,10 +270,10 @@ export class BottomSheetDragController implements ReactiveController {
                 bubbles: true,
                 composed: true,
                 detail: {
-                    committed: isClosing,
+                    committed: target === 'closed',
                     target,
                     reason,
-                    dy: lastDy,
+                    dy: lastY,
                 },
             },
         ))
@@ -262,93 +283,6 @@ export class BottomSheetDragController implements ReactiveController {
     private handleTrackerCancel(): void {
         this.clearInlineDragStyles()
         this.resetState()
-    }
-
-    private computeDragOffset(deltaY: number, multiDetent: boolean): number {
-        if (!multiDetent) {
-            return deltaY <= 0
-                ? applyRubberBand(0, SheetRubberBandFactor, 'negative')(deltaY)
-                : deltaY
-        }
-        if (this.initialDetent === 'peek') {
-            return deltaY <= 0
-                ? applyRubberBand(-this.deltaH, SheetRubberBandFactor, 'negative')(deltaY)
-                : deltaY
-        }
-        return deltaY <= 0
-            ? applyRubberBand(0, SheetRubberBandFactor, 'negative')(deltaY)
-            : applyRubberBand(this.deltaH, SheetRubberBandFactor, 'positive')(deltaY)
-    }
-
-    private computeScrimOpacity(dy: number, multiDetent: boolean): number {
-        if (!multiDetent) {
-            const progress = clampProgress(this.containerHeight)(dy)
-            return SheetScrimOpacityPeak * (1 - progress)
-        }
-        if (this.initialDetent === 'peek') {
-            if (dy <= 0) return SheetScrimOpacityPeak
-            const progress = clampProgress(this.peekHeight)(dy)
-            return SheetScrimOpacityPeak * (1 - progress)
-        }
-        return SheetScrimOpacityPeak
-    }
-
-    private decideSnapTarget(): {
-        target: BottomSheetDragTarget
-        reason: 'distance' | 'velocity' | undefined
-    } {
-        const multiDetent = this.hasMultiDetent()
-
-        if (!multiDetent) {
-            const closeThreshold = Math.max(
-                MinCloseThresholdPx,
-                this.containerHeight * SheetDistanceCommitFraction,
-            )
-            if (this.releaseVelocity > SheetVelocityCommitPxPerMs || this.currentDy > closeThreshold) {
-                return {
-                    target: 'closed',
-                    reason: this.releaseVelocity > SheetVelocityCommitPxPerMs ? 'velocity' : 'distance',
-                }
-            }
-            return { target: this.initialDetent, reason: undefined }
-        }
-
-        if (this.initialDetent === 'full') {
-            const collapseThreshold = Math.max(
-                MinDetentThresholdPx,
-                this.deltaH * SheetDistanceCommitFraction,
-            )
-            if (this.releaseVelocity > SheetVelocityCommitPxPerMs || this.currentDy >= collapseThreshold) {
-                return {
-                    target: 'peek',
-                    reason: this.releaseVelocity > SheetVelocityCommitPxPerMs ? 'velocity' : 'distance',
-                }
-            }
-            return { target: 'full', reason: undefined }
-        }
-
-        const expandThreshold = Math.max(
-            MinDetentThresholdPx,
-            this.deltaH * SheetDistanceCommitFraction,
-        )
-        const closeThreshold = Math.max(
-            MinCloseThresholdPx,
-            this.peekHeight * SheetDistanceCommitFraction,
-        )
-
-        if (this.releaseVelocity < -SheetVelocityCommitPxPerMs || this.currentDy < -expandThreshold) {
-            return {
-                target: 'full',
-                reason: this.releaseVelocity < -SheetVelocityCommitPxPerMs ? 'velocity' : 'distance',
-            }
-        }
-        if (this.releaseVelocity > SheetVelocityCommitPxPerMs || this.currentDy > closeThreshold) {
-            return {
-                target: 'closed',
-                reason: this.releaseVelocity > SheetVelocityCommitPxPerMs ? 'velocity' : 'distance',
-            }
-        }
-        return { target: 'peek', reason: undefined }
     }
 
     private clearInlineDragStyles(): void {
@@ -369,12 +303,13 @@ export class BottomSheetDragController implements ReactiveController {
         if (container) {
             container.style.removeProperty('cursor')
         }
-        this.currentDy = 0
+        this.startOffsetY = 0
+        this.currentY = 0
         this.containerHeight = 0
         this.peekHeight = 0
         this.deltaH = 0
         this.releaseVelocity = 0
         this.lastMoveT = 0
-        this.lastMoveDy = 0
+        this.lastMoveY = 0
     }
 }

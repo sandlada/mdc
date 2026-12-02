@@ -12,6 +12,7 @@ describe('BottomSheet', () => {
         expect(sheet.variant).toBe('modal')
         expect(sheet.open).toBe(false)
         expect(sheet.detent).toBe('peek')
+        expect(sheet.state).toBe('closed')
         expect(sheet.quick).toBe(false)
         expect(sheet.cancelable).toBe(true)
         expect(sheet.noFocusTrap).toBe(false)
@@ -29,8 +30,10 @@ describe('BottomSheet', () => {
         sheet.draggable = false
         sheet.hideDragHandle = true
         sheet.maxHeight = 400
+        sheet.state = 'full'
         expect(sheet.variant).toBe('standard')
         expect(sheet.detent).toBe('full')
+        expect(sheet.state).toBe('full')
         expect(sheet.cancelable).toBe(false)
         expect(sheet.draggable).toBe(false)
         expect(sheet.hideDragHandle).toBe(true)

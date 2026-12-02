@@ -65,7 +65,7 @@ export const BottomSheetBaseStyles = css`
         padding: 0;
         border: 0;
         outline: none;
-        overflow: hidden;
+        overflow: clip;
         background: transparent;
         color: currentColor;
         pointer-events: none;
@@ -75,7 +75,7 @@ export const BottomSheetBaseStyles = css`
 
     /* Scrim */
     .scrim {
-        position: absolute;
+        position: fixed;
         inset: 0;
         background: var(--_enabled-container-color-modal);
         opacity: 0;
@@ -98,7 +98,10 @@ export const BottomSheetBaseStyles = css`
         inset-inline: 0;
         bottom: 0;
         width: 100%;
-        max-height: var(--_enabled-container-max-height-peek);
+        max-height: min(
+            var(--_enabled-container-max-height-full),
+            calc(100vh - 72px)
+        );
         background: var(--_enabled-container-color);
         color: inherit;
         display: flex;
@@ -129,13 +132,11 @@ export const BottomSheetBaseStyles = css`
         .container {
             inset-inline: 56px;
             max-width: 640px;
-            margin-inline: auto;
-        }
-        dialog.detent-full .container {
             max-height: min(
                 var(--_enabled-container-max-height-full),
                 calc(100vh - 56px)
             );
+            margin-inline: auto;
         }
     }
 
@@ -144,18 +145,7 @@ export const BottomSheetBaseStyles = css`
     }
 
     :host([open]) .container {
-        transform: translateY(0);
-    }
-
-    dialog.detent-full .container {
-        max-height: min(
-            var(--_enabled-container-max-height-full),
-            calc(100vh - 72px)
-        );
-    }
-
-    dialog.detent-peek .container {
-        max-height: var(--_enabled-container-max-height-peek);
+        transform: translateY(var(--_sheet-offset-y, 0px));
     }
 
     :host([touch-action='none']) .container {
@@ -219,8 +209,8 @@ export const BottomSheetBaseStyles = css`
         display: none;
     }
 
-    dialog.detent-peek .content {
-        display: none;
+    dialog.detent-peek.has-peek-offset .content {
+        overflow-y: hidden;
     }
 
     .drag-handle,

@@ -22,6 +22,34 @@ export type BottomSheetVariant = 'standard' | 'modal'
 export type BottomSheetDetent = 'peek' | 'full'
 
 /**
+ * Unified 3-state lifecycle of a bottom sheet:
+ * - `'closed'` : Hidden off-screen (`translateY(100%)`).
+ * - `'peek'`   : Half-expanded compact height (`translateY(deltaH)`).
+ * - `'full'`   : Fully expanded (`translateY(0)`).
+ */
+export const BottomSheetStates = {
+    Closed: 'closed',
+    Peek: 'peek',
+    Full: 'full',
+} as const
+
+export type BottomSheetState = (typeof BottomSheetStates)[keyof typeof BottomSheetStates]
+
+/**
+ * Source that triggered a `bottom-sheet-state-change` event.
+ */
+export type BottomSheetStateChangeSource = 'programmatic' | 'drag' | 'escape' | 'scrim'
+
+/**
+ * Detail payload of the `bottom-sheet-state-change` event.
+ */
+export interface IBottomSheetStateChangeEventDetail {
+    previousState: BottomSheetState
+    state: BottomSheetState
+    source: BottomSheetStateChangeSource
+}
+
+/**
  * Why the sheet is closing. Reported via the `bottom-sheet-closed` event detail.
  * - `programmatic`  : consumer called `hide()` or `close()`
  * - `escape`       : modal's Esc key (when `cancelable=true`)
@@ -61,11 +89,13 @@ export interface IBottomSheetDragStartEventDetail {
 
 /**
  * Detail payload of the `bottom-sheet-drag` event.
- * `dy` is the live drag offset in CSS px (>= 0 for bottom-sheet).
- * `progress` is `clamp(dy / containerHeight, 0, 1)`.
+ * `dy` is the live drag offset relative to the drag start in CSS px.
+ * `offsetY` is the live absolute `translateY` from `full` (0px) in CSS px.
+ * `progress` is `clamp(offsetY / containerHeight, 0, 1)`.
  */
 export interface IBottomSheetDragEventDetail {
     dy: number
+    offsetY?: number
     progress: number
 }
 
@@ -75,7 +105,7 @@ export interface IBottomSheetDragEventDetail {
  * - 'peek'   : Snap to peek / collapsed state (Peek態)
  * - 'closed' : Commit close / hidden state (關閉態)
  */
-export type BottomSheetDragTarget = 'full' | 'peek' | 'closed'
+export type BottomSheetDragTarget = BottomSheetState
 
 /**
  * Detail payload of the `bottom-sheet-drag-end` event.
@@ -118,6 +148,8 @@ export interface IBottomSheet extends LitElement, IMixinElevationAttributes {
     open: boolean
     /** Vertical snap position ('peek' | 'full'). Supported in both standard and modal variants. */
     detent: BottomSheetDetent
+    /** Unified 3-state ('closed' | 'peek' | 'full') bidirectionally synchronized with `open` and `detent`. */
+    state: BottomSheetState
     /** Skip opening/closing animations. */
     quick: boolean
     /** Modal only — drives Esc and outside-tap dismissal. Ignored when `variant='standard'`. */
@@ -140,8 +172,10 @@ export interface IBottomSheet extends LitElement, IMixinElevationAttributes {
     /** Hard ceiling on container height in CSS px. `0` (default) means no ceiling. */
     maxHeight: number
 
-    /** Open the sheet and resolve when the entrance transition completes. */
-    show(): Promise<void>
+    /** Open the sheet (optionally to a target detent) and resolve when the entrance transition completes. */
+    show(detent?: BottomSheetDetent): Promise<void>
+    /** Transition the sheet to the target state and resolve when the animation completes. */
+    transitionTo(state: BottomSheetState): Promise<void>
     /** Close the sheet and resolve when the exit transition completes. */
     hide(): Promise<void>
     /** Close the sheet with a return value. */
@@ -164,3 +198,5 @@ export const BottomSheetDragStartEvent = 'bottom-sheet-drag-start'
 export const BottomSheetDragEvent = 'bottom-sheet-drag'
 /** Fired when a drag gesture ends. Only when `draggable=true`. */
 export const BottomSheetDragEndEvent = 'bottom-sheet-drag-end'
+/** Fired whenever the unified `state` transitions between `'closed'`, `'peek'`, and `'full'`. */
+export const BottomSheetStateChangeEvent = 'bottom-sheet-state-change'
