@@ -28,8 +28,10 @@
         "access": "public"
     },
     "type": "module",
+    "customElements": "custom-elements.json",
     "scripts": {
         "build": "rolldown -c rolldown.config.js",
+        "build:cem": "custom-elements-manifest analyze --config custom-elements-manifest.config.js",
         "build:dts": "tsc --project tsconfig.build.json --emitDeclarationOnly --outDir build --skipLibCheck",
         "smoke": "node .smoke/run.mjs",
         "test": "vitest run",
@@ -43,6 +45,7 @@
         "lit": "^3.3.3"
     },
     "devDependencies": {
+        "@custom-elements-manifest/analyzer": "^0.11.0",
         "@vitest/coverage-v8": "5.0.5",
         "fast-check": "^4.10.2",
         "happy-dom": "^21.0.4",
@@ -55,6 +58,7 @@
     },
     "files": [
         "build/**/*",
+        "custom-elements.json",
         "LICENSES/**/*",
         "LICENSE",
         "README.md"
@@ -452,6 +456,9 @@
             "types": "./build/utils/*/index.d.ts",
             "import": "./build/utils/*/index.js",
             "default": "./build/utils/*/index.js"
+        },
+        "./custom-elements.json": {
+            "default": "./custom-elements.json"
         },
         "./*": {
             "import": "./*",

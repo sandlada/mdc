@@ -6,6 +6,7 @@
     "packageManager": "pnpm@12.14.0",
     "scripts": {
         "build": "pnpm --filter @sandlada/mdc run build",
+        "build:cem": "pnpm --filter @sandlada/mdc run build:cem",
         "build:dts": "pnpm --filter @sandlada/mdc run build:dts",
         "dev": "pnpm --filter @sandlada/dev-app run dev",
         "build:dev": "pnpm --filter @sandlada/dev-app run build",

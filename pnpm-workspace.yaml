@@ -3,6 +3,7 @@ packages:
 
 allowBuilds:
     esbuild: true
+    rs-module-lexer: false
     workerd: true
 
 minimumReleaseAgeExclude:
