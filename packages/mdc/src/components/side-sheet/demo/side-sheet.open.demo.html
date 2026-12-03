@@ -3,10 +3,10 @@
     <p>Imperative: <code>sheet.show()</code> sets <code>open</code> and promotes the dialog to the top layer.</p>
 </mdc-side-sheet>
 
-<mdc-side-sheet id="ss-open-declarative" variant="modal" open>
+<mdc-side-sheet id="ss-open-declarative" variant="modal">
     <span slot="headline">Opened via the open property</span>
     <p>Declarative: setting <code>open = true</code> (or the <code>open</code> attribute) drives the same lifecycle.</p>
 </mdc-side-sheet>
 
 <mdc-button onclick="this.getRootNode().querySelector('#ss-open-imperative').show()"><span>show()</span></mdc-button>
-<mdc-button onclick="this.getRootNode().querySelector('#ss-open-declarative').show()"><span>show() declarative</span></mdc-button>
+<mdc-button onclick="this.getRootNode().querySelector('#ss-open-declarative').open = true"><span>open = true</span></mdc-button>

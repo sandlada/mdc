@@ -52,14 +52,34 @@ function runScripts(root: ShadowRoot): void {
 
 /**
  * `<mdc-demo>` lifts the inert `<template data-demo>` child into an isolated
- * shadow root on connect, keeping demos orderable via plain Astro markup.
+ * shadow root once visible, preventing hidden tab panels (e.g. `display: none`)
+ * from mounting modal top-layer demos or running entrance animations offscreen.
  */
 class MdcDemoElement extends HTMLElement {
+    private observer?: IntersectionObserver
+
     public connectedCallback(): void {
         if (this.shadowRoot) return
         const template = this.querySelector('template[data-demo]')
         if (!template) return
-        renderDemo(this, template.innerHTML)
+
+        this.observer = new IntersectionObserver(
+            (entries) => {
+                if (!entries.some((entry) => entry.isIntersecting)) return
+                this.observer?.disconnect()
+                this.observer = undefined
+                if (!this.shadowRoot) {
+                    renderDemo(this, template.innerHTML)
+                }
+            },
+            { rootMargin: '200px' },
+        )
+        this.observer.observe(this)
+    }
+
+    public disconnectedCallback(): void {
+        this.observer?.disconnect()
+        this.observer = undefined
     }
 }
 
