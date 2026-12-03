@@ -23,7 +23,6 @@
         "build:dts:all": "pnpm --filter @sandlada/mdc run build:dts && pnpm --filter @sandlada/dev-app run --if-present build:dts"
     },
     "devDependencies": {
-        "typescript": "~7.0.2",
-        "wrangler": "^4.151.2"
+        "typescript": "~7.0.2"
     }
 }
