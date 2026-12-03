@@ -20,6 +20,7 @@ dist-ssr
 # VS Code extension packaging
 *.vsix
 build
+custom-elements.json
 **/demo/output/
 !docs
 *.local

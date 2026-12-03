@@ -4,9 +4,10 @@
  * SPDX-License-Identifier: MIT
  */
 
+import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 
 interface CemDeclaration {
     kind: string
@@ -57,16 +58,24 @@ function collectCustomElementTags(dir: string): string[] {
 }
 
 describe('custom-elements.json', () => {
-    const manifest = JSON.parse(readFileSync(ManifestPath, 'utf8')) as CemManifest
+    let manifest: CemManifest
     const tagMap = new Map<string, CemDeclaration>()
 
-    for (const mod of manifest.modules) {
-        for (const decl of mod.declarations ?? []) {
-            if (decl.customElement && decl.tagName) {
-                tagMap.set(decl.tagName, decl)
+    beforeAll(() => {
+        const cemBin = join(PackageRoot, 'node_modules', '@custom-elements-manifest', 'analyzer', 'cem.js')
+        execFileSync(process.execPath, [cemBin, 'analyze', '--config', 'custom-elements-manifest.config.js'], {
+            cwd: PackageRoot,
+            stdio: 'pipe',
+        })
+        manifest = JSON.parse(readFileSync(ManifestPath, 'utf8')) as CemManifest
+        for (const mod of manifest.modules) {
+            for (const decl of mod.declarations ?? []) {
+                if (decl.customElement && decl.tagName) {
+                    tagMap.set(decl.tagName, decl)
+                }
             }
         }
-    }
+    })
 
     it('uses CEM schemaVersion 1.0.0 and contains modules', () => {
         expect(manifest.schemaVersion).toBe('1.0.0')

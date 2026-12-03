@@ -5,8 +5,7 @@ Internal test infrastructure for `@sandlada/mdc` (`vitest` `node` and `happy-dom
 ## Contents
 
 - `setup.ts`: Global Vitest `setupFiles` entry (`packages/mdc/vitest.config.ts`). Provides an `attachInternals` polyfill for `happy-dom` when absent and clears `document.body` after each test.
-- `fixture.ts`: DOM test helpers (`fixture`, `oneEvent`, `nextFrame`, `pressKey`, `waitForUpdates`, `LitElementLike`) used by `src/components/*/*.dom.spec.ts`.
-- `cem.spec.ts`: Unit test validating the generated Custom Elements Manifest (`custom-elements.json`).
+- `fixture.ts`: DOM test helpers (`fixture`, `oneEvent`, `nextFrame`, `pressKey`, `getActiveElement`, `LitElementLike`) used by `src/components/*/*.dom.spec.ts`.
 
 ## Why Here Instead of `packages/tests`
 
