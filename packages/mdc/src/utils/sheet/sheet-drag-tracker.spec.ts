@@ -98,9 +98,13 @@ describe('SheetDragTracker', () => {
         listeners = new Map()
         originalWindow = globalThis.window
         const mockWindow = {
-            addEventListener: vi.fn((type: string, fn: EventListener) => {
+            addEventListener: vi.fn((type: string, fn: EventListener, options?: AddEventListenerOptions) => {
+                if (options?.signal?.aborted) return
                 if (!listeners.has(type)) listeners.set(type, new Set())
                 listeners.get(type)!.add(fn)
+                options?.signal?.addEventListener('abort', () => {
+                    listeners.get(type)?.delete(fn)
+                }, { once: true })
             }),
             removeEventListener: vi.fn((type: string, fn: EventListener) => {
                 listeners.get(type)?.delete(fn)

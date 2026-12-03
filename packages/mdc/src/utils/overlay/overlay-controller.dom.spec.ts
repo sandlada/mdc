@@ -131,4 +131,25 @@ describe('OverlayController nested overlays ("popup inside popup")', () => {
         expect(parent.open).toBe(false)
         expect(child.open).toBe(false)
     })
+
+    it('deduplicates double show() while disconnected and resolves pendingOpen on hostDisconnected', async () => {
+        const popover = document.createElement('mdc-popover') as MDCPopover
+        popover.quick = true
+        vi.mocked(computePosition).mockClear()
+        const first = popover.show()
+        const second = popover.show()
+
+        document.body.append(popover)
+        mounted.push(popover)
+        await Promise.all([first, second])
+        expect(popover.open).toBe(true)
+        expect(computePosition).toHaveBeenCalledTimes(1)
+
+        await popover.hide()
+        popover.remove()
+        const pendingAfterRemove = popover.show()
+        popover.disconnectedCallback()
+        await pendingAfterRemove
+        expect(popover.open).toBe(false)
+    })
 })

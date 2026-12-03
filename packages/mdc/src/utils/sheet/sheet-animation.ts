@@ -37,21 +37,28 @@ export interface IRunSheetAnimationOptions {
 
 /**
  * Read the translation component (`x` or `y`) from a computed `matrix(...)`
- * transform on `el`. Returns `0` when no transform is applied.
+ * or `matrix3d(...)` transform on `el`. Returns `0` when no transform is applied.
  */
 export const readTranslateAxis = (axis: 'x' | 'y') => {
     if (axis !== 'x' && axis !== 'y') {
         throw new Error(`readTranslateAxis: invalid axis "${String(axis)}", expected "x" or "y"`)
     }
-    const index = axis === 'x' ? 4 : 5
     return (el: HTMLElement): number => {
         const transform = getComputedStyle(el).transform
         if (!transform || transform === 'none') return 0
-        const match = transform.match(/matrix\([^)]*\)/)
-        if (!match) return 0
-        const parts = match[0].slice(7, -1).split(',').map((s) => parseFloat(s.trim()))
-        const value = parts.length >= 6 ? parts[index] : 0
-        return Number.isFinite(value) ? value : 0
+        try {
+            const matrix = new DOMMatrix(transform)
+            const value = axis === 'x' ? matrix.m41 : matrix.m42
+            return Number.isFinite(value) ? value : 0
+        } catch {
+            return 0
+        }
+    }
+}
+
+const ignoreAbortError = (error: unknown): void => {
+    if ((error as DOMException | null)?.name !== 'AbortError') {
+        throw error
     }
 }
 
@@ -72,23 +79,28 @@ export async function runSheetAnimation(options: IRunSheetAnimationOptions): Pro
     }
 
     const animations: Animation[] = []
-    for (const [element, argsList] of targets) {
-        for (const args of argsList) {
-            const anim = element.animate(...args)
-            signal?.addEventListener('abort', () => anim.cancel(), { once: true })
-            animations.push(anim)
+    const onAbort = () => {
+        for (const anim of animations) {
+            anim.cancel()
         }
     }
+    signal?.addEventListener('abort', onAbort, { once: true })
 
-    if (animations.length === 0) return
+    try {
+        for (const [element, argsList] of targets) {
+            for (const args of argsList) {
+                animations.push(element.animate(...args))
+            }
+        }
 
-    await Promise.all(
-        animations.map((anim) =>
-            anim.finished.catch(() => {
-                // Ignore intentional AbortErrors when calling anim.cancel().
-            }),
-        ),
-    )
+        if (animations.length === 0) return
+
+        await Promise.all(
+            animations.map((anim) => anim.finished.catch(ignoreAbortError)),
+        )
+    } finally {
+        signal?.removeEventListener('abort', onAbort)
+    }
 }
 
 /**
@@ -105,10 +117,6 @@ export async function waitForSheetTransitions(
     ])
     if (animations.size === 0) return
     await Promise.all(
-        Array.from(animations).map((animation) =>
-            animation.finished.catch(() => {
-                // Ignore intentional interruptions (replace or cancel).
-            }),
-        ),
+        Array.from(animations).map((animation) => animation.finished.catch(ignoreAbortError)),
     )
 }

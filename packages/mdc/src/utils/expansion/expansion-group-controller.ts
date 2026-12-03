@@ -40,6 +40,7 @@ export class ExpansionGroupController<T extends IExpansionGroupItem = IExpansion
     private readonly host: IExpansionGroupHost<T>
     private readonly options: IExpansionGroupControllerOptions
     private connection = 0
+    private listenerAbortController: AbortController | null = null
 
     public constructor(host: IExpansionGroupHost<T>, options: IExpansionGroupControllerOptions) {
         this.host = host
@@ -48,14 +49,18 @@ export class ExpansionGroupController<T extends IExpansionGroupItem = IExpansion
     }
 
     public hostConnected(): void {
-        this.host.addEventListener(this.options.toggleEvent, this.onItemToggle)
-        this.host.addEventListener('keydown', this.onKeyDown)
+        this.listenerAbortController?.abort()
+        const controller = new AbortController()
+        this.listenerAbortController = controller
+        const { signal } = controller
+        this.host.addEventListener(this.options.toggleEvent, this.onItemToggle, { signal })
+        this.host.addEventListener('keydown', this.onKeyDown, { signal })
     }
 
     public hostDisconnected(): void {
         ++this.connection
-        this.host.removeEventListener(this.options.toggleEvent, this.onItemToggle)
-        this.host.removeEventListener('keydown', this.onKeyDown)
+        this.listenerAbortController?.abort()
+        this.listenerAbortController = null
     }
 
     public get items(): T[] {
@@ -142,17 +147,24 @@ export class ExpansionGroupController<T extends IExpansionGroupItem = IExpansion
     }
 
     private readonly onItemToggle = (event: Event): void => {
-        const customEvent = event as CustomEvent<{ expanded: boolean }>
+        if (!(event instanceof CustomEvent) || typeof event.detail !== 'object' || event.detail === null) {
+            return
+        }
+        const detail = event.detail as { expanded?: unknown }
+        if (typeof detail.expanded !== 'boolean') {
+            return
+        }
+
         const items = this.items
-        const target = customEvent.target as T | null
+        const target = event.target as T | null
         if (!target || !items.includes(target)) return
 
-        const nextExpanded = customEvent.detail.expanded
+        const nextExpanded = detail.expanded
 
         if (this.host.mode === 'single' && !this.host.collapsible && !nextExpanded) {
             const otherExpanded = items.some(item => item !== target && item.expanded)
             if (!otherExpanded) {
-                customEvent.preventDefault()
+                event.preventDefault()
                 return
             }
         }
@@ -163,7 +175,7 @@ export class ExpansionGroupController<T extends IExpansionGroupItem = IExpansion
 
         const connection = this.connection
         queueMicrotask(() => {
-            if (connection !== this.connection || customEvent.defaultPrevented) return
+            if (connection !== this.connection || event.defaultPrevented) return
             const currentItems = this.items
             const expandedIndices: number[] = []
             const expandedItems: T[] = []

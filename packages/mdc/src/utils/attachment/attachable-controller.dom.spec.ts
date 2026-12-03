@@ -310,4 +310,29 @@ describe('AttachableController DOM integration', () => {
             /Invalid "for" id .*HTML IDs must not contain ASCII whitespace/,
         )
     })
+
+    it('removes for attribute in attach(control) even when control matches currentControl', async () => {
+        const target = createTarget('same-control')
+        const { host, controller, changes } = createHost('same-control')
+        controller.hostConnected()
+        expect(controller.control).toBe(target)
+
+        controller.attach(target)
+        expect(host.hasAttribute('for')).toBe(false)
+        expect(controller.control).toBe(target)
+
+        await flushObserver()
+        expect(changes).toEqual([[null, target]])
+    })
+
+    it('returns null from resolveById when target is an SVGElement rather than HTMLElement', () => {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+        svg.id = 'svg-target'
+        document.body.appendChild(svg)
+
+        const { controller } = createHost('svg-target')
+        controller.hostConnected()
+
+        expect(controller.control).toBeNull()
+    })
 })

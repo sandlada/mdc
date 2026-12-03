@@ -18,6 +18,7 @@ import { getDirectionFromPlacement } from './geometry'
 
 const ViewportShiftPadding = 8
 const ArrowEdgePadding = 8
+const DefaultArrowOffsetPx = -5
 const OppositeSide = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' } as const
 
 export class OverlayPositioning {
@@ -111,7 +112,8 @@ export class OverlayPositioning {
             arrow.style.top = y != null ? `${Math.round(y)}px` : ''
             arrow.style.right = ''
             arrow.style.bottom = ''
-            arrow.style[side] = '-5px'
+            const arrowOffset = this.options.getArrowOffset?.() ?? DefaultArrowOffsetPx
+            arrow.style[side] = `${arrowOffset}px`
         }
         this.options.onResolvedPlacementChange?.(placement)
     }

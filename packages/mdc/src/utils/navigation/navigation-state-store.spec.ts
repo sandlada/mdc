@@ -33,5 +33,47 @@ describe('NavigationStateStore', () => {
         unsubscribe()
         store.setActive(scope, '/settings')
         expect(listener).toHaveBeenCalledTimes(1)
+        store.clearScope(scope)
+    })
+
+    it('returns undefined for uninitialized scope without mutating internal map', () => {
+        const store = NavigationStateStore.Instance
+        const scope = `uninitialized-${Math.random()}`
+
+        expect(store.getActive(scope)).toBeUndefined()
+        expect((store as unknown as { scopes: Map<string, unknown> }).scopes.has(scope)).toBe(false)
+    })
+
+    it('throws on empty or whitespace scope', () => {
+        const store = NavigationStateStore.Instance
+
+        expect(() => store.getActive('')).toThrow(/non-empty/)
+        expect(() => store.getActive('   ')).toThrow(/non-empty/)
+        expect(() => store.setActive('  ', '/home')).toThrow(/non-empty/)
+        expect(() => store.subscribe('', () => {})).toThrow(/non-empty/)
+    })
+
+    it('unsubscribes automatically when AbortSignal aborts', () => {
+        const store = NavigationStateStore.Instance
+        const scope = `abort-scope-${Math.random()}`
+        const controller = new AbortController()
+        const listener = vi.fn()
+
+        store.subscribe(scope, listener, { signal: controller.signal })
+        store.setActive(scope, '/a')
+        expect(listener).toHaveBeenCalledTimes(1)
+
+        controller.abort()
+        store.setActive(scope, '/b')
+        expect(listener).toHaveBeenCalledTimes(1)
+
+        const preAborted = new AbortController()
+        preAborted.abort()
+        const lateListener = vi.fn()
+        store.subscribe(scope, lateListener, { signal: preAborted.signal })
+        store.setActive(scope, '/c')
+        expect(lateListener).not.toHaveBeenCalled()
+
+        store.clearScope(scope)
     })
 })

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { ReactiveController, ReactiveControllerHost } from 'lit'
+import { isReducedMotion } from '../motion'
 
 export interface IExpansionHost extends ReactiveControllerHost, HTMLElement {
     expanded: boolean
@@ -16,8 +17,6 @@ export interface IExpansionControllerOptions {
     getCollapseElement: () => HTMLElement | null
     /** CSS property name to match on `transitionend`. Defaults to `'grid-template-rows'`. */
     transitionProperty?: string
-    /** Fallback timeout (ms) when `transitionend` does not fire. Defaults to `350`. */
-    fallbackMs?: number
     /** Event name dispatched (cancelable) before user-initiated toggle. */
     toggleEvent?: string
     /** Event name dispatched when expand transition starts. */
@@ -33,7 +32,7 @@ export interface IExpansionControllerOptions {
 /**
  * Reusable Lit `ReactiveController` that manages expand/collapse state
  * transitions, cancelable toggle events, `prefers-reduced-motion` / `quick`
- * immediate completion, and `transitionend` + fallback timer cleanup.
+ * immediate completion, and `transitionend` / WAAPI `getAnimations()` cleanup.
  *
  * Designed for shared use across Accordion / ExpansionPanel, List, Menu, and
  * other collapsible disclosure components.
@@ -42,7 +41,7 @@ export class ExpansionController implements ReactiveController {
     private readonly host: IExpansionHost
     private readonly options: IExpansionControllerOptions
     private pendingState: 'expanding' | 'collapsing' | null = null
-    private fallbackTimer: ReturnType<typeof setTimeout> | null = null
+    private transitionId = 0
     private lastExpanded: boolean
 
     public constructor(host: IExpansionHost, options: IExpansionControllerOptions) {
@@ -57,7 +56,7 @@ export class ExpansionController implements ReactiveController {
     }
 
     public hostDisconnected(): void {
-        this.clearFallbackTimer()
+        ++this.transitionId
         this.pendingState = null
     }
 
@@ -131,11 +130,11 @@ export class ExpansionController implements ReactiveController {
     }
 
     public isMotionReduced(): boolean {
-        return Boolean(this.host.quick) || Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+        return Boolean(this.host.quick) || isReducedMotion(this.host)
     }
 
     private startTransition(state: 'expanding' | 'collapsing'): void {
-        this.clearFallbackTimer()
+        const token = ++this.transitionId
         this.pendingState = state
 
         const startEvent = state === 'expanding' ? this.options.expandingEvent : this.options.collapsingEvent
@@ -149,27 +148,32 @@ export class ExpansionController implements ReactiveController {
             return
         }
 
-        const fallbackMs = this.options.fallbackMs ?? 350
-        this.fallbackTimer = setTimeout(() => {
-            if (this.pendingState === state) {
-                this.finishTransition(state)
-            }
-        }, fallbackMs)
+        void this.awaitCollapseAnimations(collapseEl, state, token)
+    }
+
+    private async awaitCollapseAnimations(
+        collapseEl: HTMLElement,
+        state: 'expanding' | 'collapsing',
+        token: number,
+    ): Promise<void> {
+        await this.host.updateComplete
+        if (token !== this.transitionId || this.pendingState !== state) return
+
+        const animations = collapseEl.getAnimations?.() ?? []
+        if (animations.length > 0) {
+            await Promise.allSettled(animations.map((animation) => animation.finished))
+        }
+        if (token === this.transitionId && this.pendingState === state) {
+            this.finishTransition(state)
+        }
     }
 
     private finishTransition(state: 'expanding' | 'collapsing'): void {
-        this.clearFallbackTimer()
+        ++this.transitionId
         this.pendingState = null
         const endEvent = state === 'expanding' ? this.options.expandedEvent : this.options.collapsedEvent
         if (endEvent) {
             this.host.dispatchEvent(new CustomEvent(endEvent, { bubbles: true, composed: true }))
-        }
-    }
-
-    private clearFallbackTimer(): void {
-        if (this.fallbackTimer !== null) {
-            clearTimeout(this.fallbackTimer)
-            this.fallbackTimer = null
         }
     }
 }

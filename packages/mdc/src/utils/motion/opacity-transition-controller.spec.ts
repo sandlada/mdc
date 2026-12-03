@@ -328,14 +328,24 @@ describe('OpacityTransitionController', () => {
         expect(animations[0].cancel).not.toHaveBeenCalled()
     })
 
-    it('animates when a descendant mdc-icon changes its name or filled attribute', async () => {
+    it('animates when a descendant changes attributes extracted via readContent', async () => {
         const icon = document.createElement('mdc-icon')
         icon.setAttribute('name', 'home')
         target.textContent = ''
         target.appendChild(icon)
         host.appendChild(target)
 
-        const c = Setup()
+        const c = Setup({
+            attributeFilter: ['name', 'filled'],
+            readContent: (node, readChildren) => {
+                if (node instanceof Element && node.localName === 'mdc-icon') {
+                    const name = node.getAttribute('name') ?? ''
+                    const filled = node.hasAttribute('filled') ? '1' : '0'
+                    return `mdc-icon:${name}:${filled}:${readChildren(node)}`
+                }
+                return null
+            },
+        })
         c.hostUpdated()
         expect(target.animate).not.toHaveBeenCalled()
 
@@ -348,5 +358,18 @@ describe('OpacityTransitionController', () => {
         await new Promise((r) => setTimeout(r))
         Flush()
         expect(target.animate).toHaveBeenCalledTimes(2)
+    })
+
+    it('ignores style and class attribute mutations by default', async () => {
+        host.appendChild(target)
+        const c = Setup()
+        c.hostUpdated()
+
+        target.setAttribute('class', 'active')
+        target.setAttribute('style', 'color: red')
+        await new Promise((r) => setTimeout(r))
+        expect(frames.filter(Boolean)).toHaveLength(0)
+        Flush()
+        expect(target.animate).not.toHaveBeenCalled()
     })
 })

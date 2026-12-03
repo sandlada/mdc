@@ -42,7 +42,7 @@ export const resolveEdgeScrollTarget = (id: string) => (host: HTMLElement): Elem
 }
 
 export const watchEdgeScroll = (onAction: (action: ScrollAction) => void) =>
-    (axis: ScrollAxis) => (target: Element | Window): (() => void) => {
+    (axis: ScrollAxis) => (signal: AbortSignal) => (target: Element | Window): void => {
         const read = readScrollPosition(axis)
         let baseline = read(target).offset
         let lastAction: ScrollAction | null = null
@@ -61,10 +61,11 @@ export const watchEdgeScroll = (onAction: (action: ScrollAction) => void) =>
                 onAction(action)
             })
         }
-        target.addEventListener('scroll', onScroll, { passive: true })
-
-        return () => {
-            target.removeEventListener('scroll', onScroll)
-            if (frame !== null) cancelAnimationFrame(frame)
-        }
+        target.addEventListener('scroll', onScroll, { signal, passive: true })
+        signal.addEventListener('abort', () => {
+            if (frame !== null) {
+                cancelAnimationFrame(frame)
+                frame = null
+            }
+        }, { once: true })
     }

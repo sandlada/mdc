@@ -152,13 +152,14 @@ export const observeAdaptiveInfo = (
 
         const observer = new ResizeObserver(entries => {
             const entry = entries[0]
-            const box = entry?.contentBoxSize?.[0]
-            const width = box?.inlineSize ?? entry?.contentRect.width ?? target.getBoundingClientRect().width
-            const height = box?.blockSize ?? entry?.contentRect.height ?? target.getBoundingClientRect().height
+            const box = entry?.borderBoxSize?.[0]
             const view = target.ownerDocument?.defaultView ?? undefined
             const segments = readSegments(view)
+            const rect = !box || segments.length > 1 ? target.getBoundingClientRect() : undefined
+            const width = box?.inlineSize ?? rect!.width
+            const height = box?.blockSize ?? rect!.height
             const posture = segments.length > 1
-                ? postureFromViewportSegments(toHingeBounds(target.getBoundingClientRect()))(segments)
+                ? postureFromViewportSegments(toHingeBounds(rect!))(segments)
                 : undefined
             emit(calculateWindowAdaptiveInfo({
                 width : Number.isFinite(width) && width >= 0 ? width : 0,
@@ -174,11 +175,10 @@ export const observeAdaptiveInfo = (
     emit(readViewportAdaptiveInfo(view))
     if (!view) return () => {}
 
+    const controller = new AbortController()
     const onResize = (): void => emit(readViewportAdaptiveInfo(view))
-    view.addEventListener('resize', onResize)
-    return () => {
-        view.removeEventListener('resize', onResize)
-    }
+    view.addEventListener('resize', onResize, { signal: controller.signal })
+    return () => controller.abort()
 }
 
 /**

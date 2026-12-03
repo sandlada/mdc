@@ -10,8 +10,9 @@ type GetFocusable = (control: ISelectionControllerHost) => HTMLElement
 
 export const findNextFocusableControl = (direction: FocusDirection) => (current: ISelectionControllerHost) =>
     (controls: readonly ISelectionControllerHost[]): ISelectionControllerHost | undefined => {
-        const currentIndex = controls.indexOf(current)
         const count = controls.length
+        const currentIndex = controls.indexOf(current)
+        if (count === 0 || currentIndex === -1) return undefined
         let index: number
         let step: number
         switch (direction) {
@@ -42,7 +43,15 @@ export const findNextFocusableControl = (direction: FocusDirection) => (current:
 
 export const syncRovingTabStops = (getFocusable: GetFocusable) => (root: Document | ShadowRoot) =>
     (controls: readonly ISelectionControllerHost[]): void => {
-        if (controls.length <= 1) return
+        if (controls.length === 0) return
+        if (controls.length === 1) {
+            const sole = controls[0]
+            const element = getFocusable(sole)
+            if (element && !sole.disabled && element.tabIndex < 0) {
+                element.tabIndex = 0
+            }
+            return
+        }
         let focused: ISelectionControllerHost | undefined
         for (let active = root.activeElement; active; active = active.shadowRoot?.activeElement ?? null) {
             focused = controls.find((control) => active === control || active === getFocusable(control))

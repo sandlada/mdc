@@ -140,4 +140,48 @@ describe('TriggerController', () => {
             kind: TriggerKinds.Keyboard,
         }))
     })
+
+    it('emits TriggerKinds.Focus (not Hover) on focusout when only Focus is enabled', () => {
+        const { host, onClose } = mountHost([TriggerKinds.Focus])
+        host.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+        host.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: document.body }))
+
+        expect(onClose).toHaveBeenCalledTimes(1)
+        expect(onClose).toHaveBeenLastCalledWith(expect.objectContaining({
+            kind: TriggerKinds.Focus,
+        }))
+    })
+
+    it('resets suppressNextClick on pointercancel, blur, or post-pointerup tick so subsequent clicks are not swallowed', async () => {
+        const { host, onOpen, onToggle } = mountHost([TriggerKinds.LongPress, TriggerKinds.Click])
+
+        host.dispatchEvent(new PointerEvent('pointerdown', {
+            bubbles: true,
+            pointerId: 1,
+            pointerType: 'touch',
+            clientX: 10,
+            clientY: 10,
+        }))
+        await new Promise((r) => setTimeout(r, 50))
+        expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ kind: TriggerKinds.LongPress }))
+
+        // Cancelled via pointercancel -> next click must still work
+        host.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 1 }))
+        host.click()
+        expect(onToggle).toHaveBeenCalledTimes(1)
+
+        // Long press followed by pointerup without synthetic click -> resets after tick
+        host.dispatchEvent(new PointerEvent('pointerdown', {
+            bubbles: true,
+            pointerId: 2,
+            pointerType: 'touch',
+            clientX: 10,
+            clientY: 10,
+        }))
+        await new Promise((r) => setTimeout(r, 50))
+        host.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 2 }))
+        await new Promise((r) => setTimeout(r, 10))
+        host.click()
+        expect(onToggle).toHaveBeenCalledTimes(2)
+    })
 })

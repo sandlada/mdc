@@ -16,8 +16,10 @@ export {
 export { SheetBooleanAttributeConverter } from './sheet-converters'
 export {
     mixinSheetDialog,
+    type ISheetDialogHost,
     type ISheetDialogMixin,
     type SheetDialogCancelReason,
+    type SheetDialogCloseReason,
     type SheetDialogMixinMembers,
 } from './sheet-dialog.mixin'
 export {

@@ -66,6 +66,7 @@ export class TriggerController implements ReactiveController {
     private showTimer: ReturnType<typeof setTimeout> | null = null
     private hideTimer: ReturnType<typeof setTimeout> | null = null
     private longPressTimer: ReturnType<typeof setTimeout> | null = null
+    private suppressClickTimer: ReturnType<typeof setTimeout> | null = null
     private pressStartPoint: { x: number; y: number } | null = null
     private activePointerId: number | null = null
     private suppressNextClick = false
@@ -88,6 +89,7 @@ export class TriggerController implements ReactiveController {
 
     public cancelPendingTimers(): void {
         this.clearHoverTimers()
+        this.clearSuppressNextClick()
         this.cancelLongPress()
     }
 
@@ -120,7 +122,7 @@ export class TriggerController implements ReactiveController {
     }
 
     private attachListeners(): void {
-        if (!this.host.isConnected || !this.target || this.listeners) return
+        if (typeof document === 'undefined' || !this.host.isConnected || !this.target || this.listeners) return
         this.listeners = new AbortController()
         const { signal } = this.listeners
         this.target.addEventListener('click', this.handleClickCapture, { capture: true, signal })
@@ -129,24 +131,25 @@ export class TriggerController implements ReactiveController {
         this.target.addEventListener('pointerleave', this.handlePointerLeave, { signal })
         this.target.addEventListener('focusin', this.handleFocusIn, { signal })
         this.target.addEventListener('focusout', this.handleFocusOut, { signal })
+        this.target.addEventListener('blur', this.handleBlur, { signal })
         this.target.addEventListener('contextmenu', this.handleContextMenu, { signal })
         this.target.addEventListener('pointerdown', this.handlePointerDown, { signal })
         this.target.addEventListener('pointermove', this.handlePointerMove, { signal })
         this.target.addEventListener('pointerup', this.handlePointerEnd, { signal })
-        this.target.addEventListener('pointercancel', this.handlePointerEnd, { signal })
+        this.target.addEventListener('pointercancel', this.handlePointerCancel, { signal })
         this.target.addEventListener('keydown', this.handleKeyDown, { signal })
     }
 
     private releaseTarget(): void {
         this.listeners?.abort()
         this.listeners = null
-        this.suppressNextClick = false
+        this.clearSuppressNextClick()
         this.cancelPendingTimers()
     }
 
     private readonly handleClickCapture = (event: MouseEvent): void => {
         if (!this.suppressNextClick) return
-        this.suppressNextClick = false
+        this.clearSuppressNextClick()
         event.preventDefault()
         event.stopImmediatePropagation()
     }
@@ -188,9 +191,16 @@ export class TriggerController implements ReactiveController {
     }
 
     private readonly handleFocusOut = (event: FocusEvent): void => {
-        if (!this.hasKind(TriggerKinds.Focus) && !this.hasKind(TriggerKinds.Hover)) return
+        const hasFocus = this.hasKind(TriggerKinds.Focus)
+        const hasHover = this.hasKind(TriggerKinds.Hover)
+        if (!hasFocus && !hasHover) return
         const related = event.relatedTarget as Node | null
         if (related && (this.host.contains(related) || this.host.shadowRoot?.contains(related) || this.options.isEventInsideSurface?.(related))) {
+            return
+        }
+        if (hasFocus) {
+            this.clearHoverTimers()
+            this.options.onClose?.({ kind: TriggerKinds.Focus, originalEvent: event })
             return
         }
         this.scheduleHoverClose(event)
@@ -200,6 +210,7 @@ export class TriggerController implements ReactiveController {
         if (!this.hasKind(TriggerKinds.ContextMenu)) return
         event.preventDefault()
         event.stopPropagation()
+        this.clearSuppressNextClick()
         this.cancelLongPress()
         this.options.onOpen({
             kind: TriggerKinds.ContextMenu,
@@ -219,6 +230,7 @@ export class TriggerController implements ReactiveController {
             return
         }
 
+        this.clearSuppressNextClick()
         this.cancelLongPress()
         this.activePointerId = event.pointerId
         this.pressStartPoint = { x: event.clientX, y: event.clientY }
@@ -249,6 +261,7 @@ export class TriggerController implements ReactiveController {
         const dx = event.clientX - this.pressStartPoint.x
         const dy = event.clientY - this.pressStartPoint.y
         if (Math.hypot(dx, dy) > TouchSlopPx) {
+            this.clearSuppressNextClick()
             this.cancelLongPress()
         }
     }
@@ -257,6 +270,23 @@ export class TriggerController implements ReactiveController {
         if (this.activePointerId !== null && event.pointerId === this.activePointerId) {
             this.cancelLongPress()
         }
+        if (this.suppressNextClick && this.suppressClickTimer === null) {
+            this.suppressClickTimer = setTimeout(() => {
+                this.clearSuppressNextClick()
+            }, 0)
+        }
+    }
+
+    private readonly handlePointerCancel = (event: PointerEvent): void => {
+        this.clearSuppressNextClick()
+        if (this.activePointerId !== null && event.pointerId === this.activePointerId) {
+            this.cancelLongPress()
+        }
+    }
+
+    private readonly handleBlur = (): void => {
+        this.clearSuppressNextClick()
+        this.cancelLongPress()
     }
 
     private readonly handleKeyDown = (event: KeyboardEvent): void => {
@@ -301,6 +331,14 @@ export class TriggerController implements ReactiveController {
             clearTimeout(this.hideTimer)
             this.hideTimer = null
         }
+    }
+
+    private clearSuppressNextClick(): void {
+        if (this.suppressClickTimer !== null) {
+            clearTimeout(this.suppressClickTimer)
+            this.suppressClickTimer = null
+        }
+        this.suppressNextClick = false
     }
 
     private cancelLongPress(): void {

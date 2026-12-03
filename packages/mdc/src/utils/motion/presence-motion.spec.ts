@@ -15,13 +15,19 @@ import {
 } from './presence-motion'
 
 const FakeAnim = (target: HTMLElement | null = null, playState = 'running') => {
-    const listeners: Record<string, () => void> = {}
+    let resolve!: () => void
+    let reject!: (reason?: unknown) => void
+    const finished = new Promise<void>((res, rej) => {
+        resolve = res
+        reject = rej
+    })
+    finished.catch(() => {})
     return {
         playState,
         effect: { target },
-        cancel: vi.fn(),
-        addEventListener: vi.fn((type: string, cb: () => void) => (listeners[type] = cb)),
-        fire: (type: string) => listeners[type]?.(),
+        finished,
+        finish: () => resolve(),
+        cancel: vi.fn(() => reject(new DOMException('The animation was aborted.', 'AbortError'))),
     }
 }
 
@@ -34,13 +40,23 @@ afterEach(() => {
 })
 
 describe('isReducedMotion', () => {
-    it('reflects prefers-reduced-motion media query', () => {
+    it('reflects prefers-reduced-motion media query on global window, Window, or Element', () => {
         const spy = vi.fn(() => ({ matches: true }))
         vi.stubGlobal('matchMedia', spy)
         expect(isReducedMotion()).toBe(true)
         expect(spy).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)')
         Reduced(false)
         expect(isReducedMotion()).toBe(false)
+
+        const customWin = { matchMedia: vi.fn(() => ({ matches: true })) } as unknown as Window
+        expect(isReducedMotion(customWin)).toBe(true)
+
+        const fakeEl = { ownerDocument: { defaultView: customWin } } as unknown as Element
+        expect(isReducedMotion(fakeEl)).toBe(true)
+
+        Reduced(true)
+        const detachedFakeEl = {} as unknown as Element
+        expect(isReducedMotion(detachedFakeEl)).toBe(true)
     })
 })
 
@@ -71,6 +87,10 @@ describe('isInvertibleTransform', () => {
         ['matrix(a, b, c, d, e, f)', false],
         ['matrix(NaN, 0, 0, 1, 0, 0)', false],
         ['matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)', true],
+        ['matrix3d(0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)', false],
+        ['matrix3d(1,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1)', false],
+        ['matrix3d(1,0,0)', false],
+        ['matrix3d(NaN,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1)', false],
         ['scale(0.5)', true],
     ])('%s -> %s', (value, expected) => {
         expect(isInvertibleTransform(value)).toBe(expected)
@@ -170,7 +190,7 @@ describe('runScaleFadeTransition', () => {
         expect(done).toHaveBeenCalledTimes(1)
     })
 
-    it('enter: animates from startScale/startOpacity to identity and tracks', () => {
+    it('enter: animates from startScale/startOpacity to identity and tracks', async () => {
         Reduced(false)
         const { el, anim, tracker } = Setup()
         runScaleFadeTransition(tracker, el, true, Snap)
@@ -181,7 +201,9 @@ describe('runScaleFadeTransition', () => {
         ])
         expect(opts.fill).toBe('none')
         expect(tracker.has(anim as never)).toBe(true)
-        anim.fire('finish')
+        anim.finish()
+        await Promise.resolve()
+        await Promise.resolve()
         expect(tracker.size).toBe(0)
     })
 
@@ -205,11 +227,13 @@ describe('runScaleFadeTransition', () => {
         })
     })
 
-    it('cancel removes the animation from the tracker', () => {
+    it('cancel removes the animation from the tracker', async () => {
         Reduced(false)
         const { el, anim, tracker } = Setup()
         runScaleFadeTransition(tracker, el, true, Snap)
-        anim.fire('cancel')
+        anim.cancel()
+        await Promise.resolve()
+        await Promise.resolve()
         expect(tracker.size).toBe(0)
     })
 
@@ -232,23 +256,27 @@ describe('runScaleFadeTransition', () => {
         expect((el.animate as ReturnType<typeof vi.fn>).mock.calls[0][0][0].opacity).toBe(1)
     })
 
-    it('exit finish calls onExitComplete, cancels the fill, and untracks', () => {
+    it('exit finish calls onExitComplete, cancels the fill, and untracks', async () => {
         Reduced(false)
         const { el, anim, tracker } = Setup()
         const done = vi.fn()
         runScaleFadeTransition(tracker, el, false, Snap, { onExitComplete: done })
-        anim.fire('finish')
+        anim.finish()
+        await Promise.resolve()
+        await Promise.resolve()
         expect(done).toHaveBeenCalledTimes(1)
         expect(anim.cancel).toHaveBeenCalled()
         expect(tracker.size).toBe(0)
     })
 
-    it('exit cancelled does not call onExitComplete', () => {
+    it('exit cancelled does not call onExitComplete', async () => {
         Reduced(false)
         const { el, anim, tracker } = Setup()
         const done = vi.fn()
         runScaleFadeTransition(tracker, el, false, Snap, { onExitComplete: done })
-        anim.fire('cancel')
+        anim.cancel()
+        await Promise.resolve()
+        await Promise.resolve()
         expect(done).not.toHaveBeenCalled()
         expect(tracker.size).toBe(0)
     })

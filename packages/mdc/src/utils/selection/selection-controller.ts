@@ -159,6 +159,9 @@ export class SelectionController implements ReactiveController {
     private options: Partial<ISelectionControllerOptions> = {}
     private stopInteraction: (() => void) | null = null
     private frameId: number | null = null
+    private lastChecked: boolean | undefined
+    private lastName: string | null | undefined
+    private lastDisabled: boolean | undefined
 
     private readonly host: ISelectionControllerHost & ReactiveControllerHost
 
@@ -230,10 +233,22 @@ export class SelectionController implements ReactiveController {
         this.stopInteraction = null
         if (this.frameId !== null) cancelAnimationFrame(this.frameId)
         this.frameId = null
+        this.lastChecked = undefined
+        this.lastName = undefined
+        this.lastDisabled = undefined
         this.options.onDisconnected?.(this.host)
     }
 
     public hostUpdated(): void {
+        const checked = this.host.checked
+        const name = this.host.getAttribute('name')
+        const disabled = Boolean(this.host.disabled)
+        if (checked === this.lastChecked && name === this.lastName && disabled === this.lastDisabled) {
+            return
+        }
+        this.lastChecked = checked
+        this.lastName = name
+        this.lastDisabled = disabled
         this.handleCheckedChange()
     }
 

@@ -43,6 +43,7 @@
  */
 import { isServer, type ReactiveController, type ReactiveControllerHost } from 'lit'
 import { Duration, Easing } from '@sandlada/mdk'
+import { isReducedMotion } from '../motion'
 import {
     EdgeSlideMotion,
     getEdgeSlideDimension,
@@ -129,6 +130,13 @@ export interface EdgeSlideOptions {
      * @default false
      */
     quick?: boolean
+
+    /**
+     * Delay in milliseconds before a hovered floating bar collapses after
+     * `mouseleave`.
+     * @default 2000
+     */
+    hoverExpandDelayMs?: number
 }
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -142,6 +150,7 @@ const CloseEasing = Easing.EmphasizedAccelerate.ToCSSValue()
 
 /** Minimum peek size (px) when no explicit value is provided. */
 const DefaultPeekSize = 24
+const DefaultHoverExpandDelayMs = 2000
 
 // ── Controller ───────────────────────────────────────────────────────────────
 
@@ -155,6 +164,7 @@ export class EdgeSlideController implements ReactiveController {
     private _scrollElementId = ''
     private _peekSize = DefaultPeekSize
     private _quick = false
+    private _hoverExpandDelayMs = DefaultHoverExpandDelayMs
 
     // ── Open state ─────────────────────────────────────────────────────────
     private _isOpen = false
@@ -173,16 +183,11 @@ export class EdgeSlideController implements ReactiveController {
 
     // ── Hover (peek / floating mode) ───────────────────────────────────────
     private hoverTimer: ReturnType<typeof setTimeout> | null = null
-    private readonly handleMouseEnterBound: () => void
-    private readonly handleMouseLeaveBound: () => void
-
-    private stopScroll: (() => void) | null = null
+    private hostListeners: AbortController | null = null
+    private scrollAbort: AbortController | null = null
 
     public constructor(host: IEdgeSlideHost, options?: EdgeSlideOptions) {
         this.host = host
-        // Bind event handlers once
-        this.handleMouseEnterBound = () => this.handleMouseEnter()
-        this.handleMouseLeaveBound = () => this.handleMouseLeave()
 
         // Apply initial options
         if (options) {
@@ -192,6 +197,7 @@ export class EdgeSlideController implements ReactiveController {
             if (options.scrollElementId !== undefined) this._scrollElementId = options.scrollElementId
             if (options.peekSize !== undefined) this._peekSize = options.peekSize
             if (options.quick !== undefined) this._quick = options.quick
+            if (options.hoverExpandDelayMs !== undefined) this._hoverExpandDelayMs = options.hoverExpandDelayMs
         }
 
         this.isConnectedPromise = this.createConnectedPromise()
@@ -264,6 +270,14 @@ export class EdgeSlideController implements ReactiveController {
         this.host.requestUpdate()
     }
 
+    public get hoverExpandDelayMs(): number { return this._hoverExpandDelayMs }
+
+    public set hoverExpandDelayMs(value: number) {
+        if (value === this._hoverExpandDelayMs) return
+        this._hoverExpandDelayMs = value
+        this.host.requestUpdate()
+    }
+
     // ── Read-only state ───────────────────────────────────────────────────────
 
     /** Whether the host is currently shown. */
@@ -279,18 +293,21 @@ export class EdgeSlideController implements ReactiveController {
 
         this.isConnectedPromiseResolve()
 
-        this.host.addEventListener('mouseenter', this.handleMouseEnterBound)
-        this.host.addEventListener('mouseleave', this.handleMouseLeaveBound)
+        this.hostListeners?.abort()
+        this.hostListeners = new AbortController()
+        const { signal } = this.hostListeners
+        this.host.addEventListener('mouseenter', () => this.handleMouseEnter(), { signal })
+        this.host.addEventListener('mouseleave', () => this.handleMouseLeave(), { signal })
 
         this.rebindScroll()
     }
 
     public hostDisconnected(): void {
-        this.stopScroll?.()
-        this.stopScroll = null
+        this.scrollAbort?.abort()
+        this.scrollAbort = null
 
-        this.host.removeEventListener('mouseenter', this.handleMouseEnterBound)
-        this.host.removeEventListener('mouseleave', this.handleMouseLeaveBound)
+        this.hostListeners?.abort()
+        this.hostListeners = null
 
         this.clearHoverTimer()
 
@@ -298,8 +315,9 @@ export class EdgeSlideController implements ReactiveController {
         ++this.generation
         this.motion.stop()
         this._isOpening = false
-        this.isConnectedPromiseResolve()
+        const resolve = this.isConnectedPromiseResolve
         this.isConnectedPromise = this.createConnectedPromise()
+        resolve()
     }
 
     // ── Public API ────────────────────────────────────────────────────────────
@@ -309,16 +327,17 @@ export class EdgeSlideController implements ReactiveController {
      * `scrollElementId`, `autoHide`, or `placement` changes externally.
      */
     public rebindScroll(): void {
-        this.stopScroll?.()
-        this.stopScroll = null
+        this.scrollAbort?.abort()
+        this.scrollAbort = null
         if (isServer || !this.host.isConnected || !this._autoHide) return
 
         const target = resolveEdgeScrollTarget(this._scrollElementId)(this.host)
         if (target) {
-            this.stopScroll = watchEdgeScroll((action) => {
+            this.scrollAbort = new AbortController()
+            watchEdgeScroll((action) => {
                 if (action === 'show') void this.show()
                 else void this.close()
-            })(getEdgeSlideDimension(this._placement))(target)
+            })(getEdgeSlideDimension(this._placement))(this.scrollAbort.signal)(target)
         }
     }
 
@@ -361,6 +380,7 @@ export class EdgeSlideController implements ReactiveController {
      * Fires cancelable `close` → animates → fires `closed`.
      */
     public async close(): Promise<void> {
+        if (isServer) return
         const gen = ++this.generation
         this.motion.stop()
         if (!this.host.isConnected) {
@@ -402,7 +422,7 @@ export class EdgeSlideController implements ReactiveController {
     }
 
     private skipMotion(): boolean {
-        return this._quick || this.host.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches === true
+        return this._quick || isReducedMotion(this.host)
     }
 
     private async animateBar(open: boolean, options: KeyframeAnimationOptions): Promise<void> {
@@ -466,7 +486,7 @@ export class EdgeSlideController implements ReactiveController {
             this.hoverTimer = setTimeout(() => {
                 this.hoverTimer = null
                 void this.close()
-            }, 2000)
+            }, this._hoverExpandDelayMs)
         }
     }
 

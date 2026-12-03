@@ -143,7 +143,11 @@ export class AttachableController implements ReactiveController, IAttachable {
 
     private resolveById(id: string): HTMLElement | null {
         const root = this.host.getRootNode() as Document | ShadowRoot
-        return root.getElementById(id) as HTMLElement | null
+        const resolved = root.getElementById(id)
+        if (!resolved) return null
+        return typeof HTMLElement !== 'undefined'
+            ? (resolved instanceof HTMLElement ? resolved : null)
+            : (resolved as HTMLElement)
     }
     public set control(control: HTMLElement | null) {
         if (control) {
@@ -173,14 +177,15 @@ export class AttachableController implements ReactiveController, IAttachable {
     }
 
     public attach(control: HTMLElement) {
+        // When imperatively attaching, remove the `for` attribute so
+        // that the attached control is used instead of a referenced one.
+        this.host.removeAttribute('for')
+
         if (control === this.currentControl) {
             return
         }
 
         this.setCurrentControl(control)
-        // When imperatively attaching, remove the `for` attribute so
-        // that the attached control is used instead of a referenced one.
-        this.host.removeAttribute('for')
     }
 
     public detach() {

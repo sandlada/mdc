@@ -3,17 +3,13 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { isServer, type ReactiveController, type ReactiveControllerHost } from 'lit'
+import type { ReactiveControllerHost } from 'lit'
 import {
-    ContentMotion,
-    evaluateWatch,
-    hasWatchedValueChanged,
-    isContentMotionReduced,
-    readTargetContent,
-    subscribeToContentChanges,
-    type IContentChanges,
+    WatchedMotionController,
+    type ContentExtractor,
     type WatchInput,
 } from './internal'
+import { isReducedMotion } from './presence-motion'
 
 /**
  * Configuration options for {@link OpacityTransitionController}.
@@ -46,6 +42,16 @@ export interface OpacityTransitionOptions<THost extends object = object> {
     observeContent?: boolean
 
     /**
+     * Optional custom content extractor used when {@link observeContent} is enabled.
+     */
+    readContent?: ContentExtractor
+
+    /**
+     * Optional attribute names to observe on the host subtree.
+     */
+    attributeFilter?: readonly string[]
+
+    /**
      * Animation duration in milliseconds.
      * @default 300
      */
@@ -56,6 +62,12 @@ export interface OpacityTransitionOptions<THost extends object = object> {
      * @default 'cubic-bezier(0.2, 0, 0.2, 1)'
      */
     easing?: string
+}
+
+type ResolvedOpacityTransitionOptions<THost extends object> = OpacityTransitionOptions<THost> & {
+    duration: number
+    easing: string
+    observeContent: boolean
 }
 
 /**
@@ -89,94 +101,47 @@ export interface OpacityTransitionOptions<THost extends object = object> {
  */
 export class OpacityTransitionController<
     THost extends ReactiveControllerHost & Element = ReactiveControllerHost & Element,
-> implements ReactiveController {
-    private readonly options: OpacityTransitionOptions<THost> & {
-        duration: number
-        easing: string
-        observeContent: boolean
-    }
-    private readonly motion = new ContentMotion()
-    private content: IContentChanges | null = null
+> extends WatchedMotionController<THost, ResolvedOpacityTransitionOptions<THost>> {
     private hasRendered = false
-    private lastWatched: unknown = undefined
-    private lastContent: string | null = null
-
-    private readonly host: THost
 
     public constructor(
         host: THost,
         options: OpacityTransitionOptions<THost>,
     ) {
-        this.host = host
-        this.options = {
+        super(host, {
             duration: 300,
             easing: 'cubic-bezier(0.2, 0, 0.2, 1)',
             observeContent: options.watch === undefined,
             ...options,
-        }
-        host.addController(this)
+        })
     }
 
-    public hostConnected(): void {
-        if (isServer || this.content) return
-        this.content = subscribeToContentChanges(() => {
-            if (this.hasRendered) this.checkAndAnimate()
-        })(this.host)
-    }
-
-    public hostDisconnected(): void {
-        this.content?.unsubscribe()
-        this.content = null
-        this.motion.cancel()
+    protected override onDisconnected(): void {
         this.hasRendered = false
-        this.lastWatched = undefined
-        this.lastContent = null
     }
 
-    public hostUpdated(): void {
-        if (!this.content) return
+    protected override onContentMutation(): void {
+        if (this.hasRendered) this.checkAndAnimate()
+    }
+
+    protected override onHostUpdated(pending: boolean): void {
         if (!this.hasRendered) {
             this.hasRendered = true
             this.captureSnapshot(this.options.target())
             return
         }
-        if (!this.content.pending) this.checkAndAnimate()
-    }
-
-    private captureSnapshot(target: HTMLElement | null): void {
-        if (this.options.watch !== undefined) {
-            this.lastWatched = evaluateWatch(this.host, this.options.watch)
-        }
-        if (this.options.observeContent) {
-            this.lastContent = target ? readTargetContent(target) : null
-        }
+        if (!pending) this.checkAndAnimate()
     }
 
     private checkAndAnimate(): void {
         const target = this.options.target()
-        let changed = false
-
-        if (this.options.watch !== undefined) {
-            const nextWatched = evaluateWatch(this.host, this.options.watch)
-            if (hasWatchedValueChanged(this.lastWatched, nextWatched)) {
-                this.lastWatched = nextWatched
-                changed = true
-            }
+        if (this.hasSnapshotChanged(target)) {
+            this.animate(target)
         }
-
-        if (this.options.observeContent) {
-            const nextContent = target ? readTargetContent(target) : null
-            if (this.lastContent !== nextContent) {
-                this.lastContent = nextContent
-                changed = true
-            }
-        }
-
-        if (changed) this.animate(target)
     }
 
     private animate(target: HTMLElement | null): void {
-        if (!target || isContentMotionReduced(target)) {
+        if (!target || isReducedMotion(target)) {
             this.motion.cancel()
             return
         }

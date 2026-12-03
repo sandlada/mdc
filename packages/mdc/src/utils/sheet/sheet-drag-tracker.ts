@@ -124,10 +124,7 @@ export class SheetDragTracker {
     private startY = 0
     private engaged = false
     private canceled = false
-
-    private readonly handlePointerMoveBound: (e: PointerEvent) => void
-    private readonly handlePointerUpBound: (e: PointerEvent) => void
-    private readonly handlePointerCancelBound: (e: PointerEvent) => void
+    private listenerAbortController: AbortController | null = null
 
     public constructor(options: ISheetDragTrackerOptions) {
         if (options.axis !== 'x' && options.axis !== 'y') {
@@ -141,10 +138,6 @@ export class SheetDragTracker {
         this.onMove = options.onMove
         this.onEnd = options.onEnd
         this.onCancel = options.onCancel
-
-        this.handlePointerMoveBound = (e) => this.handlePointerMove(e)
-        this.handlePointerUpBound = (e) => this.handlePointerUp(e, false)
-        this.handlePointerCancelBound = (e) => this.handlePointerUp(e, true)
     }
 
     public get isTracking(): boolean {
@@ -169,9 +162,14 @@ export class SheetDragTracker {
         this.engaged = false
         this.canceled = false
 
-        window.addEventListener('pointermove', this.handlePointerMoveBound)
-        window.addEventListener('pointerup', this.handlePointerUpBound)
-        window.addEventListener('pointercancel', this.handlePointerCancelBound)
+        this.listenerAbortController?.abort()
+        const controller = new AbortController()
+        this.listenerAbortController = controller
+        const { signal } = controller
+
+        window.addEventListener('pointermove', (e) => this.handlePointerMove(e), { signal })
+        window.addEventListener('pointerup', (e) => this.handlePointerUp(e, false), { signal })
+        window.addEventListener('pointercancel', (e) => this.handlePointerUp(e, true), { signal })
         return true
     }
 
@@ -191,9 +189,8 @@ export class SheetDragTracker {
     }
 
     private detachWindowListeners(): void {
-        window.removeEventListener('pointermove', this.handlePointerMoveBound)
-        window.removeEventListener('pointerup', this.handlePointerUpBound)
-        window.removeEventListener('pointercancel', this.handlePointerCancelBound)
+        this.listenerAbortController?.abort()
+        this.listenerAbortController = null
     }
 
     private handlePointerMove(event: PointerEvent): void {

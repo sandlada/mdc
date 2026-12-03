@@ -17,11 +17,16 @@ export interface IScaleFadeTransitionOptions {
     onExitComplete?: () => void
 }
 
-export function isReducedMotion(): boolean {
+export function isReducedMotion(target?: Element | Window | null): boolean {
+    const view = target == null
+        ? (typeof window !== 'undefined' ? window : null)
+        : ('matchMedia' in target && typeof target.matchMedia === 'function'
+            ? target
+            : (target as Element).ownerDocument?.defaultView
+                ?? (typeof window !== 'undefined' ? window : null))
     return (
-        typeof window !== 'undefined'
-        && typeof window.matchMedia === 'function'
-        && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        typeof view?.matchMedia === 'function'
+        && view.matchMedia('(prefers-reduced-motion: reduce)').matches
     )
 }
 
@@ -30,14 +35,44 @@ export function hasRunningAnimation(el: HTMLElement | null): boolean {
     return el.getAnimations().some((anim) => anim.playState === 'running')
 }
 
+const det4 = (m: number[]): number => {
+    const [
+        a00, a01, a02, a03,
+        a10, a11, a12, a13,
+        a20, a21, a22, a23,
+        a30, a31, a32, a33,
+    ] = m
+    const b00 = a00 * a11 - a01 * a10
+    const b01 = a00 * a12 - a02 * a10
+    const b02 = a00 * a13 - a03 * a10
+    const b03 = a01 * a12 - a02 * a11
+    const b04 = a01 * a13 - a03 * a11
+    const b05 = a02 * a13 - a03 * a12
+    const b06 = a20 * a31 - a21 * a30
+    const b07 = a20 * a32 - a22 * a30
+    const b08 = a20 * a33 - a23 * a30
+    const b09 = a21 * a32 - a22 * a31
+    const b10 = a21 * a33 - a23 * a31
+    const b11 = a22 * a33 - a23 * a32
+    return b00 * b11 - b01 * b10 + b02 * b09 + b03 * b08 - b04 * b07 + b05 * b06
+}
+
 export function isInvertibleTransform(transform: string): boolean {
     if (!transform || transform === 'none') return false
-    const match = transform.match(/^matrix\(([^)]+)\)$/)
-    if (!match) return true
-    const parts = match[1].split(',').map((v) => Number.parseFloat(v.trim()))
-    if (parts.length !== 6 || parts.some((v) => !Number.isFinite(v))) return false
-    const [a, b, c, d] = parts
-    return Math.abs(a * d - b * c) > 1e-4
+    const match2d = transform.match(/^matrix\(([^)]+)\)$/)
+    if (match2d) {
+        const parts = match2d[1].split(',').map((v) => Number.parseFloat(v.trim()))
+        if (parts.length !== 6 || parts.some((v) => !Number.isFinite(v))) return false
+        const [a, b, c, d] = parts
+        return Math.abs(a * d - b * c) > 1e-4
+    }
+    const match3d = transform.match(/^matrix3d\(([^)]+)\)$/)
+    if (match3d) {
+        const parts = match3d[1].split(',').map((v) => Number.parseFloat(v.trim()))
+        if (parts.length !== 16 || parts.some((v) => !Number.isFinite(v))) return false
+        return Math.abs(det4(parts)) > 1e-4
+    }
+    return true
 }
 
 export function cancelTrackedAnimations(
@@ -90,7 +125,7 @@ export function runScaleFadeTransition(
         onExitComplete,
     } = options
 
-    if (isReducedMotion()) {
+    if (isReducedMotion(el)) {
         if (!visible) onExitComplete?.()
         return
     }
@@ -120,13 +155,29 @@ export function runScaleFadeTransition(
             },
         )
         tracker.add(anim)
-        const cleanup = () => tracker.delete(anim)
-        anim.addEventListener('cancel', cleanup, { once: true })
-        anim.addEventListener('finish', () => {
+        let exitCompleted = false
+        const completeExit = () => {
+            if (exitCompleted) return
+            exitCompleted = true
             onExitComplete?.()
             anim.cancel()
             tracker.delete(anim)
-        }, { once: true })
+        }
+        if (typeof anim.addEventListener === 'function') {
+            anim.addEventListener('finish', completeExit, { once: true })
+        }
+        void (async () => {
+            try {
+                await anim.finished
+                completeExit()
+            } catch (error: unknown) {
+                if ((error as DOMException | null)?.name !== 'AbortError') {
+                    throw error
+                }
+            } finally {
+                tracker.delete(anim)
+            }
+        })()
         return
     }
 
@@ -146,7 +197,15 @@ export function runScaleFadeTransition(
         },
     )
     tracker.add(anim)
-    const cleanup = () => tracker.delete(anim)
-    anim.addEventListener('cancel', cleanup, { once: true })
-    anim.addEventListener('finish', cleanup, { once: true })
+    void (async () => {
+        try {
+            await anim.finished
+        } catch (error: unknown) {
+            if ((error as DOMException | null)?.name !== 'AbortError') {
+                throw error
+            }
+        } finally {
+            tracker.delete(anim)
+        }
+    })()
 }

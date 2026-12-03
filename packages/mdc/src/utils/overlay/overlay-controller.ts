@@ -77,6 +77,8 @@ export class OverlayController implements ReactiveController {
     }
 
     public hostDisconnected(): void {
+        this.pendingOpen?.completion.resolve()
+        this.pendingOpen = null
         this.begin('closed')
         this.tree?.unregister(this.overlayId)
         this.tree = null
@@ -185,6 +187,9 @@ export class OverlayController implements ReactiveController {
         const tree = this.tree
         if (!tree) {
             if (!this.host.ownerDocument) return
+            if (this.pendingOpen && !reference && !this.pendingOpen.reference) {
+                return this.pendingOpen.completion.promise
+            }
             this.pendingOpen?.completion.resolve()
             const completion = Promise.withResolvers<void>()
             this.pendingOpen = { reference, completion }

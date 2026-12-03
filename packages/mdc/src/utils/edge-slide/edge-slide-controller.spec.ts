@@ -278,8 +278,8 @@ describe('EdgeSlideController', () => {
 
             controller.hostConnected()
 
-            expect(add).toHaveBeenCalledWith('mouseenter', expect.any(Function))
-            expect(add).toHaveBeenCalledWith('mouseleave', expect.any(Function))
+            expect(add).toHaveBeenCalledWith('mouseenter', expect.any(Function), { signal: expect.any(AbortSignal) })
+            expect(add).toHaveBeenCalledWith('mouseleave', expect.any(Function), { signal: expect.any(AbortSignal) })
 
             await controller.show()
 
@@ -748,6 +748,20 @@ describe('EdgeSlideController', () => {
 
             expect(close).not.toHaveBeenCalled()
             expect(controller.isOpen).toBe(true)
+        })
+
+        it('respects custom hoverExpandDelayMs', async () => {
+            vi.useFakeTimers()
+            const { host, controller } = setup({ floating: true, hoverExpandDelayMs: 500 })
+            await controller.show()
+
+            host.dispatchEvent(new Event('mouseleave'))
+            await vi.advanceTimersByTimeAsync(499)
+            expect(controller.isOpen).toBe(true)
+
+            await vi.advanceTimersByTimeAsync(1)
+            await Promise.resolve()
+            expect(controller.isOpen).toBe(false)
         })
     })
 })

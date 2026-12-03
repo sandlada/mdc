@@ -174,7 +174,10 @@ describe('EdgeSlideController scroll behavior', () => {
 
         controller.hostConnected()
 
-        expect(add).toHaveBeenCalledWith('scroll', expect.any(Function), { passive: true })
+        expect(add).toHaveBeenCalledWith('scroll', expect.any(Function), {
+            passive: true,
+            signal: expect.any(AbortSignal),
+        })
     })
 
     it('falls back to the window for an empty or whitespace id', () => {

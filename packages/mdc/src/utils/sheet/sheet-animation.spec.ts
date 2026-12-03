@@ -3,6 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
+// @vitest-environment happy-dom
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -23,7 +24,7 @@ describe('readTranslateAxis', () => {
         vi.unstubAllGlobals()
     })
 
-    it('reads tx for axis "x" and ty for axis "y" from computed transform matrix', () => {
+    it('reads tx for axis "x" and ty for axis "y" from computed 2D and 3D transform matrices', () => {
         vi.stubGlobal('getComputedStyle', vi.fn(() => ({
             transform: 'matrix(1, 0, 0, 1, 42.5, -18)',
         })))
@@ -31,6 +32,12 @@ describe('readTranslateAxis', () => {
         const el = {} as HTMLElement
         expect(readTranslateAxis('x')(el)).toBeCloseTo(42.5)
         expect(readTranslateAxis('y')(el)).toBeCloseTo(-18)
+
+        vi.stubGlobal('getComputedStyle', vi.fn(() => ({
+            transform: 'matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 24, -12, 0, 1)',
+        })))
+        expect(readTranslateAxis('x')(el)).toBeCloseTo(24)
+        expect(readTranslateAxis('y')(el)).toBeCloseTo(-12)
     })
 
     it('returns 0 when transform is "none" or empty', () => {
@@ -147,6 +154,30 @@ describe('runSheetAnimation', () => {
         await expect(promise).resolves.toBeUndefined()
         expect(container.animations[0].cancel).toHaveBeenCalledTimes(1)
         expect(scrim.animations[0].cancel).toHaveBeenCalledTimes(1)
+    })
+
+    it('cleans up abort listener on completion and rethrows non-AbortError failures', async () => {
+        const controller = new AbortController()
+        const removeSpy = vi.spyOn(controller.signal, 'removeEventListener')
+        const unexpected = new Error('boom')
+        const el = {
+            animate: vi.fn(() => ({
+                finished: Promise.reject(unexpected),
+                cancel: vi.fn(),
+            })),
+        } as unknown as HTMLElement
+
+        await expect(runSheetAnimation({
+            container: el,
+            scrim: null,
+            isModal: false,
+            quick: false,
+            signal: controller.signal,
+            animation: {
+                container: [[[{ opacity: 0 }, { opacity: 1 }], { duration: 100 }]],
+            },
+        })).rejects.toThrow('boom')
+        expect(removeSpy).toHaveBeenCalledWith('abort', expect.any(Function))
     })
 })
 

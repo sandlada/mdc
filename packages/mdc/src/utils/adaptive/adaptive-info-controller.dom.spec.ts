@@ -146,4 +146,34 @@ describe('AdaptiveInfoController and observeAdaptiveInfo', () => {
     it('throws when container observation has no target element', () => {
         expect(() => observeAdaptiveInfo({ source: AdaptiveBreakpointSource.Container }, () => {})).toThrow()
     })
+
+    it('uses borderBoxSize consistently and calls getBoundingClientRect at most once per ResizeObserver callback', () => {
+        const el = document.createElement('div')
+        const rectSpy = vi.fn(() => new DOMRect(0, 0, 500, 500))
+        el.getBoundingClientRect = rectSpy
+        const callback = vi.fn()
+
+        const stop = observeAdaptiveInfo({ source: AdaptiveBreakpointSource.Container, target: el, trackDimensions: true }, callback)
+        expect(rectSpy).toHaveBeenCalledTimes(1)
+
+        const resizeCallback = observedEntries.get(el)!
+        resizeCallback(
+            [{
+                target        : el,
+                borderBoxSize : [{ inlineSize: 700, blockSize: 600 }],
+                contentBoxSize: [{ inlineSize: 680, blockSize: 580 }],
+            } as unknown as ResizeObserverEntry],
+            {} as ResizeObserver,
+        )
+        expect(callback.mock.lastCall?.[0].windowSizeClass.width).toBe(700)
+        expect(callback.mock.lastCall?.[0].windowSizeClass.height).toBe(600)
+        expect(rectSpy).toHaveBeenCalledTimes(1)
+
+        resizeCallback(
+            [{ target: el } as unknown as ResizeObserverEntry],
+            {} as ResizeObserver,
+        )
+        expect(rectSpy).toHaveBeenCalledTimes(2)
+        stop()
+    })
 })

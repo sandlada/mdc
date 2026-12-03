@@ -3,12 +3,15 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
+import { ContentMotion } from '../../motion/internal'
+
 export class EdgeSlideMotion {
-    private animations: Animation[] = []
+    private readonly hostMotion = new ContentMotion()
+    private readonly innerMotion = new ContentMotion()
 
     public stop(): void {
-        for (const animation of this.animations) animation.cancel()
-        this.animations = []
+        this.hostMotion.cancel()
+        this.innerMotion.cancel()
     }
 
     public async play(
@@ -19,21 +22,15 @@ export class EdgeSlideMotion {
         options: KeyframeAnimationOptions,
     ): Promise<void> {
         if (!inner) return
-        const animations: Animation[] = []
-        this.animations = animations
-        try {
-            animations.push(host.animate(hostFrames, options))
-            animations.push(inner.animate(innerFrames, options))
-            await Promise.all(animations.map(async (animation) => {
-                try {
-                    await animation.finished
-                } catch (error) {
-                    if ((error as DOMException | null)?.name !== 'AbortError') throw error
-                }
-            }))
-        } catch (error) {
-            if (this.animations === animations) this.stop()
-            throw error
-        }
+        const hostAnim = this.hostMotion.play(host, hostFrames, options)
+        const innerAnim = this.innerMotion.play(inner, innerFrames, options)
+        await Promise.all([
+            hostAnim.finished.catch((error: unknown) => {
+                if ((error as DOMException | null)?.name !== 'AbortError') throw error
+            }),
+            innerAnim.finished.catch((error: unknown) => {
+                if ((error as DOMException | null)?.name !== 'AbortError') throw error
+            }),
+        ])
     }
 }

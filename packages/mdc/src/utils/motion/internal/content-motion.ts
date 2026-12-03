@@ -3,8 +3,6 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-export const isContentMotionReduced = (target: Element): boolean =>
-    target.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches ?? false
 
 /** Tracks and cancels one animation owned by its caller. */
 export class ContentMotion {

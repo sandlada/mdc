@@ -53,6 +53,8 @@ export interface IOverlayControllerOptions {
     getPlacement: () => OverlayPlacements
     /** Offset in pixels between anchor and surface. */
     getOffset: () => number
+    /** Offset in pixels for the directional arrow along its perpendicular edge. Defaults to `-5`. */
+    getArrowOffset?: () => number
     /** Whether flip middleware is disabled. */
     getDisableFlip?: () => boolean
     /** Whether open/close WAAPI animations are skipped. */

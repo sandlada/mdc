@@ -65,15 +65,28 @@ export const getOverlayAncestors = (id: string) => (tree: OverlayTreeMap): strin
  * Returns all descendant IDs of `id` in post-order (deepest leaves first).
  */
 export const getOverlayDescendantsPostOrder = (id: string) => (tree: OverlayTreeMap): string[] => {
+    const childrenByParent = new Map<string, string[]>()
+    for (const node of tree.values()) {
+        if (node.parentId === null) continue
+        let children = childrenByParent.get(node.parentId)
+        if (!children) {
+            children = []
+            childrenByParent.set(node.parentId, children)
+        }
+        children.push(node.id)
+    }
+
     const result: string[] = []
     const visited = new Set<string>([id])
 
     const visit = (parentId: string): void => {
-        for (const node of tree.values()) {
-            if (node.parentId === parentId && !visited.has(node.id)) {
-                visited.add(node.id)
-                visit(node.id)
-                result.push(node.id)
+        const children = childrenByParent.get(parentId)
+        if (!children) return
+        for (const childId of children) {
+            if (!visited.has(childId)) {
+                visited.add(childId)
+                visit(childId)
+                result.push(childId)
             }
         }
     }
@@ -113,24 +126,53 @@ export const getConflictingOpenSiblings = (id: string) => (tree: OverlayTreeMap)
  * Returns `null` if no overlay is open.
  */
 export const getDeepestActiveLeafId = (tree: OverlayTreeMap): string | null => {
-    const openNodes = Array.from(tree.values()).filter((node) => node.open)
-    if (openNodes.length === 0) return null
-
+    const openNodes: IOverlayTreeNode[] = []
     const parentsWithOpenChildren = new Set<string>()
-    for (const node of openNodes) {
+    for (const node of tree.values()) {
+        if (!node.open) continue
+        openNodes.push(node)
         if (node.parentId !== null) {
             parentsWithOpenChildren.add(node.parentId)
         }
     }
+    if (openNodes.length === 0) return null
 
     const leaves = openNodes.filter((node) => !parentsWithOpenChildren.has(node.id))
     const candidates = leaves.length > 0 ? leaves : openNodes
 
+    const depthCache = new Map<string, number>()
+    const getDepth = (id: string): number => {
+        const cached = depthCache.get(id)
+        if (cached !== undefined) return cached
+        const visited = new Set<string>([id])
+        const chain: string[] = []
+        let current = tree.get(id)
+        let baseDepth = 0
+        while (current && current.parentId !== null) {
+            const parentCached = depthCache.get(current.parentId)
+            if (parentCached !== undefined) {
+                baseDepth = parentCached + 1
+                break
+            }
+            if (visited.has(current.parentId)) break
+            visited.add(current.parentId)
+            chain.push(current.id)
+            current = tree.get(current.parentId)
+        }
+        let depth = baseDepth
+        for (let i = chain.length - 1; i >= 0; i--) {
+            depth += 1
+            depthCache.set(chain[i], depth)
+        }
+        if (chain.length === 0) depthCache.set(id, baseDepth)
+        return depthCache.get(id) ?? 0
+    }
+
     let best = candidates[0]
-    let bestDepth = getOverlayDepth(best.id)(tree)
+    let bestDepth = getDepth(best.id)
     for (let i = 1; i < candidates.length; i++) {
         const candidate = candidates[i]
-        const depth = getOverlayDepth(candidate.id)(tree)
+        const depth = getDepth(candidate.id)
         if (depth > bestDepth || (depth === bestDepth && candidate.openedAt > best.openedAt)) {
             best = candidate
             bestDepth = depth

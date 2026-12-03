@@ -3,17 +3,13 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { isServer, type ReactiveController, type ReactiveControllerHost } from 'lit'
+import type { ReactiveControllerHost } from 'lit'
 import {
-    ContentMotion,
-    evaluateWatch,
-    hasWatchedValueChanged,
-    isContentMotionReduced,
-    readTargetContent,
-    subscribeToContentChanges,
-    type IContentChanges,
+    WatchedMotionController,
+    type ContentExtractor,
     type WatchInput,
 } from './internal'
+import { isReducedMotion } from './presence-motion'
 
 /**
  * Configuration options for {@link MeasuredDimensionController}.
@@ -54,6 +50,16 @@ export interface MeasuredDimensionOptions<THost extends object = object> {
     observeContent?: boolean
 
     /**
+     * Optional custom content extractor used when {@link observeContent} is enabled.
+     */
+    readContent?: ContentExtractor
+
+    /**
+     * Optional attribute names to observe on the host subtree.
+     */
+    attributeFilter?: readonly string[]
+
+    /**
      * Animation duration in milliseconds.
      * @default 300
      */
@@ -64,6 +70,12 @@ export interface MeasuredDimensionOptions<THost extends object = object> {
      * @default 'cubic-bezier(0.2, 0, 0.2, 1)'
      */
     easing?: string
+}
+
+type ResolvedMeasuredDimensionOptions<THost extends object> = MeasuredDimensionOptions<THost> & {
+    dimension: 'width' | 'height'
+    duration: number
+    easing: string
 }
 
 /**
@@ -101,41 +113,24 @@ export interface MeasuredDimensionOptions<THost extends object = object> {
  */
 export class MeasuredDimensionController<
     THost extends ReactiveControllerHost & Element = ReactiveControllerHost & Element,
-> implements ReactiveController {
-    private readonly options: MeasuredDimensionOptions<THost> & {
-        dimension: 'width' | 'height'
-        duration: number
-        easing: string
-    }
-    private readonly motion = new ContentMotion()
-    private content: IContentChanges | null = null
+> extends WatchedMotionController<THost, ResolvedMeasuredDimensionOptions<THost>> {
     private element: HTMLElement | null = null
     private naturalSize = 0
-    private lastWatched: unknown = undefined
-    private lastContent: string | null = null
     private restoreTextOverflow: (() => void) | null = null
-
-    private readonly host: THost
 
     public constructor(
         host: THost,
         options: MeasuredDimensionOptions<THost>,
     ) {
-        this.host = host
-        this.options = {
+        super(host, {
             dimension: 'width',
             duration: 300,
             easing: 'cubic-bezier(0.2, 0, 0.2, 1)',
             ...options,
-        }
-        host.addController(this)
+        })
     }
 
-    public hostConnected(): void {
-        if (isServer || this.content) return
-        this.content = subscribeToContentChanges(() => {
-            if (this.element) this.syncTarget(false)
-        })(this.host)
+    protected override onConnected(): void {
         const fonts = this.host.ownerDocument.fonts
         if (fonts && fonts.status !== 'loaded') {
             void fonts.ready.then(() => {
@@ -146,17 +141,22 @@ export class MeasuredDimensionController<
         }
     }
 
-    public hostDisconnected(): void {
-        this.content?.unsubscribe()
-        this.content = null
-        this.clearMotion()
+    protected override onDisconnected(): void {
         this.element = null
-        this.lastWatched = undefined
-        this.lastContent = null
     }
 
-    public hostUpdated(): void {
-        if (this.content) this.syncTarget(this.content.pending)
+    protected override onContentMutation(): void {
+        if (this.element) this.syncTarget(false)
+    }
+
+    protected override onHostUpdated(pending: boolean): void {
+        this.syncTarget(pending)
+    }
+
+    protected override clearMotion(): void {
+        super.clearMotion()
+        this.restoreTextOverflow?.()
+        this.restoreTextOverflow = null
     }
 
     private syncTarget(defer: boolean): void {
@@ -168,8 +168,7 @@ export class MeasuredDimensionController<
                 this.naturalSize = this.readNaturalSize(target)
                 this.captureSnapshot(target)
             } else {
-                this.lastWatched = undefined
-                this.lastContent = null
+                this.resetSnapshot()
             }
             return
         }
@@ -178,39 +177,14 @@ export class MeasuredDimensionController<
         }
     }
 
-    private captureSnapshot(target: HTMLElement): void {
-        if (this.options.watch !== undefined) {
-            this.lastWatched = evaluateWatch(this.host, this.options.watch)
-        }
-        if (this.options.observeContent) {
-            this.lastContent = readTargetContent(target)
-        }
-    }
-
     private shouldMeasure(target: HTMLElement): boolean {
         const hasFilter = this.options.watch !== undefined || this.options.observeContent !== undefined
         if (!hasFilter) return true
-
-        let changed = false
-        if (this.options.watch !== undefined) {
-            const nextWatched = evaluateWatch(this.host, this.options.watch)
-            if (hasWatchedValueChanged(this.lastWatched, nextWatched)) {
-                this.lastWatched = nextWatched
-                changed = true
-            }
-        }
-        if (this.options.observeContent) {
-            const nextContent = readTargetContent(target)
-            if (this.lastContent !== nextContent) {
-                this.lastContent = nextContent
-                changed = true
-            }
-        }
-        return changed
+        return this.hasSnapshotChanged(target)
     }
 
     private measure(target: HTMLElement): void {
-        if (isContentMotionReduced(target)) {
+        if (isReducedMotion(target)) {
             this.clearMotion()
             this.naturalSize = this.readNaturalSize(target)
             return
@@ -250,12 +224,6 @@ export class MeasuredDimensionController<
         }
 
         this.motion.play(target, keyframes, animationOptions)
-    }
-
-    private clearMotion(): void {
-        this.motion.cancel()
-        this.restoreTextOverflow?.()
-        this.restoreTextOverflow = null
     }
 
     private readNaturalSize(target: HTMLElement): number {

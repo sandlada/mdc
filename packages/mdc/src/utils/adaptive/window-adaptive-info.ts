@@ -98,8 +98,16 @@ const findVerticalSegmentHinges = (contentBox: IHingeBounds) =>
     (segments: readonly IHingeBounds[]): IHingeInfo[] => {
         const hinges: IHingeInfo[] = []
         const columns = segments.toSorted((first, second) => first.left - second.left)
-        for (const [index, segment] of columns.entries()) {
-            const neighbor = columns.slice(index + 1).find(rect => rect.top === segment.top && rect.bottom === segment.bottom)
+        for (let index = 0; index < columns.length; index++) {
+            const segment = columns[index]
+            let neighbor: IHingeBounds | undefined
+            for (let nextIndex = index + 1; nextIndex < columns.length; nextIndex++) {
+                const candidate = columns[nextIndex]
+                if (candidate.top === segment.top && candidate.bottom === segment.bottom) {
+                    neighbor = candidate
+                    break
+                }
+            }
             if (!neighbor || segment.right > neighbor.left || neighbor.left <= contentBox.left || segment.right >= contentBox.right) continue
             const top = Math.max(segment.top, contentBox.top)
             const bottom = Math.min(segment.bottom, contentBox.bottom)

@@ -101,30 +101,22 @@ describe('EdgeSlideController server behavior', () => {
         expect(host.addEventListener).not.toHaveBeenCalled()
     })
 
-    it('cleans up listeners on disconnect', () => {
+    it('cleans up without touching DOM on disconnect', () => {
         const { host } = createServerHost()
         const controller = new EdgeSlideController(host)
 
-        controller.hostDisconnected()
-
-        expect(host.removeEventListener).toHaveBeenCalledWith(
-            'mouseenter',
-            expect.any(Function),
-        )
-        expect(host.removeEventListener).toHaveBeenCalledWith(
-            'mouseleave',
-            expect.any(Function),
-        )
+        expect(() => controller.hostDisconnected()).not.toThrow()
+        expect(host.removeEventListener).not.toHaveBeenCalled()
     })
 
-    it('closes immediately while disconnected', async () => {
+    it('is a no-op when close() is called on the server', async () => {
         const { host } = createServerHost()
         const controller = new EdgeSlideController(host, { quick: true })
 
         await controller.close()
 
         expect(controller.isOpen).toBe(false)
-        expect(host.removeAttribute).toHaveBeenCalledWith('open')
+        expect(host.removeAttribute).not.toHaveBeenCalled()
         expect(host.dispatchEvent).not.toHaveBeenCalled()
     })
 })

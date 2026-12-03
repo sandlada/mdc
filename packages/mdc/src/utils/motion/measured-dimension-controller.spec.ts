@@ -4,9 +4,9 @@
  * SPDX-License-Identifier: MIT
  */
 // @vitest-environment happy-dom
-import type { ReactiveController } from 'lit'
+import type { ReactiveController, ReactiveControllerHost } from 'lit'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { MeasuredDimensionController } from './measured-dimension-controller'
+import { MeasuredDimensionController, type MeasuredDimensionOptions } from './measured-dimension-controller'
 import { OpacityTransitionController } from './opacity-transition-controller'
 
 // Vitest resolves lit's `node` export where `isServer` is true; force browser.
@@ -15,7 +15,7 @@ vi.mock('lit', async (importOriginal) => ({
     isServer: false,
 }))
 
-class Host extends HTMLElement {
+class Host extends HTMLElement implements ReactiveControllerHost {
     public controllers: ReactiveController[] = []
     public addController(c: ReactiveController) {
         this.controllers.push(c)
@@ -55,9 +55,12 @@ describe('MeasuredDimensionController', () => {
         pending.forEach((cb) => cb?.(0))
     }
 
-    const Setup = (options: Partial<ConstructorParameters<typeof MeasuredDimensionController>[1]> = {}) => {
-        const c = new MeasuredDimensionController(host, { target: () => target, ...options })
-        document.body.appendChild(host)
+    const Setup = <THost extends Host = Host>(
+        options: Partial<MeasuredDimensionOptions<THost>> = {},
+        targetHost: THost = host as THost,
+    ) => {
+        const c = new MeasuredDimensionController<THost>(targetHost, { target: () => target, ...options })
+        document.body.appendChild(targetHost)
         c.hostConnected()
         return c
     }
@@ -339,7 +342,7 @@ describe('MeasuredDimensionController', () => {
 
         const c = Setup({
             watch: ['sizeKey', () => statefulHost.extended],
-        })
+        }, statefulHost)
         c.hostUpdated()
 
         // Size changed in DOM, but watched fields did not change -> skip measurement

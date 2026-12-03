@@ -11,7 +11,6 @@
 export type WatchSource<THost extends object = object> =
     | (() => unknown)
     | (keyof THost & string)
-    | (string & {})
 
 /**
  * Watch configuration accepted by motion controllers: a single {@link WatchSource}
@@ -21,6 +20,16 @@ export type WatchInput<THost extends object = object> =
     | WatchSource<THost>
     | readonly WatchSource<THost>[]
 
+/**
+ * Custom content extractor for {@link readTargetContent}. Return a string to
+ * override how `node` is serialized, or `null` / `undefined` to fall back to
+ * the default traversal.
+ */
+export type ContentExtractor = (
+    node: Node,
+    readChildren: (node: Node) => string,
+) => string | null | undefined
+
 export const evaluateWatch = <THost extends object>(
     host: THost,
     watch: WatchInput<THost>,
@@ -28,7 +37,7 @@ export const evaluateWatch = <THost extends object>(
     const evalOne = (source: WatchSource<THost>): unknown =>
         typeof source === 'function'
             ? source()
-            : (host as Record<string, unknown>)[source]
+            : host[source]
     return Array.isArray(watch) ? watch.map(evalOne) : evalOne(watch as WatchSource<THost>)
 }
 
@@ -43,7 +52,11 @@ export const hasWatchedValueChanged = (prev: unknown, next: unknown): boolean =>
     return !Object.is(prev, next)
 }
 
-const readNodeContent = (node: Node): string => {
+const readNodeContent = (node: Node, readContent?: ContentExtractor): string => {
+    if (readContent) {
+        const custom = readContent(node, (n) => readChildren(n, readContent))
+        if (custom != null) return custom
+    }
     if (node.nodeType === Node.TEXT_NODE) {
         return node.textContent ?? ''
     }
@@ -55,29 +68,27 @@ const readNodeContent = (node: Node): string => {
             const source = assigned.length > 0 ? assigned : Array.from(slot.childNodes)
             let result = ''
             for (const child of source) {
-                result += readNodeContent(child)
+                result += readNodeContent(child, readContent)
             }
             return result
         }
         if (el.localName === 'svg') {
             return el.outerHTML
         }
-        if (el.localName === 'mdc-icon') {
-            const name = el.getAttribute('name') ?? ''
-            const filled = el.hasAttribute('filled') ? '1' : '0'
-            let children = ''
-            for (const child of el.childNodes) {
-                children += readNodeContent(child)
-            }
-            return `mdc-icon:${name}:${filled}:${children}`
-        }
-        let result = ''
-        for (const child of el.childNodes) {
-            result += readNodeContent(child)
-        }
-        return result
+        return readChildren(el, readContent)
     }
     return ''
 }
 
-export const readTargetContent = (target: HTMLElement): string => readNodeContent(target)
+const readChildren = (node: Node, readContent?: ContentExtractor): string => {
+    let result = ''
+    for (const child of node.childNodes) {
+        result += readNodeContent(child, readContent)
+    }
+    return result
+}
+
+export const readTargetContent = (
+    target: HTMLElement,
+    readContent?: ContentExtractor,
+): string => readNodeContent(target, readContent)

@@ -62,10 +62,13 @@ export const listenForSelection = (actions: ISelectionInteraction) => (host: ISe
     }, { signal })
 
     host.addEventListener('focus', () => actions.focus(pointerDown), { signal })
-    host.addEventListener('pointerdown', () => { pointerDown = true }, { signal })
     const releasePointer = () => { pointerDown = false }
-    host.addEventListener('pointerup', releasePointer, { signal })
-    host.addEventListener('pointercancel', releasePointer, { signal })
+    host.addEventListener('pointerdown', () => {
+        pointerDown = true
+        const doc = host.ownerDocument
+        doc.addEventListener('pointerup', releasePointer, { capture: true, once: true, signal })
+        doc.addEventListener('pointercancel', releasePointer, { capture: true, once: true, signal })
+    }, { signal })
 
     return () => controller.abort()
 }

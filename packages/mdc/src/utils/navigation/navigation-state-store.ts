@@ -47,6 +47,10 @@ export interface NavigationScopeMutation {
 
 export type NavigationScopeListener = (mutation: NavigationScopeMutation) => void
 
+export interface NavigationSubscribeOptions {
+    signal?: AbortSignal
+}
+
 interface NavigationScopeRecord {
     activeValue: string | null
     previousValue: string | null
@@ -67,22 +71,34 @@ export class NavigationStateStore {
 
     private readonly scopes = new Map<string, NavigationScopeRecord>()
 
-    /** Returns the current active value for a given scope. */
-    public getActive(scope: string): string | null {
-        return this.getOrCreateScope(this.normalizeScope(scope)).activeValue
+    /** Returns the current active value for a given scope, or `undefined` if not initialized. */
+    public getActive(scope: string): string | null | undefined {
+        return this.scopes.get(this.normalizeScope(scope))?.activeValue
     }
 
     /**
      * Subscribes to all mutations within a scope and returns an unsubscribe
      * callback.
      */
-    public subscribe(scope: string, listener: NavigationScopeListener): () => void {
+    public subscribe(
+        scope: string,
+        listener: NavigationScopeListener,
+        options?: NavigationSubscribeOptions,
+    ): () => void {
         const normalizedScope = this.normalizeScope(scope)
-        const scopeRecord = this.getOrCreateScope(normalizedScope)
+        if (options?.signal?.aborted) {
+            return () => {}
+        }
 
+        const scopeRecord = this.getOrCreateScope(normalizedScope)
         scopeRecord.listeners.add(listener)
 
-        return () => {
+        let unsubscribed = false
+        const unsubscribe = () => {
+            if (unsubscribed) return
+            unsubscribed = true
+            options?.signal?.removeEventListener('abort', unsubscribe)
+
             const currentScope = this.scopes.get(normalizedScope)
             if (!currentScope) return
 
@@ -96,6 +112,10 @@ export class NavigationStateStore {
                 this.scopes.delete(normalizedScope)
             }
         }
+
+        options?.signal?.addEventListener('abort', unsubscribe, { once: true })
+
+        return unsubscribe
     }
 
     public setActive(
@@ -141,7 +161,10 @@ export class NavigationStateStore {
 
     private normalizeScope(scope: string): string {
         const normalizedScope = scope.trim()
-        return normalizedScope.length > 0 ? normalizedScope : 'global'
+        if (normalizedScope.length === 0) {
+            throw new Error('Navigation scope must be a non-empty string')
+        }
+        return normalizedScope
     }
 
     private getOrCreateScope(scope: string): NavigationScopeRecord {

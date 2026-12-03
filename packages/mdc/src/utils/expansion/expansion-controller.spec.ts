@@ -146,4 +146,49 @@ describe('ExpansionController & ExpansionGroupController', () => {
         expect(a.expanded).toBe(true)
         expect(b.expanded).toBe(false)
     })
+
+    it('ignores non-CustomEvent or malformed toggle events in ExpansionGroupController', async () => {
+        const group = new MockGroupHost()
+        new ExpansionGroupController(group, { toggleEvent: 'item-toggle' })
+        const a = new MockGroupItem()
+        group.append(a)
+        document.body.appendChild(group)
+
+        a.dispatchEvent(new Event('item-toggle', { bubbles: true }))
+        a.dispatchEvent(new CustomEvent('item-toggle', { bubbles: true, detail: null }))
+        a.dispatchEvent(new CustomEvent('item-toggle', { bubbles: true, detail: { expanded: 'yes' } }))
+        await Promise.resolve()
+
+        expect(group.changes).toEqual([])
+    })
+
+    it('awaits collapse element getAnimations() when motion is not reduced', async () => {
+        const host = new MockExpansionHost()
+        host.quick = false
+        let resolveAnim!: () => void
+        const finished = new Promise<void>((res) => { resolveAnim = res })
+        const collapseEl = {
+            getAnimations: vi.fn(() => [{ finished }]),
+        } as unknown as HTMLElement
+
+        const controller = new ExpansionController(host, {
+            getCollapseElement: () => collapseEl,
+            expandingEvent: 'test-expanding',
+            expandedEvent: 'test-expanded',
+        })
+
+        const events: string[] = []
+        host.addEventListener('test-expanding', () => events.push('expanding'))
+        host.addEventListener('test-expanded', () => events.push('expanded'))
+
+        void controller.expand()
+        host.triggerUpdate()
+        await Promise.resolve()
+        expect(events).toEqual(['expanding'])
+
+        resolveAnim()
+        await Promise.resolve()
+        await Promise.resolve()
+        expect(events).toEqual(['expanding', 'expanded'])
+    })
 })

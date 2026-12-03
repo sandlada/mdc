@@ -483,4 +483,46 @@ describe('SelectionController', () => {
             expect(onChange).toHaveBeenCalledTimes(1)
         })
     })
+
+    describe('interaction, roving focus, and hostUpdated optimizations', () => {
+        it('clears pointerDown when pointerup fires on ownerDocument outside host', () => {
+            const [a] = Make(1)
+            a.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))
+            document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))
+            a.dispatchEvent(new FocusEvent('focus'))
+            expect(a.checked).toBe(true)
+        })
+
+        it('resets sole remaining enabled item tabIndex to 0 when group shrinks to 1 item', () => {
+            const [a, b] = Make(2)
+            a.checked = true
+            a.selection.handleCheckedChange()
+            expect(a.tabIndex).toBe(0)
+            expect(b.tabIndex).toBe(-1)
+
+            a.remove()
+            b.selection.handleCheckedChange()
+            expect(b.tabIndex).toBe(0)
+        })
+
+        it('skips redundant querySelectorAll in hostUpdated when checked, name, and disabled are unchanged', () => {
+            const [a, b] = Make(2)
+            a.selection.hostUpdated()
+
+            const spy = vi.spyOn(document, 'querySelectorAll')
+            spy.mockClear()
+
+            a.selection.hostUpdated()
+            expect(spy).not.toHaveBeenCalled()
+
+            a.checked = true
+            a.selection.hostUpdated()
+            expect(spy).toHaveBeenCalledTimes(1)
+
+            a.selection.hostUpdated()
+            expect(spy).toHaveBeenCalledTimes(1)
+            expect(b.checked).toBe(false)
+            spy.mockRestore()
+        })
+    })
 })

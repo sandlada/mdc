@@ -8,22 +8,55 @@ interface IContentChanges {
     unsubscribe(): void
 }
 
+interface IContentChangeOptions {
+    attributeFilter?: readonly string[]
+}
+
+interface ISubscriber {
+    readonly callback: () => void
+    readonly attributeFilter: ReadonlySet<string> | null
+    dirty: boolean
+}
+
 interface IHostChanges {
-    readonly callbacks: Set<() => void>
+    readonly subscribers: Set<ISubscriber>
     readonly observer: MutationObserver
     frame: number | null
 }
 
+const IgnoredAttributes = new Set(['style', 'class'])
 const HostChanges = new WeakMap<Element, IHostChanges>()
+
+const isMutationRelevant = (
+    mutation: MutationRecord,
+    attributeFilter: ReadonlySet<string> | null,
+): boolean => {
+    if (mutation.type !== 'attributes') return true
+    const attr = mutation.attributeName
+    if (!attr) return false
+    if (attributeFilter) return attributeFilter.has(attr)
+    return !IgnoredAttributes.has(attr)
+}
 
 const observe = (host: Element): IHostChanges => {
     const changes: IHostChanges = {
-        callbacks: new Set(),
-        observer: new MutationObserver(() => {
-            if (changes.frame !== null) return
+        subscribers: new Set(),
+        observer: new MutationObserver((mutations) => {
+            let anyDirty = false
+            for (const subscriber of changes.subscribers) {
+                if (mutations.some((m) => isMutationRelevant(m, subscriber.attributeFilter))) {
+                    subscriber.dirty = true
+                    anyDirty = true
+                }
+            }
+            if (!anyDirty || changes.frame !== null) return
             changes.frame = requestAnimationFrame(() => {
                 changes.frame = null
-                changes.callbacks.forEach((callback) => callback())
+                for (const subscriber of changes.subscribers) {
+                    if (!subscriber.dirty) continue
+                    subscriber.dirty = false
+                    subscriber.callback()
+                }
             })
         }),
         frame: null,
@@ -38,16 +71,24 @@ const observe = (host: Element): IHostChanges => {
     return changes
 }
 
-export const subscribeToContentChanges = (callback: () => void) => (host: Element): IContentChanges => {
+export const subscribeToContentChanges = (
+    callback: () => void,
+    options?: IContentChangeOptions,
+) => (host: Element): IContentChanges => {
     const changes = HostChanges.get(host) ?? observe(host)
-    changes.callbacks.add(callback)
+    const subscriber: ISubscriber = {
+        callback,
+        attributeFilter: options?.attributeFilter ? new Set(options.attributeFilter) : null,
+        dirty: false,
+    }
+    changes.subscribers.add(subscriber)
 
     return {
         get pending(): boolean {
             return changes.frame !== null
         },
         unsubscribe(): void {
-            if (!changes.callbacks.delete(callback) || changes.callbacks.size > 0) return
+            if (!changes.subscribers.delete(subscriber) || changes.subscribers.size > 0) return
             changes.observer.disconnect()
             if (changes.frame !== null) cancelAnimationFrame(changes.frame)
             changes.frame = null
@@ -56,4 +97,4 @@ export const subscribeToContentChanges = (callback: () => void) => (host: Elemen
     }
 }
 
-export type { IContentChanges }
+export type { IContentChangeOptions, IContentChanges }
