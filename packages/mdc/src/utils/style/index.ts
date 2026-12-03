@@ -14,9 +14,6 @@
  */
 
 export {
-    MDCStyleSheet,
-    cssTextOf,
-    isCSSLike,
     type CSSLike,
     type ToCSSVariableLike
 } from './css-like'
@@ -115,7 +112,5 @@ export {
 
 export {
     overrideTokens,
-    overrideComponentTokens,
-    stringTokens,
     type OverrideTokensOptions
 } from './override-tokens'

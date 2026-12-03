@@ -10,6 +10,7 @@
  */
 
 import { unsafeCSS, type CSSResult } from 'lit'
+import { formatTokenValue, normalizeOptions, publicName } from './internal/token-helpers'
 
 export interface OverrideTokensOptions {
     /**
@@ -21,50 +22,6 @@ export interface OverrideTokensOptions {
      * Optional selector to wrap override declarations with (e.g. `':host([data-theme="dark"])'`).
      */
     readonly selector?: string
-}
-
-const normalizePrefix = (prefix: string): string => {
-    const trimmed = prefix.trim()
-    const prefixed = trimmed.startsWith('--') ? trimmed : `--${trimmed}`
-    return prefixed.replace(/-+$/, '')
-}
-
-const publicName = (prefix: string, name: string): string =>
-    prefix.length === 0 ? `--${name}` : `${prefix}-${name}`
-
-const normalizeOptions = (prefixOrOptions: string | OverrideTokensOptions): {
-    prefix: string
-    selector?: string
-} => {
-    if (typeof prefixOrOptions === 'string') {
-        return {
-            prefix: normalizePrefix(prefixOrOptions)
-        }
-    }
-
-    const { prefix = '', selector } = prefixOrOptions ?? {}
-    return {
-        prefix: normalizePrefix(prefix),
-        selector
-    }
-}
-
-const formatOverrideValue = (val: unknown): string => {
-    if (val === null || val === undefined) {
-        return ''
-    }
-    if (typeof val === 'object' && val !== null) {
-        if (typeof (val as any).ToCSSVariable === 'function') {
-            return (val as any).ToCSSVariable()
-        }
-        if ('cssText' in val && typeof (val as any).cssText === 'string') {
-            return (val as any).cssText
-        }
-        if ('rawVal' in val) {
-            return formatOverrideValue((val as any).rawVal)
-        }
-    }
-    return String(val)
 }
 
 /**
@@ -101,7 +58,7 @@ export function overrideTokens<TDef extends Record<string, any> = Record<string,
             }
 
             const cleanKey = key.startsWith('--') ? key.slice(2) : key
-            const formattedVal = formatOverrideValue(rawVal)
+            const formattedVal = formatTokenValue(rawVal)
 
             if (formattedVal.length > 0) {
                 declarations.push(`${publicName(options.prefix, cleanKey)}: ${formattedVal};`)
@@ -119,21 +76,4 @@ export function overrideTokens<TDef extends Record<string, any> = Record<string,
 
         return unsafeCSS(declarations.join('\n'))
     }
-}
-
-/**
- * Compatibility helper for component token overrides.
- */
-export function overrideComponentTokens<T = any>(
-    prefix: string,
-    tokens: Partial<Record<string, any>>
-): CSSResult {
-    return overrideTokens(prefix)(tokens)()
-}
-
-/**
- * Compatibility helper for token stringification passthrough.
- */
-export function stringTokens(value: any): any {
-    return value
 }

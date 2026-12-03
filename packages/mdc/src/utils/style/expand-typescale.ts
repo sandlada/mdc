@@ -63,7 +63,7 @@ export type SingleTypescaleValue = MDKTypescaleLike | TypographyObject
 /**
  * Multi-state tuple of typescale values.
  */
-export type TypescaleTuple<TValue = SingleTypescaleValue> = readonly TValue[]
+export type TypescaleTuple<TValue = SingleTypescaleValue> = readonly (TValue | TypescaleTuple<TValue>)[]
 
 /**
  * Multi-state record mapping state names to typescale values or tuples.
@@ -159,24 +159,56 @@ export type ExtractWeight<T> =
     T extends { font_weight: infer V } ? V :
     string | number
 
+type KnownTypographyKeys =
+    | keyof MDKTypescaleLike
+    | 'font' | 'fontFamily' | 'typeface'
+    | 'fontSize' | 'size' | 'font_size'
+    | 'lineHeight' | 'leading' | 'line_height'
+    | 'tracking' | 'letterSpacing' | 'letter_spacing'
+    | 'fontWeight' | 'weight' | 'font_weight'
+
+type MapTypescaleLeaf<TNode, TExtractor extends TypescalePropSuffix> =
+    TNode extends readonly any[]
+        ? { readonly [I in keyof TNode]: MapTypescaleLeaf<TNode[I], TExtractor> }
+        : TExtractor extends 'font' ? ExtractFont<TNode>
+        : TExtractor extends 'leading' ? ExtractLeading<TNode>
+        : TExtractor extends 'size' ? ExtractSize<TNode>
+        : TExtractor extends 'tracking' ? ExtractTracking<TNode>
+        : ExtractWeight<TNode>
+
 /**
  * Strongly typed record structure returned by expandTypescale.
  */
 export type ExpandedTypescaleResult<TPrefix extends string, TValue> =
-    TValue extends readonly (infer Item)[]
+    TValue extends readonly any[]
         ? {
-            readonly [K in TypescaleTokenKey<TPrefix, 'font'>]: { readonly [I in keyof TValue]: ExtractFont<TValue[I]> }
+            readonly [K in TypescaleTokenKey<TPrefix, 'font'>]: MapTypescaleLeaf<TValue, 'font'>
         } & {
-            readonly [K in TypescaleTokenKey<TPrefix, 'leading'>]: { readonly [I in keyof TValue]: ExtractLeading<TValue[I]> }
+            readonly [K in TypescaleTokenKey<TPrefix, 'leading'>]: MapTypescaleLeaf<TValue, 'leading'>
         } & {
-            readonly [K in TypescaleTokenKey<TPrefix, 'size'>]: { readonly [I in keyof TValue]: ExtractSize<TValue[I]> }
+            readonly [K in TypescaleTokenKey<TPrefix, 'size'>]: MapTypescaleLeaf<TValue, 'size'>
         } & {
-            readonly [K in TypescaleTokenKey<TPrefix, 'tracking'>]: { readonly [I in keyof TValue]: ExtractTracking<TValue[I]> }
+            readonly [K in TypescaleTokenKey<TPrefix, 'tracking'>]: MapTypescaleLeaf<TValue, 'tracking'>
         } & {
-            readonly [K in TypescaleTokenKey<TPrefix, 'weight'>]: { readonly [I in keyof TValue]: ExtractWeight<TValue[I]> }
+            readonly [K in TypescaleTokenKey<TPrefix, 'weight'>]: MapTypescaleLeaf<TValue, 'weight'>
         }
-        : TValue extends MDKTypescaleLike | TypographyObject
-            ? {
+        : [Extract<keyof TValue, KnownTypographyKeys>] extends [never]
+            ? TValue extends Record<string, any>
+                ? {
+                    readonly [K in TypescaleTokenKey<TPrefix, 'font'>]: { readonly [S in keyof TValue]: MapTypescaleLeaf<TValue[S], 'font'> }
+                } & {
+                    readonly [K in TypescaleTokenKey<TPrefix, 'leading'>]: { readonly [S in keyof TValue]: MapTypescaleLeaf<TValue[S], 'leading'> }
+                } & {
+                    readonly [K in TypescaleTokenKey<TPrefix, 'size'>]: { readonly [S in keyof TValue]: MapTypescaleLeaf<TValue[S], 'size'> }
+                } & {
+                    readonly [K in TypescaleTokenKey<TPrefix, 'tracking'>]: { readonly [S in keyof TValue]: MapTypescaleLeaf<TValue[S], 'tracking'> }
+                } & {
+                    readonly [K in TypescaleTokenKey<TPrefix, 'weight'>]: { readonly [S in keyof TValue]: MapTypescaleLeaf<TValue[S], 'weight'> }
+                }
+                : {
+                    readonly [K in TypescaleTokenKey<TPrefix>]: unknown
+                }
+            : {
                 readonly [K in TypescaleTokenKey<TPrefix, 'font'>]: ExtractFont<TValue>
             } & {
                 readonly [K in TypescaleTokenKey<TPrefix, 'leading'>]: ExtractLeading<TValue>
@@ -187,21 +219,6 @@ export type ExpandedTypescaleResult<TPrefix extends string, TValue> =
             } & {
                 readonly [K in TypescaleTokenKey<TPrefix, 'weight'>]: ExtractWeight<TValue>
             }
-            : TValue extends Record<string, any>
-                ? {
-                    readonly [K in TypescaleTokenKey<TPrefix, 'font'>]: { readonly [S in keyof TValue]: ExtractFont<TValue[S]> }
-                } & {
-                    readonly [K in TypescaleTokenKey<TPrefix, 'leading'>]: { readonly [S in keyof TValue]: ExtractLeading<TValue[S]> }
-                } & {
-                    readonly [K in TypescaleTokenKey<TPrefix, 'size'>]: { readonly [S in keyof TValue]: ExtractSize<TValue[S]> }
-                } & {
-                    readonly [K in TypescaleTokenKey<TPrefix, 'tracking'>]: { readonly [S in keyof TValue]: ExtractTracking<TValue[S]> }
-                } & {
-                    readonly [K in TypescaleTokenKey<TPrefix, 'weight'>]: { readonly [S in keyof TValue]: ExtractWeight<TValue[S]> }
-                }
-                : {
-                    readonly [K in TypescaleTokenKey<TPrefix>]: unknown
-                }
 
 /**
  * Record structure returned by expandTypescale (generic default).
@@ -289,7 +306,9 @@ export type ExpandedTypescaleTokens<TPrefix extends string = string, TValue = an
  * matching n-dimensional arrays.
  */
 const mapTypescaleLeaves = (node: unknown, pick: (leaf: unknown) => unknown): unknown =>
-    Array.isArray(node) ? node.map(item => mapTypescaleLeaves(item, pick)) : pick(node)
+    Array.isArray(node)
+        ? Object.freeze(node.map(item => mapTypescaleLeaves(item, pick)))
+        : pick(node)
 
 export const expandTypescale = <const TPrefix extends string>(prefix: TPrefix) => <const TValue extends TypescaleValueInput>(
     typescaleValue: TValue
@@ -303,13 +322,13 @@ export const expandTypescale = <const TPrefix extends string>(prefix: TPrefix) =
         }
         const projectLeaf = (pick: (extracted: ExtractedTypography) => unknown) =>
             mapTypescaleLeaves(typescaleValue, item => pick(extractTypography(item)))
-        return {
+        return Object.freeze({
             [typescaleTokenKey(cleanPrefix, 'font')]: projectLeaf(e => e.font),
             [typescaleTokenKey(cleanPrefix, 'leading')]: projectLeaf(e => e.leading),
             [typescaleTokenKey(cleanPrefix, 'size')]: projectLeaf(e => e.size),
             [typescaleTokenKey(cleanPrefix, 'tracking')]: projectLeaf(e => e.tracking),
             [typescaleTokenKey(cleanPrefix, 'weight')]: projectLeaf(e => e.weight)
-        } as unknown as ExpandedTypescaleResult<TPrefix, TValue>
+        }) as unknown as ExpandedTypescaleResult<TPrefix, TValue>
     }
 
     const extracted = extractTypography(typescaleValue)
@@ -321,13 +340,13 @@ export const expandTypescale = <const TPrefix extends string>(prefix: TPrefix) =
         extracted.weight !== undefined
 
     if (hasTypographyProp) {
-        return {
+        return Object.freeze({
             [typescaleTokenKey(cleanPrefix, 'font')]: extracted.font,
             [typescaleTokenKey(cleanPrefix, 'leading')]: extracted.leading,
             [typescaleTokenKey(cleanPrefix, 'size')]: extracted.size,
             [typescaleTokenKey(cleanPrefix, 'tracking')]: extracted.tracking,
             [typescaleTokenKey(cleanPrefix, 'weight')]: extracted.weight
-        } as unknown as ExpandedTypescaleResult<TPrefix, TValue>
+        }) as unknown as ExpandedTypescaleResult<TPrefix, TValue>
     }
 
     const entries = Object.entries(typescaleValue as Record<string, any>)
@@ -343,12 +362,11 @@ export const expandTypescale = <const TPrefix extends string>(prefix: TPrefix) =
 
     for (const [stateKey, stateVal] of entries) {
         if (Array.isArray(stateVal)) {
-            const list = stateVal.map(item => extractTypography(item))
-            fontRecord[stateKey] = list.map(e => e.font)
-            leadingRecord[stateKey] = list.map(e => e.leading)
-            sizeRecord[stateKey] = list.map(e => e.size)
-            trackingRecord[stateKey] = list.map(e => e.tracking)
-            weightRecord[stateKey] = list.map(e => e.weight)
+            fontRecord[stateKey] = mapTypescaleLeaves(stateVal, item => extractTypography(item).font)
+            leadingRecord[stateKey] = mapTypescaleLeaves(stateVal, item => extractTypography(item).leading)
+            sizeRecord[stateKey] = mapTypescaleLeaves(stateVal, item => extractTypography(item).size)
+            trackingRecord[stateKey] = mapTypescaleLeaves(stateVal, item => extractTypography(item).tracking)
+            weightRecord[stateKey] = mapTypescaleLeaves(stateVal, item => extractTypography(item).weight)
         } else {
             const itemExtracted = extractTypography(stateVal)
             fontRecord[stateKey] = itemExtracted.font
@@ -359,11 +377,11 @@ export const expandTypescale = <const TPrefix extends string>(prefix: TPrefix) =
         }
     }
 
-    return {
-        [typescaleTokenKey(cleanPrefix, 'font')]: fontRecord,
-        [typescaleTokenKey(cleanPrefix, 'leading')]: leadingRecord,
-        [typescaleTokenKey(cleanPrefix, 'size')]: sizeRecord,
-        [typescaleTokenKey(cleanPrefix, 'tracking')]: trackingRecord,
-        [typescaleTokenKey(cleanPrefix, 'weight')]: weightRecord
-    } as unknown as ExpandedTypescaleResult<TPrefix, TValue>
+    return Object.freeze({
+        [typescaleTokenKey(cleanPrefix, 'font')]: Object.freeze(fontRecord),
+        [typescaleTokenKey(cleanPrefix, 'leading')]: Object.freeze(leadingRecord),
+        [typescaleTokenKey(cleanPrefix, 'size')]: Object.freeze(sizeRecord),
+        [typescaleTokenKey(cleanPrefix, 'tracking')]: Object.freeze(trackingRecord),
+        [typescaleTokenKey(cleanPrefix, 'weight')]: Object.freeze(weightRecord)
+    }) as unknown as ExpandedTypescaleResult<TPrefix, TValue>
 }

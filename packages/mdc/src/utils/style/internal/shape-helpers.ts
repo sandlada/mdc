@@ -4,8 +4,9 @@
  * SPDX-License-Identifier: MIT
  */
 
-import type { CSSLike } from '../css-like'
-import type { CSSVariableProvider } from '../expand-shape'
+import { isCSSResult, isCSSVariableProvider, isPlainObject } from './token-helpers'
+
+export { isCSSResult, isCSSVariableProvider, isPlainObject }
 
 export const CornerKeys = ['start-start', 'start-end', 'end-start', 'end-end'] as const
 
@@ -17,22 +18,6 @@ export const CornerPropMap: Record<
     'start-end'  : ['startEnd', 'start-end'],
     'end-start'  : ['endStart', 'end-start'],
     'end-end'    : ['endEnd', 'end-end']
-}
-
-export function isPlainObject(value: unknown): value is Record<string, any> {
-    if (typeof value !== 'object' || value === null) {
-        return false
-    }
-    const proto = Object.getPrototypeOf(value)
-    return proto === Object.prototype || proto === null
-}
-
-export function isCSSVariableProvider(value: unknown): value is CSSVariableProvider {
-    return typeof value === 'object' && value !== null && typeof (value as any)['ToCSSVariable'] === 'function'
-}
-
-export function isCSSResult(value: unknown): value is CSSLike {
-    return typeof value === 'object' && value !== null && ('_$cssResult$' in (value as object) || 'cssText' in (value as object))
 }
 
 /**

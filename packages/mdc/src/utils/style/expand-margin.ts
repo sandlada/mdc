@@ -12,11 +12,7 @@
  */
 
 import type { CSSLike } from './css-like'
-import {
-    isMarginObject,
-    isPrimitiveValue,
-    resolveSingleMargin
-} from './internal/resolve-margin'
+import { createEdgeExpander } from './internal/edge-expander'
 
 /**
  * Supported primitive margin value types.
@@ -201,108 +197,11 @@ export type ExpandedMarginResult<TPrefix extends string, TValue = PrimitiveMargi
  * // }
  * ```
  */
+const expandMarginImpl = createEdgeExpander('margin')
+
 export function expandMargin<const TPrefix extends string>(prefix: TPrefix) {
-    if (typeof prefix !== 'string') {
-        throw new Error('[expandMargin] Prefix must be a string.')
-    }
+    const expander = expandMarginImpl(prefix)
 
-    const cleanPrefix = prefix.trim().replace(/^--/, '').replace(/-+$/, '')
-
-    const basePrefix = cleanPrefix.length === 0
-        ? 'margin'
-        : cleanPrefix.endsWith('-margin')
-            ? cleanPrefix
-            : cleanPrefix === 'margin'
-                ? 'margin'
-                : `${cleanPrefix}-margin`
-
-    const keyBlockStart = `${basePrefix}-block-start`
-    const keyBlockEnd = `${basePrefix}-block-end`
-    const keyInlineStart = `${basePrefix}-inline-start`
-    const keyInlineEnd = `${basePrefix}-inline-end`
-
-    return <const TValue extends ExpandMarginInput>(marginValue: TValue): ExpandedMarginResult<TPrefix, TValue> => {
-        if (marginValue === null || marginValue === undefined) {
-            throw new Error('[expandMargin] Margin value cannot be null or undefined.')
-        }
-
-        // Case A: Multi-state Array (Array of tuples / objects)
-        if (
-            Array.isArray(marginValue) &&
-            marginValue.some(item => Array.isArray(item) || (typeof item === 'object' && item !== null && isMarginObject(item)))
-        ) {
-            const blockStartList: any[] = []
-            const blockEndList: any[] = []
-            const inlineStartList: any[] = []
-            const inlineEndList: any[] = []
-
-            for (const item of marginValue) {
-                const quad = resolveSingleMargin(item)
-                blockStartList.push(quad.blockStart)
-                blockEndList.push(quad.blockEnd)
-                inlineStartList.push(quad.inlineStart)
-                inlineEndList.push(quad.inlineEnd)
-            }
-
-            const result: Record<string, any> = {}
-            if (blockStartList.some(v => v !== undefined)) result[keyBlockStart] = Object.freeze(blockStartList)
-            if (blockEndList.some(v => v !== undefined)) result[keyBlockEnd] = Object.freeze(blockEndList)
-            if (inlineStartList.some(v => v !== undefined)) result[keyInlineStart] = Object.freeze(inlineStartList)
-            if (inlineEndList.some(v => v !== undefined)) result[keyInlineEnd] = Object.freeze(inlineEndList)
-
-            return Object.freeze(result) as unknown as ExpandedMarginResult<TPrefix, TValue>
-        }
-
-        // Case B: Multi-state Record (Object without margin keys)
-        if (
-            typeof marginValue === 'object' &&
-            !Array.isArray(marginValue) &&
-            !isPrimitiveValue(marginValue) &&
-            !isMarginObject(marginValue)
-        ) {
-            const keys = Object.keys(marginValue)
-            if (keys.length === 0) {
-                throw new Error('[expandMargin] Margin object cannot be empty.')
-            }
-
-            const blockStartRecord: Record<string, any> = {}
-            const blockEndRecord: Record<string, any> = {}
-            const inlineStartRecord: Record<string, any> = {}
-            const inlineEndRecord: Record<string, any> = {}
-
-            for (const [stateKey, stateVal] of Object.entries(marginValue)) {
-                if (stateVal === null || stateVal === undefined) {
-                    continue
-                }
-                const quad = resolveSingleMargin(stateVal)
-                if (quad.blockStart !== undefined) blockStartRecord[stateKey] = quad.blockStart
-                if (quad.blockEnd !== undefined) blockEndRecord[stateKey] = quad.blockEnd
-                if (quad.inlineStart !== undefined) inlineStartRecord[stateKey] = quad.inlineStart
-                if (quad.inlineEnd !== undefined) inlineEndRecord[stateKey] = quad.inlineEnd
-            }
-
-            const result: Record<string, any> = {}
-            if (Object.keys(blockStartRecord).length > 0) result[keyBlockStart] = Object.freeze(blockStartRecord)
-            if (Object.keys(blockEndRecord).length > 0) result[keyBlockEnd] = Object.freeze(blockEndRecord)
-            if (Object.keys(inlineStartRecord).length > 0) result[keyInlineStart] = Object.freeze(inlineStartRecord)
-            if (Object.keys(inlineEndRecord).length > 0) result[keyInlineEnd] = Object.freeze(inlineEndRecord)
-
-            if (Object.keys(result).length === 0) {
-                throw new Error('[expandMargin] Margin object cannot be empty.')
-            }
-
-            return Object.freeze(result) as unknown as ExpandedMarginResult<TPrefix, TValue>
-        }
-
-        // Case C: Single Margin Value (Scalar, 2-axis tuple, 4-edge tuple, MarginObject)
-        const quad = resolveSingleMargin(marginValue)
-        const result: Record<string, any> = {}
-
-        if (quad.blockStart !== undefined) result[keyBlockStart] = quad.blockStart
-        if (quad.blockEnd !== undefined) result[keyBlockEnd] = quad.blockEnd
-        if (quad.inlineStart !== undefined) result[keyInlineStart] = quad.inlineStart
-        if (quad.inlineEnd !== undefined) result[keyInlineEnd] = quad.inlineEnd
-
-        return Object.freeze(result) as unknown as ExpandedMarginResult<TPrefix, TValue>
-    }
+    return <const TValue extends ExpandMarginInput>(marginValue: TValue): ExpandedMarginResult<TPrefix, TValue> =>
+        expander(marginValue) as unknown as ExpandedMarginResult<TPrefix, TValue>
 }

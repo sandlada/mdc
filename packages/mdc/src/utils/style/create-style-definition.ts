@@ -12,6 +12,7 @@
  */
 
 import type { CSSLike, ToCSSVariableLike } from './css-like'
+import { isLeafCapableObject, isPlainObject } from './internal/token-helpers'
 
 export type PrimitiveTokenValue = string | number | null | undefined | CSSLike | ToCSSVariableLike
 
@@ -29,22 +30,6 @@ export interface ResolvedStyleDefinition<
     readonly tokens: Readonly<TTokens>
     readonly flatTokenKeys: readonly string[]
     readonly [key: string]: any
-}
-
-const isPlainObject = (value: unknown): value is Record<string, any> => {
-    if (typeof value !== 'object' || value === null) {
-        return false
-    }
-    const proto = Object.getPrototypeOf(value)
-    return proto === Object.prototype || proto === null
-}
-
-const isLeafCapableObject = (value: unknown): boolean => {
-    if (typeof value !== 'object' || value === null) {
-        return false
-    }
-    const record = value as Record<string, unknown>
-    return typeof record['ToCSSVariable'] === 'function' || '_$cssResult$' in record || 'cssText' in record
 }
 
 /**

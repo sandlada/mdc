@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { overrideComponentTokens, overrideTokens, stringTokens } from './override-tokens'
+import { overrideTokens } from './override-tokens'
 
 describe('overrideTokens', () => {
     it('emits public override declarations', () => {
@@ -60,17 +60,15 @@ describe('overrideTokens', () => {
         expect(result.cssText).toBe('--mdc-button-size: 24px;')
     })
 
-    it('stringifies numbers, cssText holders and rawVal carriers', () => {
+    it('stringifies numbers and cssText holders', () => {
         const result = overrideTokens('--mdc-button')({
             height: 48,
             color: { cssText: 'red' },
-            width: { rawVal: '24px' },
         })()
 
         expect(result.cssText).toBe(
             '--mdc-button-height: 48;\n' +
-                '--mdc-button-color: red;\n' +
-                '--mdc-button-width: 24px;'
+                '--mdc-button-color: red;'
         )
     })
 
@@ -80,15 +78,6 @@ describe('overrideTokens', () => {
         })()
 
         expect(result.cssText).toBe('--mdc-button-color: red;')
-    })
-
-    it('exposes compatibility helpers', () => {
-        const direct = overrideTokens('--mdc-button')({ color: 'red' })()
-        const component = overrideComponentTokens('--mdc-button', { color: 'red' })
-        const passthrough = { anything: true }
-
-        expect(component.cssText).toBe(direct.cssText)
-        expect(stringTokens(passthrough)).toBe(passthrough)
     })
 
     it('emits bare custom properties for an empty prefix', () => {

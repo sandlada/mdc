@@ -74,10 +74,8 @@ describe('stringifyTokens', () => {
     it('skips reserved definition keys and nullish tokens', () => {
         const result = stringifyTokens('--mdc-icon')({
             __brand: 'ResolvedStyleDefinition',
-            schema: {},
             tokens: null,
             flatTokenKeys: [],
-            forwardedBridges: [],
             size: '24px',
             color: null,
             height: undefined,
@@ -121,24 +119,10 @@ describe('stringifyTokens', () => {
         expect(result.cssText).toContain('--_branded: var(--mdc-icon-branded, red);')
     })
 
-    it('unwraps a rawVal leaf inside a state record', () => {
-        const result = stringifyTokens('--mdc-icon')({
-            size: { enabled: { rawVal: '24px' } },
-        })
-
-        expect(result.cssText).toBe('--_enabled-size: var(--mdc-icon-enabled-size, 24px);')
-    })
-
     it('stringifies non-string cssText holders with String()', () => {
         const result = stringifyTokens('--mdc-icon')({ value: { cssText: 42 } })
 
         expect(result.cssText).toBe('--_value: var(--mdc-icon-value, [object Object]);')
-    })
-
-    it('treats a top-level rawVal carrier as a leaf', () => {
-        const result = stringifyTokens('--mdc-icon')({ size: { rawVal: '24px' } })
-
-        expect(result.cssText).toBe('--_size: var(--mdc-icon-size, 24px);')
     })
 
     it('emits bare custom properties for an empty prefix', () => {
@@ -156,12 +140,6 @@ describe('stringifyTokens', () => {
     it('rejects arrays nested inside state records', () => {
         expect(() =>
             stringifyTokens('--mdc-icon')({ size: { enabled: ['1px', '2px'] } })
-        ).toThrow("[stringifyTokens] Token 'size' uses an array")
-
-        expect(() =>
-            stringifyTokens('--mdc-icon')({
-                size: { enabled: { rawVal: ['1px', '2px'] } },
-            })
         ).toThrow("[stringifyTokens] Token 'size' uses an array")
     })
 

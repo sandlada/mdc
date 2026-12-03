@@ -13,7 +13,6 @@ type TokenValue =
     | number
     | { ToCSSVariable: () => string }
     | { cssText: string }
-    | { rawVal: string }
     | null
     | undefined
 
@@ -24,7 +23,6 @@ const staticValue: fc.Arbitrary<Exclude<TokenValue, null | undefined>> = fc.oneo
     fc.integer(),
     fc.constant({ ToCSSVariable: () => 'var(--md-sys-color-outline)' }),
     fc.constant({ cssText: 'red' }),
-    fc.constant({ rawVal: '8px' }),
 )
 
 const nestedValue = staticValue
@@ -50,7 +48,6 @@ const formatValue = (value: TokenValue): string => {
             return value.ToCSSVariable()
         }
         if ('cssText' in value && typeof value.cssText === 'string') return value.cssText
-        if ('rawVal' in value) return formatValue(value.rawVal)
     }
     return String(value)
 }

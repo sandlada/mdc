@@ -26,6 +26,18 @@ type _NamedPrefixKeys = Expect<
         'label-font' | 'label-leading' | 'label-size' | 'label-tracking' | 'label-weight'
     >
 >
+type _NestedTupleSize = Expect<
+    Equal<
+        ExpandedTypescaleResult<
+            'label',
+            readonly [
+                readonly [{ readonly size: '11px' }, { readonly size: '12px' }],
+                readonly [{ readonly size: '14px' }]
+            ]
+        >['label-size'],
+        readonly [readonly ['11px', '12px'], readonly ['14px']]
+    >
+>
 
 describe('expandTypescale', () => {
     describe('prefix', () => {
@@ -189,6 +201,38 @@ describe('expandTypescale', () => {
             const tokens = expandTypescale('')(Typescale.LabelLarge)
 
             expect(Object.keys(tokens)).toEqual(['font', 'leading', 'size', 'tracking', 'weight'])
+        })
+    })
+
+    describe('immutability and nested arrays', () => {
+        it('freezes returned objects and nested collections', () => {
+            const single = expandTypescale('label')(Typescale.LabelLarge)
+            expect(Object.isFrozen(single)).toBe(true)
+
+            const nested = expandTypescale('label')([
+                [Typescale.LabelSmall, Typescale.LabelMedium],
+                [Typescale.LabelLarge]
+            ])
+            expect(Object.isFrozen(nested)).toBe(true)
+            expect(Object.isFrozen(nested['label-size'])).toBe(true)
+            expect(Object.isFrozen(nested['label-size'][0])).toBe(true)
+            expect(nested['label-size']).toEqual([
+                [
+                    { Key: '--md-sys-typescale-label-small-font-size', Value: 11, Unit: 'px' },
+                    { Key: '--md-sys-typescale-label-medium-font-size', Value: 12, Unit: 'px' }
+                ],
+                [
+                    { Key: '--md-sys-typescale-label-large-font-size', Value: 14, Unit: 'px' }
+                ]
+            ])
+
+            const record = expandTypescale('label')({
+                enabled: Typescale.LabelLarge,
+                hovered: [Typescale.LabelSmall, Typescale.LabelMedium]
+            })
+            expect(Object.isFrozen(record)).toBe(true)
+            expect(Object.isFrozen(record['label-size'])).toBe(true)
+            expect(Object.isFrozen(record['label-size'].hovered)).toBe(true)
         })
     })
 })

@@ -15,6 +15,13 @@
 
 import { unsafeCSS, type CSSResult } from 'lit'
 import type { ResolvedStyleDefinition } from './create-style-definition'
+import {
+    formatTokenValue,
+    isLeafCapableObject,
+    isPlainObject,
+    normalizeOptions,
+    publicName
+} from './internal/token-helpers'
 
 export interface StringifyTokensOptions {
     /**
@@ -36,69 +43,6 @@ export interface StringifyTokensOptions {
 
 export type StringifyPrefixOrOptions = string | StringifyTokensOptions
 
-const normalizePrefix = (prefix: string): string => {
-    const trimmed = prefix.trim()
-    const prefixed = trimmed.startsWith('--') ? trimmed : `--${trimmed}`
-    return prefixed.replace(/-+$/, '')
-}
-
-const publicName = (prefix: string, name: string): string =>
-    prefix.length === 0 ? `--${name}` : `${prefix}-${name}`
-
-const normalizeOptions = (prefixOrOptions: StringifyPrefixOrOptions): {
-    prefix: string
-    includePublicVars: boolean
-    selector?: string
-} => {
-    if (typeof prefixOrOptions === 'string') {
-        return {
-            prefix: normalizePrefix(prefixOrOptions),
-            includePublicVars: true
-        }
-    }
-
-    const { prefix = '', includePublicVars = true, selector } = prefixOrOptions ?? {}
-    return {
-        prefix: normalizePrefix(prefix),
-        includePublicVars,
-        selector
-    }
-}
-
-const formatTokenValue = (val: unknown): string => {
-    if (val === null || val === undefined) {
-        return ''
-    }
-    if (typeof val === 'object' && val !== null) {
-        if (typeof (val as any).ToCSSVariable === 'function') {
-            return (val as any).ToCSSVariable()
-        }
-        if ('cssText' in val && typeof (val as any).cssText === 'string') {
-            return (val as any).cssText
-        }
-        if ('rawVal' in val) {
-            return formatTokenValue((val as any).rawVal)
-        }
-    }
-    return String(val)
-}
-
-const isPlainObject = (value: unknown): value is Record<string, any> => {
-    if (typeof value !== 'object' || value === null) {
-        return false
-    }
-    const proto = Object.getPrototypeOf(value)
-    return proto === Object.prototype || proto === null
-}
-
-const isLeafCapableObject = (value: unknown): boolean => {
-    if (typeof value !== 'object' || value === null) {
-        return false
-    }
-    const record = value as Record<string, unknown>
-    return typeof record['ToCSSVariable'] === 'function' || '_$cssResult$' in record || 'cssText' in record || 'rawVal' in record
-}
-
 const containsArray = (value: unknown): boolean => {
     if (Array.isArray(value)) {
         return true
@@ -107,18 +51,14 @@ const containsArray = (value: unknown): boolean => {
         return false
     }
 
-    const record = value as Record<string, unknown>
-    if (isLeafCapableObject(value)) {
-        return 'rawVal' in record ? containsArray(record['rawVal']) : false
-    }
-    if (!isPlainObject(value)) {
+    if (isLeafCapableObject(value) || !isPlainObject(value)) {
         return false
     }
 
-    return Object.values(record).some(containsArray)
+    return Object.values(value).some(containsArray)
 }
 
-const ReservedDefKeys = new Set(['__brand', 'schema', 'tokens', 'flatTokenKeys', 'forwardedBridges'])
+const ReservedDefKeys = new Set(['__brand', 'tokens', 'flatTokenKeys'])
 
 /**
  * Generates private (`--_*`) CSS custom property declarations with public

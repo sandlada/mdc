@@ -13,7 +13,6 @@ type OverrideValue =
     | number
     | { ToCSSVariable: () => string }
     | { cssText: string }
-    | { rawVal: string }
     | null
     | undefined
 
@@ -24,7 +23,6 @@ const overrideValue: fc.Arbitrary<OverrideValue> = fc.oneof(
     fc.integer(),
     fc.constant({ ToCSSVariable: () => 'var(--md-sys-color-primary)' }),
     fc.constant({ cssText: 'red' }),
-    fc.constant({ rawVal: '8px' }),
     fc.constant(null),
     fc.constant(undefined),
 )
@@ -40,7 +38,6 @@ const formatValue = (value: OverrideValue): string => {
             return value.ToCSSVariable()
         }
         if ('cssText' in value && typeof value.cssText === 'string') return value.cssText
-        if ('rawVal' in value) return formatValue(value.rawVal)
     }
     return String(value)
 }

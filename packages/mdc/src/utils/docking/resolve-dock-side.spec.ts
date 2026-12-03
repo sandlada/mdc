@@ -24,4 +24,22 @@ describe('resolveDockSide', () => {
         // midline from the right does not relocate.
         expect(dock(500)).toBe('right')
     })
+
+    it.each([0, -100, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+        'throws for invalid viewportWidth %s',
+        (viewportWidth) => {
+            expect(() => resolveDockSide(viewportWidth)).toThrow(
+                '[resolveDockSide] viewportWidth must be a positive finite number.'
+            )
+        }
+    )
+
+    it.each([Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY])(
+        'throws for non-finite sheetCenterX %s',
+        (sheetCenterX) => {
+            expect(() => dock(sheetCenterX)).toThrow(
+                '[resolveDockSide] sheetCenterX must be a finite number.'
+            )
+        }
+    )
 })

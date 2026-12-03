@@ -9,7 +9,7 @@
  */
 export function toKebabCase<T extends string>(str: T): KebabCase<T> {
     return str.split('').map((letter, idx) => {
-        return letter.toUpperCase() === letter
+        return /[A-Z]/.test(letter)
             ? `${idx !== 0 ? '-' : ''}${letter.toLowerCase()}`
             : letter
     }).join('') as KebabCase<T>

@@ -35,6 +35,16 @@ export type DockSide = 'left' | 'right'
  * // 'left' | 'right'
  * ```
  */
-export const resolveDockSide = (viewportWidth: number) =>
-    (sheetCenterX: number): DockSide =>
-        sheetCenterX < viewportWidth / 2 ? 'left' : 'right'
+export const resolveDockSide = (viewportWidth: number) => {
+    if (!Number.isFinite(viewportWidth) || viewportWidth <= 0) {
+        throw new Error('[resolveDockSide] viewportWidth must be a positive finite number.')
+    }
+
+    return (sheetCenterX: number): DockSide => {
+        if (!Number.isFinite(sheetCenterX)) {
+            throw new Error('[resolveDockSide] sheetCenterX must be a finite number.')
+        }
+
+        return sheetCenterX < viewportWidth / 2 ? 'left' : 'right'
+    }
+}

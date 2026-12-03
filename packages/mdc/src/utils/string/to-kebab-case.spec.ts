@@ -17,4 +17,11 @@ describe('toKebabCase', () => {
     it('handles empty string', () => {
         expect(toKebabCase('')).toBe('')
     })
+
+    it('preserves digits and existing hyphens without inserting extra dashes', () => {
+        expect(toKebabCase('foo1Bar')).toBe('foo1-bar')
+        expect(toKebabCase('foo2')).toBe('foo2')
+        expect(toKebabCase('foo-bar')).toBe('foo-bar')
+        expect(toKebabCase('123')).toBe('123')
+    })
 })
