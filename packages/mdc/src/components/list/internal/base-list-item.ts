@@ -66,7 +66,7 @@ export abstract class BaseListItem extends composeMixin(
 
     /** Disables the item. Link items are never disabled. */
     @property({ type: Boolean, reflect: true })
-    public disabled = false
+    public override disabled = false
 
     /** Disabled state inherited from parent `mdc-list` or expandable parent. */
     @property({ type: Boolean })

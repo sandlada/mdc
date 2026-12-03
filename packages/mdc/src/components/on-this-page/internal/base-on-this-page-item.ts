@@ -50,7 +50,7 @@ export abstract class BaseOnThisPageItem extends composeMixin(
 
     /** Whether this item is disabled. */
     @property({ type: Boolean, reflect: true })
-    public disabled: boolean = false
+    public override disabled: boolean = false
 
     /** Hierarchy level (1, 2, 3...) for nested headings. */
     @property({ type: Number, reflect: true })

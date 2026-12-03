@@ -106,7 +106,7 @@ export abstract class BaseFabMenu extends composeMixin(
     public horizontalAlignment: FabMenuHorizontalAlignments = 'end'
 
     @property({ type: Boolean, reflect: true })
-    public disabled = false
+    public override disabled = false
 
     @property({ type: Boolean, reflect: true, attribute: 'close-on-select' })
     public closeOnSelect = true

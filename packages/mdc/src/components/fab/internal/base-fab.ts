@@ -8,7 +8,7 @@ import { html, isServer, LitElement, nothing } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
-import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
+import { mixinElementInternals } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin'
 import { forwardActivationClick } from '../../../utils/event'
 import { OpacityTransitionController } from '../../../utils/motion'
@@ -61,7 +61,7 @@ export abstract class BaseFab extends composeMixin(
 
     protected readonly iconOpacityController = new OpacityTransitionController(this, {
         target: () => this.iconElement,
-        watch: 'hasIcon',
+        watch: () => this.hasIcon,
         observeContent: true,
     })
 

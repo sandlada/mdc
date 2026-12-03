@@ -86,7 +86,7 @@ export class MDCCard extends composeMixin(
     public interactive: boolean = false
 
     @property({ type: Boolean, reflect: true })
-    public disabled: boolean = false
+    public override disabled: boolean = false
 
     @property({ type: Boolean, reflect: true })
     public horizontal: boolean = false

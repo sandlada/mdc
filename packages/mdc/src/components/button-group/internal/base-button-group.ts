@@ -59,7 +59,7 @@ export abstract class BaseButtonGroup extends composeMixin(
     public expandOnActive: boolean = false
 
     @property({ type: Boolean, reflect: true })
-    public disabled: boolean = false
+    public override disabled: boolean = false
 
     @queryAssignedElements({ flatten: true })
     protected readonly slottedElements!: HTMLElement[]

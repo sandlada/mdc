@@ -5,7 +5,7 @@
  */
 import { html, type LitElement, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query } from 'lit/decorators.js'
-import type { MixinBase, MixinReturn } from '../../utils/behaviors/mixin'
+import type { MixinBase, MixinReturn } from '../../utils/compose-mixin'
 import type { MDCFocusRing } from './focus-ring'
 
 export interface IMixinFocusRingAttributes {

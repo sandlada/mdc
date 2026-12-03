@@ -5,7 +5,7 @@
  */
 import { Easing } from '@sandlada/mdk'
 import { css, unsafeCSS } from 'lit'
-import { overrideComponentTokens, stringifyTokens, stringTokens } from '../../utils/style'
+import { overrideTokens, stringifyTokens } from '../../utils/style'
 import type { NavigationRailVerticalTabDefinition } from '../navigation-tab/navigation-tab.definition'
 import { NavigationRailDefinition } from './navigation-rail.definition'
 
@@ -23,12 +23,12 @@ const EmphasizedDecelerateEasing = unsafeCSS(Easing.EmphasizedDecelerate.ToCSSVa
 const EmphasizedAccelerateEasing = unsafeCSS(Easing.EmphasizedAccelerate.ToCSSValue())
 
 const OverrideTab = {
-    collapsed: stringTokens(overrideComponentTokens<keyof typeof NavigationRailVerticalTabDefinition>('--mdc-navigation-tab', {
+    collapsed: overrideTokens<typeof NavigationRailVerticalTabDefinition>('--mdc-navigation-tab')({
         'enabled-container-width': `var(--_collapsed-container-width)`,
-    })),
-    xr: stringTokens(overrideComponentTokens<keyof typeof NavigationRailVerticalTabDefinition>('--mdc-navigation-tab', {
+    })(),
+    xr: overrideTokens<typeof NavigationRailVerticalTabDefinition>('--mdc-navigation-tab')({
         'enabled-container-width': `var(--_xr-container-width)`,
-    })),
+    })(),
 }
 
 /*

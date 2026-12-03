@@ -40,7 +40,7 @@ export abstract class BaseFabMenuItem extends composeMixin(
     public variant: FabMenuVariants = 'primary'
 
     @property({ type: Boolean, reflect: true })
-    public disabled = false
+    public override disabled = false
 
     @property({ type: String, reflect: true })
     public href: string | null = null

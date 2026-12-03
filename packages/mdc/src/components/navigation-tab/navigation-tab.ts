@@ -29,16 +29,21 @@ import {
     GlobalNavigationStateStore,
     type NavigationEventTrigger,
     type NavigationScopeMutation,
-} from '../../utils/navigation/navigation-state-store'
+} from '../../utils/navigation'
 import type { INavigationTab } from './navigation-tab.interface'
 import { NavigationTabVariant } from './navigation-tab.interface'
 import { composeMixin } from '../../utils/compose-mixin'
-import { mixinDisabledCursor, mixinSoftDisabled } from '../../utils/behaviors'
+import {
+    CreateValidator,
+    GetValidityAnchor,
+    mixinConstraintValidation,
+    mixinDisabledCursor,
+    mixinElementInternals,
+    mixinSoftDisabled,
+} from '../../utils/behaviors'
 import { mixinRippleOptions } from '../ripple/ripple-options.mixin'
 import { mixinFocusRingOptions } from '../focus-ring/focus-ring-options.mixin'
-import { mixinElementInternals } from '../../utils/behaviors/element-internals'
 import { mixinDelegatesAria } from '../../utils/aria'
-import { CreateValidator, GetValidityAnchor, mixinConstraintValidation } from '../../utils/behaviors/constraint-validation'
 import { GetFormState, GetFormValue, mixinFormAssociated } from '../../utils/form'
 import { RadioValidator } from '../../utils/behaviors/validators/radio-validator'
 import { NavigationTabStyles } from './navigation-tab.style'

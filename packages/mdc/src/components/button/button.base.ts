@@ -86,7 +86,7 @@ export abstract class BaseButton extends composeMixin(
      * 'filled' | 'filled-tonal' | 'elevated' | 'outlined' | 'text'
      */
     public abstract variant: string
-    public abstract disabled: boolean
+    public abstract override disabled: boolean
 
     @property({ type: String, reflect: false })
     public size: 'extra-small' | 'small' | 'medium' | 'large' | 'extra-large' = 'small'
@@ -118,12 +118,12 @@ export abstract class BaseButton extends composeMixin(
     protected readonly sizeController = new MeasuredDimensionController(this, { target: () => this.labelElement })
     protected readonly opacityController = new OpacityTransitionController(this, {
         target: () => this.labelElement,
-        watch: 'hasLabel',
+        watch: () => this.hasLabel,
         observeContent: true,
     })
     protected readonly iconOpacityController = new OpacityTransitionController(this, {
         target: () => this.iconElement,
-        watch: 'hasIcon',
+        watch: () => this.hasIcon,
         observeContent: true,
     })
 

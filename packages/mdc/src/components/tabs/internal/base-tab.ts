@@ -62,7 +62,7 @@ export abstract class BaseTab
 
     /** Whether this tab is disabled and non-interactive. */
     @property({ type: Boolean, reflect: true })
-    public disabled = false
+    public override disabled = false
 
     /** Keeps a disabled tab focusable in roving tabindex order. */
     @property({ type: Boolean, reflect: true, attribute: 'always-focusable' })

@@ -109,7 +109,7 @@ export abstract class BasePagination extends composeMixin(
     public showQuickJumper: boolean = false
 
     @property({ type: Boolean, reflect: true })
-    public disabled: boolean = false
+    public override disabled: boolean = false
 
     @property({ type: String, reflect: true })
     public label: string = 'Pagination'

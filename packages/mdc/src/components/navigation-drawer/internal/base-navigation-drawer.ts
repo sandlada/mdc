@@ -8,7 +8,7 @@ import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
 import { composeMixin } from '../../../utils/compose-mixin'
-import { mixinConnectedPromiseResolve, type IConnectedPromiseResolve } from '../../../utils/behaviors/connected-promise-resolve'
+import { mixinConnectedPromiseResolve, type IConnectedPromiseResolve } from '../../../utils/behaviors'
 import {
     resolveDockSideOfEdge,
     type DockSide,

@@ -7,7 +7,7 @@
 
 import { describe, expect, it, vi } from 'vitest'
 import { fixture, type LitElementLike } from '../../utils/testing/fixture'
-import { Internals } from '../../utils/behaviors/element-internals'
+import { Internals } from '../../utils/behaviors'
 import './radio-button'
 import type { RadioButton } from './radio-button'
 

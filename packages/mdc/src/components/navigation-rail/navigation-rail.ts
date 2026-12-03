@@ -94,7 +94,7 @@ import {
 import { composeMixin } from '../../utils/compose-mixin'
 import { mixinDelegatesAria } from '../../utils/aria'
 import { mixinElevationOptions } from '../elevation/elevation-options.mixin'
-import { mixinConnectedPromiseResolve, type IConnectedPromiseResolve } from '../../utils/behaviors/connected-promise-resolve'
+import { mixinConnectedPromiseResolve, type IConnectedPromiseResolve } from '../../utils/behaviors'
 import {
     NavigationRailAlignment,
     NavigationRailScrollBehavior,

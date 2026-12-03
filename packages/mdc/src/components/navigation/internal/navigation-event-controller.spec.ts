@@ -5,7 +5,7 @@
  */
 import { describe, it, expect, afterEach } from 'vitest'
 import type { ReactiveController } from 'lit'
-import { GlobalNavigationStateStore } from '../../../utils/navigation/navigation-state-store'
+import { GlobalNavigationStateStore } from '../../../utils/navigation'
 import { NavigationEventController, type INavigationEventHost } from './navigation-event-controller'
 
 class FakeHost extends EventTarget {

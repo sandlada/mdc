@@ -12,7 +12,7 @@ vi.mock('lit', async (importOriginal) => ({
     isServer: false,
 }))
 
-import { CreateValidator } from '../../utils/behaviors/constraint-validation'
+import { CreateValidator } from '../../utils/behaviors'
 import { fixture } from '../../utils/testing/fixture'
 import './select'
 import './select-option'

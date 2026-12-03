@@ -7,7 +7,7 @@ import { html, LitElement, nothing, type PropertyValues, type TemplateResult } f
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
-import { Internals, mixinElementInternals } from '../../../utils/behaviors/element-internals'
+import { Internals, mixinElementInternals } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin'
 import '../../focus-ring/focus-ring'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'

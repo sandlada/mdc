@@ -123,7 +123,7 @@ export abstract class BaseShape extends composeMixin(
     public selected: boolean = false
 
     @property({ type: Boolean, reflect: true })
-    public disabled: boolean = false
+    public override disabled: boolean = false
 
     @property({ type: String, attribute: 'motion-scheme', reflect: true })
     public motionScheme: ShapeMotionScheme = 'expressive'

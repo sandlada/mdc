@@ -43,7 +43,7 @@ export abstract class BaseSegmentedButton extends composeMixin(
 
     /** When `true` the segment is non-interactive and dimmed. */
     @property({ type: Boolean, reflect: true })
-    public disabled = false
+    public override disabled = false
 
     /** When `true` the checkmark is hidden on the selected state. */
     @property({ type: Boolean, reflect: true, attribute: 'no-checkmark' })

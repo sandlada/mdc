@@ -6,7 +6,7 @@
 import { Duration } from '@sandlada/mdk'
 import { css, unsafeCSS } from 'lit'
 import { DisabledCursorStyles } from '../../utils/behaviors'
-import { overrideComponentTokens, stringifyTokens, stringTokens } from '../../utils/style'
+import { overrideTokens, stringifyTokens } from '../../utils/style'
 import type { IconDefinition } from '../icon/icon.definition'
 import type { RippleDefinition } from '../ripple/ripple.definition'
 import {
@@ -34,34 +34,28 @@ const DrawerS = stringifyTokens('--mdc-navigation-tab')(NavigationDrawerTabDefin
 const LabelFadeDuration = Duration.ExpressiveFastEffects.ToCSSValue()
 
 const OverrideRipple = {
-    unselected: stringTokens(overrideComponentTokens<keyof typeof RippleDefinition>(
-        '--mdc-ripple',
-        {
-            'enabled-hovered-color'  : 'var(--_hovered-unselected-state-layer-color)',
-            'enabled-hovered-opacity': 'var(--_hovered-unselected-state-layer-opacity)',
-            'enabled-focused-color'  : 'var(--_focused-unselected-state-layer-color)',
-            'enabled-focused-opacity': 'var(--_focused-unselected-state-layer-opacity)',
-            'enabled-pressed-color'  : 'var(--_pressed-unselected-state-layer-color)',
-            'enabled-pressed-opacity': 'var(--_pressed-unselected-state-layer-opacity)',
-        },
-    )),
-    selected: stringTokens(overrideComponentTokens<keyof typeof RippleDefinition>(
-        '--mdc-ripple',
-        {
-            'enabled-hovered-color'  : 'var(--_hovered-selected-state-layer-color)',
-            'enabled-hovered-opacity': 'var(--_hovered-selected-state-layer-opacity)',
-            'enabled-focused-color'  : 'var(--_focused-selected-state-layer-color)',
-            'enabled-focused-opacity': 'var(--_focused-selected-state-layer-opacity)',
-            'enabled-pressed-color'  : 'var(--_pressed-selected-state-layer-color)',
-            'enabled-pressed-opacity': 'var(--_pressed-selected-state-layer-opacity)',
-        },
-    )),
+    unselected: overrideTokens<typeof RippleDefinition>('--mdc-ripple')({
+        'enabled-hovered-color'  : 'var(--_hovered-unselected-state-layer-color)',
+        'enabled-hovered-opacity': 'var(--_hovered-unselected-state-layer-opacity)',
+        'enabled-focused-color'  : 'var(--_focused-unselected-state-layer-color)',
+        'enabled-focused-opacity': 'var(--_focused-unselected-state-layer-opacity)',
+        'enabled-pressed-color'  : 'var(--_pressed-unselected-state-layer-color)',
+        'enabled-pressed-opacity': 'var(--_pressed-unselected-state-layer-opacity)',
+    })(),
+    selected: overrideTokens<typeof RippleDefinition>('--mdc-ripple')({
+        'enabled-hovered-color'  : 'var(--_hovered-selected-state-layer-color)',
+        'enabled-hovered-opacity': 'var(--_hovered-selected-state-layer-opacity)',
+        'enabled-focused-color'  : 'var(--_focused-selected-state-layer-color)',
+        'enabled-focused-opacity': 'var(--_focused-selected-state-layer-opacity)',
+        'enabled-pressed-color'  : 'var(--_pressed-selected-state-layer-color)',
+        'enabled-pressed-opacity': 'var(--_pressed-selected-state-layer-opacity)',
+    })(),
 }
 
 const overrideIcon = (value: string = 'var(--_enabled-icon-size)') =>
-    stringTokens(overrideComponentTokens<keyof typeof IconDefinition>('--mdc-icon', {
+    overrideTokens<typeof IconDefinition>('--mdc-icon')({
         'enabled-size': value,
-    }))
+    })()
 
 export const NavigationTabStyles = [
     // Token injection per variant

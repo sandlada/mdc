@@ -90,7 +90,7 @@ export abstract class BaseAvatar extends composeMixin(
     public rel: string = ''
 
     @property({ type: Boolean, reflect: true })
-    public disabled: boolean = false
+    public override disabled: boolean = false
 
     @property({ type: String, reflect: true })
     public loading: AvatarImageLoading = 'eager'

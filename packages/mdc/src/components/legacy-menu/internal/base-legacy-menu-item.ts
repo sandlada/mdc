@@ -54,7 +54,7 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
 
     /** Disables the item. Link items are never disabled. */
     @property({ type: Boolean, reflect: true })
-    public disabled = false
+    public override disabled = false
 
     /** The destination URL. Forces `type` to `link` when set. */
     @property({ type: String, reflect: true })

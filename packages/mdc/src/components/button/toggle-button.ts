@@ -5,7 +5,7 @@
  */
 import { isServer, type PropertyValues } from "lit"
 import { customElement, property } from "lit/decorators.js"
-import { CreateValidator, GetValidityAnchor, mixinConstraintValidation } from '../../utils/behaviors/constraint-validation'
+import { CreateValidator, GetValidityAnchor, mixinConstraintValidation } from '../../utils/behaviors'
 import { CheckboxValidator } from '../../utils/behaviors/validators/checkbox-validator'
 import { RadioValidator } from '../../utils/behaviors/validators/radio-validator'
 import { composeMixin } from '../../utils/compose-mixin'

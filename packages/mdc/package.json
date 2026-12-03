@@ -33,6 +33,7 @@
         "build": "rolldown -c rolldown.config.js",
         "build:cem": "custom-elements-manifest analyze --config custom-elements-manifest.config.js",
         "build:dts": "tsc --project tsconfig.build.json --emitDeclarationOnly --outDir build --skipLibCheck",
+        "prepack": "pnpm run build && pnpm run build:dts && pnpm run build:cem",
         "smoke": "node .smoke/run.mjs",
         "test": "vitest run",
         "test:coverage": "vitest run --coverage",
@@ -412,10 +413,30 @@
             "import": "./build/utils/attachment/index.js",
             "default": "./build/utils/attachment/index.js"
         },
+        "./utils/behaviors": {
+            "types": "./build/utils/behaviors/index.d.ts",
+            "import": "./build/utils/behaviors/index.js",
+            "default": "./build/utils/behaviors/index.js"
+        },
+        "./utils/color": {
+            "types": "./build/utils/color/index.d.ts",
+            "import": "./build/utils/color/index.js",
+            "default": "./build/utils/color/index.js"
+        },
         "./utils/compose-mixin": {
             "types": "./build/utils/compose-mixin/index.d.ts",
             "import": "./build/utils/compose-mixin/index.js",
             "default": "./build/utils/compose-mixin/index.js"
+        },
+        "./utils/context-provider": {
+            "types": "./build/utils/context-provider/index.d.ts",
+            "import": "./build/utils/context-provider/index.js",
+            "default": "./build/utils/context-provider/index.js"
+        },
+        "./utils/docking": {
+            "types": "./build/utils/docking/index.d.ts",
+            "import": "./build/utils/docking/index.js",
+            "default": "./build/utils/docking/index.js"
         },
         "./utils/edge-slide": {
             "types": "./build/utils/edge-slide/index.d.ts",
@@ -442,6 +463,11 @@
             "import": "./build/utils/motion/index.js",
             "default": "./build/utils/motion/index.js"
         },
+        "./utils/navigation": {
+            "types": "./build/utils/navigation/index.d.ts",
+            "import": "./build/utils/navigation/index.js",
+            "default": "./build/utils/navigation/index.js"
+        },
         "./utils/overlay": {
             "types": "./build/utils/overlay/index.d.ts",
             "import": "./build/utils/overlay/index.js",
@@ -451,6 +477,21 @@
             "types": "./build/utils/selection/index.d.ts",
             "import": "./build/utils/selection/index.js",
             "default": "./build/utils/selection/index.js"
+        },
+        "./utils/sheet": {
+            "types": "./build/utils/sheet/index.d.ts",
+            "import": "./build/utils/sheet/index.js",
+            "default": "./build/utils/sheet/index.js"
+        },
+        "./utils/string": {
+            "types": "./build/utils/string/index.d.ts",
+            "import": "./build/utils/string/index.js",
+            "default": "./build/utils/string/index.js"
+        },
+        "./utils/style": {
+            "types": "./build/utils/style/index.d.ts",
+            "import": "./build/utils/style/index.js",
+            "default": "./build/utils/style/index.js"
         },
         "./utils/trigger": {
             "types": "./build/utils/trigger/index.d.ts",
@@ -463,8 +504,16 @@
         "./build/utils/aria/*": null,
         "./utils/attachment/*": null,
         "./build/utils/attachment/*": null,
+        "./utils/behaviors/*": null,
+        "./build/utils/behaviors/*": null,
+        "./utils/color/*": null,
+        "./build/utils/color/*": null,
         "./utils/compose-mixin/*": null,
         "./build/utils/compose-mixin/*": null,
+        "./utils/context-provider/*": null,
+        "./build/utils/context-provider/*": null,
+        "./utils/docking/*": null,
+        "./build/utils/docking/*": null,
         "./utils/edge-slide/*": null,
         "./build/utils/edge-slide/*": null,
         "./utils/event/*": null,
@@ -475,10 +524,18 @@
         "./build/utils/form/*": null,
         "./utils/motion/*": null,
         "./build/utils/motion/*": null,
+        "./utils/navigation/*": null,
+        "./build/utils/navigation/*": null,
         "./utils/overlay/*": null,
         "./build/utils/overlay/*": null,
         "./utils/selection/*": null,
         "./build/utils/selection/*": null,
+        "./utils/sheet/*": null,
+        "./build/utils/sheet/*": null,
+        "./utils/string/*": null,
+        "./build/utils/string/*": null,
+        "./utils/style/*": null,
+        "./build/utils/style/*": null,
         "./utils/trigger/*": null,
         "./build/utils/trigger/*": null,
         "./utils/controller/*": null,

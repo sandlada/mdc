@@ -62,7 +62,7 @@ export abstract class BaseMDCIconButton extends composeMixin(
 
     static override styles = IconButtonStyles
 
-    public abstract disabled: boolean
+    public abstract override disabled: boolean
 
     @property({ type: String })
     public variant: 'filled' | 'filled-tonal' | 'outlined' | 'standard' = 'standard'

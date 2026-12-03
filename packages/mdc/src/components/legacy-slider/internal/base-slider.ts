@@ -27,7 +27,7 @@ import {
     mixinElementInternals,
     mixinSoftDisabled,
 } from '../../../utils/behaviors'
-import type { MixinBase, MixinReturn } from '../../../utils/behaviors/mixin'
+import type { MixinBase, MixinReturn } from '../../../utils/compose-mixin'
 import { SliderValidator } from '../../../utils/behaviors/validators/slider-validator'
 import { composeMixin } from '../../../utils/compose-mixin'
 import { dispatchActivationClick, isActivationClick, redispatchEvent } from '../../../utils/event'

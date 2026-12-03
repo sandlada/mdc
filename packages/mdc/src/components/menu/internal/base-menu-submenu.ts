@@ -132,7 +132,7 @@ export abstract class BaseMenuSubmenu extends composeMixin(
 
     /** Disables the submenu trigger. */
     @property({ type: Boolean, reflect: true })
-    public disabled = false
+    public override disabled = false
 
     /** Preferred placement of the nested surface. Defaults to `right-start`. */
     @property({ type: String })

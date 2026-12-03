@@ -72,7 +72,7 @@ export abstract class BaseBottomSheet extends composeMixin(
     public static override styles = BottomSheetStyles
 
     @property({ type: String })
-    public variant: BottomSheetVariant = 'modal'
+    public override variant: BottomSheetVariant = 'modal'
 
     @property({ type: String })
     public detent: BottomSheetDetent = 'peek'
@@ -243,7 +243,7 @@ export abstract class BaseBottomSheet extends composeMixin(
         await this.transitionTo(targetState, 'programmatic')
     }
 
-    public async hide(): Promise<void> {
+    public override hide = async (): Promise<void> => {
         if (!this.open && this.state === BottomSheetStates.Closed) return
         const reason = this.lastCloseReason === 'escape' || this.lastCloseReason === 'scrim' || this.lastCloseReason === 'drag'
             ? this.lastCloseReason

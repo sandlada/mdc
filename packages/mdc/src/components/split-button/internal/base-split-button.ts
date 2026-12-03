@@ -52,7 +52,7 @@ export abstract class BaseSplitButton extends composeMixin(
 
     /** When `true` both buttons are non-interactive and dimmed. */
     @property({ type: Boolean, reflect: true })
-    public disabled = false
+    public override disabled = false
 
     /** When `true` only the leading button is non-interactive and dimmed. */
     @property({ type: Boolean, reflect: true, attribute: 'leading-disabled' })

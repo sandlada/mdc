@@ -7,7 +7,7 @@ import { html, type LitElement, type PropertyValues, type TemplateResult } from 
 import { property } from 'lit/decorators.js'
 import { ContextConsumer } from '@lit/context'
 import { GlobalMDCContext, type GlobalMDCContextElevationConfig } from '../../utils/context-provider'
-import type { MixinBase, MixinReturn } from '../../utils/behaviors/mixin'
+import type { MixinBase, MixinReturn } from '../../utils/compose-mixin'
 
 export interface IMixinElevationAttributes {
     ignoreGlobalConfig: boolean

@@ -70,7 +70,7 @@ export abstract class BaseTimePicker extends composeMixin(
     public period: DayPeriod = 'am'
 
     @property({ type: Boolean, reflect: true })
-    public disabled = false
+    public override disabled = false
 
     @property({ type: String, reflect: true })
     public name = ''

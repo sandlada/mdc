@@ -38,7 +38,7 @@ export abstract class BaseExtendedFab extends BaseFab {
         new MeasuredDimensionController(this, { target: () => this.labelElement })
         new OpacityTransitionController(this, {
             target: () => this.labelElement,
-            watch: ['extended', 'hasLabel'],
+            watch: ['extended', () => this.hasLabel],
             observeContent: true,
         })
     }

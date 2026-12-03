@@ -44,7 +44,7 @@ export abstract class BasePullToRefresh extends composeMixin(
     public refreshing = false
 
     @property({ type: Boolean, reflect: true })
-    public disabled = false
+    public override disabled = false
 
     @property({ type: String, reflect: true })
     public indicator: PullToRefreshIndicator = PullToRefreshIndicator.Expressive

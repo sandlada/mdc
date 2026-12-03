@@ -73,7 +73,7 @@ export abstract class BaseDatePicker extends composeMixin(
     public max: number | null = null
 
     @property({ type: Boolean, reflect: true })
-    public disabled = false
+    public override disabled = false
 
     @property({ type: Boolean, reflect: true })
     public required = false

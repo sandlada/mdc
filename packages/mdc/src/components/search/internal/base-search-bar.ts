@@ -56,7 +56,7 @@ export abstract class BaseSearchBar extends composeMixin(
     public for: string = ''
 
     @property({ type: Boolean, reflect: true })
-    public disabled: boolean = false
+    public override disabled: boolean = false
 
     @state()
     protected hasLeadingIcon: boolean = false

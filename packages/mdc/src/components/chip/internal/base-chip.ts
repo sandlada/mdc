@@ -52,7 +52,7 @@ export abstract class BaseChip extends composeMixin(
     public selected = false
 
     @property({ type: Boolean, reflect: true })
-    public disabled = false
+    public override disabled = false
 
     @property({ type: Boolean, attribute: 'always-focusable', reflect: true })
     public alwaysFocusable = false

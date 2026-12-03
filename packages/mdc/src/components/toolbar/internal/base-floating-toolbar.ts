@@ -7,7 +7,7 @@ import { html, isServer, LitElement, nothing, type PropertyValues, type Template
 import { property, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
-import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
+import { mixinElementInternals } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin'
 import '../../elevation/elevation'
 import {

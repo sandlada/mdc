@@ -47,7 +47,7 @@ export abstract class BaseBreadcrumbItem extends composeMixin(
     public current = false
 
     @property({ type: Boolean, reflect: true })
-    public disabled = false
+    public override disabled = false
 
     @property({ type: String, reflect: true })
     public variant: BreadcrumbsVariant = BreadcrumbsVariant.Standard

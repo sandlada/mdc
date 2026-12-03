@@ -41,7 +41,7 @@ export abstract class BaseExpansionPanel extends composeMixin(
     public expanded = false
 
     @property({ type: Boolean, reflect: true })
-    public disabled = false
+    public override disabled = false
 
     @property({ type: String, reflect: true })
     public variant: AccordionVariant = AccordionVariant.Outlined

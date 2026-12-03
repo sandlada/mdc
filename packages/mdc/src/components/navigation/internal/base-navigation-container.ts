@@ -21,7 +21,7 @@ import { property } from 'lit/decorators.js'
 import {
     GlobalNavigationStateStore,
     type NavigationEventTrigger,
-} from '../../../utils/navigation/navigation-state-store'
+} from '../../../utils/navigation'
 import type { NavigationTabVariant } from '../../navigation-tab/navigation-tab.interface'
 import { NavigationEventController } from './navigation-event-controller'
 
@@ -53,7 +53,7 @@ export abstract class BaseNavigationContainer extends LitElement {
 
     /** Current active navigation value in this container scope. */
     public get activeValue(): string | null {
-        return GlobalNavigationStateStore.getActive(this.normalizeScope(this.navigationScope))
+        return GlobalNavigationStateStore.getActive(this.normalizeScope(this.navigationScope)) ?? null
     }
 
     /**

@@ -88,7 +88,7 @@ export abstract class BaseSideSheet extends composeMixin(
     public static override styles = SideSheetStyles
 
     @property({ type: String })
-    public variant: SideSheetVariant = 'standard'
+    public override variant: SideSheetVariant = 'standard'
 
     /**
      * Physical edge the sheet docks to. Breaking change vs the former
@@ -358,7 +358,7 @@ export abstract class BaseSideSheet extends composeMixin(
         })
     }
 
-    public async hide(): Promise<void> {
+    public override hide = async (): Promise<void> => {
         if (!this.open) return
         const session = ++this.session
         // Cancel any in-flight drag before tearing down; the cleanup

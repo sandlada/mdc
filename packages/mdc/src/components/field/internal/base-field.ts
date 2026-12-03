@@ -71,7 +71,7 @@ export abstract class BaseField extends composeMixin(
     public counterText: string = ''
 
     @property({ type: Boolean, reflect: true })
-    public disabled: boolean = false
+    public override disabled: boolean = false
 
     @property({ type: Boolean, reflect: true })
     public required: boolean = false

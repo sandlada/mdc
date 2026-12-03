@@ -16,7 +16,7 @@ import type {
 import { customElement, property, query } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../utils/aria'
-import { mixinElementInternals } from '../../utils/behaviors/element-internals'
+import { mixinElementInternals } from '../../utils/behaviors'
 import { OpacityTransitionController, MeasuredDimensionController } from '../../utils/motion'
 import { BadgeStyles } from './badge.style'
 import { Duration } from '@sandlada/mdk'
@@ -138,7 +138,7 @@ export class MDCBadge extends composeMixin(
         this,
         {
             target: () => this.labelElement,
-            watch: 'displayText',
+            watch: () => this.displayText,
         }
     )
     private readonly measuredDimensionController = new MeasuredDimensionController(

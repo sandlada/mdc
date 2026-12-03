@@ -13,7 +13,7 @@
  */
 import { BaseNavigationContainer } from '../../navigation/internal/base-navigation-container'
 import { mixinDelegatesAria } from '../../../utils/aria'
-import { mixinConnectedPromiseResolve } from '../../../utils/behaviors/connected-promise-resolve'
+import { mixinConnectedPromiseResolve } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin'
 
 /**
