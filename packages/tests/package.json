@@ -1,0 +1,15 @@
+{
+    "name": "@sandlada/tests",
+    "version": "0.0.1",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "test:a11y": "playwright test --project=a11y",
+        "test:browser": "playwright test --project=browser",
+        "test:e2e": "playwright test"
+    },
+    "devDependencies": {
+        "@axe-core/playwright": "^4.14.0",
+        "@playwright/test": "^1.65.1"
+    }
+}

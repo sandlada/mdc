@@ -37,7 +37,7 @@ jobs:
         run: pnpm run test:all
 
       - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm --filter @sandlada/tests exec playwright install --with-deps chromium
 
       - name: Run accessibility tests
         run: pnpm run test:a11y
