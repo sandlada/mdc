@@ -1,7 +1,7 @@
 # MDC — AI Agent Guide
 
 > `@sandlada/mdc` monorepo — Lit + Web Components MD3 / MD3E UI library.
-> Baseline: Chrome 150+ / CSS Baseline 2026 / ECMA Next.
+> Baseline: Chrome 150+ / CSS Baseline 2026 / ECMA Next / ES2025+.
 > Package-specific rules live in each subproject's `AGENTS.md`; product semantics live in each component's `README.md` and `demo/`.
 
 ---
@@ -18,9 +18,20 @@
 ## Macro Engineering Principles
 
 - **Paradigm Discipline**: OOP (`LitElement`) for Web Components; pure FP (`Data-Last Currying`) for utilities and tokens; `Composition over Inheritance` via `composeMixin`.
-- **Anti-Patterns**: Eliminate `Data Clumps` (group cohesive options/geometry into structured records); enforce `SSOT` for tokens and definitions.
+- **Anti-Patterns & Code Smells**:
+  - `Data Clumps`: Group cohesive options/geometry into structured records.
+  - `Shotgun Surgery`: Consolidate scattered logic into a single module so one change does not require synchronized edits across multiple files.
+  - `Feature Envy`: Move functions that frequently access another object's internal data into the class that owns that data.
+  - `Primitive Obsession`: Replace raw strings, numbers, and magic values with validated value objects.
+  - `God Object` / `Large Class`: Split bloated classes with excessive state or methods by Single Responsibility Principle.
+  - `Cyclomatic Complexity`: Flatten deeply nested conditional branches with guard clauses or lookup tables to minimize execution paths.
+- **Domain & Type Design**:
+  - `SSOT`: Enforce a Single Source of Truth for tokens and definitions.
+  - `Illegal States Unrepresentable`: Use union types or algebraic data types (ADTs) to rule out mutually exclusive state fields at compile time.
+  - `Bounded Context`: Isolate same-named entities across business/feature modules so model fields do not pollute each other across module boundaries.
+  - `Anti-Corruption Layer`: Place adapter boundaries before external APIs or legacy systems to keep external dirty data models out of core logic.
 - **Zero Fallbacks / Polyfills**: No polyfills, vendor prefixes, feature-detection fallbacks, legacy aliases, or deprecation bridges—evolve via direct breaking changes.
-- **Fail-Fast**: Throw explicit `Error`s on invalid inputs; never use sentinel values, return codes, or swallowed exceptions.
+- **Fail-Fast**: Throw explicit `Error`s immediately when preconditions fail; never swallow errors, return sentinel values/codes, or mask corrupted state with default values.
 - **TDD & Black-Box Testing**: `Red -> Green -> Refactor`. Derive expectations independently from specs/README/demos—never backfill assertions from actual output or weaken failing assertions.
 - **Test Pyramid**: Logic/tokens/CSS-text in Vitest `node` -> DOM/ARIA/keyboard/focus in Vitest `happy-dom` -> animations/media-queries/top-layer/real-`Tab` in Playwright.
 - **Copyright**: MIT (`Kai-Orion & Sandlada`) for new files; Apache-2.0 for Google / Material Web derivatives.
