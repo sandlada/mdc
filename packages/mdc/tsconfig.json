@@ -42,5 +42,6 @@
     ],
     "exclude": [
         "./src/**/*-old/*",
+        "./src/utils/testing/**/*"
     ]
 }

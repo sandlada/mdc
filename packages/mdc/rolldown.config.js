@@ -14,6 +14,7 @@ const __dirname = fileURLToPath(new URL('.', import.meta.url))
  */
 const WIP_DIRS = []
 const WIP_SUFFIX = '-old'
+const NON_SHIPPABLE_DIRS = new Set(['utils/testing'])
 
 /**
  * Recursively enumerate every shippable .ts file under `src/`, skipping WIP
@@ -37,7 +38,8 @@ function collectEntries(srcDir) {
             const full = join(dir, name)
             const st = statSync(full)
             if (st.isDirectory()) {
-                if (WIP_DIRS.includes(name) || name.endsWith(WIP_SUFFIX)) continue
+                const relDir = relative(srcDir, full).split(sep).join('/')
+                if (WIP_DIRS.includes(name) || name.endsWith(WIP_SUFFIX) || NON_SHIPPABLE_DIRS.has(relDir)) continue
                 walk(full)
             } else if (name.endsWith('.ts')) {
                 if (name.endsWith('.spec.ts') || name.endsWith('.test.ts') || name.endsWith('fakes.ts')) continue
