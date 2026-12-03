@@ -233,13 +233,11 @@ export interface IMDCMenuSubmenuAttributes
     /** Whether the nested surface is open. */
     open: boolean
     /**
-     * Hover-intent delay in ms before opening.
-     * Defaults to 120. Spec-TODO(C4): no M3 value, pending sign-off.
+     * Hover-intent delay in ms before opening. Defaults to 120.
      */
     openDelay: number
     /**
-     * Hover-intent delay in ms before closing.
-     * Defaults to 220. Spec-TODO(C4): no M3 value, pending sign-off.
+     * Hover-intent delay in ms before closing. Defaults to 220.
      */
     closeDelay: number
 }

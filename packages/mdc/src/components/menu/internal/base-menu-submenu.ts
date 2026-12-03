@@ -16,8 +16,7 @@
  * with floating-ui offset / flip / shift (same values as the menu container,
  * tracked with autoUpdate). The `quick` prop skips the open / close animation
  * hooks (menu-container idiom). The hover-intent open / close delays
- * (120 / 220 defaults, spec-TODO C4: no M3 value, pending sign-off) drive
- * the pointer hover-intent timers.
+ * (120 / 220 defaults) drive the pointer hover-intent timers.
  *
  * Right / Enter opens and focuses the first nested item, Left / Escape
  * closes and refocuses the trigger. Nested submenus compose recursively
@@ -150,15 +149,13 @@ export abstract class BaseMenuSubmenu extends composeMixin(
     public quick = false
 
     /**
-     * Hover-intent delay in ms before opening.
-     * Defaults to 120. Spec-TODO(C4): no M3 value, pending sign-off.
+     * Hover-intent delay in ms before opening. Defaults to 120.
      */
     @property({ type: Number, attribute: 'open-delay' })
     public openDelay = 120
 
     /**
-     * Hover-intent delay in ms before closing.
-     * Defaults to 220. Spec-TODO(C4): no M3 value, pending sign-off.
+     * Hover-intent delay in ms before closing. Defaults to 220.
      */
     @property({ type: Number, attribute: 'close-delay' })
     public closeDelay = 220

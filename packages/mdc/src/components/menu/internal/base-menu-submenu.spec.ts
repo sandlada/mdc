@@ -151,7 +151,7 @@ describe('MDCMenuSubmenu cascade', () => {
         vi.useRealTimers()
     })
 
-    it('has the spec-TODO delay defaults and right-start placement', () => {
+    it('has the default hover-intent delays and right-start placement', () => {
         const submenu = new TestMenuSubmenu()
         expect(submenu.open).toBe(false)
         expect(submenu.quick).toBe(false)

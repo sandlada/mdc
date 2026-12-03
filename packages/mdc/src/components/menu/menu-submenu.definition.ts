@@ -18,8 +18,8 @@ import { createStyleDefinition, expandPadding, expandShape, expandTypescale } fr
  * tokens are still emitted here (no silent sharing). Grouped submenus
  * mirror the menu group label (32dp header, label-small).
  * Placement (`right-start` default, RTL mirrored, flip / shift) and the
- * hover-intent open / close delays (120 / 220 defaults, spec-TODO) are
- * props, not tokens.
+ * hover-intent open / close delays (120 / 220 defaults) are props, not
+ * tokens.
  *
  * @link
  * https://m3.material.io/components/menus/specs
