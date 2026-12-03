@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'rolldown'
@@ -57,10 +57,18 @@ function collectEntries(srcDir) {
 const srcDir = join(__dirname, 'src')
 const input = collectEntries(srcDir)
 
+const pkg = JSON.parse(readFileSync(join(__dirname, 'package.json'), 'utf8'))
+const deps = Object.keys(pkg.dependencies ?? {})
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const external = [
+    ...deps.map((dep) => new RegExp(`^${escapeRegex(dep)}(?:/|$)`)),
+    /^@lit\//,
+]
+
 export default defineConfig({
     input,
-    // Resolve Lit through the consumer's browser or server export conditions.
-    external: [/^lit(?:\/|$)/, /^@lit\//],
+    // Externalize all package dependencies and @lit/* subpaths so nothing from node_modules is bundled.
+    external,
     output: {
         dir: 'build',
         format: 'esm',

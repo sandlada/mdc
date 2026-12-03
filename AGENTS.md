@@ -31,6 +31,7 @@
   - `Bounded Context`: Isolate same-named entities across business/feature modules so model fields do not pollute each other across module boundaries.
   - `Anti-Corruption Layer`: Place adapter boundaries before external APIs or legacy systems to keep external dirty data models out of core logic.
 - **Zero Fallbacks / Polyfills**: No polyfills, vendor prefixes, feature-detection fallbacks, legacy aliases, or deprecation bridges—evolve via direct breaking changes.
+  - **`legacy-*` Components**: `legacy-menu` and `legacy-slider` are official MD3-style components (distinguished from MD3E `menu` and `slider`), NOT fallbacks or deprecated shims, and must be preserved.
 - **Fail-Fast**: Throw explicit `Error`s immediately when preconditions fail; never swallow errors, return sentinel values/codes, or mask corrupted state with default values.
 - **TDD & Black-Box Testing**: `Red -> Green -> Refactor`. Derive expectations independently from specs/README/demos—never backfill assertions from actual output or weaken failing assertions.
 - **Test Pyramid**: Logic/tokens/CSS-text in Vitest `node` -> DOM/ARIA/keyboard/focus in Vitest `happy-dom` -> animations/media-queries/top-layer/real-`Tab` in Playwright.

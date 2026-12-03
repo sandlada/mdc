@@ -33,11 +33,11 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run tests
-        run: pnpm run test:all
+      - name: Run unit and coverage tests
+        run: pnpm --filter @sandlada/mdc run test:coverage
 
       - name: Install Chromium
         run: pnpm --filter @sandlada/tests exec playwright install --with-deps chromium
 
-      - name: Run accessibility tests
-        run: pnpm run test:a11y
+      - name: Run e2e tests
+        run: pnpm run test:e2e

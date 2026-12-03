@@ -38,3 +38,9 @@ jobs:
 
       - name: Build TypeScript declarations
         run: pnpm run build:dts:all
+
+      - name: Build custom elements manifest
+        run: pnpm run build:cem
+
+      - name: Build docs
+        run: pnpm run build:docs

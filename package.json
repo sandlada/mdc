@@ -18,7 +18,7 @@
         "test:a11y": "pnpm --filter @sandlada/tests run test:a11y",
         "test:browser": "pnpm --filter @sandlada/tests run test:browser",
         "test:e2e": "pnpm --filter @sandlada/tests run test:e2e",
-        "test:all": "pnpm --filter @sandlada/mdc run test && pnpm --filter @sandlada/dev-app run --if-present test",
+        "test:all": "pnpm --filter @sandlada/mdc run test && pnpm run test:e2e",
         "build:all": "pnpm --filter @sandlada/mdc run build && pnpm --filter @sandlada/dev-app run build",
         "build:dts:all": "pnpm --filter @sandlada/mdc run build:dts && pnpm --filter @sandlada/dev-app run --if-present build:dts"
     },

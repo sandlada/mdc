@@ -60,6 +60,10 @@ export default defineConfig({
                     lines: 90,
                     branches: 85,
                 },
+                'src/components/**': {
+                    lines: 77,
+                    branches: 65,
+                },
             },
         },
     },

@@ -30,11 +30,11 @@
     "type": "module",
     "customElements": "custom-elements.json",
     "scripts": {
-        "build": "rolldown -c rolldown.config.js",
+        "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('build', { recursive: true, force: true }))\"",
+        "build": "pnpm run clean && rolldown -c rolldown.config.js",
         "build:cem": "custom-elements-manifest analyze --config custom-elements-manifest.config.js",
         "build:dts": "tsc --project tsconfig.build.json --emitDeclarationOnly --outDir build --skipLibCheck",
         "prepack": "pnpm run build && pnpm run build:dts && pnpm run build:cem",
-        "smoke": "node .smoke/run.mjs",
         "test": "vitest run",
         "test:coverage": "vitest run --coverage",
         "test:watch": "vitest"
@@ -166,6 +166,7 @@
             "default": "./build/components/divider/index.js"
         },
         "./components/draggable-modal/index": {
+            "types": "./build/components/draggable-modal/index.d.ts",
             "import": "./build/components/draggable-modal/index.js",
             "default": "./build/components/draggable-modal/index.js"
         },
@@ -280,6 +281,7 @@
             "default": "./build/components/popover/index.js"
         },
         "./components/popup-controller/index": {
+            "types": "./build/components/popup-controller/index.d.ts",
             "import": "./build/components/popup-controller/index.js",
             "default": "./build/components/popup-controller/index.js"
         },
@@ -498,61 +500,8 @@
             "import": "./build/utils/trigger/index.js",
             "default": "./build/utils/trigger/index.js"
         },
-        "./utils/adaptive/*": null,
-        "./build/utils/adaptive/*": null,
-        "./utils/aria/*": null,
-        "./build/utils/aria/*": null,
-        "./utils/attachment/*": null,
-        "./build/utils/attachment/*": null,
-        "./utils/behaviors/*": null,
-        "./build/utils/behaviors/*": null,
-        "./utils/color/*": null,
-        "./build/utils/color/*": null,
-        "./utils/compose-mixin/*": null,
-        "./build/utils/compose-mixin/*": null,
-        "./utils/context-provider/*": null,
-        "./build/utils/context-provider/*": null,
-        "./utils/docking/*": null,
-        "./build/utils/docking/*": null,
-        "./utils/edge-slide/*": null,
-        "./build/utils/edge-slide/*": null,
-        "./utils/event/*": null,
-        "./build/utils/event/*": null,
-        "./utils/expansion/*": null,
-        "./build/utils/expansion/*": null,
-        "./utils/form/*": null,
-        "./build/utils/form/*": null,
-        "./utils/motion/*": null,
-        "./build/utils/motion/*": null,
-        "./utils/navigation/*": null,
-        "./build/utils/navigation/*": null,
-        "./utils/overlay/*": null,
-        "./build/utils/overlay/*": null,
-        "./utils/selection/*": null,
-        "./build/utils/selection/*": null,
-        "./utils/sheet/*": null,
-        "./build/utils/sheet/*": null,
-        "./utils/string/*": null,
-        "./build/utils/string/*": null,
-        "./utils/style/*": null,
-        "./build/utils/style/*": null,
-        "./utils/trigger/*": null,
-        "./build/utils/trigger/*": null,
-        "./utils/controller/*": null,
-        "./build/utils/controller/*": null,
-        "./utils/controller": null,
-        "./src/utils/*": null,
-        "./utils/*": {
-            "types": "./build/utils/*/index.d.ts",
-            "import": "./build/utils/*/index.js",
-            "default": "./build/utils/*/index.js"
-        },
         "./custom-elements.json": {
             "default": "./custom-elements.json"
-        },
-        "./*": {
-            "import": "./*",
-            "default": "./*"
         }
     }
 }
