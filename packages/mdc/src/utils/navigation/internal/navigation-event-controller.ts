@@ -7,7 +7,7 @@ import type { ReactiveController, ReactiveControllerHost } from 'lit'
 import {
     GlobalNavigationStateStore,
     type NavigationScopeMutation,
-} from '../../../utils/navigation'
+} from '../navigation-state-store'
 import type { IMDCNavigationValueChangeDetail } from '../navigation.interface'
 
 export interface INavigationEventHost extends ReactiveControllerHost, HTMLElement {

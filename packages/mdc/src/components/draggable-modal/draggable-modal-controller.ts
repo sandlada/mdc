@@ -1,26 +1,22 @@
 /**
  * @license
- * Copyright 2025 Kai-Orion & Sandlada
+ * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
 import type { ReactiveController, ReactiveControllerHost } from 'lit'
-
-export type TPositioningMode = 'absolute' | 'fixed'
-
-export type TDraggableModalControllerConfig = {
-    initialX?: number
-    initialY?: number
-    positioningMode?: TPositioningMode
-    boundaryProtection?: boolean
-}
+import {
+    PositioningModes,
+    type IDraggableModalControllerConfig,
+    type PositioningMode,
+} from './draggable-modal.interface'
 
 export class DraggableModalController implements ReactiveController {
     public readonly position: {
         x: number
         y: number
-    } = { x: 0, y: 0}
+    } = { x: 0, y: 0 }
 
-    public positioningMode: TPositioningMode
+    public positioningMode: PositioningMode
     public boundaryProtection: boolean
     public isDragging: boolean = false
 
@@ -41,12 +37,13 @@ export class DraggableModalController implements ReactiveController {
     private boundDrag: (event: MouseEvent | TouchEvent) => void
     private boundEndDrag: () => void
 
-    public constructor(host: ReactiveControllerHost & HTMLElement, config?: TDraggableModalControllerConfig) {
+    public constructor(host: ReactiveControllerHost & HTMLElement, config?: IDraggableModalControllerConfig) {
         this.host = host
+        host.addController?.(this)
 
         this.position.x = config?.initialX ?? 0
         this.position.y = config?.initialY ?? 0
-        this.positioningMode = config?.positioningMode ?? 'fixed'
+        this.positioningMode = config?.positioningMode ?? PositioningModes.Fixed
         this.boundaryProtection = config?.boundaryProtection ?? false
 
         this.boundDrag = this.drag.bind(this)
@@ -54,6 +51,10 @@ export class DraggableModalController implements ReactiveController {
     }
 
     public hostConnected(): void {}
+
+    public hostDisconnected(): void {
+        this.endDrag()
+    }
 
     public startDrag(event: MouseEvent | TouchEvent): void {
         event.preventDefault()
@@ -89,24 +90,20 @@ export class DraggableModalController implements ReactiveController {
         const hostWidth = this.host.offsetWidth
         const hostHeight = this.host.offsetHeight
 
-        // 默认为视口尺寸
         let containerWidth = window.innerWidth
         let containerHeight = window.innerHeight
 
-        // 如果是 absolute 定位，且存在定位父级 (relative/absolute/fixed 的祖先)
-        // offsetParent 在 position: fixed 时通常为 null，但在 absolute 时为最近的定位祖先
-        if (this.positioningMode === 'absolute' && this.host.offsetParent) {
+        if (this.positioningMode === PositioningModes.Absolute && this.host.offsetParent) {
             const parent = this.host.offsetParent as HTMLElement
-            // 使用 clientWidth/Height 以排除边框，确保在内部拖拽
             containerWidth = parent.clientWidth
             containerHeight = parent.clientHeight
         }
 
         this.dragBounds = {
             minX: 0,
-            maxX: Math.max(0, containerWidth - hostWidth), // 防止容器比组件还小导致负数
+            maxX: Math.max(0, containerWidth - hostWidth),
             minY: 0,
-            maxY: Math.max(0, containerHeight - hostHeight)
+            maxY: Math.max(0, containerHeight - hostHeight),
         }
     }
 

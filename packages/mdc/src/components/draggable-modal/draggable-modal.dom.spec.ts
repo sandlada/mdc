@@ -58,4 +58,25 @@ describe('mdc-draggable-modal (DOM)', () => {
         expect(el.hasAttribute('boundary-protection')).toBe(true)
         expect(container.style.position).toBe('absolute')
     })
+
+    it('cleans up window drag listeners when disconnected mid-drag', async () => {
+        const el = await fixture<MDCDraggableModal>(html`
+            <mdc-draggable-modal position="fixed">
+                <div data-drag-handle id="handle">Drag here</div>
+            </mdc-draggable-modal>
+        `)
+        await el.updateComplete
+
+        const handle = el.querySelector<HTMLElement>('#handle')!
+        handle.dispatchEvent(new MouseEvent('mousedown', { clientX: 10, clientY: 10, bubbles: true, composed: true }))
+        await el.updateComplete
+
+        const container = el.shadowRoot?.querySelector<HTMLElement>('.draggable-container')!
+        expect(container.style.cursor).toBe('grabbing')
+
+        el.remove()
+        window.dispatchEvent(new MouseEvent('mousemove', { clientX: 80, clientY: 90, bubbles: true }))
+        expect(container.style.left).toBe('0px')
+        expect(container.style.top).toBe('0px')
+    })
 })

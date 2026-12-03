@@ -15,7 +15,7 @@ import {
     type TextDirection,
 } from '../../../utils/docking'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
-import { BaseNavigationContainer } from '../../navigation/internal/base-navigation-container'
+import { BaseNavigationContainer } from '../../../utils/navigation'
 import { NavigationTabVariant } from '../../navigation-tab/navigation-tab.interface'
 import '../../typography/typography'
 import {
