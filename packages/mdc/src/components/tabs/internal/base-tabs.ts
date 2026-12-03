@@ -70,6 +70,7 @@ export abstract class BaseTabs extends LitElement implements IMDCTabs {
         super()
         if (isServer) return
         this.addEventListener('keydown', this.handleKeydown)
+        this.addEventListener('click', this.handleTabClick)
     }
 
     /** The currently selected tab. */

@@ -244,7 +244,10 @@ export abstract class BaseTab
      */
     public [AnimateIndicator](previousTab: BaseTab | null): void {
         if (!this.indicatorElement) return
-        this.indicatorElement.getAnimations().forEach((a) => a.cancel())
+        this.indicatorElement.getAnimations().forEach((a) => {
+            a.finished.catch(() => {})
+            a.cancel()
+        })
         const frames = this.getKeyframes(previousTab)
         if (frames !== null) {
             this.indicatorElement.animate(frames, {

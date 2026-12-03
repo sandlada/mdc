@@ -112,6 +112,14 @@ const StylePart = css`
         }
     }
 
+    @media (prefers-reduced-motion: reduce) {
+        .container,
+        .label {
+            transition: none;
+            animation: none;
+        }
+    }
+
     @media (prefers-contrast: less) {
         .container.large {
             opacity: 0.85;

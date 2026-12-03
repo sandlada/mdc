@@ -133,4 +133,41 @@ describe('mdc-text-field (DOM)', () => {
         expect(getComputedStyle(el).cursor).toBe('not-allowed')
         expect(getComputedStyle(input).cursor).toBe('not-allowed')
     })
+
+    describe('Focus & ARIA', () => {
+        it('delegates focus() and blur() to inner input or textarea', async () => {
+            const el = await fixture<MDCTextField>(html`<mdc-text-field label="Name"></mdc-text-field>`)
+            const input = el.shadowRoot!.querySelector('input')!
+
+            el.focus()
+            expect(el.shadowRoot!.activeElement).toBe(input)
+            el.blur()
+            expect(el.shadowRoot!.activeElement).toBeNull()
+
+            const area = await fixture<MDCTextField>(html`<mdc-text-field type="textarea" label="Bio"></mdc-text-field>`)
+            const textarea = area.shadowRoot!.querySelector('textarea')!
+            area.focus()
+            expect(area.shadowRoot!.activeElement).toBe(textarea)
+        })
+
+        it('sets aria-label, aria-invalid, and aria-disabled on inner input', async () => {
+            const el = await fixture<MDCTextField>(html`
+                <mdc-text-field label="Email" error error-text="Invalid" required></mdc-text-field>
+            `)
+            const input = el.shadowRoot!.querySelector('input')!
+            expect(input.getAttribute('aria-label')).toBe('Email')
+            expect(input.getAttribute('aria-invalid')).toBe('true')
+            expect(input.required).toBe(true)
+
+            el.softDisabled = true
+            await el.updateComplete
+            expect(input.getAttribute('aria-disabled')).toBe('true')
+        })
+
+        it('gives clear button an accessible aria-label', async () => {
+            const el = await fixture<MDCTextField>(html`<mdc-text-field value="abc" clearable></mdc-text-field>`)
+            const clearBtn = el.shadowRoot!.querySelector('.clear-button')!
+            expect(clearBtn.getAttribute('aria-label')).toBe('Clear text')
+        })
+    })
 })

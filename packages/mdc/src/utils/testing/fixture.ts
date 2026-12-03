@@ -43,3 +43,31 @@ export function nextFrame(): Promise<void> {
         requestAnimationFrame(() => resolve())
     })
 }
+
+export function pressKey(target: EventTarget, key: string, init: KeyboardEventInit = {}): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        ...init,
+    })
+    target.dispatchEvent(event)
+    return event
+}
+
+export async function waitForUpdates(...elements: Array<LitElementLike | null | undefined>): Promise<void> {
+    await Promise.all(
+        elements
+            .filter((element): element is LitElementLike => Boolean(element && 'updateComplete' in element))
+            .map((element) => element.updateComplete),
+    )
+}
+
+export function getActiveElement(root: Document | ShadowRoot = document): Element | null {
+    let active = root.activeElement
+    while (active && active.shadowRoot?.activeElement) {
+        active = active.shadowRoot.activeElement
+    }
+    return active
+}

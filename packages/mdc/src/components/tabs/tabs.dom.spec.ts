@@ -66,4 +66,134 @@ describe('mdc-tabs (DOM)', () => {
         expect(el.activeTabIndex).toBe(0)
         expect(softTab.active).toBe(false)
     })
+
+    it('exposes role="tablist" with aria-label and role="tab" with aria-selected', async () => {
+        const el = await fixture<TabsElement & { label: string }>(html`
+            <mdc-tabs label="Main sections">
+                <mdc-tab>One</mdc-tab>
+                <mdc-tab>Two</mdc-tab>
+                <mdc-tab disabled>Three</mdc-tab>
+            </mdc-tabs>
+        `)
+        await el.updateComplete
+        const tabs = Array.from(el.querySelectorAll('mdc-tab')) as Array<LitElementLike & {
+            active: boolean
+            tabIndex: number
+        }>
+        await Promise.all(tabs.map((t) => t.updateComplete))
+        el.shadowRoot?.querySelector('slot')?.dispatchEvent(new Event('slotchange'))
+        await el.updateComplete
+        await Promise.all(tabs.map((t) => t.updateComplete))
+
+        const tablist = el.shadowRoot?.querySelector('[role="tablist"]')
+        expect(tablist).not.toBeNull()
+        expect(tablist?.getAttribute('aria-label')).toBe('Main sections')
+
+        expect(tabs[0].getAttribute('role')).toBe('tab')
+        expect(tabs[0].getAttribute('aria-selected')).toBe('true')
+        expect(tabs[0].tabIndex).toBe(0)
+
+        expect(tabs[1].getAttribute('role')).toBe('tab')
+        expect(tabs[1].getAttribute('aria-selected')).toBe('false')
+        expect(tabs[1].tabIndex).toBe(-1)
+
+        expect(tabs[2].getAttribute('aria-disabled')).toBe('true')
+        expect(tabs[2].tabIndex).toBe(-1)
+    })
+
+    it('navigates with ArrowRight, ArrowLeft, Home, End and skips disabled tabs', async () => {
+        const el = await fixture<TabsElement>(html`
+            <mdc-tabs>
+                <mdc-tab>One</mdc-tab>
+                <mdc-tab disabled>Two (Disabled)</mdc-tab>
+                <mdc-tab>Three</mdc-tab>
+                <mdc-tab>Four</mdc-tab>
+            </mdc-tabs>
+        `)
+        const tabs = Array.from(el.querySelectorAll('mdc-tab')) as Array<LitElementLike & {
+            tabIndex: number
+            active: boolean
+        }>
+        await el.updateComplete
+        await Promise.all(tabs.map((t) => t.updateComplete))
+        el.shadowRoot?.querySelector('slot')?.dispatchEvent(new Event('slotchange'))
+        await el.updateComplete
+
+        tabs[0].focus()
+        tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+        await el.updateComplete
+        expect(el.activeTabIndex).toBe(2)
+        expect(tabs[2].tabIndex).toBe(0)
+        expect(tabs[0].tabIndex).toBe(-1)
+
+        tabs[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+        await el.updateComplete
+        expect(el.activeTabIndex).toBe(3)
+
+        // Wrap around from last to first
+        tabs[3].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+        await el.updateComplete
+        expect(el.activeTabIndex).toBe(0)
+
+        // ArrowLeft wraps from first to last
+        tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+        await el.updateComplete
+        expect(el.activeTabIndex).toBe(3)
+
+        tabs[3].dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+        await el.updateComplete
+        expect(el.activeTabIndex).toBe(0)
+    })
+
+    it('supports manual activation when auto-activate is false (Enter/Space activates)', async () => {
+        const el = await fixture<TabsElement & { autoActivate: boolean }>(html`
+            <mdc-tabs>
+                <mdc-tab>One</mdc-tab>
+                <mdc-tab>Two</mdc-tab>
+            </mdc-tabs>
+        `)
+        el.autoActivate = false
+        await el.updateComplete
+        const tabs = Array.from(el.querySelectorAll('mdc-tab')) as Array<LitElementLike & {
+            tabIndex: number
+            active: boolean
+        }>
+        await Promise.all(tabs.map((t) => t.updateComplete))
+        el.shadowRoot?.querySelector('slot')?.dispatchEvent(new Event('slotchange'))
+        await el.updateComplete
+
+        tabs[0].focus()
+        tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+        await el.updateComplete
+        // Roving tabindex moved, but selection stays at 0
+        expect(tabs[1].tabIndex).toBe(0)
+        expect(tabs[0].tabIndex).toBe(-1)
+        expect(el.activeTabIndex).toBe(0)
+
+        // Pressing Enter activates the focused tab
+        tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+        await new Promise((r) => setTimeout(r, 0))
+        await el.updateComplete
+        expect(el.activeTabIndex).toBe(1)
+    })
+
+    it('reverts selection when change event is canceled', async () => {
+        const el = await fixture<TabsElement>(html`
+            <mdc-tabs @change=${(e: Event) => e.preventDefault()}>
+                <mdc-tab>One</mdc-tab>
+                <mdc-tab>Two</mdc-tab>
+            </mdc-tabs>
+        `)
+        const tabs = Array.from(el.querySelectorAll('mdc-tab')) as Array<LitElementLike & { active: boolean }>
+        await el.updateComplete
+        await Promise.all(tabs.map((t) => t.updateComplete))
+        el.shadowRoot?.querySelector('slot')?.dispatchEvent(new Event('slotchange'))
+
+        tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+        tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+        await el.updateComplete
+        expect(el.activeTabIndex).toBe(0)
+        expect(tabs[0].active).toBe(true)
+        expect(tabs[1].active).toBe(false)
+    })
 })

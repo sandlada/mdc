@@ -354,6 +354,9 @@ export abstract class BaseMenuSubmenu extends composeMixin(
         // The opened event stays synchronous (hover-intent timers assert sync
         // emission); the animation hook settles afterwards unless `quick` or
         // reduced motion skips it — the menu-container gate idiom.
+        if (this.isConnected) {
+            await this.updateComplete
+        }
         if (!this.quick && !this.prefersReducedMotion()) {
             await this.animateSurface('open')
         }

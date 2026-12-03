@@ -120,6 +120,38 @@ export const OnThisPageItemStyles = [
     .item:is(.disabled, .soft-disabled) .label {
         opacity: var(--_disabled-label-opacity);
     }
+
+    @media (prefers-reduced-motion: reduce) {
+        .item,
+        .label {
+            transition: none;
+            animation: none;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .item.active {
+            color: Highlight;
+        }
+        .item:is(.disabled, .soft-disabled) {
+            color: GrayText;
+        }
+        .item:is(.disabled, .soft-disabled) .label {
+            opacity: 1;
+        }
+    }
+
+    @media (prefers-contrast: more) {
+        .item.active {
+            outline: 1px solid CanvasText;
+        }
+    }
+
+    @media (prefers-contrast: less) {
+        .item.active {
+            outline: 1px solid GrayText;
+        }
+    }
 `,
     DisabledCursorStyles,
 ]

@@ -166,4 +166,45 @@ describe('MDCLegacyMenu DOM integration', () => {
         await softSubmenu.updateComplete
         expect(softSubmenu.open).toBe(false)
     })
+
+    it('supports keyboard navigation (ArrowDown, ArrowUp, Home, End, Escape) and ARIA roles', async () => {
+        const host = mount(`
+            <mdc-legacy-menu quick label="Edit menu">
+                <button slot="trigger" type="button" id="legacy-trigger">Edit</button>
+                <mdc-legacy-menu-item label="Undo"></mdc-legacy-menu-item>
+                <mdc-legacy-menu-item label="Redo" disabled></mdc-legacy-menu-item>
+                <mdc-legacy-menu-item label="Cut"></mdc-legacy-menu-item>
+            </mdc-legacy-menu>
+        `)
+        const menu = host.querySelector('mdc-legacy-menu') as MDCLegacyMenu
+        const trigger = host.querySelector('#legacy-trigger') as HTMLButtonElement
+        const items = Array.from(host.querySelectorAll('mdc-legacy-menu-item')) as MDCLegacyMenuItem[]
+        await Promise.all([menu.updateComplete, ...items.map((i) => i.updateComplete)])
+
+        const surface = menu.shadowRoot?.querySelector('[role="menu"]')
+        expect(surface).not.toBeNull()
+        expect(surface?.getAttribute('aria-label')).toBe('Edit menu')
+        expect(items[0].shadowRoot?.querySelector('[role="menuitem"]')).not.toBeNull()
+
+        trigger.focus()
+        await menu.show()
+        await menu.updateComplete
+        expect(menu.open).toBe(true)
+
+        items[0].focus()
+        items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+        expect(document.activeElement).toBe(items[2])
+
+        items[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+        expect(document.activeElement).toBe(items[0])
+
+        items[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+        expect(document.activeElement).toBe(items[2])
+
+        items[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+        await new Promise((r) => setTimeout(r, 0))
+        await menu.updateComplete
+        expect(menu.open).toBe(false)
+        expect(document.activeElement).toBe(trigger)
+    })
 })

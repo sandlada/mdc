@@ -433,15 +433,6 @@ const StylePart = css`
         }
     }
 
-    @layer mdc.time-picker.motion {
-        @media (prefers-reduced-motion: reduce) {
-            :host, :host * {
-                animation: none;
-                transition: none;
-            }
-        }
-    }
-
     @layer mdc.time-picker.hcm {
         @media (forced-colors: active) {
             dialog {
@@ -466,6 +457,19 @@ const StylePart = css`
             .scrim {
                 opacity: 1;
             }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .dial-track,
+        .dial.dragging .dial-track,
+        .dial-handle,
+        .dial.dragging .dial-handle,
+        *,
+        *::before,
+        *::after {
+            animation: none;
+            transition: none;
         }
     }
 `

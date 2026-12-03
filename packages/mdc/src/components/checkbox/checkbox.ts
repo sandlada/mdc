@@ -181,7 +181,9 @@ export class MDCCheckbox extends composeMixin(
     private renderInput() {
         // The inner <input> is the accessibility node, so ARIA set on the host
         // is shifted here by `mixinDelegatesAria`.
-        const { ariaInvalid, ariaLabel } = this as AriaMixinStrict
+        const aria = this as AriaMixinStrict
+        const ariaInvalid = aria.ariaInvalid || this.getAttribute('aria-invalid')
+        const ariaLabel = aria.ariaLabel || this.getAttribute('aria-label')
         const isIndeterminate = this.indeterminate
         return html`
             <input

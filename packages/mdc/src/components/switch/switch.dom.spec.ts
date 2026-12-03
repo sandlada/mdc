@@ -81,4 +81,39 @@ describe('mdc-switch (DOM)', () => {
         expect(el.selected).toBe(false)
         expect(onChange).not.toHaveBeenCalled()
     })
+
+    describe('Keyboard, Focus & ARIA', () => {
+        it('delegates focus() and blur() to inner input and keeps soft-disabled focusable', async () => {
+            const el = await fixture<MDCSwitch>('<mdc-switch></mdc-switch>')
+            const input = el.shadowRoot!.querySelector('input')!
+
+            el.focus()
+            expect(el.shadowRoot!.activeElement).toBe(input)
+            el.blur()
+            expect(el.shadowRoot!.activeElement).toBeNull()
+
+            const soft = await fixture<MDCSwitch>('<mdc-switch soft-disabled></mdc-switch>')
+            const softInput = soft.shadowRoot!.querySelector('input')!
+            soft.focus()
+            expect(soft.shadowRoot!.activeElement).toBe(softInput)
+        })
+
+        it('blocks Space key activation when soft-disabled', async () => {
+            const el = await fixture<MDCSwitch>('<mdc-switch soft-disabled></mdc-switch>')
+            const input = el.shadowRoot!.querySelector('input')!
+            const event = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+            input.dispatchEvent(event)
+            expect(event.defaultPrevented).toBe(true)
+            expect(el.selected).toBe(false)
+        })
+
+        it('delegates aria-label, aria-invalid, and required to inner switch input', async () => {
+            const el = await fixture<MDCSwitch>('<mdc-switch required aria-label="Dark mode" aria-invalid="true"></mdc-switch>')
+            const input = el.shadowRoot!.querySelector('input')!
+            expect(input.getAttribute('role')).toBe('switch')
+            expect(input.getAttribute('aria-label')).toBe('Dark mode')
+            expect(input.getAttribute('aria-invalid')).toBe('true')
+            expect(input.required).toBe(true)
+        })
+    })
 })

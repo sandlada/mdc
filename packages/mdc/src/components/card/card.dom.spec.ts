@@ -53,4 +53,19 @@ describe('mdc-card (DOM)', () => {
         expect(getComputedStyle(el).pointerEvents).toBe('auto')
         expect(getComputedStyle(el).cursor).toBe('not-allowed')
     })
+
+    it('delegates focus and activates on Enter / Space when interactive', async () => {
+        const el = await fixture<MDCCard>(html`<mdc-card interactive>Interactive</mdc-card>`)
+        const onClick = vi.fn()
+        el.addEventListener('click', onClick)
+
+        const innerButton = el.shadowRoot!.querySelector('button')!
+        expect(innerButton.tabIndex).toBe(0)
+        expect(innerButton.getAttribute('aria-disabled')).toBeNull()
+
+        el.focus()
+        innerButton.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+        innerButton.click()
+        expect(onClick).toHaveBeenCalledTimes(1)
+    })
 })

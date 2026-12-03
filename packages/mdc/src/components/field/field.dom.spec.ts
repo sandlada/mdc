@@ -123,4 +123,31 @@ describe('mdc-field (DOM)', () => {
         expect(getComputedStyle(container).pointerEvents).not.toBe('none')
         expect(getComputedStyle(container).cursor).toBe('not-allowed')
     })
+
+    describe('Focus & ARIA', () => {
+        it('marks decorative chrome elements with aria-hidden="true"', async () => {
+            const el = await fixture<MDCField>(html`
+                <mdc-field variant="outlined" label="Name" required>
+                    <input />
+                </mdc-field>
+            `)
+            const outline = el.shadowRoot!.querySelector('.outline')!
+            const asterisk = el.shadowRoot!.querySelector('.label .required-asterisk')!
+            expect(outline.getAttribute('aria-hidden')).toBe('true')
+            expect(asterisk.getAttribute('aria-hidden')).toBe('true')
+        })
+
+        it('does not focus slotted input when label is clicked while disabled or soft-disabled', async () => {
+            const el = await fixture<MDCField>(html`
+                <mdc-field label="Email" disabled>
+                    <input id="inner" />
+                </mdc-field>
+            `)
+            const input = el.querySelector('#inner') as HTMLInputElement
+            const focusSpy = vi.spyOn(input, 'focus')
+            const label = el.shadowRoot!.querySelector('.label') as HTMLElement
+            label.click()
+            expect(focusSpy).not.toHaveBeenCalled()
+        })
+    })
 })

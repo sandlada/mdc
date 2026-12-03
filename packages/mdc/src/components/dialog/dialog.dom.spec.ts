@@ -158,4 +158,32 @@ describe('mdc-fullscreen-dialog (DOM)', () => {
         await el.updateComplete
         expect(el.open).toBe(false)
     })
+
+    it('restores focus to previously focused element on close and sets ARIA on fullscreen dialog', async () => {
+        const opener = document.createElement('button')
+        opener.textContent = 'Open Dialog'
+        document.body.appendChild(opener)
+        opener.focus()
+        expect(document.activeElement).toBe(opener)
+
+        const el = await fixture<FullscreenDialog>(html`
+            <mdc-fullscreen-dialog quick>
+                <span slot="headline">Fullscreen Title</span>
+                <div slot="content">Fullscreen Content</div>
+            </mdc-fullscreen-dialog>
+        `)
+        const dialog = el.shadowRoot?.querySelector('dialog')
+        expect(dialog?.getAttribute('aria-labelledby')).toBe('headline')
+        expect(dialog?.getAttribute('aria-describedby')).toBe('content')
+
+        await el.show()
+        await el.updateComplete
+        expect(el.open).toBe(true)
+
+        await el.close()
+        await el.updateComplete
+        expect(el.open).toBe(false)
+        expect(document.activeElement).toBe(opener)
+        opener.remove()
+    })
 })

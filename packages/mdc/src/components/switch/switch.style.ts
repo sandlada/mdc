@@ -363,5 +363,69 @@ export const SwitchStyles = css`
         }
     }
 
+    @layer mdc.switch.a11y {
+        @media (forced-colors: active) {
+            :host(:is([disabled], [soft-disabled])) {
+                opacity: 1;
+            }
 
+            .track {
+                border: 2px solid ButtonText;
+                background: Canvas;
+            }
+
+            .selected .track {
+                background: Highlight;
+                border-color: Highlight;
+            }
+
+            .handle {
+                background: ButtonText;
+                border: 1px solid ButtonText;
+            }
+
+            .selected .handle {
+                background: HighlightText;
+                border-color: HighlightText;
+            }
+
+            :is(.disabled, .soft-disabled) .track {
+                border-color: GrayText;
+                background: Canvas;
+            }
+
+            :is(.disabled, .soft-disabled) .handle {
+                background: GrayText;
+                border-color: GrayText;
+                opacity: 1;
+            }
+
+            mdc-ripple {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .switch,
+            .switch * {
+                transition: none;
+                animation: none;
+            }
+        }
+
+        @media (prefers-contrast: more) {
+            .track {
+                border: 2px solid CanvasText;
+            }
+            .handle {
+                border: 1px solid CanvasText;
+            }
+        }
+
+        @media (prefers-contrast: less) {
+            .track {
+                border: 1px solid GrayText;
+            }
+        }
+    }
 `

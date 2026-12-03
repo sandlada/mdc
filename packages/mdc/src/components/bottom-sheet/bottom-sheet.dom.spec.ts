@@ -707,4 +707,18 @@ describe('mdc-bottom-sheet (DOM)', () => {
             expect(bodyFocusSpy).toHaveBeenCalledWith({ preventScroll: true })
         })
     })
+
+    describe('ARIA attributes', () => {
+        it('forwards aria-label to inner <dialog> and marks scrim/handle aria-hidden', async () => {
+            const el = await fixture<BottomSheet>(html`
+                <mdc-bottom-sheet open quick aria-label="Share options">
+                    <div slot="header">Share</div>
+                </mdc-bottom-sheet>
+            `)
+            const dialog = el.shadowRoot!.querySelector('dialog')!
+            expect(dialog.getAttribute('aria-label')).toBe('Share options')
+            expect(el.shadowRoot!.querySelector('.scrim')?.getAttribute('aria-hidden')).toBe('true')
+            expect(el.shadowRoot!.querySelector('.drag-handle')?.getAttribute('aria-hidden')).toBe('true')
+        })
+    })
 })

@@ -334,7 +334,9 @@ export abstract class BaseList extends composeMixin(
         if (items.length === 0) {
             return undefined
         }
-        const focusedIndex = items.findIndex((item) => item.matches(':focus-within'))
+        const focusedIndex = items.findIndex((item) =>
+            item.matches(':focus-within') || (typeof document !== 'undefined' && item === document.activeElement)
+        )
         const startIndex = focusedIndex === -1
             ? (delta > 0 ? 0 : items.length - 1)
             : focusedIndex + delta
@@ -361,7 +363,9 @@ export abstract class BaseList extends composeMixin(
             return
         }
 
-        const focusedItem = items.find((item) => item.matches(':focus-within'))
+        const focusedItem = items.find((item) =>
+            item.matches(':focus-within') || (typeof document !== 'undefined' && item === document.activeElement)
+        )
         const focusedIsFocusable = focusedItem !== undefined &&
             focusedItem.isInteractive && !focusedItem.isDisabled
         const firstFocusable = items.find((item) => item.isInteractive && !item.isDisabled)

@@ -487,4 +487,43 @@ describe('mdc-side-sheet (DOM)', () => {
             expect(dragEndDetail!.target).toBe('peek')
         })
     })
+
+    describe('ARIA, focus trap, and focus restoration', () => {
+        it('forwards aria-label to <dialog>, wraps focus sentinels, and restores focus on hide', async () => {
+            const opener = document.createElement('button')
+            opener.textContent = 'Open Side Sheet'
+            document.body.appendChild(opener)
+            opener.focus()
+
+            const el = await fixture<SideSheet>(html`
+                <mdc-side-sheet variant="modal" quick aria-label="Filters">
+                    <span slot="headline">Filters</span>
+                    <button id="ss-first">First</button>
+                    <button id="ss-last">Last</button>
+                </mdc-side-sheet>
+            `)
+            const dialog = el.shadowRoot!.querySelector('dialog')!
+            expect(dialog.getAttribute('aria-label')).toBe('Filters')
+
+            await el.show()
+            await el.updateComplete
+            expect(el.open).toBe(true)
+
+            const closeBtn = el.shadowRoot!.querySelector<HTMLButtonElement>('.close-icon')!
+            const firstTrap = el.shadowRoot!.querySelector('.focus-trap-first') as HTMLElement
+            const lastTrap = el.shadowRoot!.querySelector('.focus-trap-last') as HTMLElement
+
+            firstTrap.dispatchEvent(new FocusEvent('focus'))
+            expect(el.shadowRoot?.activeElement).toBe(closeBtn)
+
+            lastTrap.dispatchEvent(new FocusEvent('focus'))
+            expect(el.shadowRoot?.activeElement).toBe(closeBtn)
+
+            await el.hide()
+            await el.updateComplete
+            expect(el.open).toBe(false)
+            expect(document.activeElement).toBe(opener)
+            opener.remove()
+        })
+    })
 })

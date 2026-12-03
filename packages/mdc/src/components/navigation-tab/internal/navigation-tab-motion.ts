@@ -110,6 +110,7 @@ function playAnimation(
 ): Animation | null {
     if (!el || typeof el.animate !== 'function') return null
     const anim = el.animate(keyframes, { fill: 'none', ...options })
+    anim.finished?.catch(() => {})
     tracker.add(anim)
     const cleanup = () => tracker.delete(anim)
     anim.addEventListener('finish', cleanup, { once: true })

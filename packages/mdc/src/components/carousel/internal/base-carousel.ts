@@ -172,6 +172,20 @@ export abstract class BaseCarousel extends LitElement implements IMDCCarousel {
         `
     }
 
+    protected override firstUpdated(changedProperties: PropertyValues<this>): void {
+        super.firstUpdated(changedProperties)
+        if (!isServer && this.items.length === 0) {
+            const items = this.assignedItems ?? []
+            if (items.length > 0) {
+                this.items = items
+                for (const [index, item] of this.items.entries()) {
+                    item.index = index
+                    this.itemResizeObserver?.observe(item)
+                }
+            }
+        }
+    }
+
     protected override updated(changedProperties: PropertyValues<this>): void {
         super.updated(changedProperties)
         if (

@@ -252,4 +252,52 @@ describe('mdc-select (DOM)', () => {
         await el.updateComplete
         expect(el.open).toBe(false)
     })
+
+    describe('Focus, ARIA & extended keyboard navigation', () => {
+        it('exposes combobox/listbox/option ARIA attributes and aria-invalid when error is set', async () => {
+            const el = await fixture<MDCSelect>(html`
+                <mdc-select label="Country" required error error-text="Required">
+                    <mdc-select-option value="us" selected>United States</mdc-select-option>
+                    <mdc-select-option value="ca" disabled>Canada</mdc-select-option>
+                </mdc-select>
+            `)
+            const trigger = el.shadowRoot!.querySelector('.field-trigger') as HTMLElement
+            const listbox = el.shadowRoot!.querySelector('#listbox') as HTMLElement
+
+            expect(trigger.getAttribute('role')).toBe('combobox')
+            expect(trigger.getAttribute('aria-haspopup')).toBe('listbox')
+            expect(trigger.getAttribute('aria-expanded')).toBe('false')
+            expect(trigger.getAttribute('aria-controls')).toBe('listbox')
+            expect(trigger.getAttribute('aria-required')).toBe('true')
+            expect(trigger.getAttribute('aria-invalid')).toBe('true')
+            expect(trigger.getAttribute('aria-label')).toBe('Country')
+            expect(listbox.getAttribute('role')).toBe('listbox')
+        })
+
+        it('delegates focus() to trigger and navigates Home/End/ArrowUp while open', async () => {
+            const el = await fixture<MDCSelect>(html`
+                <mdc-select label="Fruit" quick>
+                    <mdc-select-option value="a">Apple</mdc-select-option>
+                    <mdc-select-option value="b">Banana</mdc-select-option>
+                    <mdc-select-option value="c">Cherry</mdc-select-option>
+                </mdc-select>
+            `)
+            const trigger = el.shadowRoot!.querySelector('.field-trigger') as HTMLElement
+            el.focus()
+            expect(el.shadowRoot!.activeElement).toBe(trigger)
+
+            trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
+            await el.updateComplete
+            await new Promise((r) => setTimeout(r, 0))
+            expect(el.open).toBe(true)
+
+            trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+            await el.updateComplete
+            expect(el.options[2].active).toBe(true)
+
+            trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+            await el.updateComplete
+            expect(el.options[0].active).toBe(true)
+        })
+    })
 })

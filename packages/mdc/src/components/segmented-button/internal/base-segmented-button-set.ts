@@ -49,6 +49,14 @@ export abstract class BaseSegmentedButtonSet extends composeMixin(
 
     private buttons: BaseSegmentedButton[] = []
 
+    public constructor() {
+        super()
+        if (isServer) {
+            return
+        }
+        this.addEventListener(SegmentedButtonInteractionEvent, this.handleSegmentedButtonInteraction)
+    }
+
     public getButtonDisabled(index: number): boolean {
         if (this.indexOutOfBounds(index)) return false
         return this.buttons[index].disabled
@@ -95,13 +103,13 @@ export abstract class BaseSegmentedButtonSet extends composeMixin(
     }
 
     protected override render(): TemplateResult {
-        const { ariaLabel } = this as AriaMixinStrict
+        const aria = this as AriaMixinStrict
+        const ariaLabel = aria.ariaLabel || this.getAttribute('aria-label')
         return html`
             <span
                 class="container"
                 role="group"
                 aria-label=${ariaLabel || nothing}
-                @segmented-button-interaction=${this.handleSegmentedButtonInteraction}
             >
                 <slot @slotchange=${this.handleSlotChange}></slot>
             </span>
@@ -113,7 +121,15 @@ export abstract class BaseSegmentedButtonSet extends composeMixin(
         this.toggleSelection(index)
     }
 
+    protected override firstUpdated(): void {
+        this.syncButtons()
+    }
+
     private readonly handleSlotChange = (): void => {
+        this.syncButtons()
+    }
+
+    private syncButtons(): void {
         this.buttons = this.assignedButtons
         // Normalize the initial state: single-select keeps at most one segment.
         if (!this.multiselect) {

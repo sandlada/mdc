@@ -439,6 +439,7 @@ export abstract class BaseAppBar extends composeMixin(
 
     private cancelScrollScrubAnimations(): void {
         for (const anim of this.scrollScrubAnimations) {
+            void anim.finished?.catch(() => {})
             anim.cancel()
         }
         this.scrollScrubAnimations = []

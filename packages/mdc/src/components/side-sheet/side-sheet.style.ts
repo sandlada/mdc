@@ -479,14 +479,31 @@ export const SideSheetBaseStyles = css`
         dialog.open .container,
         dialog.peek .container,
         dialog .scrim,
-        dialog.modal.open .scrim {
+        dialog.modal.open .scrim,
+        .headline-icon,
+        .close-icon,
+        dialog button,
+        button {
             transition: none;
+            animation: none;
         }
     }
 
     @media (forced-colors: active) {
         .handle-grip {
             background: Highlight;
+        }
+    }
+
+    @media (prefers-contrast: more) {
+        dialog .container {
+            outline: 2px solid CanvasText;
+        }
+    }
+
+    @media (prefers-contrast: less) {
+        dialog .container {
+            outline: 1px solid GrayText;
         }
     }
 `

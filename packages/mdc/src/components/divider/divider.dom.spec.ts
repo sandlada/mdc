@@ -18,6 +18,10 @@ describe('mdc-divider (DOM)', () => {
         expect(el.insetStart).toBe(false)
         expect(el.insetEnd).toBe(false)
         expect(el.hasAttribute('inset')).toBe(false)
+        expect(el.getAttribute('role')).toBe('separator')
+        expect(el.getAttribute('aria-orientation')).toBe('horizontal')
+        expect(el.getAttribute('aria-hidden')).toBe('true')
+        expect(el.tabIndex).toBe(-1)
     })
 
     it('preserves user-provided ARIA attributes and reflects inset properties', async () => {

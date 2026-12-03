@@ -373,8 +373,14 @@ const StylePart = css`
             .progress,
             .bar,
             .bar-inner,
+            .track,
+            .linear-track,
+            .inactive-track,
             .circular-spinner,
-            .spinner-arc {
+            .spinner-arc,
+            *,
+            *::before,
+            *::after {
                 animation: none !important;
                 transition: none !important;
             }

@@ -126,4 +126,45 @@ describe('mdc-checkbox (DOM)', () => {
         expect(getComputedStyle(el).cursor).toBe('not-allowed')
         expect(getComputedStyle(input).cursor).toBe('not-allowed')
     })
+
+    describe('Keyboard, Focus & ARIA', () => {
+        it('delegates focus() and blur() to the inner input and keeps soft-disabled focusable', async () => {
+            const el = await fixture<MDCCheckbox>(html`<mdc-checkbox></mdc-checkbox>`)
+            const input = el.shadowRoot!.querySelector('input')!
+
+            el.focus()
+            expect(el.shadowRoot!.activeElement).toBe(input)
+            el.blur()
+            expect(el.shadowRoot!.activeElement).toBeNull()
+
+            const soft = await fixture<MDCCheckbox>(html`<mdc-checkbox soft-disabled></mdc-checkbox>`)
+            const softInput = soft.shadowRoot!.querySelector('input')!
+            soft.focus()
+            expect(soft.shadowRoot!.activeElement).toBe(softInput)
+        })
+
+        it('blocks Space key activation when soft-disabled', async () => {
+            const el = await fixture<MDCCheckbox>(html`<mdc-checkbox soft-disabled></mdc-checkbox>`)
+            const input = el.shadowRoot!.querySelector('input')!
+            const event = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })
+            input.dispatchEvent(event)
+            expect(event.defaultPrevented).toBe(true)
+            expect(el.checked).toBe(false)
+        })
+
+        it('sets aria-checked="mixed" when indeterminate and delegates aria-label/aria-invalid/required', async () => {
+            const el = await fixture<MDCCheckbox>(html`
+                <mdc-checkbox indeterminate required aria-label="Select all" aria-invalid="true"></mdc-checkbox>
+            `)
+            const input = el.shadowRoot!.querySelector('input')!
+            expect(input.getAttribute('aria-checked')).toBe('mixed')
+            expect(input.getAttribute('aria-label')).toBe('Select all')
+            expect(input.getAttribute('aria-invalid')).toBe('true')
+            expect(input.required).toBe(true)
+
+            el.indeterminate = false
+            await el.updateComplete
+            expect(input.hasAttribute('aria-checked')).toBe(false)
+        })
+    })
 })

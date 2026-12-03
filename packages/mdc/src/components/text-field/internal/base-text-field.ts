@@ -368,23 +368,23 @@ export abstract class BaseTextField extends composeMixin(
         if (this.type === 'textarea') {
             return {
                 type: 'textarea',
-                value: this.value,
-                required: this.required,
-                minLength: this.minLength,
-                maxLength: this.maxLength,
+                value: this.value ?? '',
+                required: this.required ?? false,
+                minLength: this.minLength ?? -1,
+                maxLength: this.maxLength ?? -1,
             }
         }
 
         return {
-            type: this.type,
-            value: this.value,
-            required: this.required,
-            pattern: this.pattern,
-            min: this.min,
-            max: this.max,
-            step: this.step,
-            minLength: this.minLength,
-            maxLength: this.maxLength,
+            type: this.type ?? 'text',
+            value: this.value ?? '',
+            required: this.required ?? false,
+            pattern: this.pattern ?? '',
+            min: this.min ?? '',
+            max: this.max ?? '',
+            step: this.step ?? '',
+            minLength: this.minLength ?? -1,
+            maxLength: this.maxLength ?? -1,
         }
     }
 

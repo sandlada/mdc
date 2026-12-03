@@ -204,6 +204,9 @@ export class RippleAction {
     private startPressAnimation(positionEvent?: Event) {
         this.host.pressed = true
         this.growAnimation?.cancel()
+        if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            return
+        }
         this.determineRippleSize()
         const { startPoint, endPoint } = this.getTranslationCoordinates(positionEvent)!
         const translateStart = `${startPoint.x}px, ${startPoint.y}px`

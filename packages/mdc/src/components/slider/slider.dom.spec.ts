@@ -81,4 +81,62 @@ describe('mdc-slider (DOM)', () => {
         await el.updateComplete
         expect(el.value).toBe(30)
     })
+
+    describe('Keyboard navigation, Focus & ARIA', () => {
+        it('supports ArrowRight/Left/Up/Down, PageUp/PageDown, Home/End on thumb and emits input/change', async () => {
+            const el = await fixture<MDCSlider>(html`<mdc-slider min="0" max="100" step="5" value="50"></mdc-slider>`)
+            const thumb = el.shadowRoot!.querySelector('.thumb') as HTMLElement
+
+            thumb.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+            await el.updateComplete
+            expect(el.value).toBe(55)
+            expect(thumb.getAttribute('aria-valuenow')).toBe('55')
+
+            thumb.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+            await el.updateComplete
+            expect(el.value).toBe(50)
+
+            thumb.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
+            await el.updateComplete
+            expect(el.value).toBe(55)
+
+            thumb.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+            await el.updateComplete
+            expect(el.value).toBe(50)
+
+            thumb.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageUp', bubbles: true }))
+            await el.updateComplete
+            expect(el.value).toBe(60)
+
+            thumb.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true }))
+            await el.updateComplete
+            expect(el.value).toBe(50)
+
+            thumb.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+            await el.updateComplete
+            expect(el.value).toBe(0)
+
+            thumb.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+            await el.updateComplete
+            expect(el.value).toBe(100)
+        })
+
+        it('exposes role="slider", aria-orientation, aria-valuemin/max/now, and tabindex=-1 when disabled', async () => {
+            const el = await fixture<MDCSlider>(html`
+                <mdc-slider direction="vertical" min="10" max="90" value="40" aria-label="Volume"></mdc-slider>
+            `)
+            const thumb = el.shadowRoot!.querySelector('.thumb') as HTMLElement
+            expect(thumb.getAttribute('role')).toBe('slider')
+            expect(thumb.getAttribute('aria-orientation')).toBe('vertical')
+            expect(thumb.getAttribute('aria-valuemin')).toBe('10')
+            expect(thumb.getAttribute('aria-valuemax')).toBe('90')
+            expect(thumb.getAttribute('aria-valuenow')).toBe('40')
+            expect(thumb.getAttribute('tabindex')).toBe('0')
+
+            el.disabled = true
+            await el.updateComplete
+            expect(thumb.getAttribute('tabindex')).toBe('-1')
+            expect(thumb.getAttribute('aria-disabled')).toBe('true')
+        })
+    })
 })

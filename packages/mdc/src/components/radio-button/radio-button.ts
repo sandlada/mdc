@@ -232,7 +232,7 @@ export class RadioButton extends composeMixin(
 
     private clearKeyboardVisuals() {
         if (this.focusRingElement?.focused) {
-            this.focusRingElement.close()
+            this.focusRingElement.focused = false
         }
 
         if (this.rippleElement?.focused) {

@@ -140,4 +140,24 @@ describe('mdc-pagination (DOM)', () => {
         expect(el.page).toBe(2)
         expect(onChange).not.toHaveBeenCalled()
     })
+
+    it('renders nav landmark with aria-label and supports button focus and keyboard navigation', async () => {
+        const el = await fixture<MDCPagination>(html`
+            <mdc-pagination page="2" total-pages="5" label="Search results pagination"></mdc-pagination>
+        `)
+        const nav = el.shadowRoot?.querySelector('nav')
+        expect(nav).not.toBeNull()
+        expect(nav?.getAttribute('aria-label')).toBe('Search results pagination')
+
+        const pageButtons = Array.from(el.shadowRoot?.querySelectorAll('button.page-button') ?? []) as HTMLButtonElement[]
+        expect(pageButtons.length).toBeGreaterThan(2)
+
+        pageButtons[2].focus()
+        expect(el.shadowRoot?.activeElement).toBe(pageButtons[2])
+
+        pageButtons[2].click()
+        await el.updateComplete
+        expect(el.page).toBe(3)
+        expect(pageButtons[2].getAttribute('aria-current')).toBe('page')
+    })
 })

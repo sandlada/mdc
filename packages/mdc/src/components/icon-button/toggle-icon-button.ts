@@ -120,7 +120,10 @@ export class MDCToggleIconButton extends composeMixin(
     }
 
     protected override render(): TemplateResult {
-        const { ariaHasPopup, ariaExpanded, ariaLabel } = this as AriaMixinStrict
+        const aria = this as AriaMixinStrict
+        const ariaLabel = aria.ariaLabel || this.getAttribute('aria-label')
+        const ariaHasPopup = aria.ariaHasPopup || this.getAttribute('aria-haspopup')
+        const ariaExpanded = aria.ariaExpanded || this.getAttribute('aria-expanded')
         return html`
             <button
                 class="${classMap(this.getRenderClasses())}"
@@ -129,7 +132,7 @@ export class MDCToggleIconButton extends composeMixin(
                 aria-checked=${String(this.checked)}
                 aria-required=${String(this.required)}
                 ?disabled=${this.disabled}
-                aria-disabled=${this.disabled}
+                aria-disabled=${this.isDisabledOrSoftDisabled}
                 aria-label=${ariaLabel || nothing}
                 aria-haspopup=${ariaHasPopup! || nothing}
                 aria-expanded=${ariaExpanded! || nothing}

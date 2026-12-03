@@ -753,6 +753,7 @@ export class MDCNavigationTab extends composeMixin(
 
     private cancelActiveAnimations(): void {
         for (const anim of this.activeAnimations) {
+            anim.finished.catch(() => {})
             anim.cancel()
         }
         this.activeAnimations.clear()

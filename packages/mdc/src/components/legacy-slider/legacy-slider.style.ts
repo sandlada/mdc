@@ -454,5 +454,38 @@ export const LegacySliderStyles = [
             height: var(--_state-layer-size);
             width: var(--_state-layer-size);
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after,
+            mdc-elevation,
+            .label {
+                transition: none;
+                animation: none;
+            }
+        }
+
+        @media (forced-colors: active) {
+            :host(:is([disabled], [soft-disabled])) {
+                opacity: 1;
+            }
+            .track::before,
+            .track::after {
+                border: 1px solid CanvasText;
+            }
+        }
+
+        @media (prefers-contrast: more) {
+            .track::before {
+                outline: 1px solid CanvasText;
+            }
+        }
+
+        @media (prefers-contrast: less) {
+            .track::before {
+                outline: 1px solid GrayText;
+            }
+        }
     `
 ]

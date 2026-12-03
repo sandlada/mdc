@@ -118,7 +118,8 @@ export abstract class BaseSegmentedButton extends composeMixin(
     }
 
     protected override render(): TemplateResult {
-        const { ariaLabel } = this as AriaMixinStrict
+        const aria = this as AriaMixinStrict
+        const ariaLabel = aria.ariaLabel || this.getAttribute('aria-label')
         return html`
             <button
                 class="${classMap(this.getRenderClasses())}"

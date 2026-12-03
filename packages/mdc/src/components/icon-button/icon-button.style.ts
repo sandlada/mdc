@@ -440,6 +440,64 @@ const Variant = css`
     :host:has(.container.standard) {${StandardString};}
 `
 
+const A11y = css`
+    @media (forced-colors: active) {
+        .container {
+            border: 1px solid ButtonText;
+            background: ButtonFace;
+            color: ButtonText;
+        }
+
+        :host(:is([disabled], [soft-disabled])) {
+            opacity: 1;
+        }
+
+        :host(:is([disabled], [soft-disabled])) .container {
+            border-color: GrayText;
+            color: GrayText;
+        }
+
+        .container .icon,
+        ::slotted(*) {
+            color: ButtonText;
+        }
+
+        :host(:is([disabled], [soft-disabled])) .container .icon,
+        :host(:is([disabled], [soft-disabled])) ::slotted(*) {
+            color: GrayText;
+        }
+
+        mdc-ripple {
+            display: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .container,
+        .container *,
+        ::slotted(*) {
+            transition: none;
+            animation: none;
+        }
+    }
+
+    @media (prefers-contrast: more) {
+        .container {
+            outline: 2px solid CanvasText;
+        }
+        .container .icon,
+        ::slotted(*) {
+            color: CanvasText;
+        }
+    }
+
+    @media (prefers-contrast: less) {
+        .container {
+            outline: 1px solid GrayText;
+        }
+    }
+`
+
 export const IconButtonStyles = [
     getContainerShapes(),
     getRippleStyle(),
@@ -452,5 +510,6 @@ export const IconButtonStyles = [
     IconSizeStyle,
     IconSlotStyle,
     Variant,
+    A11y,
     DisabledCursorStyles,
 ]

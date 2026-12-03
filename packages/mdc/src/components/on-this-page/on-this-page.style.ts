@@ -107,7 +107,7 @@ export const OnThisPageStyles = css`
 
     @media (prefers-reduced-motion: reduce) {
         .indicator {
-            transition: opacity 150ms ease;
+            transition: none;
         }
     }
 `

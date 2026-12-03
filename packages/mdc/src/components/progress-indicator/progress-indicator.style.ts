@@ -401,5 +401,34 @@ export const ProgressIndicatorStyles = css`
                 border-color: CanvasText CanvasText Canvas Canvas;
             }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            :host([variant='linear']) .bar,
+            :host([variant='linear'][indeterminate]) .bar,
+            :host([variant='linear'][indeterminate]) .bar-inner,
+            :host([variant='circular']) .progress.indeterminate,
+            .bar,
+            .inactive-track,
+            .active-track,
+            .spinner,
+            *,
+            *::before,
+            *::after {
+                transition: none;
+                animation: none;
+            }
+        }
+
+        @media (prefers-contrast: more) {
+            :host {
+                outline: 1px solid CanvasText;
+            }
+        }
+
+        @media (prefers-contrast: less) {
+            :host {
+                opacity: 0.85;
+            }
+        }
     }
 `

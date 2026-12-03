@@ -1247,7 +1247,10 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
     }
 
     private isItemFocused(item: LegacyMenuChild): boolean {
-        return typeof (item as unknown as HTMLElement).matches === 'function' && (item as unknown as HTMLElement).matches(':focus-within')
+        const el = item as unknown as HTMLElement
+        if (el.isConnected === false) return false
+        return (typeof el.matches === 'function' && el.matches(':focus-within'))
+            || (el.isConnected === true && el === el.ownerDocument?.activeElement)
     }
 
     private isRovingFocusable(item: LegacyMenuChild): boolean {

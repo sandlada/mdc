@@ -172,4 +172,56 @@ describe('mdc-breadcrumbs (DOM)', () => {
         expect(button?.getAttribute('aria-disabled')).toBe('true')
         expect(button?.classList.contains('soft-disabled')).toBe(true)
     })
+
+    it('renders nav landmark with aria-label and supports keyboard activation and focus delegation', async () => {
+        document.body.innerHTML = `
+            <mdc-breadcrumbs label="Page trail">
+                <mdc-breadcrumb-item value="root">Root</mdc-breadcrumb-item>
+                <mdc-breadcrumb-item value="section">Section</mdc-breadcrumb-item>
+                <mdc-breadcrumb-item>Current</mdc-breadcrumb-item>
+            </mdc-breadcrumbs>
+        `
+        const breadcrumbs = document.querySelector('mdc-breadcrumbs') as MDCBreadcrumbs
+        await breadcrumbs.updateComplete
+
+        const nav = breadcrumbs.shadowRoot?.querySelector('nav')
+        expect(nav).not.toBeNull()
+        expect(nav?.getAttribute('aria-label')).toBe('Page trail')
+
+        const items = Array.from(breadcrumbs.querySelectorAll('mdc-breadcrumb-item')) as MDCBreadcrumbItem[]
+        await Promise.all(items.map((item) => item.updateComplete))
+
+        const innerBtn = items[0].shadowRoot?.querySelector('button')
+        innerBtn?.focus()
+        expect(items[0].shadowRoot?.activeElement).toBe(innerBtn)
+
+        const selected: string[] = []
+        breadcrumbs.addEventListener('breadcrumb-select', (e: Event) => {
+            selected.push((e as CustomEvent).detail.value)
+        })
+
+        innerBtn?.click()
+        expect(selected).toEqual(['root'])
+
+        // Overflow button ARIA in menu mode
+        const collapsed = await fixtureSafeBreadcrumbs()
+        const overflowBtn = collapsed.shadowRoot?.querySelector('.overflow-button') as HTMLButtonElement | null
+        expect(overflowBtn?.getAttribute('aria-haspopup')).toBe('menu')
+    })
 })
+
+async function fixtureSafeBreadcrumbs(): Promise<MDCBreadcrumbs> {
+    const el = document.createElement('mdc-breadcrumbs') as MDCBreadcrumbs
+    el.maxItems = 3
+    el.itemsBeforeCollapse = 1
+    el.itemsAfterCollapse = 1
+    el.innerHTML = `
+        <mdc-breadcrumb-item>One</mdc-breadcrumb-item>
+        <mdc-breadcrumb-item>Two</mdc-breadcrumb-item>
+        <mdc-breadcrumb-item>Three</mdc-breadcrumb-item>
+        <mdc-breadcrumb-item>Four</mdc-breadcrumb-item>
+    `
+    document.body.appendChild(el)
+    await el.updateComplete
+    return el
+}

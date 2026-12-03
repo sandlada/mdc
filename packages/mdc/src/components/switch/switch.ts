@@ -186,7 +186,9 @@ export class MDCSwitch extends composeMixin(
     }
 
     protected renderInput() {
-        const { ariaLabel, ariaInvalid } = this as AriaMixinStrict
+        const aria = this as AriaMixinStrict
+        const ariaLabel = aria.ariaLabel || this.getAttribute('aria-label')
+        const ariaInvalid = aria.ariaInvalid || this.getAttribute('aria-invalid')
         return html`
             <input
                 id="input"

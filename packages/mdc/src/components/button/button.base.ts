@@ -181,7 +181,10 @@ export abstract class BaseButton extends composeMixin(
     }
 
     protected override render(): TemplateResult {
-        const { ariaHasPopup, ariaExpanded, ariaLabel } = this as AriaMixinStrict
+        const aria = this as AriaMixinStrict
+        const ariaLabel = aria.ariaLabel || this.getAttribute('aria-label')
+        const ariaHasPopup = aria.ariaHasPopup || this.getAttribute('aria-haspopup')
+        const ariaExpanded = aria.ariaExpanded || this.getAttribute('aria-expanded')
         return html`
             <button
                 class="${classMap(this.getRenderClasses())}"

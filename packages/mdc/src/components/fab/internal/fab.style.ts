@@ -265,5 +265,42 @@ export const FabStyles = [
                 -webkit-tap-highlight-color: transparent;
             }
         }
-    `
+    `,
+    css`
+        @media (forced-colors: active) {
+            button {
+                border: 1px solid ButtonText;
+                background: ButtonFace;
+                color: ButtonText;
+            }
+            button :is(.icon, ::slotted([name="icon"])),
+            button .label {
+                color: ButtonText;
+            }
+            mdc-ripple {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            button,
+            button *,
+            mdc-focus-ring {
+                transition: none;
+                animation: none;
+            }
+        }
+
+        @media (prefers-contrast: more) {
+            button {
+                outline: 2px solid CanvasText;
+            }
+        }
+
+        @media (prefers-contrast: less) {
+            button {
+                outline: 1px solid GrayText;
+            }
+        }
+    `,
 ]

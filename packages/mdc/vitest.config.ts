@@ -8,9 +8,38 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
     test: {
-        environment: 'node',
-        include: ['src/**/*.spec.ts'],
-        setupFiles: ['src/utils/testing/setup.ts'],
+        projects: [
+            {
+                test: {
+                    name: 'node',
+                    environment: 'node',
+                    include: ['src/**/*.spec.ts'],
+                    exclude: ['src/**/*.dom.spec.ts'],
+                    setupFiles: ['src/utils/testing/setup.ts'],
+                },
+            },
+            {
+                resolve: {
+                    conditions: ['browser'],
+                },
+                ssr: {
+                    resolve: {
+                        conditions: ['browser'],
+                    },
+                },
+                test: {
+                    name: 'dom',
+                    environment: 'happy-dom',
+                    include: ['src/**/*.dom.spec.ts'],
+                    setupFiles: ['src/utils/testing/setup.ts'],
+                    server: {
+                        deps: {
+                            inline: ['lit', /^lit\//, /^@lit\//],
+                        },
+                    },
+                },
+            },
+        ],
         coverage: {
             provider: 'v8',
             reporter: ['text-summary', 'text', 'json-summary'],

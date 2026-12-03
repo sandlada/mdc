@@ -73,6 +73,19 @@ export abstract class BaseChipSet extends composeMixin(
         this.addEventListener('keydown', this.handleKeydown)
         this.addEventListener('focusin', this.handleFocusIn)
         this.addEventListener('update-focus', this.handleUpdateFocus)
+        this.addEventListener('chip-toggle', this.handleChipToggle)
+    }
+
+    protected override firstUpdated(changedProperties: PropertyValues<this>): void {
+        super.firstUpdated(changedProperties)
+        if (!isServer && this.cachedChips.length === 0) {
+            const chips = this.assignedChips ?? []
+            if (chips.length > 0) {
+                this.cachedChips = chips
+                this.normalizeSingleSelect()
+                this.updateTabIndices()
+            }
+        }
     }
 
     protected override updated(changedProperties: PropertyValues<this>): void {
@@ -89,7 +102,6 @@ export abstract class BaseChipSet extends composeMixin(
                 class="container"
                 role="toolbar"
                 aria-label=${ariaLabel || nothing}
-                @chip-toggle=${this.handleChipToggle}
             >
                 <slot @slotchange=${this.handleSlotChange}></slot>
             </div>
@@ -181,7 +193,9 @@ export abstract class BaseChipSet extends composeMixin(
                 isHome ? 1 : -1,
             )
         } else {
-            const focusedIndex = chips.findIndex((chip) => chip.matches(':focus-within'))
+            const focusedIndex = chips.findIndex((chip) =>
+                chip.matches(':focus-within') || (typeof document !== 'undefined' && (chip === document.activeElement || Boolean(chip.shadowRoot?.activeElement)))
+            )
             if (focusedIndex === -1) {
                 nextChip = this.findNextFocusableChip(
                     forwards ? 0 : chips.length - 1,

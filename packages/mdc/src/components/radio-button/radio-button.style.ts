@@ -151,10 +151,48 @@ export const RadioButtonStyle = css`
                 .icon {
                     fill: CanvasText;
                 }
+                .outer {
+                    stroke: CanvasText;
+                }
+                .inner {
+                    stroke: CanvasText;
+                }
 
+                :host(:is([disabled], [soft-disabled])) {
+                    opacity: 1;
+                }
                 :host(:is([disabled], [soft-disabled])) .icon {
                     fill: GrayText;
                     opacity: 1;
+                }
+                :host(:is([disabled], [soft-disabled])) .icon :is(.outer, .inner) {
+                    stroke: GrayText;
+                    opacity: 1;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .icon,
+                .icon circle,
+                .outer,
+                .inner {
+                    transition: none;
+                    animation: none;
+                }
+            }
+
+            @media (prefers-contrast: more) {
+                .outer {
+                    stroke: CanvasText;
+                }
+                .selected .inner {
+                    stroke: CanvasText;
+                }
+            }
+
+            @media (prefers-contrast: less) {
+                .outer {
+                    stroke: GrayText;
                 }
             }
         }

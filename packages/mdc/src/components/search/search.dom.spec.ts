@@ -6,9 +6,11 @@
  */
 import { html } from 'lit'
 import { describe, expect, it, vi } from 'vitest'
-import { fixture } from '../../utils/testing/fixture'
+import { fixture, oneEvent } from '../../utils/testing/fixture'
 import './search-bar'
+import './search-view'
 import type { MDCSearchBar } from './search-bar'
+import type { MDCSearchView } from './search-view'
 
 describe('mdc-search-bar (DOM)', () => {
     it('supports soft-disabled without disabling native input or pointer-events', async () => {
@@ -46,5 +48,33 @@ describe('mdc-search-bar (DOM)', () => {
         const el = await fixture<MDCSearchBar>(html`<mdc-search-bar disabled disabled-cursor></mdc-search-bar>`)
         expect(getComputedStyle(el).pointerEvents).toBe('auto')
         expect(getComputedStyle(el).cursor).toBe('not-allowed')
+    })
+
+    it('renders role="search", aria-placeholder, and coordinates with mdc-search-view', async () => {
+        const wrapper = document.createElement('div')
+        wrapper.innerHTML = `
+            <mdc-search-bar id="bar" for="view" supporting-text="Search docs"></mdc-search-bar>
+            <mdc-search-view id="view" supporting-text="Search docs"></mdc-search-view>
+        `
+        document.body.appendChild(wrapper)
+        const bar = wrapper.querySelector('#bar') as MDCSearchBar
+        const view = wrapper.querySelector('#view') as MDCSearchView
+        bar.searchView = view
+        await bar.updateComplete
+        await view.updateComplete
+
+        const searchEl = bar.shadowRoot!.querySelector('.search')!
+        const inputEl = bar.shadowRoot!.querySelector('input')!
+        expect(searchEl.getAttribute('role')).toBe('search')
+        expect(inputEl.getAttribute('aria-placeholder')).toBe('Search docs')
+        expect(inputEl.getAttribute('aria-haspopup')).toBe('dialog')
+        expect(inputEl.getAttribute('aria-expanded')).toBe('false')
+
+        const openPromise = oneEvent(view, 'opened')
+        await view.show()
+        await openPromise
+        await bar.updateComplete
+        expect(view.open).toBe(true)
+        expect(inputEl.getAttribute('aria-expanded')).toBe('true')
     })
 })

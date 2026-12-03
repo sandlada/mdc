@@ -31,8 +31,8 @@ export class Divider extends LitElement implements IMDCDivider {
     @property({ type: Boolean, reflect: true, attribute: 'inset-end' })
     public insetEnd = false
 
-    public constructor() {
-        super()
+    public override connectedCallback(): void {
+        super.connectedCallback()
         if (isServer) return
         if (!this.getAttribute('role')) this.setAttribute('role', 'separator')
         if (!this.getAttribute('aria-orientation')) this.setAttribute('aria-orientation', 'horizontal')

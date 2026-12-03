@@ -217,8 +217,9 @@ export class MDCLoadingIndicator
 
     private readonly frame = (now: number) => {
         if (this.rafId === null) return
-        // Clamp the time delta so a suspended tab does not skip whole morphs.
-        const deltaMs = Math.min(now - this.lastFrameTime, 50)
+        // Clamp the time delta so a suspended tab does not skip whole morphs
+        // and an early rAF timestamp cannot push timelineMs negative.
+        const deltaMs = Math.max(0, Math.min(now - this.lastFrameTime, 50))
         this.lastFrameTime = now
         // The rate multiplier scales the whole animation timeline — spring,
         // morph interval, per-morph spin and global rotation — so speed=2

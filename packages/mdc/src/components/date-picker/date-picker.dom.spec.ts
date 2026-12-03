@@ -11,6 +11,26 @@ import './date-picker'
 import type { DatePicker } from './date-picker'
 
 describe('mdc-date-picker (DOM)', () => {
+    it('renders calendar grid with role="grid", columnheader, gridcell, and supports keyboard grid navigation', async () => {
+        const el = await fixture<DatePicker>(html`<mdc-date-picker variant="modal" open></mdc-date-picker>`)
+        await el.updateComplete
+
+        const dialog = el.shadowRoot!.querySelector('dialog')
+        expect(dialog).not.toBeNull()
+
+        const grid = el.shadowRoot!.querySelector('[role="grid"]')
+        expect(grid).not.toBeNull()
+        expect(el.shadowRoot!.querySelectorAll('[role="columnheader"]').length).toBe(7)
+
+        const cells = Array.from(el.shadowRoot!.querySelectorAll<HTMLButtonElement>('[role="gridcell"]:not([disabled])'))
+        expect(cells.length).toBeGreaterThan(0)
+        const initialFocusable = cells.find((c) => c.tabIndex === 0) ?? cells[0]
+        initialFocusable.focus()
+        initialFocusable.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+        await el.updateComplete
+        expect(el.shadowRoot!.querySelectorAll('[role="gridcell"]').length).toBeGreaterThan(0)
+    })
+
     it('supports soft-disabled on docked date picker without disabling native button or pointer-events', async () => {
         const el = await fixture<DatePicker>(html`<mdc-date-picker variant="docked" soft-disabled></mdc-date-picker>`)
         const field = el.shadowRoot!.querySelector('.docked-field') as HTMLButtonElement

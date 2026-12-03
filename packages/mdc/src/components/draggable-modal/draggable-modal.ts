@@ -33,6 +33,8 @@ export class MDCDraggableModal extends LitElement {
     public constructor() {
         super()
         this.addController(this.controller)
+        this.addEventListener('mousedown', this.handleInteractionStart)
+        this.addEventListener('touchstart', this.handleInteractionStart)
     }
 
     @query('.draggable-container')
@@ -87,9 +89,9 @@ export class MDCDraggableModal extends LitElement {
     }
 
     private readonly handleInteractionStart = (event: MouseEvent | TouchEvent): void => {
-        const target = event.target as HTMLElement
-        const handle = target.closest('[data-drag-handle]')
-        
+        const origin = (event.composedPath()[0] as HTMLElement | undefined) ?? (event.target as HTMLElement)
+        const handle = typeof origin?.closest === 'function' ? origin.closest('[data-drag-handle]') : null
+
         if (handle) {
             this.controller.startDrag(event)
         }

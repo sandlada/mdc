@@ -278,4 +278,17 @@ describe('mdc-fab-menu (DOM)', () => {
         expect(getComputedStyle(el).pointerEvents).toBe('auto')
         expect(getComputedStyle(el).cursor).toBe('not-allowed')
     })
+
+    it('renders role="menu" on items container and aria-controls on toggle FAB', async () => {
+        const el = await fixture<MDCFabMenu>(html`
+            <mdc-fab-menu expanded>
+                <mdc-fab-menu-item>Action</mdc-fab-menu-item>
+            </mdc-fab-menu>
+        `)
+        const toggle = el.shadowRoot?.querySelector<HTMLButtonElement>('.toggle-fab')
+        const menuList = el.shadowRoot?.querySelector('[role="menu"]')
+        expect(menuList).not.toBeNull()
+        expect(toggle?.getAttribute('aria-controls')).toBe(menuList?.getAttribute('id'))
+        expect(toggle?.getAttribute('aria-expanded')).toBe('true')
+    })
 })

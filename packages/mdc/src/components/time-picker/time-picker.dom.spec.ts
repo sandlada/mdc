@@ -11,6 +11,20 @@ import './time-picker'
 import type { TimePicker } from './time-picker'
 
 describe('mdc-time-picker (DOM)', () => {
+    it('renders dial with role="radiogroup" and hour/minute buttons with aria-pressed', async () => {
+        const el = await fixture<TimePicker>(html`<mdc-time-picker open></mdc-time-picker>`)
+        await el.updateComplete
+
+        const dial = el.shadowRoot!.querySelector('[role="radiogroup"]')
+        expect(dial).not.toBeNull()
+        expect(dial?.getAttribute('tabindex')).toBe('0')
+        expect(dial?.getAttribute('aria-label')).toBe('Select hours')
+
+        const dialLabels = el.shadowRoot!.querySelectorAll('.dial-label')
+        expect(dialLabels.length).toBeGreaterThan(0)
+        expect(dialLabels[0].hasAttribute('aria-pressed')).toBe(true)
+    })
+
     it('supports soft-disabled without pointer-events: none and blocks show/confirm', async () => {
         const el = await fixture<TimePicker>(html`<mdc-time-picker soft-disabled></mdc-time-picker>`)
         const container = el.shadowRoot!.querySelector('.container') as HTMLElement

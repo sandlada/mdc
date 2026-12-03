@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { Duration, Easing } from '@sandlada/mdk'
-import { html, isServer, LitElement } from 'lit'
+import { html, isServer, LitElement, nothing } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import type { AriaMixinStrict } from '../../../utils/aria/aria'
@@ -49,6 +49,11 @@ export abstract class BaseFab extends composeMixin(
     mixinElevationOptions,
     mixinFocusRingOptions
 )(LitElement) {
+
+    static override shadowRootOptions: ShadowRootInit = {
+        mode: 'open',
+        delegatesFocus: true,
+    }
 
     @query('button')
     protected buttonElement!: HTMLElement | null
@@ -110,8 +115,17 @@ export abstract class BaseFab extends composeMixin(
     }
 
     protected override render(): unknown {
+        const aria = this as AriaMixinStrict
+        const ariaLabel = aria.ariaLabel || this.getAttribute('aria-label')
+        const ariaHasPopup = aria.ariaHasPopup || this.getAttribute('aria-haspopup')
+        const ariaExpanded = aria.ariaExpanded || this.getAttribute('aria-expanded')
         return html`
-            <button class="${classMap(this.getRenderClasses())}">
+            <button
+                class="${classMap(this.getRenderClasses())}"
+                aria-label=${ariaLabel || nothing}
+                aria-haspopup=${ariaHasPopup! || nothing}
+                aria-expanded=${ariaExpanded! || nothing}
+            >
                 ${this.renderRipple()}
                 ${this.renderFocusRing()}
                 ${this.renderElevation()}
@@ -119,6 +133,13 @@ export abstract class BaseFab extends composeMixin(
                 ${this.renderIcon()}
             </button>
         `
+    }
+
+    public override focus() {
+        this.buttonElement?.focus()
+    }
+    public override blur() {
+        this.buttonElement?.blur()
     }
 
     protected renderIcon() {

@@ -6,7 +6,8 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { fixture } from '../../utils/testing/fixture'
+import { fixture, type LitElementLike } from '../../utils/testing/fixture'
+import { Internals } from '../../utils/behaviors/element-internals'
 import './radio-button'
 import type { RadioButton } from './radio-button'
 
@@ -37,7 +38,7 @@ describe('mdc-radio-button (DOM)', () => {
     })
 
     it('unchecks sibling radio buttons with the same name', async () => {
-        const wrapper = await fixture<HTMLDivElement>(`
+        const wrapper = await fixture<LitElementLike>(`
             <div>
                 <mdc-radio-button name="grp" value="1" checked></mdc-radio-button>
                 <mdc-radio-button name="grp" value="2"></mdc-radio-button>
@@ -69,7 +70,7 @@ describe('mdc-radio-button (DOM)', () => {
     })
 
     it('supports soft-disabled and disabled-cursor', async () => {
-        const wrapper = await fixture<HTMLDivElement>(`
+        const wrapper = await fixture<LitElementLike>(`
             <div>
                 <mdc-radio-button name="soft" disabled></mdc-radio-button>
                 <mdc-radio-button name="soft" soft-disabled disabled-cursor></mdc-radio-button>
@@ -88,5 +89,64 @@ describe('mdc-radio-button (DOM)', () => {
         await el.updateComplete
         expect(el.checked).toBe(false)
         expect(onChange).not.toHaveBeenCalled()
+    })
+
+    describe('Keyboard navigation, Focus & ARIA', () => {
+        it('exposes role="radio", aria-checked, aria-disabled, and aria-required via ElementInternals', async () => {
+            const el = await fixture<RadioButton>('<mdc-radio-button required></mdc-radio-button>')
+            const internals = el[Internals]
+            expect(internals.role).toBe('radio')
+            expect(internals.ariaChecked).toBe('false')
+            expect(internals.ariaDisabled).toBe('false')
+            expect(internals.ariaRequired).toBe('true')
+
+            el.checked = true
+            el.softDisabled = true
+            await el.updateComplete
+            expect(internals.ariaChecked).toBe('true')
+            expect(internals.ariaDisabled).toBe('true')
+        })
+
+        it('navigates sibling radios with ArrowRight/ArrowDown/ArrowLeft/ArrowUp and skips disabled', async () => {
+            const wrapper = await fixture<LitElementLike>(`
+                <div>
+                    <mdc-radio-button name="nav" value="1" checked></mdc-radio-button>
+                    <mdc-radio-button name="nav" value="2" disabled></mdc-radio-button>
+                    <mdc-radio-button name="nav" value="3"></mdc-radio-button>
+                </div>
+            `)
+            const radios = Array.from(wrapper.querySelectorAll('mdc-radio-button')) as RadioButton[]
+            await Promise.all(radios.map((r) => r.updateComplete))
+
+            radios[0].focus()
+            radios[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, composed: true }))
+            await Promise.all(radios.map((r) => r.updateComplete))
+
+            expect(radios[0].checked).toBe(false)
+            expect(radios[1].checked).toBe(false)
+            expect(radios[2].checked).toBe(true)
+            expect(document.activeElement).toBe(radios[2])
+
+            radios[2].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true, composed: true }))
+            await Promise.all(radios.map((r) => r.updateComplete))
+            expect(radios[0].checked).toBe(true)
+            expect(document.activeElement).toBe(radios[0])
+        })
+
+        it('manages roving tabIndex in radio group (disabled has -1, checked has 0)', async () => {
+            const wrapper = await fixture<LitElementLike>(`
+                <div>
+                    <mdc-radio-button name="tab" value="1"></mdc-radio-button>
+                    <mdc-radio-button name="tab" value="2" checked></mdc-radio-button>
+                    <mdc-radio-button name="tab" value="3" disabled></mdc-radio-button>
+                </div>
+            `)
+            const radios = Array.from(wrapper.querySelectorAll('mdc-radio-button')) as RadioButton[]
+            await Promise.all(radios.map((r) => r.updateComplete))
+
+            expect(radios[0].tabIndex).toBe(-1)
+            expect(radios[1].tabIndex).toBe(0)
+            expect(radios[2].tabIndex).toBe(-1)
+        })
     })
 })

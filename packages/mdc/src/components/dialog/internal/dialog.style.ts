@@ -629,8 +629,13 @@ export const FullscreenDialogStyle = css`
     @media (prefers-reduced-motion: reduce) {
         dialog,
         dialog[open],
-        .header {
+        .header,
+        .content,
+        .actions,
+        button,
+        mdc-focus-ring {
             transition: none;
+            animation: none;
         }
     }
 

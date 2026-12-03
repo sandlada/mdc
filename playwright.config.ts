@@ -1,7 +1,17 @@
 import { defineConfig } from '@playwright/test'
 
 export default defineConfig({
-    testDir: './tests/a11y',
+    testDir: './tests',
+    projects: [
+        {
+            name: 'a11y',
+            testMatch: /a11y\/.*\.spec\.ts/,
+        },
+        {
+            name: 'browser',
+            testMatch: /browser\/.*\.spec\.ts/,
+        },
+    ],
     use: {
         baseURL: 'http://127.0.0.1:4178',
         browserName: 'chromium',
