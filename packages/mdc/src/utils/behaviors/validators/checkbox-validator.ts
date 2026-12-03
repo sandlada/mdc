@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Validator } from './validator.js'
+import { Validator } from './validator'
 
 /**
  * Constraint validation properties for a checkbox.

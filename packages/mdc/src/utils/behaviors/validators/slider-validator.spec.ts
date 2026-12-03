@@ -5,9 +5,9 @@
  */
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest'
-import { SliderValidator } from './slider-validator'
+import { SliderValidator, type ISliderState } from './slider-validator'
 
-const Base = { min: 0, max: 100, step: 1, range: false as boolean }
+const Base: ISliderState = { min: 0, max: 100, step: 1, range: false }
 
 describe('SliderValidator', () => {
     it('in-range single value is valid', () => {
@@ -47,5 +47,17 @@ describe('SliderValidator', () => {
         const flags = v.getValidity().validity
         expect(Object.keys(flags)).toHaveLength(10)
         for (const value of Object.values(flags)) expect(typeof value).toBe('boolean')
+    })
+
+    it('range mode short-circuits when valueStart is invalid', () => {
+        const v = new SliderValidator(() => ({ ...Base, step: 10, range: true, valueStart: 15, valueEnd: 20 }))
+        const flags = v.getValidity().validity
+        expect(flags.stepMismatch).toBe(true)
+    })
+
+    it('range mode checks valueEnd when valueStart is valid', () => {
+        const v = new SliderValidator(() => ({ ...Base, step: 10, range: true, valueStart: 10, valueEnd: 25 }))
+        const flags = v.getValidity().validity
+        expect(flags.stepMismatch).toBe(true)
     })
 })

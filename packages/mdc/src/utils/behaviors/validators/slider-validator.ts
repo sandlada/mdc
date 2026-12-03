@@ -5,7 +5,7 @@
  */
 import { Validator } from './validator'
 
-interface ISliderState {
+export interface ISliderState {
     min        : number
     max        : number
     step       : number
@@ -34,30 +34,19 @@ export class SliderValidator extends Validator<ISliderState> {
         this.inputControl.max = String(state.max)
         this.inputControl.step = String(state.step)
 
-        // Validate a single numeric value and keep a frozen snapshot of the
-        // platform-computed validity state.
+        // Validate a single numeric value and return the platform-computed
+        // validity state.
         const checkValue = (val: number | undefined) => {
             this.inputControl!.valueAsNumber = val ?? state.min
             return {
-                validity: {
-                    badInput: this.inputControl!.validity.badInput,
-                    customError: this.inputControl!.validity.customError,
-                    patternMismatch: this.inputControl!.validity.patternMismatch,
-                    rangeOverflow: this.inputControl!.validity.rangeOverflow,
-                    rangeUnderflow: this.inputControl!.validity.rangeUnderflow,
-                    stepMismatch: this.inputControl!.validity.stepMismatch,
-                    tooLong: this.inputControl!.validity.tooLong,
-                    tooShort: this.inputControl!.validity.tooShort,
-                    typeMismatch: this.inputControl!.validity.typeMismatch,
-                    valueMissing: this.inputControl!.validity.valueMissing,
-                },
+                validity: this.inputControl!.validity,
                 validationMessage: this.inputControl!.validationMessage,
             }
         }
 
         if (state.range) {
             const startResult = checkValue(state.valueStart)
-            if (!this.inputControl!.validity.valid) {
+            if (!startResult.validity.valid) {
                 return startResult
             }
 

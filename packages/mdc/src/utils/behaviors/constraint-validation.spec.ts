@@ -61,20 +61,40 @@ class Concrete extends Control {
 }
 customElements.define('test-constraint-control', Concrete)
 
-class Unimplemented extends Base {
+class UnimplementedValidator extends Base {
     public override [GetFormValue]() {
         return ''
+    }
+    public override [GetValidityAnchor]() {
+        return null
     }
     public override formResetCallback() {}
     public override formStateRestoreCallback() {}
 }
-customElements.define('test-constraint-unimpl', Unimplemented)
+customElements.define('test-constraint-unimpl-validator', UnimplementedValidator)
+
+class UnimplementedAnchor extends Base {
+    public override [GetFormValue]() {
+        return ''
+    }
+    public override [CreateValidator]() {
+        return new FlagValidator(() => false ? { bad: true } : { bad: false })
+    }
+    public override formResetCallback() {}
+    public override formStateRestoreCallback() {}
+}
+customElements.define('test-constraint-unimpl-anchor', UnimplementedAnchor)
 
 describe('mixinConstraintValidation', () => {
     afterEach(() => vi.restoreAllMocks())
 
     it('throws when [CreateValidator] is not implemented', () => {
-        expect(() => new Unimplemented()).toThrow('Implement [createValidator]')
+        const el = new UnimplementedValidator()
+        expect(() => el.checkValidity()).toThrow('Implement [CreateValidator]')
+    })
+
+    it('throws when [GetValidityAnchor] is not implemented', () => {
+        expect(() => new UnimplementedAnchor()).toThrow('Implement [GetValidityAnchor]')
     })
 
     it('syncs validity flags and message to internals', () => {
@@ -139,10 +159,20 @@ describe('mixinConstraintValidation', () => {
         expect(spy).toHaveBeenCalledTimes(3)
     })
 
-    it('re-syncs on requestUpdate', () => {
+    it('skips syncing on requestUpdate before hasUpdated when anchor is not ready', () => {
         const el = new Concrete()
         const spy = vi.spyOn(el[Internals], 'setValidity')
         el.requestUpdate()
+        expect(spy).not.toHaveBeenCalled()
+    })
+
+    it('re-syncs on requestUpdate once hasUpdated is true or anchor is ready', async () => {
+        const el = new Concrete()
+        document.body.appendChild(el)
+        await el.updateComplete
+        const spy = vi.spyOn(el[Internals], 'setValidity')
+        el.requestUpdate()
         expect(spy).toHaveBeenCalled()
+        el.remove()
     })
 })

@@ -5,7 +5,7 @@
  */
 import { type LitElement, type PropertyValues } from 'lit'
 import { property } from 'lit/decorators.js'
-import type { MixinBase, MixinReturn } from './mixin'
+import { defineMixin, type MixinBase, type MixinReturn } from '../compose-mixin'
 
 export interface IMixinSoftDisabledAttributes {
     /**
@@ -19,48 +19,68 @@ export interface IMixinSoftDisabled extends IMixinSoftDisabledAttributes {
     readonly isDisabledOrSoftDisabled: boolean
 }
 
-export function mixinSoftDisabled<T extends MixinBase<LitElement>>(
-    base: T,
-): MixinReturn<T, IMixinSoftDisabled> {
-    abstract class WithSoftDisabled extends base implements IMixinSoftDisabled {
-        @property({ type: Boolean, reflect: true, attribute: 'soft-disabled' })
-        public softDisabled: boolean = false
+export const mixinSoftDisabled = defineMixin<
+    LitElement & { disabled?: boolean },
+    IMixinSoftDisabled
+>(
+    'SoftDisabled',
+    <T extends MixinBase<LitElement & { disabled?: boolean }>>(
+        base: T,
+    ): MixinReturn<T, IMixinSoftDisabled> => {
+        abstract class WithSoftDisabled extends base implements IMixinSoftDisabled {
+            @property({ type: Boolean, reflect: true, attribute: 'soft-disabled' })
+            public softDisabled: boolean = false
 
-        private _softDisabledGuardAttached = false
-        private _softDisabledShadowGuardAttached = false
+            private _abortController?: AbortController
+            private _shadowListenersAttached = false
 
-        private readonly _onSoftDisabledClick = (event: Event): void => {
-            if (this.isDisabledOrSoftDisabled) {
-                event.preventDefault()
-                event.stopPropagation()
-                event.stopImmediatePropagation()
+            private readonly _onSoftDisabledClick = (event: Event): void => {
+                if (this.isDisabledOrSoftDisabled) {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    event.stopImmediatePropagation()
+                }
+            }
+
+            private _attachShadowClickListeners(signal: AbortSignal): void {
+                if (this._shadowListenersAttached || !this.shadowRoot) {
+                    return
+                }
+                this._shadowListenersAttached = true
+                this.shadowRoot.addEventListener('click', this._onSoftDisabledClick, { capture: true, signal })
+                this.shadowRoot.addEventListener('click', this._onSoftDisabledClick, { signal })
+            }
+
+            public override connectedCallback(): void {
+                super.connectedCallback()
+                this._abortController?.abort()
+                this._shadowListenersAttached = false
+                this._abortController = new AbortController()
+                const { signal } = this._abortController
+                this.addEventListener('click', this._onSoftDisabledClick, { capture: true, signal })
+                this.addEventListener('click', this._onSoftDisabledClick, { signal })
+                this._attachShadowClickListeners(signal)
+            }
+
+            protected override firstUpdated(changedProperties: PropertyValues): void {
+                super.firstUpdated(changedProperties)
+                if (this._abortController && !this._abortController.signal.aborted) {
+                    this._attachShadowClickListeners(this._abortController.signal)
+                }
+            }
+
+            public override disconnectedCallback(): void {
+                super.disconnectedCallback()
+                this._abortController?.abort()
+                this._abortController = undefined
+                this._shadowListenersAttached = false
+            }
+
+            public get isDisabledOrSoftDisabled(): boolean {
+                return Boolean(this.disabled || this.softDisabled)
             }
         }
 
-        public override connectedCallback(): void {
-            super.connectedCallback()
-            if (this._softDisabledGuardAttached) {
-                return
-            }
-            this._softDisabledGuardAttached = true
-            this.addEventListener('click', this._onSoftDisabledClick, { capture: true })
-            this.addEventListener('click', this._onSoftDisabledClick)
-        }
-
-        protected override firstUpdated(changedProperties: PropertyValues): void {
-            super.firstUpdated(changedProperties)
-            if (!this._softDisabledShadowGuardAttached && this.shadowRoot) {
-                this._softDisabledShadowGuardAttached = true
-                this.shadowRoot.addEventListener('click', this._onSoftDisabledClick, { capture: true })
-                this.shadowRoot.addEventListener('click', this._onSoftDisabledClick)
-            }
-        }
-
-        public get isDisabledOrSoftDisabled(): boolean {
-            const disabled = (this as { disabled?: boolean }).disabled
-            return Boolean(disabled || this.softDisabled)
-        }
-    }
-
-    return WithSoftDisabled
-}
+        return WithSoftDisabled
+    },
+)

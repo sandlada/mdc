@@ -4,23 +4,21 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { html, render } from 'lit'
-
-import { Validator } from './validator.js'
+import { Validator } from './validator'
 
 /**
  * Constraint validation properties for a select dropdown.
  */
 export interface SelectState {
-  /**
-   * The current selected value.
-   */
-  readonly value: string;
+    /**
+     * The current selected value.
+     */
+    readonly value: string
 
-  /**
-   * Whether the select is required.
-   */
-  readonly required: boolean;
+    /**
+     * Whether the select is required.
+     */
+    readonly required: boolean
 }
 
 /**
@@ -28,29 +26,31 @@ export interface SelectState {
  * validation.
  */
 export class SelectValidator extends Validator<SelectState> {
-  private selectControl?: HTMLSelectElement;
+    private selectControl?: HTMLSelectElement
 
-  protected override computeValidity(state: SelectState) {
-    if (!this.selectControl) {
-      // Lazily create the platform select
-      this.selectControl = document.createElement('select');
+    protected override computeValidity(state: SelectState) {
+        if (!this.selectControl) {
+            // Lazily create the platform select
+            this.selectControl = document.createElement('select')
+        }
+
+        const option = document.createElement('option')
+        option.value = state.value
+        this.selectControl.replaceChildren(option)
+
+        this.selectControl.value = state.value
+        this.selectControl.required = state.required
+        return {
+            validity: this.selectControl.validity,
+            validationMessage: this.selectControl.validationMessage,
+        }
     }
 
-    render(html`<option value=${state.value}></option>`, this.selectControl);
+    protected override equals(prev: SelectState, next: SelectState) {
+        return prev.value === next.value && prev.required === next.required
+    }
 
-    this.selectControl.value = state.value;
-    this.selectControl.required = state.required;
-    return {
-      validity: this.selectControl.validity,
-      validationMessage: this.selectControl.validationMessage,
-    };
-  }
-
-  protected override equals(prev: SelectState, next: SelectState) {
-    return prev.value === next.value && prev.required === next.required;
-  }
-
-  protected override copy({value, required}: SelectState) {
-    return {value, required};
-  }
+    protected override copy({ value, required }: SelectState) {
+        return { value, required }
+    }
 }

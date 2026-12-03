@@ -4,11 +4,19 @@
  * SPDX-License-Identifier: MIT
  */
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const Load = async () => {
+let currentProvider: { reset(): void } | null = null
+
+const Load = async (isServer = false) => {
     vi.resetModules()
-    return import('./context-provider')
+    vi.doMock('lit', async (importOriginal) => ({
+        ...(await importOriginal<typeof import('lit')>()),
+        isServer,
+    }))
+    const mod = await import('./context-provider')
+    currentProvider = mod.GlobalMDCContextProvider
+    return mod
 }
 
 const Read = (mod: Awaited<ReturnType<typeof Load>>) => {
@@ -23,11 +31,17 @@ const Read = (mod: Awaited<ReturnType<typeof Load>>) => {
         subscribe: false,
     })
     consumer.dispatchEvent(event)
+    consumer.remove()
     return value as Record<string, Record<string, boolean>> | undefined
 }
 
 describe('GlobalMDCContextProvider', () => {
     beforeEach(() => vi.resetModules())
+    afterEach(() => {
+        currentProvider?.reset()
+        currentProvider = null
+        vi.doUnmock('lit')
+    })
 
     it('uses a well-known global symbol for the context key', async () => {
         const mod = await Load()
@@ -39,9 +53,22 @@ describe('GlobalMDCContextProvider', () => {
         expect(() => GlobalMDCContextProvider.setConfig({})).toThrow('not attached')
     })
 
+    it('attach is a no-op when isServer is true', async () => {
+        const mod = await Load(true)
+        mod.GlobalMDCContextProvider.attach({ ripple: { disabled: true } })
+        expect(mod.GlobalMDCContextProvider.isAttached).toBe(false)
+        expect(mod.GlobalMDCContextProvider.getConfig()).toEqual({
+            ripple: {},
+            focusRing: {},
+            elevation: {},
+        })
+    })
+
     it('attach provides defaults with empty sections', async () => {
         const mod = await Load()
+        expect(mod.GlobalMDCContextProvider.isAttached).toBe(false)
         mod.GlobalMDCContextProvider.attach()
+        expect(mod.GlobalMDCContextProvider.isAttached).toBe(true)
         expect(Read(mod)).toEqual({ ripple: {}, focusRing: {}, elevation: {} })
     })
 
@@ -49,6 +76,7 @@ describe('GlobalMDCContextProvider', () => {
         const mod = await Load()
         mod.GlobalMDCContextProvider.attach({ ripple: { disabled: true } })
         expect(Read(mod)!.ripple).toEqual({ disabled: true })
+        expect(mod.GlobalMDCContextProvider.getConfig().ripple).toEqual({ disabled: true })
     })
 
     it('second attach is ignored', async () => {
@@ -79,5 +107,47 @@ describe('GlobalMDCContextProvider', () => {
         const v = Read(mod)!
         expect(v.elevation.disabled).toBe(true)
         expect(v.ripple.disabled).toBe(true)
+    })
+
+    it('detach removes provider listeners and marks isAttached false', async () => {
+        const mod = await Load()
+        const p = mod.GlobalMDCContextProvider
+        p.attach({ ripple: { disabled: true } })
+        expect(p.isAttached).toBe(true)
+        expect(Read(mod)).toBeDefined()
+
+        p.detach()
+        expect(p.isAttached).toBe(false)
+        expect(Read(mod)).toBeUndefined()
+    })
+
+    it('reset detaches and clears config back to defaults', async () => {
+        const mod = await Load()
+        const p = mod.GlobalMDCContextProvider
+        p.attach({ ripple: { disabled: true }, focusRing: { disabled: true } })
+        p.reset()
+        expect(p.isAttached).toBe(false)
+        expect(p.getConfig()).toEqual({
+            ripple: {},
+            focusRing: {},
+            elevation: {},
+        })
+        expect(Read(mod)).toBeUndefined()
+
+        p.attach()
+        expect(Read(mod)).toEqual({
+            ripple: {},
+            focusRing: {},
+            elevation: {},
+        })
+    })
+
+    it('getConfig returns a defensive copy', async () => {
+        const mod = await Load()
+        const p = mod.GlobalMDCContextProvider
+        p.attach({ ripple: { disabled: true } })
+        const snapshot = p.getConfig()
+        snapshot.ripple.disabled = false
+        expect(p.getConfig().ripple.disabled).toBe(true)
     })
 })

@@ -29,7 +29,7 @@ export abstract class Validator<State> {
     private currentValidity: IValidityAndMessage = {
         validity: {},
         validationMessage: '',
-    };
+    }
 
     private readonly getCurrentState: () => State
 

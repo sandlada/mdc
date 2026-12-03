@@ -7,7 +7,7 @@
 import { isServer, LitElement, type PropertyDeclaration, type PropertyValues } from 'lit'
 import { type FormAssociated } from '../form/form-associated'
 import { Internals, type WithElementInternals } from './element-internals'
-import type { MixinBase, MixinReturn } from './mixin'
+import { defineMixin, type MixinBase, type MixinReturn } from '../compose-mixin'
 import { Validator } from './validators/validator'
 
 /**
@@ -134,12 +134,12 @@ const PrivateCustomValidationMessage = Symbol('privateCustomValidationMessage')
  *   \@property({type: Boolean}) checked = false;
  *   \@property({type: Boolean}) required = false;
  *
- *   [createValidator]() {
- *     return new CheckboxValidator(() => this);
+ *   [CreateValidator]() {
+ *     return new CheckboxValidator(() => this)
  *   }
  *
- *   [getValidityAnchor]() {
- *     return this.renderRoot.querySelector('.root');
+ *   [GetValidityAnchor]() {
+ *     return this.renderRoot.querySelector('.root')
  *   }
  * }
  * ```
@@ -147,111 +147,120 @@ const PrivateCustomValidationMessage = Symbol('privateCustomValidationMessage')
  * @param base The class to mix functionality into.
  * @return The provided class with `ConstraintValidation` mixed in.
  */
-export function mixinConstraintValidation<
-    T extends MixinBase<LitElement & FormAssociated & WithElementInternals>,
->(base: T): MixinReturn<T, ConstraintValidation> {
-    abstract class ConstraintValidationElement
-        extends base
-        implements ConstraintValidation {
-        get validity() {
-            this[PrivateSyncValidity]()
-            return this[Internals].validity
-        }
-
-        get validationMessage() {
-            this[PrivateSyncValidity]()
-            return this[Internals].validationMessage
-        }
-
-        get willValidate() {
-            this[PrivateSyncValidity]()
-            return this[Internals].willValidate
-        }
-
-        /**
-         * A validator instance created from `[createValidator]()`.
-         */
-        [PrivateValidator]?: Validator<unknown>
-
-        /**
-         * Needed for Safari, see https://bugs.webkit.org/show_bug.cgi?id=261432
-         * Replace with this[internals].validity.customError when resolved.
-         */
-        [PrivateCustomValidationMessage] = '';
-
-        checkValidity() {
-            this[PrivateSyncValidity]()
-            return this[Internals].checkValidity()
-        }
-
-        reportValidity() {
-            this[PrivateSyncValidity]()
-            return this[Internals].reportValidity()
-        }
-
-        setCustomValidity(error: string) {
-            this[PrivateCustomValidationMessage] = error
-            this[PrivateSyncValidity]()
-        }
-
-        override requestUpdate(
-            name?: PropertyKey,
-            oldValue?: unknown,
-            options?: PropertyDeclaration,
-        ) {
-            super.requestUpdate(name, oldValue, options)
-            this[PrivateSyncValidity]()
-        }
-
-        override firstUpdated(changed: PropertyValues) {
-            super.firstUpdated(changed)
-            // Sync the validity again when the element first renders, since the
-            // validity anchor is now available.
-            //
-            // Elements that `delegatesFocus: true` to an `<input>` will throw an
-            // error in Chrome and Safari when a form tries to submit or call
-            // `form.reportValidity()`:
-            // "An invalid form control with name='' is not focusable"
-            //
-            // The validity anchor MUST be provided in `internals.setValidity()` and
-            // MUST be the `<input>` element rendered.
-            //
-            // See https://lit.dev/playground/#gist=6c26e418e0010f7a5aac15005cde8bde
-            // for a reproduction.
-            this[PrivateSyncValidity]()
-        }
-
-        [PrivateSyncValidity]() {
-            if (isServer) {
-                return
+export const mixinConstraintValidation = defineMixin<
+    LitElement & FormAssociated & WithElementInternals,
+    ConstraintValidation
+>(
+    'ConstraintValidation',
+    <T extends MixinBase<LitElement & FormAssociated & WithElementInternals>>(
+        base: T,
+    ): MixinReturn<T, ConstraintValidation> => {
+        abstract class ConstraintValidationElement
+            extends base
+            implements ConstraintValidation {
+            get validity() {
+                this[PrivateSyncValidity]()
+                return this[Internals].validity
             }
 
-            if (!this[PrivateValidator]) {
-                this[PrivateValidator] = this[CreateValidator]()
+            get validationMessage() {
+                this[PrivateSyncValidity]()
+                return this[Internals].validationMessage
             }
 
-            const { validity, validationMessage: nonCustomValidationMessage } =
-                this[PrivateValidator].getValidity()
+            get willValidate() {
+                this[PrivateSyncValidity]()
+                return this[Internals].willValidate
+            }
 
-            const customError = !!this[PrivateCustomValidationMessage]
-            const validationMessage =
-                this[PrivateCustomValidationMessage] || nonCustomValidationMessage
+            /**
+             * A validator instance created from `[CreateValidator]()`.
+             */
+            [PrivateValidator]?: Validator<unknown>
 
-            this[Internals].setValidity(
-                { ...validity, customError },
-                validationMessage,
-                this[GetValidityAnchor]() ?? undefined,
-            )
+            /**
+             * Needed for Safari, see https://bugs.webkit.org/show_bug.cgi?id=261432
+             * Replace with this[internals].validity.customError when resolved.
+             */
+            [PrivateCustomValidationMessage] = ''
+
+            checkValidity() {
+                this[PrivateSyncValidity]()
+                return this[Internals].checkValidity()
+            }
+
+            reportValidity() {
+                this[PrivateSyncValidity]()
+                return this[Internals].reportValidity()
+            }
+
+            setCustomValidity(error: string) {
+                this[PrivateCustomValidationMessage] = error
+                this[PrivateSyncValidity]()
+            }
+
+            override requestUpdate(
+                name?: PropertyKey,
+                oldValue?: unknown,
+                options?: PropertyDeclaration,
+            ) {
+                super.requestUpdate(name, oldValue, options)
+                if (!this.hasUpdated && !this[GetValidityAnchor]()) {
+                    return
+                }
+                this[PrivateSyncValidity]()
+            }
+
+            override firstUpdated(changed: PropertyValues) {
+                super.firstUpdated(changed)
+                // Sync the validity again when the element first renders, since the
+                // validity anchor is now available.
+                //
+                // Elements that `delegatesFocus: true` to an `<input>` will throw an
+                // error in Chrome and Safari when a form tries to submit or call
+                // `form.reportValidity()`:
+                // "An invalid form control with name='' is not focusable"
+                //
+                // The validity anchor MUST be provided in `internals.setValidity()` and
+                // MUST be the `<input>` element rendered.
+                //
+                // See https://lit.dev/playground/#gist=6c26e418e0010f7a5aac15005cde8bde
+                // for a reproduction.
+                this[PrivateSyncValidity]()
+            }
+
+            [PrivateSyncValidity]() {
+                if (isServer) {
+                    return
+                }
+
+                if (!this[PrivateValidator]) {
+                    this[PrivateValidator] = this[CreateValidator]()
+                }
+
+                const { validity, validationMessage: nonCustomValidationMessage } =
+                    this[PrivateValidator].getValidity()
+
+                const customError = !!this[PrivateCustomValidationMessage]
+                const validationMessage =
+                    this[PrivateCustomValidationMessage] || nonCustomValidationMessage
+
+                this[Internals].setValidity(
+                    { ...validity, customError },
+                    validationMessage,
+                    this[GetValidityAnchor]() ?? undefined,
+                )
+            }
+
+            [CreateValidator](): Validator<unknown> {
+                throw new Error('Implement [CreateValidator]')
+            }
+
+            [GetValidityAnchor](): HTMLElement | null {
+                throw new Error('Implement [GetValidityAnchor]')
+            }
         }
 
-        [CreateValidator](): Validator<unknown> {
-            throw new Error('Implement [createValidator]')
-        }
-
-        [GetValidityAnchor](): HTMLElement | null {
-            throw new Error('Implement [getValidityAnchor]')
-        }
-    }
-
-    return ConstraintValidationElement
-}
+        return ConstraintValidationElement
+    },
+)

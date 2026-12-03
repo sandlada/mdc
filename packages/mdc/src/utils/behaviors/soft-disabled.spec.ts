@@ -55,4 +55,23 @@ describe('mixinSoftDisabled', () => {
         el.shadowRoot!.querySelector('button')!.click()
         expect(clicked).toBe(false)
     })
+
+    it('cleans up click listeners on disconnect and re-attaches on reconnect', async () => {
+        const el = await fixture<TestSoftDisabledEl>(html`<test-soft-disabled-el soft-disabled></test-soft-disabled-el>`)
+        let clicked = 0
+        el.addEventListener('click', () => {
+            clicked++
+        })
+
+        el.remove()
+        // Disconnected: AbortController aborted, so host listener no longer intercepts
+        el.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }))
+        expect(clicked).toBe(1)
+
+        // Reconnect: new AbortController re-attaches listeners
+        document.body.appendChild(el)
+        el.shadowRoot!.querySelector('button')!.click()
+        expect(clicked).toBe(1)
+        el.remove()
+    })
 })

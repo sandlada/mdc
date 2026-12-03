@@ -5,7 +5,7 @@
  */
 import { css, type LitElement } from 'lit'
 import { property } from 'lit/decorators.js'
-import type { MixinBase, MixinReturn } from './mixin'
+import { defineMixin, type MixinBase, type MixinReturn } from '../compose-mixin'
 
 export interface IMixinDisabledCursorAttributes {
     /**
@@ -30,13 +30,16 @@ export const DisabledCursorStyles = css`
     }
 `
 
-export function mixinDisabledCursor<T extends MixinBase<LitElement>>(
-    base: T,
-): MixinReturn<T, IMixinDisabledCursorAttributes> {
-    abstract class WithDisabledCursor extends base implements IMixinDisabledCursorAttributes {
-        @property({ type: Boolean, reflect: true, attribute: 'disabled-cursor' })
-        public disabledCursor: boolean = false
-    }
+export const mixinDisabledCursor = defineMixin<LitElement, IMixinDisabledCursorAttributes>(
+    'DisabledCursor',
+    <T extends MixinBase<LitElement>>(
+        base: T,
+    ): MixinReturn<T, IMixinDisabledCursorAttributes> => {
+        abstract class WithDisabledCursor extends base implements IMixinDisabledCursorAttributes {
+            @property({ type: Boolean, reflect: true, attribute: 'disabled-cursor' })
+            public disabledCursor: boolean = false
+        }
 
-    return WithDisabledCursor
-}
+        return WithDisabledCursor
+    },
+)

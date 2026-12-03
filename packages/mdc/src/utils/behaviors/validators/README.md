@@ -71,13 +71,13 @@ This validator emulates grouped `<input type="radio">` validation.
 - **State:** `SelectState`
   - `value: string`
   - `required: boolean`
-- **Used by:** no current component in `src/components`
+- **Used by:** `select/internal/base-select`
 
 This validator emulates `<select>` validation.
 
 **Behavior**
 - Lazily creates a detached select element once.
-- Renders a single option with the current value using Lit's `render()` helper.
+- Creates a single `<option>` element with the current value via `replaceChildren()`.
 - Copies `value` and `required` to the platform select.
 - Returns the platform select's `validity` and `validationMessage`.
 - `equals()` compares `value` and `required`.
@@ -85,7 +85,6 @@ This validator emulates `<select>` validation.
 
 **Notes**
 - The detached option render is part of the validation setup, not the public component DOM.
-- This validator is currently available for future select-like components.
 
 ### TextFieldValidator
 
@@ -93,7 +92,7 @@ This validator emulates `<select>` validation.
 - **State:** `TextFieldState`
   - `state: InputState | TextAreaState`
   - `renderedControl: HTMLInputElement | HTMLTextAreaElement | null`
-- **Used by:** no current component in `src/components`
+- **Used by:** `text-field/internal/base-text-field`
 
 This validator emulates `<input>` and `<textarea>` constraint validation.
 
@@ -162,3 +161,5 @@ When adding a new validator in this directory:
 - [`radio-button/radio-button.ts`](../../../components/radio-button/radio-button.ts) uses radio validation.
 - [`switch/switch.ts`](../../../components/switch/switch.ts) uses checkbox validation.
 - [`legacy-slider/internal/base-slider.ts`](../../../components/legacy-slider/internal/base-slider.ts) and [`slider/slider.ts`](../../../components/slider/slider.ts) use slider validation.
+- [`select/internal/base-select.ts`](../../../components/select/internal/base-select.ts) uses select validation.
+- [`text-field/internal/base-text-field.ts`](../../../components/text-field/internal/base-text-field.ts) uses text-field validation.
