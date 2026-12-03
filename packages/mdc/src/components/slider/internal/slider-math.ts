@@ -65,6 +65,49 @@ export const toVisualFraction = (reversed: boolean) => (fraction: number): numbe
     return reversed ? 1 - clamped : clamped
 }
 
+export interface ISafeBounds {
+    safeMin: number
+    safeMax: number
+}
+
+export const getSafeBounds = (min: number, max: number): ISafeBounds => {
+    const safeMin = Number.isFinite(min) ? min : 0
+    const safeMax = Number.isFinite(max) ? Math.max(safeMin, max) : safeMin
+    return { safeMin, safeMax }
+}
+
+export const getEffectiveMinSeparation = (
+    minSeparation: number,
+    safeMin: number,
+    safeMax: number,
+): number => {
+    const raw = Number.isFinite(minSeparation) ? Math.max(0, minSeparation) : 0
+    return Math.min(raw, Math.max(0, safeMax - safeMin))
+}
+
+export const snapRangeBound = (
+    safeMin: number,
+    safeMax: number,
+    step: number,
+    limit: number,
+    direction: 'floor' | 'ceil',
+): number => {
+    if (step <= 0 || !Number.isFinite(step)) {
+        return clamp(safeMin, safeMax)(limit)
+    }
+    const snap = snapValue(safeMin, safeMax, step)
+    const steps = direction === 'floor'
+        ? Math.floor((limit - safeMin) / step + 1e-9)
+        : Math.ceil((limit - safeMin) / step - 1e-9)
+    let candidate = snap(safeMin + steps * step)
+    if (direction === 'floor' && candidate > limit + 1e-9) {
+        candidate = snap(safeMin + (steps - 1) * step)
+    } else if (direction === 'ceil' && candidate < limit - 1e-9) {
+        candidate = snap(safeMin + (steps + 1) * step)
+    }
+    return clamp(safeMin, safeMax)(candidate)
+}
+
 export const computeStepDelta = (min: number, max: number, step: number): number => {
     const span = Math.max(0, max - min)
     if (span === 0) return 0
