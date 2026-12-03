@@ -6,10 +6,9 @@
 import { html, LitElement, nothing, type TemplateResult } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../utils/aria/delegate'
+import { mixinDelegatesAria } from '../../utils/aria'
 import { DisabledCursorStyles, mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../utils/behaviors'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../utils/compose-mixin'
 import '../focus-ring/focus-ring'
 import '../ripple/ripple'
 import type { IMDCDockedToolbarAction, ToolbarVariant } from './toolbar.interface'
@@ -64,7 +63,7 @@ export class MDCDockedToolbarAction extends composeMixin(
     }
 
     public override render(): TemplateResult {
-        const { ariaLabel } = this as AriaMixinStrict
+        const { ariaLabel } = this
         return html`
             <button
                 id="action-button"

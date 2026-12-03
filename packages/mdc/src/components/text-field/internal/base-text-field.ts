@@ -6,8 +6,7 @@
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
 import { live } from 'lit/directives/live.js'
-import type { AriaMixinStrict } from '../../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { mixinDelegatesAria } from '../../../utils/aria'
 import {
     CreateValidator,
     GetValidityAnchor,
@@ -21,8 +20,8 @@ import {
     type TextAreaState,
     TextFieldValidator,
 } from '../../../utils/behaviors/validators/text-field-validator'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
-import { redispatchEvent } from '../../../utils/event/redispatch-event'
+import { composeMixin } from '../../../utils/compose-mixin'
+import { redispatchEvent } from '../../../utils/event'
 import {
     GetFormState,
     GetFormValue,
@@ -478,7 +477,7 @@ export abstract class BaseTextField extends composeMixin(
     }
 
     protected renderInputOrTextarea(): TemplateResult {
-        const { ariaInvalid, ariaLabel, ariaAutoComplete } = this as AriaMixinStrict
+        const { ariaInvalid, ariaLabel, ariaAutoComplete } = this
         const inputClass = this.shouldHidePlaceholder ? 'input hide-placeholder' : 'input'
 
         if (this.type === 'textarea') {

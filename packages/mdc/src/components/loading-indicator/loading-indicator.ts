@@ -25,9 +25,8 @@
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../utils/aria/delegate'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { mixinDelegatesAria } from '../../utils/aria'
+import { composeMixin } from '../../utils/compose-mixin'
 import {
     LoadingIndicatorCompleteEvent,
     type ILoadingIndicator,
@@ -156,7 +155,7 @@ export class MDCLoadingIndicator
     }
 
     protected override render(): TemplateResult {
-        const { ariaLabel } = this as AriaMixinStrict
+        const { ariaLabel } = this
         const frame = this.currentFrame
         if (frame === null) throw new Error('The loading indicator frame must be resolved before rendering')
         const renderScale = this.indeterminate ? getIndeterminateShapeScale() : getDeterminateShapeScale()

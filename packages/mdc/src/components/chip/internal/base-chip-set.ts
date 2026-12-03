@@ -11,9 +11,8 @@
  */
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, queryAssignedElements } from 'lit/decorators.js'
-import type { AriaMixinStrict } from '../../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { mixinDelegatesAria } from '../../../utils/aria'
+import { composeMixin } from '../../../utils/compose-mixin'
 import type { IMDCChip } from '../chip.interface'
 import {
     ChipSetSelectionEvent,
@@ -96,7 +95,7 @@ export abstract class BaseChipSet extends composeMixin(
     }
 
     protected override render(): TemplateResult {
-        const { ariaLabel } = this as AriaMixinStrict
+        const { ariaLabel } = this
         return html`
             <div
                 class="container"

@@ -5,7 +5,7 @@
  */
 
 import { LitElement } from 'lit'
-import { type MixinBase, type MixinReturn } from './mixin'
+import { defineMixin, type MixinBase, type MixinReturn } from '../compose-mixin'
 
 /**
  * A unique symbol used for protected access to an instance's
@@ -49,25 +49,28 @@ const PrivateInternals = Symbol('privateInternals')
  * @param base The class to mix functionality into.
  * @return The provided class with `WithElementInternals` mixed in.
  */
-export function mixinElementInternals<T extends MixinBase<LitElement>>(
-    base: T,
-): MixinReturn<T, WithElementInternals> {
-    abstract class WithElementInternalsElement
-        extends base
-        implements WithElementInternals {
-        get [Internals]() {
-            // Create internals in getter so that it can be used in methods called on
-            // construction in `ReactiveElement`, such as `requestUpdate()`.
-            if (!this[PrivateInternals]) {
-                // Cast needed for closure
-                this[PrivateInternals] = (this as HTMLElement).attachInternals()
+export const mixinElementInternals = defineMixin<LitElement, WithElementInternals>(
+    'ElementInternals',
+    <T extends MixinBase<LitElement>>(
+        base: T,
+    ): MixinReturn<T, WithElementInternals> => {
+        abstract class WithElementInternalsElement
+            extends base
+            implements WithElementInternals {
+            get [Internals]() {
+                // Create internals in getter so that it can be used in methods called on
+                // construction in `ReactiveElement`, such as `requestUpdate()`.
+                if (!this[PrivateInternals]) {
+                    // Cast needed for closure
+                    this[PrivateInternals] = (this as HTMLElement).attachInternals()
+                }
+
+                return this[PrivateInternals]
             }
 
-            return this[PrivateInternals]
+            [PrivateInternals]?: ElementInternals
         }
 
-        [PrivateInternals]?: ElementInternals
-    }
-
-    return WithElementInternalsElement
-}
+        return WithElementInternalsElement
+    },
+)

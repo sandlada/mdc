@@ -6,10 +6,9 @@
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { mixinDelegatesAria } from '../../../utils/aria'
 import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../../utils/compose-mixin'
 import {
     ToolbarScrollBehavior,
     ToolbarVisibilityChangeEvent,
@@ -152,7 +151,7 @@ export abstract class BaseDockedToolbar extends composeMixin(
     }
 
     protected override render(): TemplateResult {
-        const { ariaLabel } = this as AriaMixinStrict
+        const { ariaLabel } = this
         return html`
             <div
                 class="${classMap(this.getRenderClasses())}"

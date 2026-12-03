@@ -3,10 +3,10 @@
  * Copyright 2023 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
-import { LitElement, type PropertyDeclaration } from 'lit'
+import { isServer, LitElement, type PropertyDeclaration } from 'lit'
 import { property } from 'lit/decorators.js'
-import { type WithElementInternals, Internals } from '../behaviors/element-internals'
-import type { MixinBase, MixinReturn } from '../behaviors/mixin'
+import { Internals, mixinElementInternals, type WithElementInternals } from '../behaviors/element-internals'
+import { defineMixin, type MixinBase, type MixinReturn } from '../compose-mixin'
 
 /**
  * A form-associated element.
@@ -14,11 +14,11 @@ import type { MixinBase, MixinReturn } from '../behaviors/mixin'
  * IMPORTANT: Requires declares for lit-analyzer
  * @example
  * ```ts
- * const base = mixinFormAssociated(mixinElementInternals(LitElement));
+ * const base = mixinFormAssociated(LitElement)
  * class MyControl extends base {
  *   // Writable mixin properties for lit-html binding, needed for lit-analyzer
- *   declare disabled: boolean;
- *   declare name: string;
+ *   declare disabled: boolean
+ *   declare name: string
  * }
  * ```
  */
@@ -52,7 +52,7 @@ export interface FormAssociated {
 
     /**
      * Gets the current form state of a component. Defaults to the component's
-     * `[formValue]`.
+     * `[GetFormValue]`.
      *
      * Use this when the state of an element is different from its value, such as
      * checkboxes (internal boolean state and a user string value).
@@ -122,187 +122,174 @@ export const GetFormValue = Symbol('getFormValue')
 export const GetFormState = Symbol('getFormState')
 
 /**
- * Mixes in form-associated behavior for a class. This allows an element to add
- * values to `<form>` elements.
+ * Reasons a form component's state can be restored.
+ */
+export const FormRestoreReasons = {
+    Restore: 'restore',
+    Autocomplete: 'autocomplete',
+} as const
+
+/**
+ * The reason a form component is being restored for, either `'restore'` for
+ * browser restoration or `'autocomplete'` for restoring user values.
+ */
+export type FormRestoreReason = (typeof FormRestoreReasons)[keyof typeof FormRestoreReasons]
+
+/**
+ * Mixes in form-associated behavior for a class. Automatically composes
+ * `mixinElementInternals` so consumers do not need to list it separately.
  *
- * Implementing classes should provide a `[formValue]` to return the current
+ * Implementing classes should provide a `[GetFormValue]` to return the current
  * value of the element, as well as reset and restore callbacks.
  *
  * @example
  * ```ts
- * const base = mixinFormAssociated(mixinElementInternals(LitElement));
+ * const base = mixinFormAssociated(LitElement)
  *
  * class MyControl extends base {
  *   \@property()
- *   value = '';
+ *   value = ''
  *
- *   override [getFormValue]() {
- *     return this.value;
+ *   override [GetFormValue]() {
+ *     return this.value
  *   }
  *
  *   override formResetCallback() {
- *     const defaultValue = this.getAttribute('value');
- *     this.value = defaultValue;
+ *     const defaultValue = this.getAttribute('value') ?? ''
+ *     this.value = defaultValue
  *   }
  *
  *   override formStateRestoreCallback(state: string) {
- *     this.value = state;
+ *     this.value = state
  *   }
  * }
  * ```
  *
- * Elements may optionally provide a `[formState]` if their values do not
- * represent the state of the component.
- *
- * @example
- * ```ts
- * const base = mixinFormAssociated(mixinElementInternals(LitElement));
- *
- * class MyCheckbox extends base {
- *   \@property()
- *   value = 'on';
- *
- *   \@property({type: Boolean})
- *   checked = false;
- *
- *   override [getFormValue]() {
- *     return this.checked ? this.value : null;
- *   }
- *
- *   override [getFormState]() {
- *     return String(this.checked);
- *   }
- *
- *   override formResetCallback() {
- *     const defaultValue = this.hasAttribute('checked');
- *     this.checked = defaultValue;
- *   }
- *
- *   override formStateRestoreCallback(state: string) {
- *     this.checked = Boolean(state);
- *   }
- * }
- * ```
- *
- * IMPORTANT: Requires declares for lit-analyzer
- * @example
- * ```ts
- * const base = mixinFormAssociated(mixinElementInternals(LitElement));
- * class MyControl extends base {
- *   // Writable mixin properties for lit-html binding, needed for lit-analyzer
- *   declare disabled: boolean;
- *   declare name: string;
- * }
- * ```
- *
- * @param base The class to mix functionality into. The base class must use
- *     `mixinElementInternals()`.
+ * @param base The class to mix functionality into.
  * @return The provided class with `FormAssociated` mixed in.
  */
-export function mixinFormAssociated<
-    T extends MixinBase<LitElement & WithElementInternals>,
->(base: T): MixinReturn<T & FormAssociatedConstructor, FormAssociated> {
-    abstract class FormAssociatedElement extends base implements FormAssociated {
-        /** @nocollapse */
-        static readonly formAssociated = true;
+export const mixinFormAssociated = defineMixin<
+    LitElement,
+    FormAssociated & WithElementInternals,
+    FormAssociatedConstructor
+>(
+    'FormAssociated',
+    <T extends MixinBase<LitElement>>(
+        base: T,
+    ): MixinReturn<T, FormAssociated & WithElementInternals, FormAssociatedConstructor> => {
+        const BaseWithInternals = mixinElementInternals(base)
 
-        get form() {
-            return this[Internals].form
-        }
+        abstract class FormAssociatedElement
+            extends BaseWithInternals
+            implements FormAssociated
+        {
+            /** @nocollapse */
+            static readonly formAssociated = true
 
-        get labels() {
-            return this[Internals].labels
-        }
-
-        // Use @property for the `name` and `disabled` properties to add them to the
-        // `observedAttributes` array and trigger `attributeChangedCallback()`.
-        //
-        // We don't use Lit's default getter/setter (`noAccessor: true`) because
-        // the attributes need to be updated synchronously to work with synchronous
-        // form APIs, and Lit updates attributes async by default.
-        @property({ noAccessor: true })
-        get name() {
-            return this.getAttribute('name') ?? ''
-        }
-        set name(name: string) {
-            // Note: setting name to null or empty does not remove the attribute.
-            this.setAttribute('name', name)
-            // We don't need to call `requestUpdate()` since it's called synchronously
-            // in `attributeChangedCallback()`.
-        }
-
-        @property({ type: Boolean, noAccessor: true })
-        get disabled() {
-            return this.hasAttribute('disabled')
-        }
-        set disabled(disabled: boolean) {
-            this.toggleAttribute('disabled', disabled)
-            // We don't need to call `requestUpdate()` since it's called synchronously
-            // in `attributeChangedCallback()`.
-        }
-
-        override attributeChangedCallback(
-            name: string,
-            old: string | null,
-            value: string | null,
-        ) {
-            // Manually `requestUpdate()` for `name` and `disabled` when their
-            // attribute or property changes.
-            // The properties update their attributes, so this callback is invoked
-            // immediately when the properties are set. We call `requestUpdate()` here
-            // instead of letting Lit set the properties from the attribute change.
-            // That would cause the properties to re-set the attribute and invoke this
-            // callback again in a loop. This leads to stale state when Lit tries to
-            // determine if a property changed or not.
-            if (name === 'name' || name === 'disabled') {
-                // Disabled's value is only false if the attribute is missing and null.
-                const oldValue = name === 'disabled' ? old !== null : old
-                // Trigger a lit update when the attribute changes.
-                this.requestUpdate(name, oldValue)
-                return
+            get form() {
+                return this[Internals].form
             }
 
-            super.attributeChangedCallback(name, old, value)
+            get labels() {
+                return this[Internals].labels
+            }
+
+            // Use @property for the `name` and `disabled` properties to add them to the
+            // `observedAttributes` array and trigger `attributeChangedCallback()`.
+            //
+            // We don't use Lit's default getter/setter (`noAccessor: true`) because
+            // the attributes need to be updated synchronously to work with synchronous
+            // form APIs, and Lit updates attributes async by default.
+            @property({ noAccessor: true })
+            get name() {
+                return this.getAttribute('name') ?? ''
+            }
+            set name(name: string) {
+                // Note: setting name to null or empty does not remove the attribute.
+                this.setAttribute('name', name)
+                // We don't need to call `requestUpdate()` since it's called synchronously
+                // in `attributeChangedCallback()`.
+            }
+
+            @property({ type: Boolean, noAccessor: true })
+            get disabled() {
+                return this.hasAttribute('disabled')
+            }
+            set disabled(disabled: boolean) {
+                this.toggleAttribute('disabled', disabled)
+                // We don't need to call `requestUpdate()` since it's called synchronously
+                // in `attributeChangedCallback()`.
+            }
+
+            override attributeChangedCallback(
+                name: string,
+                old: string | null,
+                value: string | null,
+            ) {
+                // Manually `requestUpdate()` for `name` and `disabled` when their
+                // attribute or property changes.
+                // The properties update their attributes, so this callback is invoked
+                // immediately when the properties are set. We call `requestUpdate()` here
+                // instead of letting Lit set the properties from the attribute change.
+                // That would cause the properties to re-set the attribute and invoke this
+                // callback again in a loop. This leads to stale state when Lit tries to
+                // determine if a property changed or not.
+                if (name === 'name' || name === 'disabled') {
+                    // Disabled's value is only false if the attribute is missing and null.
+                    const oldValue = name === 'disabled' ? old !== null : old
+                    // Trigger a lit update when the attribute changes.
+                    this.requestUpdate(name, oldValue)
+                    return
+                }
+
+                super.attributeChangedCallback(name, old, value)
+            }
+
+            override requestUpdate(
+                name?: PropertyKey,
+                oldValue?: unknown,
+                options?: PropertyDeclaration,
+            ) {
+                super.requestUpdate(name, oldValue, options)
+                // If any properties change, update the form value, which may have changed
+                // as well.
+                // Update the form value synchronously in `requestUpdate()` rather than
+                // `update()` or `updated()`, which are async. This is necessary to ensure
+                // that form data is updated in time for synchronous event listeners.
+                if (!isServer) {
+                    this[Internals].setFormValue(this[GetFormValue](), this[GetFormState]())
+                }
+            }
+
+            [GetFormValue](): FormValue | null {
+                // Closure does not allow abstract symbol members, so a default
+                // implementation is needed.
+                throw new Error('Implement [GetFormValue]()')
+            }
+
+            [GetFormState](): FormValue | null {
+                return this[GetFormValue]()
+            }
+
+            formDisabledCallback(disabled: boolean) {
+                this.disabled = disabled
+            }
+
+            abstract formResetCallback(): void
+
+            abstract formStateRestoreCallback(
+                state: FormRestoreState | null,
+                reason: FormRestoreReason,
+            ): void
         }
 
-        override requestUpdate(
-            name?: PropertyKey,
-            oldValue?: unknown,
-            options?: PropertyDeclaration,
-        ) {
-            super.requestUpdate(name, oldValue, options)
-            // If any properties change, update the form value, which may have changed
-            // as well.
-            // Update the form value synchronously in `requestUpdate()` rather than
-            // `update()` or `updated()`, which are async. This is necessary to ensure
-            // that form data is updated in time for synchronous event listeners.
-            this[Internals].setFormValue(this[GetFormValue](), this[GetFormState]())
-        }
-
-        [GetFormValue](): FormValue | null {
-            // Closure does not allow abstract symbol members, so a default
-            // implementation is needed.
-            throw new Error('Implement [getFormValue]')
-        }
-
-        [GetFormState](): FormValue | null {
-            return this[GetFormValue]()
-        }
-
-        formDisabledCallback(disabled: boolean) {
-            this.disabled = disabled
-        }
-
-        abstract formResetCallback(): void
-
-        abstract formStateRestoreCallback(
-            state: FormRestoreState | null,
-            reason: FormRestoreReason,
-        ): void
-    }
-
-    return FormAssociatedElement
-}
+        return FormAssociatedElement as unknown as MixinReturn<
+            T,
+            FormAssociated & WithElementInternals,
+            FormAssociatedConstructor
+        >
+    },
+)
 
 /**
  * A value that can be provided for form submission and state.
@@ -318,9 +305,3 @@ export type FormRestoreState =
     | File
     | string
     | Array<[string, FormDataEntryValue]>
-
-/**
- * The reason a form component is being restored for, either `'restore'` for
- * browser restoration or `'autocomplete'` for restoring user values.
- */
-export type FormRestoreReason = 'restore' | 'autocomplete'

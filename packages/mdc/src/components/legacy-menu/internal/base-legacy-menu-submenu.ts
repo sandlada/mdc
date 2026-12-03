@@ -11,7 +11,7 @@ import { html, isServer, LitElement, nothing, type PropertyValues, type Template
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../../utils/compose-mixin'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../../ripple/ripple-options.mixin'
 import type { IMDCLegacyMenuSubmenu, LegacyMenuPlacement } from '../legacy-menu.interface'

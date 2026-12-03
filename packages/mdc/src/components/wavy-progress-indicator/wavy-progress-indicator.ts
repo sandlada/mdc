@@ -11,9 +11,8 @@
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { customElement, property, query } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../utils/aria/delegate'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { mixinDelegatesAria } from '../../utils/aria'
+import { composeMixin } from '../../utils/compose-mixin'
 import {
     AmplitudeTransitionDurationMs,
     buildCircularWavyPath,
@@ -251,7 +250,7 @@ export class MDCWavyProgressIndicator
     // ── Render ────────────────────────────────────────────────────────────────
 
     protected override render(): TemplateResult {
-        const { ariaLabel } = this as AriaMixinStrict
+        const { ariaLabel } = this
         return html`
             <div
                 class="progress ${classMap(this.getRenderClasses())}"

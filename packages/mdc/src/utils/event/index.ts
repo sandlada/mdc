@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+export * from './activation'
 export * from './dispatch-hook'
-export * from './form-label-activation'
-export * from './redispatch-event'
+export * from './emit'
+export * from './redispatch'

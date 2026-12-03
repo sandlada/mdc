@@ -6,11 +6,10 @@
 import { html, isServer, LitElement, nothing, type TemplateResult } from 'lit'
 import { property, query } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../utils/aria/delegate'
+import { mixinDelegatesAria } from '../../utils/aria'
 import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../utils/behaviors'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
-import { dispatchActivationClick, isActivationClick } from '../../utils/event/form-label-activation'
+import { composeMixin } from '../../utils/compose-mixin'
+import { dispatchActivationClick, isActivationClick } from '../../utils/event'
 import { mixinFocusRingOptions } from '../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../ripple/ripple-options.mixin'
 import { IconButtonStyles } from './icon-button.style'
@@ -134,10 +133,9 @@ export abstract class BaseMDCIconButton extends composeMixin(
     }
 
     protected override render(): TemplateResult {
-        const aria = this as AriaMixinStrict
-        const ariaLabel = aria.ariaLabel || this.getAttribute('aria-label')
-        const ariaHasPopup = aria.ariaHasPopup || this.getAttribute('aria-haspopup')
-        const ariaExpanded = aria.ariaExpanded || this.getAttribute('aria-expanded')
+        const ariaLabel = this.ariaLabel || this.getAttribute('aria-label')
+        const ariaHasPopup = this.ariaHasPopup || this.getAttribute('aria-haspopup')
+        const ariaExpanded = this.ariaExpanded || this.getAttribute('aria-expanded')
         return html`
             <button
                 class="${classMap(this.getRenderClasses())}"

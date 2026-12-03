@@ -27,9 +27,8 @@ import { autoUpdate, computePosition, flip, offset, shift, type Middleware } fro
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { mixinDelegatesAria } from '../../../utils/aria'
+import { composeMixin } from '../../../utils/compose-mixin'
 import {
     findNearestAncestorOverlayId,
     getOverlayTree,
@@ -259,7 +258,7 @@ export abstract class BaseMenu extends composeMixin(
     }
 
     protected override render(): TemplateResult {
-        const { ariaLabel } = this as AriaMixinStrict
+        const { ariaLabel } = this
         const label = ariaLabel || this.label
         return html`
             <span class="trigger">

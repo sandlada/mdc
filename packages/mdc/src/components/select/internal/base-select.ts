@@ -7,8 +7,7 @@ import { autoUpdate, computePosition, flip, offset, shift, size, type Middleware
 import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { mixinDelegatesAria } from '../../../utils/aria'
 import {
     CreateValidator,
     GetValidityAnchor,
@@ -18,7 +17,7 @@ import {
     mixinSoftDisabled,
 } from '../../../utils/behaviors'
 import { SelectValidator } from '../../../utils/behaviors/validators/select-validator'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../../utils/compose-mixin'
 import {
     GetFormState,
     GetFormValue,
@@ -436,7 +435,7 @@ export abstract class BaseSelect extends composeMixin(
     // ── Render ──────────────────────────────────────────────────────────────
 
     protected override render(): TemplateResult {
-        const { ariaInvalid, ariaLabel } = this as AriaMixinStrict
+        const { ariaInvalid, ariaLabel } = this
         const showPlaceholder = !this.displayTextState && Boolean(this.placeholder)
         const textToShow = this.displayTextState || (this.open || this.floatingLabelBehavior === 'always' ? this.placeholder : '')
 

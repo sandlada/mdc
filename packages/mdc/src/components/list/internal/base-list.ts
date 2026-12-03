@@ -10,9 +10,8 @@
  */
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, queryAssignedElements } from 'lit/decorators.js'
-import type { AriaMixinStrict } from '../../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { mixinDelegatesAria } from '../../../utils/aria'
+import { composeMixin } from '../../../utils/compose-mixin'
 import {
     ListItemExpandChangeEvent,
     ListItemRequestActivationEvent,
@@ -101,7 +100,7 @@ export abstract class BaseList extends composeMixin(
     }
 
     protected override render(): TemplateResult {
-        const { ariaLabel } = this as AriaMixinStrict
+        const { ariaLabel } = this
         const isListbox = this.selectionMode !== 'none'
         return html`
             <div

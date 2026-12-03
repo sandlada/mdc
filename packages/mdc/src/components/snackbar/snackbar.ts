@@ -6,8 +6,8 @@
 import { html, LitElement, type PropertyValues, type TemplateResult } from 'lit'
 import { customElement, property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import { mixinDelegatesAria } from '../../utils/aria/delegate'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { mixinDelegatesAria } from '../../utils/aria'
+import { composeMixin } from '../../utils/compose-mixin'
 import '../elevation/elevation'
 import {
     SnackbarActionEvent,

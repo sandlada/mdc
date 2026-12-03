@@ -8,10 +8,9 @@ import { html, isServer, LitElement, nothing } from 'lit'
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { ifDefined } from 'lit/directives/if-defined.js'
-import type { AriaMixinStrict } from '../../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { mixinDelegatesAria } from '../../../utils/aria'
 import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../../utils/behaviors'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../../utils/compose-mixin'
 import {
     findNearestAncestorOverlayId,
     getOverlayTree,
@@ -238,7 +237,7 @@ export abstract class BaseFabMenu extends composeMixin(
     }
 
     protected override render(): unknown {
-        const { ariaLabel } = this as AriaMixinStrict
+        const { ariaLabel } = this
         const computedAriaLabel = this.isExpanded
             ? (this.closeAriaLabel ?? ariaLabel ?? 'Close menu')
             : (ariaLabel ?? 'Open menu')

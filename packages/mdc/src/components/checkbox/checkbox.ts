@@ -6,14 +6,12 @@
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { customElement, property, query } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../utils/aria/delegate'
+import { mixinDelegatesAria, syncAriaLabelledBy } from '../../utils/aria'
 import { CreateValidator, DisabledCursorStyles, GetValidityAnchor, mixinConstraintValidation, mixinDisabledCursor, mixinSoftDisabled } from '../../utils/behaviors'
 import { mixinElementInternals } from '../../utils/behaviors/element-internals'
 import { CheckboxValidator } from '../../utils/behaviors/validators/checkbox-validator'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
-import { dispatchActivationClick, isActivationClick } from '../../utils/event/form-label-activation'
-import { redispatchEvent } from '../../utils/event/redispatch-event'
+import { composeMixin } from '../../utils/compose-mixin'
+import { dispatchActivationClick, isActivationClick, redispatchEvent } from '../../utils/event'
 import { GetFormState, GetFormValue, mixinFormAssociated } from '../../utils/form'
 import { mixinFocusRingOptions } from '../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../ripple/ripple-options.mixin'
@@ -169,21 +167,14 @@ export class MDCCheckbox extends composeMixin(
 
     protected override updated(changedProperties: PropertyValues): void {
         super.updated(changedProperties)
-        const { ariaLabel } = this as AriaMixinStrict
-        const labels = this.labels
-        if (this.inputElement) {
-            this.inputElement.ariaLabelledByElements = !ariaLabel && labels?.length
-                ? Array.from(labels).filter((label): label is Element => label instanceof Element)
-                : null
-        }
+        syncAriaLabelledBy(this.inputElement, this.labels, this.ariaLabel)
     }
 
     private renderInput() {
         // The inner <input> is the accessibility node, so ARIA set on the host
         // is shifted here by `mixinDelegatesAria`.
-        const aria = this as AriaMixinStrict
-        const ariaInvalid = aria.ariaInvalid || this.getAttribute('aria-invalid')
-        const ariaLabel = aria.ariaLabel || this.getAttribute('aria-label')
+        const ariaInvalid = this.ariaInvalid || this.getAttribute('aria-invalid')
+        const ariaLabel = this.ariaLabel || this.getAttribute('aria-label')
         const isIndeterminate = this.indeterminate
         return html`
             <input

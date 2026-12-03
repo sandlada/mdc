@@ -8,7 +8,7 @@ import { customElement, property } from "lit/decorators.js"
 import { CreateValidator, GetValidityAnchor, mixinConstraintValidation } from '../../utils/behaviors/constraint-validation'
 import { CheckboxValidator } from '../../utils/behaviors/validators/checkbox-validator'
 import { RadioValidator } from '../../utils/behaviors/validators/radio-validator'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../utils/compose-mixin'
 import { SelectionController } from '../../utils/selection'
 import { GetFormState, GetFormValue, mixinFormAssociated } from '../../utils/form'
 import { BaseButton } from './button.base'

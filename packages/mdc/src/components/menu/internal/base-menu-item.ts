@@ -23,10 +23,9 @@
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { mixinDelegatesAria } from '../../../utils/aria'
 import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../../utils/compose-mixin'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../../ripple/ripple-options.mixin'
 import '../../badge/badge'
@@ -214,7 +213,7 @@ export abstract class BaseMenuItem extends composeMixin(
     }
 
     protected override render(): TemplateResult {
-        const { ariaLabel } = this as AriaMixinStrict
+        const { ariaLabel } = this
         const classes = classMap(this.getRenderClasses())
         const tabIndex = this.isDisabled || !this.isInteractive ? -1 : this.listTabIndex
         const role = this.itemRole

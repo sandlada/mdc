@@ -5,8 +5,8 @@
  */
 import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { customElement, property, query, queryAssignedElements, state } from 'lit/decorators.js'
-import { mixinDelegatesAria } from '../../utils/aria/delegate'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { mixinDelegatesAria } from '../../utils/aria'
+import { composeMixin } from '../../utils/compose-mixin'
 import { OverlayController, OverlayDismissReasons } from '../../utils/overlay'
 import { TriggerController, TriggerKinds } from '../../utils/trigger'
 import '../elevation/elevation'

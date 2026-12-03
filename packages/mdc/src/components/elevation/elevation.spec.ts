@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { LitElement } from 'lit'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../utils/compose-mixin'
 import { Elevation } from './elevation'
 import { mixinElevationOptions } from './elevation-options.mixin'
 

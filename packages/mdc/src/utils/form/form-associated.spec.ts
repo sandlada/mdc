@@ -1,20 +1,31 @@
+// @vitest-environment happy-dom
 /**
  * @license
  * Copyright 2025 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-// @vitest-environment happy-dom
 import { LitElement } from 'lit'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Internals, mixinElementInternals } from '../behaviors/element-internals'
+import { hasMixin, composeMixin } from '../compose-mixin'
 import {
+    FormRestoreReasons,
     GetFormState,
     GetFormValue,
     mixinFormAssociated,
+    type FormRestoreReason,
     type FormRestoreState,
 } from './form-associated'
 
-const Base = mixinFormAssociated(mixinElementInternals(LitElement))
+let MockIsServer = false
+vi.mock('lit', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('lit')>()),
+    get isServer() {
+        return MockIsServer
+    },
+}))
+
+const Base = composeMixin(mixinFormAssociated)(LitElement)
 
 class Control extends Base {
     public value = 'v'
@@ -28,7 +39,10 @@ class Control extends Base {
     public override formResetCallback() {
         this.value = 'reset'
     }
-    public override formStateRestoreCallback(state: FormRestoreState | null) {
+    public override formStateRestoreCallback(
+        state: FormRestoreState | null,
+        _reason: FormRestoreReason,
+    ) {
         this.value = String(state)
     }
 }
@@ -41,7 +55,27 @@ class NoValue extends Base {
 customElements.define('test-form-novalue', NoValue)
 
 describe('mixinFormAssociated', () => {
-    afterEach(() => vi.restoreAllMocks())
+    beforeEach(() => {
+        MockIsServer = false
+    })
+
+    afterEach(() => {
+        MockIsServer = false
+        vi.restoreAllMocks()
+    })
+
+    it('exports FormRestoreReasons constants', () => {
+        expect(FormRestoreReasons).toEqual({
+            Restore: 'restore',
+            Autocomplete: 'autocomplete',
+        })
+    })
+
+    it('auto-composes mixinElementInternals and is idempotent via defineMixin', () => {
+        expect(hasMixin(Control, mixinFormAssociated)).toBe(true)
+        expect(hasMixin(Control, mixinElementInternals)).toBe(true)
+        expect(mixinFormAssociated(Control as never)).toBe(Control)
+    })
 
     it('declares formAssociated = true', () => {
         expect(Control.formAssociated).toBe(true)
@@ -80,6 +114,15 @@ describe('mixinFormAssociated', () => {
         expect(spy).toHaveBeenLastCalledWith('abc', 'abc')
     })
 
+    it('guards setFormValue with !isServer in requestUpdate', () => {
+        const el = new Control()
+        const spy = vi.spyOn(el[Internals], 'setFormValue')
+        MockIsServer = true
+        el.value = 'ssr'
+        el.requestUpdate()
+        expect(spy).not.toHaveBeenCalled()
+    })
+
     it('uses the form value as state by default', () => {
         const el = new Control()
         el.state = null
@@ -100,14 +143,14 @@ describe('mixinFormAssociated', () => {
     })
 
     it('throws on construction when [GetFormValue] is not implemented', () => {
-        expect(() => new NoValue()).toThrow('Implement [getFormValue]')
+        expect(() => new NoValue()).toThrow('Implement [GetFormValue]()')
     })
 
     it('reset and restore callbacks are invoked by subclass', () => {
         const el = new Control()
         el.formResetCallback()
         expect(el.value).toBe('reset')
-        el.formStateRestoreCallback('restored', 'restore')
+        el.formStateRestoreCallback('restored', FormRestoreReasons.Restore)
         expect(el.value).toBe('restored')
     })
 })

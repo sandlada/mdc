@@ -91,8 +91,8 @@ import {
     BaseNavigationContainer,
     type INavigationTabTarget,
 } from '../navigation/internal/base-navigation-container'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
-import { mixinDelegatesAria } from '../../utils/aria/delegate'
+import { composeMixin } from '../../utils/compose-mixin'
+import { mixinDelegatesAria } from '../../utils/aria'
 import { mixinElevationOptions } from '../elevation/elevation-options.mixin'
 import { mixinConnectedPromiseResolve, type IConnectedPromiseResolve } from '../../utils/behaviors/connected-promise-resolve'
 import {

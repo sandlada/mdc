@@ -7,7 +7,7 @@ import { html, isServer, LitElement, nothing, type PropertyValues, type Template
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../../utils/compose-mixin'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../../ripple/ripple-options.mixin'

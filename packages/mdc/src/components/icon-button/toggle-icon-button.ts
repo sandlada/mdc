@@ -6,11 +6,10 @@
 import { html, isServer, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { customElement, property, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../utils/aria/aria'
 import { CreateValidator, GetValidityAnchor, mixinConstraintValidation } from '../../utils/behaviors/constraint-validation'
 import { CheckboxValidator } from '../../utils/behaviors/validators/checkbox-validator'
 import { RadioValidator } from '../../utils/behaviors/validators/radio-validator'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../utils/compose-mixin'
 import { SelectionController } from '../../utils/selection'
 import { GetFormState, GetFormValue, mixinFormAssociated } from '../../utils/form'
 import { BaseMDCIconButton } from './base-icon-button'
@@ -120,10 +119,9 @@ export class MDCToggleIconButton extends composeMixin(
     }
 
     protected override render(): TemplateResult {
-        const aria = this as AriaMixinStrict
-        const ariaLabel = aria.ariaLabel || this.getAttribute('aria-label')
-        const ariaHasPopup = aria.ariaHasPopup || this.getAttribute('aria-haspopup')
-        const ariaExpanded = aria.ariaExpanded || this.getAttribute('aria-expanded')
+        const ariaLabel = this.ariaLabel || this.getAttribute('aria-label')
+        const ariaHasPopup = this.ariaHasPopup || this.getAttribute('aria-haspopup')
+        const ariaExpanded = this.ariaExpanded || this.getAttribute('aria-expanded')
         return html`
             <button
                 class="${classMap(this.getRenderClasses())}"

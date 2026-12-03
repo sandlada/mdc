@@ -6,8 +6,7 @@
 import { html, isServer, LitElement, nothing, type PropertyValues } from 'lit'
 import { customElement, property, query } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../utils/aria/delegate'
+import { mixinDelegatesAria, syncAriaLabelledBy } from '../../utils/aria'
 import {
     CreateValidator,
     DisabledCursorStyles,
@@ -18,10 +17,9 @@ import {
     mixinSoftDisabled,
 } from '../../utils/behaviors'
 import { CheckboxValidator } from '../../utils/behaviors/validators/checkbox-validator'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../utils/compose-mixin'
 import { OpacityTransitionController } from '../../utils/motion'
-import { dispatchActivationClick, isActivationClick } from '../../utils/event/form-label-activation'
-import { redispatchEvent } from '../../utils/event/redispatch-event'
+import { forwardActivationClick, redispatchEvent } from '../../utils/event'
 import { GetFormState, GetFormValue, mixinFormAssociated } from '../../utils/form'
 import { mixinFocusRingOptions } from '../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../ripple/ripple-options.mixin'
@@ -186,9 +184,8 @@ export class MDCSwitch extends composeMixin(
     }
 
     protected renderInput() {
-        const aria = this as AriaMixinStrict
-        const ariaLabel = aria.ariaLabel || this.getAttribute('aria-label')
-        const ariaInvalid = aria.ariaInvalid || this.getAttribute('aria-invalid')
+        const ariaLabel = this.ariaLabel || this.getAttribute('aria-label')
+        const ariaInvalid = this.ariaInvalid || this.getAttribute('aria-invalid')
         return html`
             <input
                 id="input"
@@ -303,11 +300,7 @@ export class MDCSwitch extends composeMixin(
 
     protected override updated(changedProperties: PropertyValues): void {
         super.updated(changedProperties)
-        const { ariaLabel } = this as AriaMixinStrict
-        const labels = this.labels
-        this.inputElement.ariaLabelledByElements = !ariaLabel && labels?.length
-            ? Array.from(labels).filter((label): label is Element => label instanceof Element)
-            : null
+        syncAriaLabelledBy(this.inputElement, this.labels, this.ariaLabel)
         if (this.isDisabledOrSoftDisabled) {
             if (this.disabled) {
                 this.clearKeyboardVisuals()
@@ -356,11 +349,10 @@ export class MDCSwitch extends composeMixin(
     }
 
     private handleClick(e: MouseEvent) {
-        if (this.isDisabledOrSoftDisabled || !isActivationClick(e) || !this.inputElement) {
+        if (this.isDisabledOrSoftDisabled) {
             return
         }
-        this.focus()
-        dispatchActivationClick(this.inputElement)
+        forwardActivationClick(this.inputElement, e, { focusTarget: this })
     }
 
     override [GetFormValue]() {

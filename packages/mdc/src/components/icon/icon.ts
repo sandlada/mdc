@@ -6,8 +6,8 @@
 import { html, LitElement, type PropertyValues } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
 import { styleMap } from 'lit/directives/style-map.js'
-import { mixinDelegatesAria } from '../../utils/aria/delegate'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { mixinDelegatesAria } from '../../utils/aria'
+import { composeMixin } from '../../utils/compose-mixin'
 import { Styles } from './icon.style'
 import type { IMDCIcon } from './icon.interface'
 

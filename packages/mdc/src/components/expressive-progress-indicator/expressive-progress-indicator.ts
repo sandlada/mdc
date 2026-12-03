@@ -34,9 +34,8 @@ import { html, isServer, LitElement, nothing, type PropertyValues, type Template
 import { customElement, property } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
-import type { AriaMixinStrict } from '../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../utils/aria/delegate'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { mixinDelegatesAria } from '../../utils/aria'
+import { composeMixin } from '../../utils/compose-mixin'
 import {
     type ExpressiveProgressIndicatorCircularSize,
     type ExpressiveProgressIndicatorVariant,
@@ -86,7 +85,7 @@ export class MDCExpressiveProgressIndicator
 
     protected override render(): TemplateResult {
         // Needed for closure conformance
-        const { ariaLabel } = this as AriaMixinStrict
+        const { ariaLabel } = this
         const fraction = this.max > 0 ? this.value / this.max : 0
         return html`
             <div

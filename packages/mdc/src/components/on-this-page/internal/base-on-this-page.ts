@@ -12,9 +12,9 @@
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { mixinDelegatesAria } from '../../../utils/aria'
 import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../../utils/compose-mixin'
 import type { IOnThisPage, OnThisPageChangeEventDetail, OnThisPageIndicatorFit } from '../on-this-page.interface'
 import { BaseOnThisPageItem } from './base-on-this-page-item'
 

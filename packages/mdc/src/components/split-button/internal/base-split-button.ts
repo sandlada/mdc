@@ -25,7 +25,7 @@ import { html, isServer, LitElement, nothing, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements, queryAssignedNodes, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../../utils/compose-mixin'
 import {
     SplitButtonLeadingInteractionEvent,
     SplitButtonTrailingInteractionEvent,

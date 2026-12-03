@@ -24,7 +24,7 @@ import { customElement, property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
 import { when } from 'lit/directives/when.js'
-import type { AriaMixinStrict } from '../../utils/aria/aria'
+import type { AriaMixinStrict } from '../../utils/aria'
 import {
     CreateValidator,
     DisabledCursorStyles,
@@ -35,8 +35,8 @@ import {
     mixinSoftDisabled,
 } from '../../utils/behaviors'
 import { SliderValidator } from '../../utils/behaviors/validators/slider-validator'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
-import { isActivationClick } from '../../utils/event/form-label-activation'
+import { composeMixin } from '../../utils/compose-mixin'
+import { isActivationClick } from '../../utils/event'
 import { GetFormState, GetFormValue, mixinFormAssociated } from '../../utils/form'
 import { mixinFocusRingOptions } from '../focus-ring/focus-ring-options.mixin'
 import '../focus-ring/focus-ring'

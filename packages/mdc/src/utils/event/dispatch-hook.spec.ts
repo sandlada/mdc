@@ -5,7 +5,7 @@
  */
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest'
-import { afterDispatch, setupDispatchHooks } from './dispatch-hook'
+import { afterDispatch, onAfterDispatch, setupDispatchHooks } from './dispatch-hook'
 
 const El = () => {
     const el = document.createElement('div')
@@ -147,5 +147,85 @@ describe('dispatch hooks', () => {
         el.dispatchEvent(new KeyboardEvent('keydown', { key: 'z' }))
         expect(received).toBeInstanceOf(KeyboardEvent)
         expect((received as KeyboardEvent).key).toBe('z')
+    })
+
+    it('does not attach a dispatchHooks symbol property to the event', () => {
+        const el = El()
+        setupDispatchHooks(el, 'click')
+        let symbols: symbol[] = []
+        el.addEventListener('click', (e) => {
+            symbols = Object.getOwnPropertySymbols(e)
+        })
+        el.dispatchEvent(new MouseEvent('click'))
+        expect(symbols.some((s) => s.description === 'dispatchHooks')).toBe(false)
+    })
+})
+
+describe('onAfterDispatch', () => {
+    it('idempotently sets up hooks on an Element and runs callback after propagation', () => {
+        const el = El()
+        const order: string[] = []
+        onAfterDispatch(el, 'click', (e) => {
+            order.push(`after:${e.defaultPrevented}`)
+        })
+        el.addEventListener('click', (e) => {
+            order.push('listener')
+            e.preventDefault()
+        })
+
+        el.dispatchEvent(new MouseEvent('click', { cancelable: true }))
+        expect(order).toEqual(['listener', 'after:true'])
+    })
+
+    it('returns an unsubscribe function that stops future callbacks', () => {
+        const el = El()
+        const spy = vi.fn()
+        const unsubscribe = onAfterDispatch(el, 'click', spy)
+
+        el.dispatchEvent(new MouseEvent('click'))
+        expect(spy).toHaveBeenCalledTimes(1)
+
+        unsubscribe()
+        el.dispatchEvent(new MouseEvent('click'))
+        expect(spy).toHaveBeenCalledTimes(1)
+    })
+
+    it('supports AbortSignal to unsubscribe', () => {
+        const el = El()
+        const controller = new AbortController()
+        const spy = vi.fn()
+        onAfterDispatch(el, 'click', spy, { signal: controller.signal })
+
+        el.dispatchEvent(new MouseEvent('click'))
+        expect(spy).toHaveBeenCalledTimes(1)
+
+        controller.abort()
+        el.dispatchEvent(new MouseEvent('click'))
+        expect(spy).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not register listener if AbortSignal is already aborted', () => {
+        const el = El()
+        const controller = new AbortController()
+        controller.abort()
+        const spy = vi.fn()
+        const unsubscribe = onAfterDispatch(el, 'click', spy, { signal: controller.signal })
+
+        el.dispatchEvent(new MouseEvent('click'))
+        expect(spy).not.toHaveBeenCalled()
+        unsubscribe()
+    })
+
+    it('works with non-Element EventTarget without throwing', () => {
+        const target = new EventTarget()
+        const spy = vi.fn()
+        const unsubscribe = onAfterDispatch(target, 'custom', spy)
+
+        target.dispatchEvent(new Event('custom'))
+        expect(spy).toHaveBeenCalledTimes(1)
+
+        unsubscribe()
+        target.dispatchEvent(new Event('custom'))
+        expect(spy).toHaveBeenCalledTimes(1)
     })
 })

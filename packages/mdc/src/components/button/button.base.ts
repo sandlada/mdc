@@ -6,12 +6,11 @@
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../utils/aria/delegate'
+import { mixinDelegatesAria } from '../../utils/aria'
 import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../utils/behaviors'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../utils/compose-mixin'
+import { forwardActivationClick } from '../../utils/event'
 import { MeasuredDimensionController, OpacityTransitionController } from '../../utils/motion'
-import { dispatchActivationClick, isActivationClick } from '../../utils/event/form-label-activation'
 import { mixinElevationOptions } from '../elevation/elevation-options.mixin'
 import { mixinFocusRingOptions } from '../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../ripple/ripple-options.mixin'
@@ -181,10 +180,9 @@ export abstract class BaseButton extends composeMixin(
     }
 
     protected override render(): TemplateResult {
-        const aria = this as AriaMixinStrict
-        const ariaLabel = aria.ariaLabel || this.getAttribute('aria-label')
-        const ariaHasPopup = aria.ariaHasPopup || this.getAttribute('aria-haspopup')
-        const ariaExpanded = aria.ariaExpanded || this.getAttribute('aria-expanded')
+        const ariaLabel = this.ariaLabel || this.getAttribute('aria-label')
+        const ariaHasPopup = this.ariaHasPopup || this.getAttribute('aria-haspopup')
+        const ariaExpanded = this.ariaExpanded || this.getAttribute('aria-expanded')
         return html`
             <button
                 class="${classMap(this.getRenderClasses())}"
@@ -267,11 +265,7 @@ export abstract class BaseButton extends composeMixin(
             e.preventDefault()
             return
         }
-        if (!isActivationClick(e) || !this.buttonElement) {
-            return
-        }
-        this.focus()
-        dispatchActivationClick(this.buttonElement)
+        forwardActivationClick(this.buttonElement, e, { focusTarget: this })
     }
 
     private handleIconSlotChange(e: Event) {

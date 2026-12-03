@@ -5,7 +5,7 @@
  */
 import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, queryAssignedElements, state } from 'lit/decorators.js'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../../utils/compose-mixin'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import type { IMDCMenuGroup, MenuColorStyle } from '../menu.interface'
 import { MenuGroupStyles } from '../menu-group.style'

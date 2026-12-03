@@ -12,9 +12,9 @@
  * `src/utils/edge-slide.ts`.
  */
 import { BaseNavigationContainer } from '../../navigation/internal/base-navigation-container'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { mixinDelegatesAria } from '../../../utils/aria'
 import { mixinConnectedPromiseResolve } from '../../../utils/behaviors/connected-promise-resolve'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../../utils/compose-mixin'
 
 /**
  * Base navigation bar with scope propagation, ARIA delegation, and

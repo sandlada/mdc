@@ -7,9 +7,8 @@ import { Duration, Easing } from '@sandlada/mdk'
 import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { customElement, property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../utils/aria/delegate'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { mixinDelegatesAria } from '../../utils/aria'
+import { composeMixin } from '../../utils/compose-mixin'
 import { cancelTrackedAnimations, isReducedMotion } from '../../utils/motion'
 import {
     BackdropDismissReasons,
@@ -305,7 +304,7 @@ export class MDCBackdrop extends composeMixin(mixinDelegatesAria)(LitElement) im
     }
 
     protected override render(): TemplateResult {
-        const resolvedAriaLabel = (this as AriaMixinStrict).ariaLabel || this.getAttribute('aria-label') || ''
+        const resolvedAriaLabel = this.ariaLabel || this.getAttribute('aria-label') || ''
         const isVisible = this.mounted && !this.closing
         return html`
             <div

@@ -1,119 +1,231 @@
+// @vitest-environment happy-dom
 /**
  * @license
  * Copyright 2025 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-// @vitest-environment happy-dom
 import { LitElement } from 'lit'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Internals, mixinElementInternals } from '../behaviors/element-internals'
-import { setupFormSubmitter, type FormSubmitterType } from './form-submitter'
+import { composeMixin, hasMixin } from '../compose-mixin'
+import { FormSubmitterTypes, mixinFormSubmitter } from './form-submitter'
 
-// Vitest resolves lit's `node` export where `isServer` is true; force browser.
+let MockIsServer = false
 vi.mock('lit', async (importOriginal) => ({
     ...(await importOriginal<typeof import('lit')>()),
-    isServer: false,
+    get isServer() {
+        return MockIsServer
+    },
 }))
 
-const FakeForm = () => ({
-    reset: vi.fn(),
-    requestSubmit: vi.fn(),
-    addEventListener: vi.fn(),
-})
+const FakeForm = () => {
+    const target = new EventTarget()
+    return {
+        reset: vi.fn(),
+        requestSubmit: vi.fn(),
+        addEventListener: vi.fn(
+            (
+                type: string,
+                listener: EventListenerOrEventListenerObject | null,
+                options?: boolean | AddEventListenerOptions,
+            ) => target.addEventListener(type, listener, options),
+        ),
+        dispatchEvent: (event: Event) => target.dispatchEvent(event),
+    }
+}
 
 let CurrentForm: ReturnType<typeof FakeForm> | null = null
 
-class Submitter extends mixinElementInternals(LitElement) {
-    static {
-        setupFormSubmitter(Submitter)
-    }
-    public type: FormSubmitterType = 'submit'
-    public value = 'val'
-}
+class Submitter extends composeMixin(mixinFormSubmitter)(LitElement) {}
 customElements.define('test-form-submitter', Submitter)
 
-describe('setupFormSubmitter', () => {
+class SoftDisableableSubmitter extends composeMixin(mixinFormSubmitter)(LitElement) {
+    public softDisabled = false
+}
+customElements.define('test-soft-disabled-submitter', SoftDisableableSubmitter)
+
+describe('mixinFormSubmitter', () => {
     let setFormValue: ReturnType<typeof vi.fn>
+    const FakeLabels = {} as NodeList
 
     beforeEach(() => {
-        vi.useFakeTimers()
+        MockIsServer = false
         CurrentForm = FakeForm()
         setFormValue = vi.fn()
         vi.spyOn(HTMLElement.prototype, 'attachInternals').mockImplementation(
-            () => ({ form: CurrentForm, setFormValue }) as unknown as ElementInternals,
+            () => ({ form: CurrentForm, labels: FakeLabels, setFormValue }) as unknown as ElementInternals,
         )
     })
+
     afterEach(() => {
-        vi.useRealTimers()
+        MockIsServer = false
         vi.restoreAllMocks()
     })
 
-    const ClickAndFlush = async (el: HTMLElement, init?: EventInit) => {
+    const DispatchClick = (el: HTMLElement, init?: EventInit) => {
         const e = new MouseEvent('click', { bubbles: true, cancelable: true, ...init })
         el.dispatchEvent(e)
-        await vi.runAllTimersAsync()
         return e
     }
 
-    it('submit type: sets form value and calls requestSubmit once', async () => {
+    it('exports FormSubmitterTypes constants', () => {
+        expect(FormSubmitterTypes).toEqual({
+            Submit: 'submit',
+            Reset: 'reset',
+            Button: 'button',
+        })
+    })
+
+    it('auto-composes mixinElementInternals and is idempotent via defineMixin', () => {
+        expect(hasMixin(Submitter, mixinFormSubmitter)).toBe(true)
+        expect(hasMixin(Submitter, mixinElementInternals)).toBe(true)
+        expect(mixinFormSubmitter(Submitter as never)).toBe(Submitter)
+    })
+
+    it('declares formAssociated = true and exposes form, labels, name, disabled, type, value', () => {
+        expect(Submitter.formAssociated).toBe(true)
         const el = new Submitter()
-        await ClickAndFlush(el)
-        expect(setFormValue).toHaveBeenCalledWith('val')
+        expect(el.form).toBe(CurrentForm)
+        expect(el.labels).toBe(FakeLabels)
+        expect(el.type).toBe(FormSubmitterTypes.Submit)
+        expect(el.value).toBe('')
+        expect(el.name).toBe('')
+        expect(el.disabled).toBe(false)
+
+        el.name = 'action'
+        expect(el.getAttribute('name')).toBe('action')
+        expect(el.name).toBe('action')
+
+        el.formDisabledCallback(true)
+        expect(el.disabled).toBe(true)
+        expect(el.hasAttribute('disabled')).toBe(true)
+        el.formDisabledCallback(false)
+        expect(el.disabled).toBe(false)
+        expect(el.hasAttribute('disabled')).toBe(false)
+    })
+
+    it('submit type: synchronously sets form value during requestSubmit and resets it in finally', () => {
+        const el = new Submitter()
+        el.value = 'val'
+        const callOrder: string[] = []
+        setFormValue.mockImplementation((v: string | null) => {
+            callOrder.push(`setFormValue:${String(v)}`)
+        })
+        CurrentForm!.requestSubmit.mockImplementation(() => {
+            callOrder.push('requestSubmit')
+        })
+
+        DispatchClick(el)
+
+        expect(callOrder).toEqual([
+            'setFormValue:val',
+            'requestSubmit',
+            'setFormValue:null',
+        ])
         expect(CurrentForm!.requestSubmit).toHaveBeenCalledTimes(1)
         expect(CurrentForm!.reset).not.toHaveBeenCalled()
     })
 
-    it('reset type: resets the form and does not submit', async () => {
+    it('reset type: synchronously resets the form and does not submit', () => {
         const el = new Submitter()
-        el.type = 'reset'
-        await ClickAndFlush(el)
+        el.type = FormSubmitterTypes.Reset
+        DispatchClick(el)
         expect(CurrentForm!.reset).toHaveBeenCalledTimes(1)
         expect(CurrentForm!.requestSubmit).not.toHaveBeenCalled()
     })
 
-    it('button type: does nothing', async () => {
+    it('button type: does nothing', () => {
         const el = new Submitter()
-        el.type = 'button'
-        await ClickAndFlush(el)
+        el.type = FormSubmitterTypes.Button
+        DispatchClick(el)
         expect(CurrentForm!.requestSubmit).not.toHaveBeenCalled()
         expect(CurrentForm!.reset).not.toHaveBeenCalled()
-    })
-
-    it('does nothing without an associated form', async () => {
-        CurrentForm = null
-        const el = new Submitter()
-        await expect(ClickAndFlush(el)).resolves.toBeDefined()
         expect(setFormValue).not.toHaveBeenCalled()
     })
 
-    it('respects defaultPrevented set by later listeners (waits a full task)', async () => {
+    it('does nothing without an associated form', () => {
+        CurrentForm = null
+        const el = new Submitter()
+        expect(() => DispatchClick(el)).not.toThrow()
+        expect(setFormValue).not.toHaveBeenCalled()
+    })
+
+    it('respects defaultPrevented set by later bubbling listeners synchronously', () => {
         const el = new Submitter()
         el.addEventListener('click', (e) => e.preventDefault())
-        await ClickAndFlush(el)
+        DispatchClick(el)
         expect(CurrentForm!.requestSubmit).not.toHaveBeenCalled()
+        expect(setFormValue).not.toHaveBeenCalled()
     })
 
-    it('does not act before the task boundary elapses', () => {
+    it('blocks submission when disabled is true', () => {
         const el = new Submitter()
-        el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+        el.disabled = true
+        DispatchClick(el)
         expect(CurrentForm!.requestSubmit).not.toHaveBeenCalled()
+        expect(setFormValue).not.toHaveBeenCalled()
     })
 
-    it('patches submit event with the submitter (one-shot, capture)', async () => {
-        const el = new Submitter()
-        await ClickAndFlush(el)
-        const [type, listener, opts] = CurrentForm!.addEventListener.mock.calls[0]
-        expect(type).toBe('submit')
-        expect(opts).toEqual({ capture: true, once: true })
-        const submitEvent = new Event('submit')
-        listener(submitEvent)
-        expect((submitEvent as unknown as { submitter: unknown }).submitter).toBe(el)
+    it('blocks submission when softDisabled is true', () => {
+        const el = new SoftDisableableSubmitter()
+        el.softDisabled = true
+        DispatchClick(el)
+        expect(CurrentForm!.requestSubmit).not.toHaveBeenCalled()
+        expect(setFormValue).not.toHaveBeenCalled()
     })
 
-    it('registers the listener once per instance', async () => {
+    it('patches submit event with submitter when requestSubmit dispatches submit', () => {
         const el = new Submitter()
-        await ClickAndFlush(el)
-        expect(CurrentForm!.requestSubmit).toHaveBeenCalledTimes(1)
+        let capturedSubmitter: unknown
+        CurrentForm!.addEventListener('submit', (e) => {
+            capturedSubmitter = (e as SubmitEvent).submitter
+        })
+        CurrentForm!.requestSubmit.mockImplementation(() => {
+            CurrentForm!.dispatchEvent(new Event('submit', { cancelable: true }))
+        })
+
+        DispatchClick(el)
+
+        expect(capturedSubmitter).toBe(el)
+        const [, , opts] = CurrentForm!.addEventListener.mock.calls.at(-1)!
+        expect(opts).toMatchObject({ capture: true, once: true })
+        expect((opts as AddEventListenerOptions).signal?.aborted).toBe(true)
+    })
+
+    it('aborts submit listener and clears form value when form is invalid (no submit event dispatched)', () => {
+        const el = new Submitter()
+        el.value = 'stale'
+        // requestSubmit does not dispatch 'submit' (simulating constraint validation failure)
+        DispatchClick(el)
+
+        const [, , opts] = CurrentForm!.addEventListener.mock.calls[0]
+        expect((opts as AddEventListenerOptions).signal?.aborted).toBe(true)
+        expect(setFormValue).toHaveBeenLastCalledWith(null)
+
+        // A subsequent submit event from elsewhere must not have submitter patched to el
+        const laterSubmit = new Event('submit', { cancelable: true })
+        CurrentForm!.dispatchEvent(laterSubmit)
+        expect((laterSubmit as SubmitEvent).submitter).toBeUndefined()
+    })
+
+    it('clears form value and aborts listener even if requestSubmit throws', () => {
+        const el = new Submitter()
+        el.value = 'val'
+        CurrentForm!.requestSubmit.mockImplementation(() => {
+            throw new Error('submit failed')
+        })
+
+        expect(() => DispatchClick(el)).toThrow('submit failed')
+        const [, , opts] = CurrentForm!.addEventListener.mock.calls[0]
+        expect((opts as AddEventListenerOptions).signal?.aborted).toBe(true)
+        expect(setFormValue).toHaveBeenLastCalledWith(null)
+    })
+
+    it('does not attach click listener when isServer is true', () => {
+        MockIsServer = true
+        const el = new Submitter()
+        DispatchClick(el)
+        expect(CurrentForm!.requestSubmit).not.toHaveBeenCalled()
         expect(el[Internals]).toBeDefined()
     })
 })

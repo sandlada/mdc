@@ -17,9 +17,9 @@ import {
     mixinSoftDisabled,
 } from '../../utils/behaviors'
 import { RadioValidator } from '../../utils/behaviors/validators/radio-validator'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../utils/compose-mixin'
 import { SelectionController } from '../../utils/selection'
-import { isActivationClick } from '../../utils/event/form-label-activation'
+import { isActivationClick } from '../../utils/event'
 import { GetFormState, GetFormValue, mixinFormAssociated } from '../../utils/form'
 import { mixinFocusRingOptions } from '../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../ripple/ripple-options.mixin'

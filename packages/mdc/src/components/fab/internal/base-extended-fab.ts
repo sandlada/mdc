@@ -8,7 +8,6 @@ import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import '../../icon/icon'
 import { MeasuredDimensionController, OpacityTransitionController } from '../../../utils/motion'
-import type { AriaMixinStrict } from '../../../utils/aria/aria'
 import { BaseFab } from './base-fab'
 /**
  * Extended Fab components provide an icon and an label (optional).
@@ -45,10 +44,9 @@ export abstract class BaseExtendedFab extends BaseFab {
     }
 
     protected override render(): unknown {
-        const aria = this as AriaMixinStrict
-        const ariaLabel = aria.ariaLabel || this.getAttribute('aria-label')
-        const ariaHasPopup = aria.ariaHasPopup || this.getAttribute('aria-haspopup')
-        const ariaExpanded = aria.ariaExpanded || this.getAttribute('aria-expanded')
+        const ariaLabel = this.ariaLabel || this.getAttribute('aria-label')
+        const ariaHasPopup = this.ariaHasPopup || this.getAttribute('aria-haspopup')
+        const ariaExpanded = this.ariaExpanded || this.getAttribute('aria-expanded')
         return html`
             <button
                 class="${classMap(this.getRenderClasses())}"

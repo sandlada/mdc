@@ -7,8 +7,8 @@ import { html, LitElement, nothing, type PropertyValues, type TemplateResult } f
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { composeMixin } from '../../../utils/compose-mixin'
+import { mixinDelegatesAria } from '../../../utils/aria'
 import {
     mixinSheetDialog,
     readTranslateAxis,

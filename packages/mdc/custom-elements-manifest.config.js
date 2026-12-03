@@ -17,6 +17,7 @@ export default {
         'src/components/**/*.ts',
         'src/utils/aria/delegate.ts',
         'src/utils/behaviors/*.ts',
+        'src/utils/form/*.ts',
     ],
     exclude: [
         '**/*.spec.ts',

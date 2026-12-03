@@ -8,7 +8,7 @@ import { LitElement } from 'lit'
 import { MDCFocusRing } from './focus-ring'
 import { mixinFocusRingOptions } from './focus-ring-options.mixin'
 
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../utils/compose-mixin'
 
 describe('MDCFocusRing', () => {
     it('does not write presentation attributes during construction', () => {

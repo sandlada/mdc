@@ -4,16 +4,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-/**
- * A symbol used to access dispatch hooks on an event.
- */
-const DispatchHooks = Symbol('dispatchHooks');
+const DispatchHooks = new WeakMap<Event, Array<() => void>>()
+const ElementDispatchHookTypes = new WeakMap<Element, Set<string>>()
 
-/**
- * An `Event` with additional symbols for dispatch hooks.
- */
-interface EventWithDispatchHooks extends Event {
-  [DispatchHooks]: EventTarget;
+export interface OnAfterDispatchOptions {
+    signal?: AbortSignal
 }
 
 /**
@@ -28,64 +23,15 @@ interface EventWithDispatchHooks extends Event {
  * Note: `setupDispatchHooks()` must be called on the element before adding any
  * other event listeners. Call it in the constructor of an element or
  * controller.
- *
- * @example
- * ```ts
- * class MyControl extends LitElement {
- *   constructor() {
- *     super();
- *     setupDispatchHooks(this, 'click');
- *     this.addEventListener('click', event => {
- *       afterDispatch(event, () => {
- *         if (event.defaultPrevented) {
- *           return
- *         }
- *
- *         // ... perform logic
- *       });
- *     });
- *   }
- * }
- * ```
- *
- * @example
- * ```ts
- * class MyController implements ReactiveController {
- *   constructor(host: ReactiveElement) {
- *     // setupDispatchHooks() may be called multiple times for the same
- *     // element and events, making it safe for multiple controllers to use it.
- *     setupDispatchHooks(host, 'click');
- *     host.addEventListener('click', event => {
- *       afterDispatch(event, () => {
- *         if (event.defaultPrevented) {
- *           return;
- *         }
- *
- *         // ... perform logic
- *       });
- *     });
- *   }
- * }
- * ```
- *
- * @param event The event to add a hook to.
- * @param callback A hook that is called after the event finishes dispatching.
  */
-export function afterDispatch(event: Event, callback: () => void) {
-  const hooks = (event as EventWithDispatchHooks)[DispatchHooks];
-  if (!hooks) {
-    throw new Error(`'${event.type}' event needs setupDispatchHooks().`);
-  }
+export function afterDispatch(event: Event, callback: () => void): void {
+    const hooks = DispatchHooks.get(event)
+    if (!hooks) {
+        throw new Error(`'${event.type}' event needs setupDispatchHooks().`)
+    }
 
-  hooks.addEventListener('after', callback);
+    hooks.push(callback)
 }
-
-/**
- * A lookup map of elements and event types that have a dispatch hook listener
- * set up. Used to ensure we don't set up multiple hook listeners on the same
- * element for the same event.
- */
-const ElementDispatchHookTypes = new WeakMap<Element, Set<string>>();
 
 /**
  * Sets up an element to add dispatch hooks to given event types. This must be
@@ -95,82 +41,101 @@ const ElementDispatchHookTypes = new WeakMap<Element, Set<string>>();
  * This function is safe to call multiple times with the same element or event
  * types. Call it in the constructor of elements, mixins, and controllers to
  * ensure it is set up before external listeners.
- *
- * @example
- * ```ts
- * class MyControl extends LitElement {
- *   constructor() {
- *     super();
- *     setupDispatchHooks(this, 'click');
- *     this.addEventListener('click', this.listenerUsingAfterDispatch);
- *   }
- * }
- * ```
- *
- * @param element The element to set up event dispatch hooks for.
- * @param eventTypes The event types to add dispatch hooks to.
  */
 export function setupDispatchHooks(
-  element: Element,
-  ...eventTypes: [string, ...string[]]
-) {
-  let typesAlreadySetUp = ElementDispatchHookTypes.get(element);
-  if (!typesAlreadySetUp) {
-    typesAlreadySetUp = new Set();
-    ElementDispatchHookTypes.set(element, typesAlreadySetUp);
-  }
-
-  for (const eventType of eventTypes) {
-    // Don't register multiple dispatch hook listeners. A second registration
-    // would lead to the second listener re-dispatching a re-dispatched event,
-    // which can cause an infinite loop inside the other one.
-    if (typesAlreadySetUp.has(eventType)) {
-      continue;
+    element: Element,
+    ...eventTypes: [string, ...string[]]
+): void {
+    let typesAlreadySetUp = ElementDispatchHookTypes.get(element)
+    if (!typesAlreadySetUp) {
+        typesAlreadySetUp = new Set()
+        ElementDispatchHookTypes.set(element, typesAlreadySetUp)
     }
 
-    // When we re-dispatch the event, it's going to immediately trigger this
-    // listener again. Use a flag to ignore it.
-    let isRedispatching = false;
-    element.addEventListener(
-      eventType,
-      (event: Event) => {
-        if (isRedispatching) {
-          return;
+    for (const eventType of eventTypes) {
+        // Don't register multiple dispatch hook listeners. A second registration
+        // would lead to the second listener re-dispatching a re-dispatched event,
+        // which can cause an infinite loop inside the other one.
+        if (typesAlreadySetUp.has(eventType)) {
+            continue
         }
 
-        // Do not let the event propagate to any other listener (not just
-        // bubbling listeners with `stopPropagation()`).
-        event.stopImmediatePropagation();
-        // Make a copy.
-        const eventCopy = Reflect.construct(event.constructor, [
-          event.type,
-          event,
-        ]);
+        let isRedispatching = false
+        element.addEventListener(
+            eventType,
+            (event: Event) => {
+                if (isRedispatching) {
+                    return
+                }
 
-        // Add hooks onto the event.
-        const hooks = new EventTarget();
-        (eventCopy as EventWithDispatchHooks)[DispatchHooks] = hooks;
+                // Do not let the event propagate to any other listener (not just
+                // bubbling listeners with `stopPropagation()`).
+                event.stopImmediatePropagation()
+                const eventCopy = Reflect.construct(event.constructor, [
+                    event.type,
+                    event,
+                ]) as Event
 
-        // Re-dispatch the event. We can't reuse `redispatchEvent()` since we
-        // need to add the hooks to the copy before it's dispatched.
-        isRedispatching = true;
-        const dispatched = element.dispatchEvent(eventCopy);
-        isRedispatching = false;
-        if (!dispatched) {
-          event.preventDefault();
+                const hooks: Array<() => void> = []
+                DispatchHooks.set(eventCopy, hooks)
+
+                isRedispatching = true
+                let dispatched = true
+                try {
+                    dispatched = element.dispatchEvent(eventCopy)
+                } finally {
+                    isRedispatching = false
+                }
+
+                if (!dispatched) {
+                    event.preventDefault()
+                }
+
+                for (const hook of hooks) {
+                    hook()
+                }
+            },
+            {
+                // Ensure this listener runs before other listeners.
+                capture: true,
+            },
+        )
+
+        typesAlreadySetUp.add(eventType)
+    }
+}
+
+/**
+ * Registers a listener for `type` on `element` that invokes `callback(event)`
+ * synchronously after propagation completes. Idempotently sets up dispatch
+ * hooks when `element` is an `Element`. Returns an unsubscribe function and
+ * supports `AbortSignal`.
+ */
+export function onAfterDispatch(
+    element: EventTarget,
+    type: string,
+    callback: (event: Event) => void,
+    options?: OnAfterDispatchOptions,
+): () => void {
+    if (options?.signal?.aborted) {
+        return () => {}
+    }
+
+    if (element instanceof Element) {
+        setupDispatchHooks(element, type)
+    }
+
+    const listener = (event: Event) => {
+        if (DispatchHooks.has(event)) {
+            afterDispatch(event, () => callback(event))
+        } else {
+            callback(event)
         }
+    }
 
-        // Synchronously call afterDispatch() hooks.
-        hooks.dispatchEvent(new Event('after'));
-      },
-      {
-        // Ensure this listener runs before other listeners.
-        // `setupDispatchHooks()` should be called in constructors to also
-        // ensure they run before any other externally-added capture listeners.
-        capture: true,
-      },
-    );
+    element.addEventListener(type, listener, { signal: options?.signal })
 
-    typesAlreadySetUp.add(eventType);
-  }
+    return () => {
+        element.removeEventListener(type, listener)
+    }
 }

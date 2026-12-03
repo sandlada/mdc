@@ -7,10 +7,9 @@ import { html, isServer, LitElement, nothing } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { ifDefined } from 'lit/directives/if-defined.js'
-import type { AriaMixinStrict } from '../../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { mixinDelegatesAria } from '../../../utils/aria'
 import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../../utils/behaviors'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../../utils/compose-mixin'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../../ripple/ripple-options.mixin'
@@ -87,7 +86,7 @@ export abstract class BaseFabMenuItem extends composeMixin(
 
     protected override render(): unknown {
         const classes = classMap(this.getRenderClasses())
-        const { ariaLabel } = this as AriaMixinStrict
+        const { ariaLabel } = this
         const content = html`
             ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
             ${this.disabled ? nothing : this.renderFocusRing()}

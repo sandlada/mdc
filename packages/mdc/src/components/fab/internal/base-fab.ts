@@ -7,11 +7,10 @@ import { Duration, Easing } from '@sandlada/mdk'
 import { html, isServer, LitElement, nothing } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { mixinDelegatesAria } from '../../../utils/aria'
 import { mixinElementInternals } from '../../../utils/behaviors/element-internals'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
-import { dispatchActivationClick, isActivationClick } from '../../../utils/event/form-label-activation'
+import { composeMixin } from '../../../utils/compose-mixin'
+import { forwardActivationClick } from '../../../utils/event'
 import { OpacityTransitionController } from '../../../utils/motion'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
@@ -115,10 +114,9 @@ export abstract class BaseFab extends composeMixin(
     }
 
     protected override render(): unknown {
-        const aria = this as AriaMixinStrict
-        const ariaLabel = aria.ariaLabel || this.getAttribute('aria-label')
-        const ariaHasPopup = aria.ariaHasPopup || this.getAttribute('aria-haspopup')
-        const ariaExpanded = aria.ariaExpanded || this.getAttribute('aria-expanded')
+        const ariaLabel = this.ariaLabel || this.getAttribute('aria-label')
+        const ariaHasPopup = this.ariaHasPopup || this.getAttribute('aria-haspopup')
+        const ariaExpanded = this.ariaExpanded || this.getAttribute('aria-expanded')
         return html`
             <button
                 class="${classMap(this.getRenderClasses())}"
@@ -143,7 +141,7 @@ export abstract class BaseFab extends composeMixin(
     }
 
     protected renderIcon() {
-        const { ariaLabel } = this as AriaMixinStrict
+        const { ariaLabel } = this
         return html`
             <span class="icon" aria-hidden=${ariaLabel ? 'false' : 'true'}>
                 <slot name="icon" @slotchange=${this.handleIconSlotChange}></slot>
@@ -152,10 +150,7 @@ export abstract class BaseFab extends composeMixin(
     }
 
     private handleClick(e: Event) {
-        if (!isActivationClick(e) || !this.buttonElement) {
-            return
-        }
-        dispatchActivationClick(this.buttonElement)
+        forwardActivationClick(this.buttonElement, e)
     }
 
     private handleIconSlotChange(e: Event) {

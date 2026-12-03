@@ -6,10 +6,9 @@
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { mixinDelegatesAria } from '../../../utils/aria'
 import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../../utils/behaviors'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../../utils/compose-mixin'
 import {
     ButtonGroupInteractionEvent,
     ButtonGroupSelectionEvent,
@@ -206,8 +205,7 @@ export abstract class BaseButtonGroup extends composeMixin(
     }
 
     protected override render(): TemplateResult {
-        const aria = this as AriaMixinStrict
-        const ariaLabel = aria.ariaLabel || this.getAttribute('aria-label')
+        const ariaLabel = this.ariaLabel || this.getAttribute('aria-label')
         return html`
             <div
                 class="${classMap(this.getRenderClasses())}"

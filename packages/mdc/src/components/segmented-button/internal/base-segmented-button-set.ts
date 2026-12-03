@@ -15,9 +15,8 @@
  */
 import { html, isServer, LitElement, nothing, type TemplateResult } from 'lit'
 import { property, queryAssignedElements } from 'lit/decorators.js'
-import type { AriaMixinStrict } from '../../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { mixinDelegatesAria } from '../../../utils/aria'
+import { composeMixin } from '../../../utils/compose-mixin'
 import {
     SegmentedButtonInteractionEvent,
     SegmentedButtonSetSelectionEvent,
@@ -103,8 +102,7 @@ export abstract class BaseSegmentedButtonSet extends composeMixin(
     }
 
     protected override render(): TemplateResult {
-        const aria = this as AriaMixinStrict
-        const ariaLabel = aria.ariaLabel || this.getAttribute('aria-label')
+        const ariaLabel = this.ariaLabel || this.getAttribute('aria-label')
         return html`
             <span
                 class="container"

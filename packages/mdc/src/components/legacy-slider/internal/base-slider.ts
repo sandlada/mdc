@@ -16,7 +16,7 @@ import { property, query, queryAsync, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
 import { when } from 'lit/directives/when.js'
-import type { AriaMixinStrict } from '../../../utils/aria/aria'
+import type { AriaMixinStrict } from '../../../utils/aria'
 import {
     CreateValidator,
     GetValidityAnchor,
@@ -29,9 +29,8 @@ import {
 } from '../../../utils/behaviors'
 import type { MixinBase, MixinReturn } from '../../../utils/behaviors/mixin'
 import { SliderValidator } from '../../../utils/behaviors/validators/slider-validator'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
-import { dispatchActivationClick, isActivationClick } from '../../../utils/event/form-label-activation'
-import { redispatchEvent } from '../../../utils/event/redispatch-event'
+import { composeMixin } from '../../../utils/compose-mixin'
+import { dispatchActivationClick, isActivationClick, redispatchEvent } from '../../../utils/event'
 import { GetFormState, GetFormValue, mixinFormAssociated } from '../../../utils/form'
 import type { MDCRipple } from '../../ripple/ripple'
 

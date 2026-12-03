@@ -3,10 +3,20 @@
  * Copyright 2023 Google LLC
  * SPDX-License-Identifier: Apache-2.0
  */
+import { isServer, LitElement } from 'lit'
+import { property } from 'lit/decorators.js'
+import { Internals, mixinElementInternals, type WithElementInternals } from '../behaviors/element-internals'
+import { defineMixin, type MixinBase, type MixinReturn } from '../compose-mixin'
+import { onAfterDispatch } from '../event'
 
-
-import { isServer, ReactiveElement } from 'lit'
-import { type WithElementInternals, Internals } from '../behaviors/element-internals'
+/**
+ * Form submission behavior types for a `FormSubmitter` element.
+ */
+export const FormSubmitterTypes = {
+    Submit: 'submit',
+    Reset: 'reset',
+    Button: 'button',
+} as const
 
 /**
  * A string indicating the form submission behavior of the element.
@@ -17,13 +27,34 @@ import { type WithElementInternals, Internals } from '../behaviors/element-inter
  * - reset: The element resets the form.
  * - button: The element does nothing.
  */
-export type FormSubmitterType = 'button' | 'submit' | 'reset'
+export type FormSubmitterType = (typeof FormSubmitterTypes)[keyof typeof FormSubmitterTypes]
 
 /**
  * An element that can submit or reset a `<form>`, similar to
  * `<button type="submit">`.
  */
-export interface FormSubmitter extends ReactiveElement, WithElementInternals {
+export interface FormSubmitter {
+    /**
+     * The associated form element with which this element will interact.
+     */
+    readonly form: HTMLFormElement | null
+
+    /**
+     * The labels this element is associated with.
+     */
+    readonly labels: NodeList
+
+    /**
+     * The HTML name to use in form submission. When combined with a `value`, the
+     * submitting button's name/value will be added to the form.
+     */
+    name: string
+
+    /**
+     * Whether or not the element is disabled.
+     */
+    disabled: boolean
+
     /**
      * A string indicating the form submission behavior of the element.
      *
@@ -36,92 +67,163 @@ export interface FormSubmitter extends ReactiveElement, WithElementInternals {
     type: FormSubmitterType
 
     /**
-     * The HTML name to use in form submission. When combined with a `value`, the
-     * submitting button's name/value will be added to the form.
-     *
-     * Names must reflect to a `name` attribute for form integration.
-     */
-    name: string
-
-    /**
      * The value of the button. When combined with a `name`, the submitting
      * button's name/value will be added to the form.
      */
     value: string
-}
 
-type FormSubmitterConstructor =
-    | (new () => FormSubmitter)
-    | (abstract new () => FormSubmitter)
+    /**
+     * A callback for when a form component should be disabled or enabled.
+     *
+     * @param disabled Whether or not the form control should be disabled.
+     */
+    formDisabledCallback(disabled: boolean): void
+}
 
 /**
- * Sets up an element's constructor to enable form submission. The element
- * instance should be form associated and have a `type` property.
- *
- * A click listener is added to each element instance. If the click is not
- * default prevented, it will submit the element's form, if any.
- *
- * @example
- * ```ts
- * class MyElement extends mixinElementInternals(LitElement) {
- *   static {
- *     setupFormSubmitter(MyElement)
- *   }
- *
- *   static formAssociated = true
- *
- *   type: FormSubmitterType = 'submit'
- * }
- * ```
- *
- * @param ctor The form submitter element's constructor.
+ * The constructor of a `FormSubmitter` element.
  */
-export function setupFormSubmitter(ctor: FormSubmitterConstructor) {
-    if (isServer) {
-        return
-    }
-
-    (ctor as unknown as typeof ReactiveElement).addInitializer((instance) => {
-        const submitter = instance as FormSubmitter
-        submitter.addEventListener('click', async (event) => {
-            const { type, [Internals]: elementInternals } = submitter
-            const { form } = elementInternals
-            if (!form || type === 'button') {
-                return
-            }
-
-            // Wait a full task for event bubbling to complete.
-            await new Promise<void>((resolve) => {
-                setTimeout(resolve)
-            })
-
-            if (event.defaultPrevented) {
-                return
-            }
-
-            if (type === 'reset') {
-                form.reset()
-                return
-            }
-
-            // form.requestSubmit(submitter) does not work with form associated custom
-            // elements. This patches the dispatched submit event to add the correct
-            // `submitter`.
-            // See https://github.com/WICG/webcomponents/issues/814
-            form.addEventListener(
-                'submit',
-                (submitEvent) => {
-                    Object.defineProperty(submitEvent, 'submitter', {
-                        configurable: true,
-                        enumerable: true,
-                        get: () => submitter,
-                    })
-                },
-                { capture: true, once: true },
-            )
-
-            elementInternals.setFormValue(submitter.value)
-            form.requestSubmit()
-        })
-    })
+export interface FormSubmitterConstructor {
+    /**
+     * Indicates that an element is participating in form association.
+     */
+    readonly formAssociated: true
 }
+
+/**
+ * Mixes in form submission and reset behavior for a class. Automatically
+ * composes `mixinElementInternals` so consumers do not need to list it
+ * separately.
+ *
+ * Attaches a synchronous post-bubbling click handler via `onAfterDispatch` to
+ * submit or reset the associated `<form>` when not default-prevented or
+ * disabled.
+ *
+ * @param base The class to mix functionality into.
+ * @return The provided class with `FormSubmitter` mixed in.
+ */
+export const mixinFormSubmitter = defineMixin<
+    LitElement,
+    FormSubmitter & WithElementInternals,
+    FormSubmitterConstructor
+>(
+    'FormSubmitter',
+    <T extends MixinBase<LitElement>>(
+        base: T,
+    ): MixinReturn<T, FormSubmitter & WithElementInternals, FormSubmitterConstructor> => {
+        const BaseWithInternals = mixinElementInternals(base)
+
+        abstract class FormSubmitterElement
+            extends BaseWithInternals
+            implements FormSubmitter
+        {
+            /** @nocollapse */
+            static readonly formAssociated = true
+
+            constructor(...args: any[]) {
+                super(...(args as ConstructorParameters<T>))
+                if (!isServer) {
+                    onAfterDispatch(this, 'click', (event) => {
+                        if (
+                            event.defaultPrevented ||
+                            this.disabled ||
+                            ('softDisabled' in this && this.softDisabled)
+                        ) {
+                            return
+                        }
+
+                        const { form } = this[Internals]
+                        const { type } = this
+                        if (!form || type === FormSubmitterTypes.Button) {
+                            return
+                        }
+
+                        if (type === FormSubmitterTypes.Reset) {
+                            form.reset()
+                            return
+                        }
+
+                        // form.requestSubmit(submitter) does not work with form associated
+                        // custom elements. This patches the dispatched submit event to add
+                        // the correct `submitter`.
+                        // See https://github.com/WICG/webcomponents/issues/814
+                        const controller = new AbortController()
+                        form.addEventListener(
+                            'submit',
+                            (submitEvent) => {
+                                Object.defineProperty(submitEvent, 'submitter', {
+                                    configurable: true,
+                                    enumerable: true,
+                                    get: () => this,
+                                })
+                            },
+                            { capture: true, once: true, signal: controller.signal },
+                        )
+
+                        try {
+                            this[Internals].setFormValue(this.value)
+                            form.requestSubmit()
+                        } finally {
+                            controller.abort()
+                            this[Internals].setFormValue(null)
+                        }
+                    })
+                }
+            }
+
+            get form() {
+                return this[Internals].form
+            }
+
+            get labels() {
+                return this[Internals].labels
+            }
+
+            @property({ noAccessor: true })
+            get name() {
+                return this.getAttribute('name') ?? ''
+            }
+            set name(name: string) {
+                this.setAttribute('name', name)
+            }
+
+            @property({ type: Boolean, noAccessor: true })
+            get disabled() {
+                return this.hasAttribute('disabled')
+            }
+            set disabled(disabled: boolean) {
+                this.toggleAttribute('disabled', disabled)
+            }
+
+            @property()
+            type: FormSubmitterType = FormSubmitterTypes.Submit
+
+            @property()
+            value = ''
+
+            override attributeChangedCallback(
+                name: string,
+                old: string | null,
+                value: string | null,
+            ) {
+                if (name === 'name' || name === 'disabled') {
+                    const oldValue = name === 'disabled' ? old !== null : old
+                    this.requestUpdate(name, oldValue)
+                    return
+                }
+
+                super.attributeChangedCallback(name, old, value)
+            }
+
+            formDisabledCallback(disabled: boolean) {
+                this.disabled = disabled
+            }
+        }
+
+        return FormSubmitterElement as unknown as MixinReturn<
+            T,
+            FormSubmitter & WithElementInternals,
+            FormSubmitterConstructor
+        >
+    },
+)

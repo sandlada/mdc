@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { html, isServer, LitElement, type PropertyValues, type TemplateResult } from 'lit'
-import { composeMixin } from '../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../utils/compose-mixin'
 import type {
     BadgeSize,
     IMDCBadge,
@@ -15,7 +15,7 @@ import type {
 } from './badge.interface'
 import { customElement, property, query } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import { mixinDelegatesAria } from '../../utils/aria/delegate'
+import { mixinDelegatesAria } from '../../utils/aria'
 import { mixinElementInternals } from '../../utils/behaviors/element-internals'
 import { OpacityTransitionController, MeasuredDimensionController } from '../../utils/motion'
 import { BadgeStyles } from './badge.style'

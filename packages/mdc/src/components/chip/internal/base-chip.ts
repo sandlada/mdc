@@ -10,10 +10,9 @@
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements, queryAssignedNodes, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
+import { mixinDelegatesAria } from '../../../utils/aria'
 import { DisabledCursorStyles, mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
+import { composeMixin } from '../../../utils/compose-mixin'
 import { OpacityTransitionController } from '../../../utils/motion'
 import '../../elevation/elevation'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
@@ -378,7 +377,7 @@ export abstract class BaseChip extends composeMixin(
     }
 
     protected override render(): TemplateResult {
-        const { ariaLabel } = this as AriaMixinStrict
+        const { ariaLabel } = this
         const variant = this.normalizedVariant
         const isDisabledAndInert = this.disabled && !this.alwaysFocusable
         const isSoftOrAlwaysFocusableDisabled = (this.disabled || this.softDisabled) && !isDisabledAndInert

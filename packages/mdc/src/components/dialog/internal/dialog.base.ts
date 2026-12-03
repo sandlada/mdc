@@ -8,10 +8,9 @@
 import { html, LitElement, nothing } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import type { AriaMixinStrict } from '../../../utils/aria/aria'
-import { mixinDelegatesAria } from '../../../utils/aria/delegate'
-import { composeMixin } from '../../../utils/compose-mixin/compose-mixin'
-import { redispatchEvent } from '../../../utils/event/redispatch-event'
+import { mixinDelegatesAria } from '../../../utils/aria'
+import { composeMixin } from '../../../utils/compose-mixin'
+import { redispatchEvent } from '../../../utils/event'
 import '../../divider/divider'
 import '../../elevation/elevation'
 import type { DialogType, IDialog } from '../dialog.interface'
@@ -179,7 +178,7 @@ export abstract class BaseDialog extends composeMixin(mixinDelegatesAria)(LitEle
     }
 
     protected renderDialog() {
-        const { ariaLabel } = this as AriaMixinStrict
+        const { ariaLabel } = this
         return html`
             <dialog
                 class="${classMap(this.getDialogClasses())}"
@@ -485,8 +484,7 @@ export abstract class BaseDialog extends composeMixin(mixinDelegatesAria)(LitEle
         if (!this.dismissOnEscape) {
             return
         }
-        const preventDefault = redispatchEvent(this, event)
-        if (preventDefault) {
+        if (!redispatchEvent(this, event)) {
             return
         }
 

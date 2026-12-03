@@ -402,15 +402,30 @@
             "import": "./build/utils/adaptive/index.js",
             "default": "./build/utils/adaptive/index.js"
         },
+        "./utils/aria": {
+            "types": "./build/utils/aria/index.d.ts",
+            "import": "./build/utils/aria/index.js",
+            "default": "./build/utils/aria/index.js"
+        },
         "./utils/attachment": {
             "types": "./build/utils/attachment/index.d.ts",
             "import": "./build/utils/attachment/index.js",
             "default": "./build/utils/attachment/index.js"
         },
+        "./utils/compose-mixin": {
+            "types": "./build/utils/compose-mixin/index.d.ts",
+            "import": "./build/utils/compose-mixin/index.js",
+            "default": "./build/utils/compose-mixin/index.js"
+        },
         "./utils/edge-slide": {
             "types": "./build/utils/edge-slide/index.d.ts",
             "import": "./build/utils/edge-slide/index.js",
             "default": "./build/utils/edge-slide/index.js"
+        },
+        "./utils/event": {
+            "types": "./build/utils/event/index.d.ts",
+            "import": "./build/utils/event/index.js",
+            "default": "./build/utils/event/index.js"
         },
         "./utils/expansion": {
             "types": "./build/utils/expansion/index.d.ts",
@@ -444,10 +459,16 @@
         },
         "./utils/adaptive/*": null,
         "./build/utils/adaptive/*": null,
+        "./utils/aria/*": null,
+        "./build/utils/aria/*": null,
         "./utils/attachment/*": null,
         "./build/utils/attachment/*": null,
+        "./utils/compose-mixin/*": null,
+        "./build/utils/compose-mixin/*": null,
         "./utils/edge-slide/*": null,
         "./build/utils/edge-slide/*": null,
+        "./utils/event/*": null,
+        "./build/utils/event/*": null,
         "./utils/expansion/*": null,
         "./build/utils/expansion/*": null,
         "./utils/form/*": null,

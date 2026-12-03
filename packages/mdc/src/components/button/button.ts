@@ -4,8 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 import { customElement, property } from 'lit/decorators.js'
-import { Internals } from '../../utils/behaviors/element-internals'
-import { setupFormSubmitter, type FormSubmitter, type FormSubmitterType } from '../../utils/form'
+import { composeMixin } from '../../utils/compose-mixin'
+import { mixinFormSubmitter } from '../../utils/form'
 import { BaseButton } from './button.base'
 import { ButtonStyles } from './button.style'
 
@@ -38,39 +38,15 @@ declare global {
  * https://www.figma.com/design/4GM7ohCF2Qtjzs7Fra6jlp/Material-3-Design-Kit--Community-?node-id=57994-2227&t=kLfic7eA8vKtkiiO-0
  */
 @customElement('mdc-button')
-export class MDCButton extends BaseButton implements FormSubmitter {
+export class MDCButton extends composeMixin(mixinFormSubmitter)(BaseButton) {
 
     static override styles = ButtonStyles
     static override shadowRootOptions: ShadowRootInit = {
         mode: 'open',
         delegatesFocus: true,
     }
-    static readonly formAssociated = true
-    static {
-        setupFormSubmitter(MDCButton)
-    }
 
     @property({ type: String, reflect: false, })
     public variant: 'filled' | 'filled-tonal' | 'elevated' | 'outlined' | 'text' = 'filled'
-
-    public get name() {
-        return this.getAttribute('name') ?? '';
-    }
-    public set name(name: string) {
-        this.setAttribute('name', name);
-    }
-
-    public get form() {
-        return this[Internals].form
-    }
-
-    @property({ type: String })
-    public type: FormSubmitterType = 'submit'
-
-    @property({ type: String, reflect: true})
-    public value: string = ''
-
-    @property({ type: Boolean, reflect: true })
-    public disabled: boolean = false
 
 }
