@@ -14,3 +14,6 @@
  * ```
  */
 export * from './navigation-state-store'
+export * from './navigation.interface'
+export * from './internal/base-navigation-container'
+export * from './internal/navigation-event-controller'

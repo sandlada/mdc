@@ -185,11 +185,7 @@ export const LegacySliderStyles = [
         }
 
         /* container for the handle that is inset with padding to be */
-        /* track-sized so that the handle container can be positioned with % only */
-        /* and avoid a Safari issue with not being able to transition values that */
-        /* are calced from different units. */
-        /* TODO remove when https://bugs.webkit.org/show_bug.cgi?id=23775 is */
-        /* addressed. */
+        /* track-sized so that the handle container can be positioned with % only. */
         .handleContainerPadded {
             position: relative;
             block-size: 100%;

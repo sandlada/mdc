@@ -4,7 +4,6 @@
  * SPDX-License-Identifier: MIT
  */
 import { describe, expect, it } from 'vitest'
-import type { NavigationTabVariant } from '../../navigation-tab/navigation-tab.interface'
 import {
     BaseNavigationContainer,
     type INavigationTabTarget,
@@ -14,23 +13,23 @@ class TestNavigationContainer extends BaseNavigationContainer {}
 
 class LabelledVariantContainer extends BaseNavigationContainer {
 
-    protected override resolveTabVariant(tab: INavigationTabTarget): NavigationTabVariant {
+    protected override resolveTabVariant(tab: INavigationTabTarget): string {
         return tab.label.trim().length > 0 ? 'rail-vertical' : 'rail-round'
     }
 }
 
 class UndefinedVariantContainer extends BaseNavigationContainer {
 
-    protected override resolveTabVariant(): NavigationTabVariant {
+    protected override resolveTabVariant(): string {
         // Simulates an untyped resolver that fails to return a variant.
-        return undefined as unknown as NavigationTabVariant
+        return undefined as unknown as string
     }
 }
 
 interface ITestTab {
     navigationScope: string
     label: string
-    variant: NavigationTabVariant
+    variant: string
     name?: string
     value?: string
     parentElement: { closest: (selector: string) => Element | null }

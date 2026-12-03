@@ -5,3 +5,4 @@
  */
 
 export * from './popup-controller'
+export * from './popup-controller.interface'

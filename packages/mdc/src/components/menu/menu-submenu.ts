@@ -13,7 +13,7 @@ import { BaseMenuSubmenu } from './internal/base-menu-submenu'
  * (reflected `variant` attribute). Right / Enter opens and focuses the
  * first nested item, Left / Escape closes and refocuses the trigger;
  * pointer hover follows the hover-intent timers (`open-delay` / 120,
- * `close-delay` / 220 defaults, spec-TODO).
+ * `close-delay` / 220 defaults).
  *
  * @element mdc-menu-submenu
  * @slot - The nested `mdc-menu-item` children.

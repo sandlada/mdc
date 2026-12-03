@@ -90,7 +90,7 @@ import { customElement, property, query, state } from 'lit/decorators.js'
 import {
     BaseNavigationContainer,
     type INavigationTabTarget,
-} from '../navigation/internal/base-navigation-container'
+} from '../../utils/navigation'
 import { composeMixin } from '../../utils/compose-mixin'
 import { mixinDelegatesAria } from '../../utils/aria'
 import { mixinElevationOptions } from '../elevation/elevation-options.mixin'

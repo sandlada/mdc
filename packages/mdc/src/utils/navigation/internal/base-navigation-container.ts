@@ -21,14 +21,13 @@ import { property } from 'lit/decorators.js'
 import {
     GlobalNavigationStateStore,
     type NavigationEventTrigger,
-} from '../../../utils/navigation'
-import type { NavigationTabVariant } from '../../navigation-tab/navigation-tab.interface'
+} from '../navigation-state-store'
 import { NavigationEventController } from './navigation-event-controller'
 
 export interface INavigationTabTarget extends HTMLElement {
     navigationScope: string
     label: string
-    variant: NavigationTabVariant
+    variant: string
 }
 
 const NavigationTabSelector = 'mdc-navigation-tab'
@@ -197,7 +196,7 @@ export abstract class BaseNavigationContainer extends LitElement {
      * Resolves the container-owned variant for a tab. Returning `null` means
      * this container does not manage tab variants.
      */
-    protected resolveTabVariant(_tab: INavigationTabTarget): NavigationTabVariant | null {
+    protected resolveTabVariant(_tab: INavigationTabTarget): string | null {
         return null
     }
 

@@ -3,9 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-// TODO(brief-deviation): brief specified `Elevation.Level1` but `@sandlada/mdk`
-// exports the class as `ElevationLevel` (no `Elevation` export). Using
-// `ElevationLevel.Level1` matches the project convention used by
+// `@sandlada/mdk` exports `ElevationLevel`; `ElevationLevel.Level1` matches
 // side-sheet.definition.ts / dialog.definition.ts / search.definition.ts.
 import { ElevationLevel, Shape } from '@sandlada/mdk'
 import { Color } from '../../utils/color'

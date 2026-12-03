@@ -13,6 +13,7 @@
 // evaluate Lit during SSR; always register here and use bare tags in markup.
 import '@sandlada/mdc/components/appbar/index'
 import '@sandlada/mdc/components/avatar/index'
+import '@sandlada/mdc/components/backdrop/index'
 import '@sandlada/mdc/components/badge/index'
 import '@sandlada/mdc/components/bottom-sheet/index'
 import '@sandlada/mdc/components/button/index'

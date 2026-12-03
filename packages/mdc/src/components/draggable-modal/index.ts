@@ -5,4 +5,5 @@
  */
 
 export * from './draggable-modal'
+export * from './draggable-modal.interface'
 export * from './draggable-modal-controller'

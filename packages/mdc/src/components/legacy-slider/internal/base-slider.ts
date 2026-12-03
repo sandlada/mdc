@@ -564,7 +564,6 @@ export class BaseSlider extends composeMixin(
         const rippleEl = await ripple
         if (!rippleEl) return
 
-        // TODO(b/269799771): improve slider ripple connection
         if (hovering) {
             rippleEl.action.handlePointerenter(
                 new PointerEvent('pointerenter', {
