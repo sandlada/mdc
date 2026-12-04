@@ -9,6 +9,7 @@ import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../utils/aria'
 import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../utils/behaviors'
 import { composeMixin } from '../../utils/compose-mixin'
+import { mixinContextDefaults } from '../../utils/context-provider'
 import { dispatchActivationClick, isActivationClick } from '../../utils/event'
 import { mixinFocusRingOptions } from '../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../ripple/ripple-options.mixin'
@@ -52,6 +53,7 @@ function installKeyboardModalityTracking() {
  * https://m3.material.io/components/icon-buttons/specs
  */
 export abstract class BaseMDCIconButton extends composeMixin(
+    mixinContextDefaults,
     mixinDelegatesAria,
     mixinElementInternals,
     mixinRippleOptions,

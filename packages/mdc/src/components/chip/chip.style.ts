@@ -5,7 +5,7 @@
  */
 import { Easing } from '@sandlada/mdk'
 import { css, unsafeCSS } from 'lit'
-import { overrideTokens, stringifyTokens } from '../../utils/style'
+import { DensityDeclarations, denseBlockSize, overrideTokens, stringifyTokens } from '../../utils/style'
 import type { ElevationDefinition } from '../elevation/elevation.definition'
 import type { FocusRingDefinition } from '../focus-ring/focus-ring.definition'
 import type { IconDefinition } from '../icon/icon.definition'
@@ -98,6 +98,9 @@ export const ChipStyles = css`
     }
 
     @layer mdc.chip.variable {
+        :host {
+            ${DensityDeclarations};
+        }
         :host([variant='assist']),
         :host(:not([variant])) {
             ${AssistTokens};
@@ -201,7 +204,7 @@ export const ChipStyles = css`
             box-sizing: border-box;
             display: inline-flex;
             align-items: center;
-            height: var(--_container-height);
+            height: ${denseBlockSize('var(--_container-height)', '20px')};
             min-width: 0;
             border-start-start-radius: var(--_container-shape-start-start);
             border-start-end-radius: var(--_container-shape-start-end);

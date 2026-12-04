@@ -18,6 +18,7 @@ import {
 } from '../../../utils/behaviors'
 import { SelectValidator } from '../../../utils/behaviors/validators/select-validator'
 import { composeMixin } from '../../../utils/compose-mixin'
+import { mixinContextDefaults } from '../../../utils/context-provider'
 import {
     GetFormState,
     GetFormValue,
@@ -53,6 +54,7 @@ const ValidMenuColorStyles: readonly string[] = Object.values(SelectMenuColorSty
  * form association, and constraint validation via `SelectValidator`.
  */
 export abstract class BaseSelect extends composeMixin(
+    mixinContextDefaults,
     mixinDelegatesAria,
     mixinConstraintValidation,
     mixinFormAssociated,

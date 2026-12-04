@@ -3,7 +3,7 @@
  * Copyright 2025 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { overrideTokens, stringifyTokens } from '../../utils/style'
+import { DensityStyles, denseBlockSize, overrideTokens, stringifyTokens } from '../../utils/style'
 import { css, unsafeCSS } from 'lit'
 import { DisabledCursorStyles } from '../../utils/behaviors'
 import type { ElevationDefinition } from '../elevation/elevation.definition'
@@ -24,12 +24,15 @@ export const elevationBridge = (levelVar: string, shadowColorVar: string) => ove
 export type TState = 'container-shape-round' | 'container-shape-square' | 'container-shape-round-selected' | 'container-shape-square-selected' | 'container-shape-pressed-morph'
 export type TSize = 'extra-small' | 'small' | 'medium' | 'large' | 'extra-large'
 
-export const getShape = (s: TSize, mode: TState) => unsafeCSS(`
-    border-start-start-radius: min(var(--_${s}-${mode}-start-start), calc(var(--_${s}-container-height) / 2));
-    border-start-end-radius: min(var(--_${s}-${mode}-start-end), calc(var(--_${s}-container-height) / 2));
-    border-end-start-radius: min(var(--_${s}-${mode}-end-start), calc(var(--_${s}-container-height) / 2));
-    border-end-end-radius: min(var(--_${s}-${mode}-end-end), calc(var(--_${s}-container-height) / 2));
+export const getShape = (s: TSize, mode: TState) => {
+    const denseHeight = denseBlockSize(`var(--_${s}-container-height)`, '20px').cssText
+    return unsafeCSS(`
+    border-start-start-radius: min(var(--_${s}-${mode}-start-start), calc(${denseHeight} / 2));
+    border-start-end-radius: min(var(--_${s}-${mode}-start-end), calc(${denseHeight} / 2));
+    border-end-start-radius: min(var(--_${s}-${mode}-end-start), calc(${denseHeight} / 2));
+    border-end-end-radius: min(var(--_${s}-${mode}-end-end), calc(${denseHeight} / 2));
 `)
+}
 
 export const getSizedShape = (mode: TState) => css`
     &.extra-small { ${getShape('extra-small', mode)}; }
@@ -48,12 +51,15 @@ export const getContainerShapeStyles = () => css`
 export const getFocusRingShape = (
     size: TSize,
     mode: TState
-) => overrideTokens<typeof FocusRingDefinition>('--mdc-focus-ring')({
-    'shape-start-start': `min(var(--_${size}-${mode}-start-start), calc(var(--_${size}-container-height) / 2))`,
-    'shape-start-end': `min(var(--_${size}-${mode}-start-end), calc(var(--_${size}-container-height) / 2))`,
-    'shape-end-end': `min(var(--_${size}-${mode}-end-end), calc(var(--_${size}-container-height) / 2))`,
-    'shape-end-start': `min(var(--_${size}-${mode}-end-start), calc(var(--_${size}-container-height) / 2))`,
-})()
+) => {
+    const denseHeight = denseBlockSize(`var(--_${size}-container-height)`, '20px').cssText
+    return overrideTokens<typeof FocusRingDefinition>('--mdc-focus-ring')({
+        'shape-start-start': `min(var(--_${size}-${mode}-start-start), calc(${denseHeight} / 2))`,
+        'shape-start-end': `min(var(--_${size}-${mode}-start-end), calc(${denseHeight} / 2))`,
+        'shape-end-end': `min(var(--_${size}-${mode}-end-end), calc(${denseHeight} / 2))`,
+        'shape-end-start': `min(var(--_${size}-${mode}-end-start), calc(${denseHeight} / 2))`,
+    })()
+}
 
 export const getSizedFocusRingShape = (mode: TState) => css`
     &.extra-small mdc-focus-ring {${getFocusRingShape('extra-small', mode)};}
@@ -177,7 +183,8 @@ export const ButtonLayoutStyles = css`
         position: absolute;
         top: 50%;
         left: 50%;
-        height: 100%;
+        height: max(48px, 100%);
+        width: max(48px, 100%);
         transform: translate(-50%, -50%);
         z-index: 1;
     }
@@ -245,7 +252,7 @@ const ButtonPart = css`
 
 const SizeVariantRules = ButtonSizes.map((size) => `
     .container.${size} {
-        height: var(--_${size}-container-height);
+        height: ${denseBlockSize(`var(--_${size}-container-height)`, '20px').cssText};
         min-width: calc(64px - var(--_${size}-container-padding-inline-start) - var(--_${size}-container-padding-inline-end));
         padding-block-start: var(--_${size}-container-padding-block-start);
         padding-block-end: var(--_${size}-container-padding-block-end);
@@ -349,6 +356,7 @@ export const A11y = css`
 `
 
 export const ButtonStyles = [
+    DensityStyles,
     css`:host {${ButtonTokens}${SizeTokens};}`,
     getContainerShapeStyles(),
     getFocusRingStyles(),

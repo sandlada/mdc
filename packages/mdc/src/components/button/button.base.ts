@@ -9,6 +9,7 @@ import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../utils/aria'
 import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../utils/behaviors'
 import { composeMixin } from '../../utils/compose-mixin'
+import { mixinContextDefaults } from '../../utils/context-provider'
 import { forwardActivationClick } from '../../utils/event'
 import { MeasuredDimensionController, OpacityTransitionController } from '../../utils/motion'
 import { mixinElevationOptions } from '../elevation/elevation-options.mixin'
@@ -73,6 +74,7 @@ import { mixinRippleOptions } from '../ripple/ripple-options.mixin'
  * https://www.figma.com/design/4GM7ohCF2Qtjzs7Fra6jlp/Material-3-Design-Kit--Community-?node-id=57994-696&t=kLfic7eA8vKtkiiO-0
  */
 export abstract class BaseButton extends composeMixin(
+    mixinContextDefaults,
     mixinDelegatesAria,
     mixinElementInternals,
     mixinRippleOptions,

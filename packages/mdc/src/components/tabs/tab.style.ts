@@ -24,7 +24,7 @@ import { FloatingTabDefinition, PrimaryTabDefinition, SecondaryTabDefinition } f
 import { FocusRingDefinition } from '../focus-ring/focus-ring.definition'
 import { IconDefinition } from '../icon/icon.definition'
 import { RippleDefinition } from '../ripple/ripple.definition'
-import { overrideTokens, stringifyTokens } from '../../utils/style'
+import { DensityStyles, denseBlockPadding, denseBlockSize, overrideTokens, stringifyTokens } from '../../utils/style'
 
 const PrimaryTokens = stringifyTokens('--mdc-tab')(PrimaryTabDefinition)
 const SecondaryTokens = stringifyTokens('--mdc-tab')(SecondaryTabDefinition)
@@ -61,6 +61,7 @@ const OverrideIcon = overrideTokens<typeof IconDefinition>('--mdc-icon')({
 })()
 
 export const TabStyles = [
+    DensityStyles,
     css`
         :host([variant="primary"]) {
             ${PrimaryTokens};
@@ -80,7 +81,7 @@ export const TabStyles = [
                 box-sizing: border-box;
                 vertical-align: top;
                 flex: 0 1 auto;
-                height: var(--_container-height);
+                height: ${denseBlockSize('var(--_container-height)', '36px')};
                 max-width: 360px;
                 cursor: pointer;
                 user-select: none;
@@ -94,7 +95,7 @@ export const TabStyles = [
             }
 
             :host([has-icon]:not([icon-only])) {
-                height: var(--_with-icon-and-label-text-container-height);
+                height: ${denseBlockSize('var(--_with-icon-and-label-text-container-height)', '36px')};
             }
 
             :host(:is([disabled], [soft-disabled])) {
@@ -124,8 +125,8 @@ export const TabStyles = [
                 justify-content: center;
                 width: 100%;
                 height: 100%;
-                padding-block-start: var(--_container-block-leading-space);
-                padding-block-end: var(--_container-block-trailing-space);
+                padding-block-start: ${denseBlockPadding('var(--_container-block-leading-space)')};
+                padding-block-end: ${denseBlockPadding('var(--_container-block-trailing-space)')};
                 padding-inline-start: var(--_container-inline-leading-space);
                 padding-inline-end: var(--_container-inline-trailing-space);
                 border-start-start-radius: var(--_container-shape-start-start);

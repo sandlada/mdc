@@ -9,7 +9,7 @@ import { FilledIconButtonDefinition, FilledTonalIconButtonDefinition, OutlinedIc
 import type { IconDefinition } from '../icon/icon.definition'
 import type { RippleDefinition } from '../ripple/ripple.definition'
 import type { FocusRingDefinition } from '../focus-ring/focus-ring.definition'
-import { overrideTokens, stringifyTokens } from '../../utils/style'
+import { DensityStyles, denseBlockSize, overrideTokens, stringifyTokens } from '../../utils/style'
 
 const FilledString = stringifyTokens('--mdc-icon-button')(FilledIconButtonDefinition)
 const FilledTonalString = stringifyTokens('--mdc-icon-button')(FilledTonalIconButtonDefinition)
@@ -23,12 +23,15 @@ type TWidth = 'narrow' | 'default' | 'wide'
 const Widths: Array<TWidth> = ['narrow', 'default', 'wide']
 
 const getContainerShapes = () => {
-    const shape = (s: TSize, ss: TShapeState) => unsafeCSS(`
-        border-end-start-radius: min(var(--_${s}-${ss}-end-start), calc(var(--_${s}-container-height) / 2));
-        border-end-end-radius: min(var(--_${s}-${ss}-end-end), calc(var(--_${s}-container-height) / 2));
-        border-start-end-radius: min(var(--_${s}-${ss}-start-end), calc(var(--_${s}-container-height) / 2));
-        border-start-start-radius: min(var(--_${s}-${ss}-start-start), calc(var(--_${s}-container-height) / 2));
+    const shape = (s: TSize, ss: TShapeState) => {
+        const denseHeight = denseBlockSize(`var(--_${s}-container-height)`, '20px').cssText
+        return unsafeCSS(`
+        border-end-start-radius: min(var(--_${s}-${ss}-end-start), calc(${denseHeight} / 2));
+        border-end-end-radius: min(var(--_${s}-${ss}-end-end), calc(${denseHeight} / 2));
+        border-start-end-radius: min(var(--_${s}-${ss}-start-end), calc(${denseHeight} / 2));
+        border-start-start-radius: min(var(--_${s}-${ss}-start-start), calc(${denseHeight} / 2));
     `)
+    }
     const sizedShape = (ss: TShapeState) => css`
         &.extra-small {${shape('extra-small', ss)};}
         &.small {${shape('small', ss)};}
@@ -66,12 +69,15 @@ const getFocusRingStyles = () => {
     const getShape = (
         size: TSize,
         mode: TShapeState
-    ) => overrideTokens<typeof FocusRingDefinition>('--mdc-focus-ring')({
-        'shape-start-start': `min(var(--_${size}-${mode}-start-start), calc(var(--_${size}-container-height) / 2))`,
-        'shape-start-end': `min(var(--_${size}-${mode}-start-end), calc(var(--_${size}-container-height) / 2))`,
-        'shape-end-end': `min(var(--_${size}-${mode}-end-end), calc(var(--_${size}-container-height) / 2))`,
-        'shape-end-start': `min(var(--_${size}-${mode}-end-start), calc(var(--_${size}-container-height) / 2))`,
-    })()
+    ) => {
+        const denseHeight = denseBlockSize(`var(--_${size}-container-height)`, '20px').cssText
+        return overrideTokens<typeof FocusRingDefinition>('--mdc-focus-ring')({
+            'shape-start-start': `min(var(--_${size}-${mode}-start-start), calc(${denseHeight} / 2))`,
+            'shape-start-end': `min(var(--_${size}-${mode}-start-end), calc(${denseHeight} / 2))`,
+            'shape-end-end': `min(var(--_${size}-${mode}-end-end), calc(${denseHeight} / 2))`,
+            'shape-end-start': `min(var(--_${size}-${mode}-end-start), calc(${denseHeight} / 2))`,
+        })()
+    }
     const getSizedShape = (mode: TShapeState) => unsafeCSS(`
         &.extra-small mdc-focus-ring {${getShape('extra-small', mode)};}
         &.small mdc-focus-ring {${getShape('small', mode)};}
@@ -91,7 +97,7 @@ const getFocusRingStyles = () => {
 
 const getContainerSize = () => {
     const getHeightStyle = () => {
-        const heightField = (size: TSize) => unsafeCSS(`height: var(--_${size}-container-height)`)
+        const heightField = (size: TSize) => unsafeCSS(`height: ${denseBlockSize(`var(--_${size}-container-height)`, '20px').cssText}`)
         return css`
             .container {
                 &.extra-small {${heightField('extra-small')};}
@@ -318,6 +324,16 @@ const ButtonSharedStyle = css`
         transition-duration: 350ms;
         transition-timing-function: cubic-bezier(0.42, 1.67, 0.21, 0.9);
     }
+
+    .touch-target {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        height: max(48px, 100%);
+        width: max(48px, 100%);
+        transform: translate(-50%, -50%);
+        z-index: 0;
+    }
 `
 
 const IconColorStyle = css`
@@ -499,6 +515,7 @@ const A11y = css`
 `
 
 export const IconButtonStyles = [
+    DensityStyles,
     getContainerShapes(),
     getRippleStyle(),
     getFocusRingStyles(),

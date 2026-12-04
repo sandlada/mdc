@@ -10,6 +10,7 @@ import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
 import { composeMixin } from '../../../utils/compose-mixin'
+import { mixinContextDefaults } from '../../../utils/context-provider'
 import { redispatchEvent } from '../../../utils/event'
 import {
     isReducedMotion,
@@ -40,7 +41,7 @@ const BooleanTrueDefaultConverter = {
  * @link
  * https://m3.material.io/components/dialogs/specs
  */
-export abstract class BaseDialog extends composeMixin(mixinDelegatesAria)(LitElement) implements IDialog {
+export abstract class BaseDialog extends composeMixin(mixinContextDefaults, mixinDelegatesAria)(LitElement) implements IDialog {
 
     @property({ type: Boolean, noAccessor: true })
     public get open(): boolean {

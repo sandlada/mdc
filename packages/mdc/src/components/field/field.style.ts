@@ -9,7 +9,7 @@ import {
     FilledFieldDefinition,
     OutlinedFieldDefinition,
 } from './field.definition'
-import { stringifyTokens } from '../../utils/style'
+import { DensityStyles, denseBlockPadding, denseBlockSize, stringifyTokens } from '../../utils/style'
 
 const FilledTokens = stringifyTokens('--mdc-field')(FilledFieldDefinition)
 const OutlinedTokens = stringifyTokens('--mdc-field')(OutlinedFieldDefinition)
@@ -37,11 +37,11 @@ export const BaseFieldStyles = css`
             display: flex;
             align-items: center;
             box-sizing: border-box;
-            height: var(--_container-height);
+            height: ${denseBlockSize('var(--_container-height)', '40px')};
             padding-inline-start: var(--_container-padding-inline-start);
             padding-inline-end: var(--_container-padding-inline-end);
-            padding-block-start: var(--_container-padding-block-start);
-            padding-block-end: var(--_container-padding-block-end);
+            padding-block-start: ${denseBlockPadding('var(--_container-padding-block-start)')};
+            padding-block-end: ${denseBlockPadding('var(--_container-padding-block-end)')};
             border-start-start-radius: var(--_container-shape-start-start);
             border-start-end-radius: var(--_container-shape-start-end);
             border-end-start-radius: var(--_container-shape-end-start);
@@ -71,10 +71,10 @@ export const BaseFieldStyles = css`
 
         :host([multiline]) .container {
             height: auto;
-            min-height: var(--_container-height);
+            min-height: ${denseBlockSize('var(--_container-height)', '40px')};
             align-items: flex-start;
-            padding-block-start: var(--_container-padding-block-start);
-            padding-block-end: var(--_container-padding-block-end);
+            padding-block-start: ${denseBlockPadding('var(--_container-padding-block-start)')};
+            padding-block-end: ${denseBlockPadding('var(--_container-padding-block-end)')};
         }
 
         /* ---------- Filled Variant: Background, State Layer & Active Indicator ---------- */
@@ -639,7 +639,7 @@ export const BaseFieldStyles = css`
         :host([variant="filled"]) .container.floating-label .label,
         :host([variant="filled"]) .label.floating,
         :host([variant="filled"][floating-label-behavior="always"]) .label {
-            top: var(--_container-padding-block-start);
+            top: ${denseBlockPadding('var(--_container-padding-block-start)', '2px')};
             transform: translateY(0);
             font-family: var(--_floating-label-font);
             font-size: var(--_floating-label-size);
@@ -853,6 +853,7 @@ export const FieldVariantStyles = css`
 `
 
 export const FieldStyles = [
+    DensityStyles,
     BaseFieldStyles,
     FieldVariantStyles,
 ]
