@@ -8,6 +8,7 @@ import { customElement, property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../utils/aria'
 import { composeMixin } from '../../utils/compose-mixin'
+import { mixinContextDefaults } from '../../utils/context-provider'
 import '../elevation/elevation'
 import {
     SnackbarActionEvent,
@@ -73,6 +74,7 @@ const SwipeDismissVelocityPxPerMs = 0.5
  */
 @customElement('mdc-snackbar')
 export class MDCSnackbar extends composeMixin(
+    mixinContextDefaults,
     mixinDelegatesAria
 )(LitElement) implements ISnackbar {
 

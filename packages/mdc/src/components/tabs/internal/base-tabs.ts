@@ -16,6 +16,8 @@
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
+import { composeMixin } from '../../../utils/compose-mixin'
+import { mixinContextDefaults } from '../../../utils/context-provider'
 import { BaseTab, AnimateIndicator } from './base-tab'
 import { TabsMode, type IMDCTabs } from '../tabs.interface'
 import type { TabVariant } from '../tab.interface'
@@ -33,7 +35,7 @@ function isTabFocusable(tab: BaseTab): boolean {
 
 // NOTE: `mixinElementInternals` is intentionally NOT used here — the tab bar
 // has no form / `ElementInternals` needs; it is a plain `tablist` container.
-export abstract class BaseTabs extends LitElement implements IMDCTabs {
+export abstract class BaseTabs extends composeMixin(mixinContextDefaults)(LitElement) implements IMDCTabs {
     /** The index of the active tab. */
     @property({ type: Number, reflect: true, attribute: 'active-tab-index' })
     public activeTabIndex = 0
@@ -48,7 +50,7 @@ export abstract class BaseTabs extends LitElement implements IMDCTabs {
 
     /** Optional bar-level variant propagated to child `mdc-tab` elements that omit `variant`. */
     @property({ type: String, reflect: true })
-    public variant?: TabVariant
+    public variant?: TabVariant = undefined
 
     /** Hides the trailing divider below the tab bar. */
     @property({ type: Boolean, reflect: true, attribute: 'no-divider' })

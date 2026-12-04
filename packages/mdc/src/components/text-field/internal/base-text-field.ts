@@ -21,6 +21,7 @@ import {
     TextFieldValidator,
 } from '../../../utils/behaviors/validators/text-field-validator'
 import { composeMixin } from '../../../utils/compose-mixin'
+import { mixinContextDefaults } from '../../../utils/context-provider'
 import { redispatchEvent } from '../../../utils/event'
 import {
     GetFormState,
@@ -72,6 +73,7 @@ const NavigationKeys = new Set([
 ])
 
 export abstract class BaseTextField extends composeMixin(
+    mixinContextDefaults,
     mixinDelegatesAria,
     mixinConstraintValidation,
     mixinFormAssociated,

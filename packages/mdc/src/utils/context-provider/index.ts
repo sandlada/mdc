@@ -5,3 +5,4 @@
  */
 
 export * from './context-provider'
+export * from './default-props-controller'

@@ -20,6 +20,7 @@ import { property, query, queryAssignedElements, queryAssignedNodes } from 'lit/
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin'
+import { mixinContextDefaults } from '../../../utils/context-provider'
 import { MeasuredDimensionController, OpacityTransitionController } from '../../../utils/motion'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../../ripple/ripple-options.mixin'
@@ -41,6 +42,7 @@ const IndicatorDuration = 250
 // role from the accessibility tree.
 export abstract class BaseTab
     extends composeMixin(
+        mixinContextDefaults,
         mixinElementInternals,
         mixinRippleOptions,
         mixinFocusRingOptions,

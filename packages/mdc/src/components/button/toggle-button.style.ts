@@ -3,7 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { overrideTokens, stringifyTokens } from '../../utils/style'
+import { DensityStyles, overrideTokens, stringifyTokens } from '../../utils/style'
 import { css, unsafeCSS } from 'lit'
 import { DisabledCursorStyles } from '../../utils/behaviors'
 import type { RippleDefinition } from '../ripple/ripple.definition'
@@ -231,6 +231,7 @@ export const ToggleA11y = css`
 `
 
 export const ToggleButtonStyles = [
+    DensityStyles,
     css`:host {${ToggleButtonTokens}${SizeTokens};}`,
     getToggleContainerShapeStyles(),
     getToggleFocusRingStyles(),

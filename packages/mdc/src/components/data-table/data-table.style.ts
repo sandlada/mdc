@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { css } from 'lit'
-import { stringifyTokens } from '../../utils/style'
+import { DensityStyles, denseBlockSize, stringifyTokens } from '../../utils/style'
 import { DataTableDefinition } from './data-table.definition'
 
 const Tokens = stringifyTokens('--mdc-data-table')(DataTableDefinition)
@@ -78,7 +78,7 @@ const StylePart = css`
             align-items: center;
             justify-content: space-between;
             gap: 16px;
-            min-height: var(--_toolbar-height);
+            min-height: ${denseBlockSize('var(--_toolbar-height)', '48px')};
             padding-inline: var(--_toolbar-padding-inline);
             background-color: var(--_enabled-toolbar-color);
             color: var(--_enabled-toolbar-label-color);
@@ -144,7 +144,7 @@ const StylePart = css`
         }
 
         thead th {
-            height: var(--_resolved-header-height);
+            height: ${denseBlockSize('var(--_resolved-header-height)', '32px')};
             padding-inline: var(--_resolved-cell-padding-inline);
             background-color: var(--_enabled-header-container-color);
             color: var(--_enabled-header-label-color);
@@ -289,7 +289,7 @@ const StylePart = css`
 
         tbody tr {
             position: relative;
-            height: var(--_resolved-row-height);
+            height: ${denseBlockSize('var(--_resolved-row-height)', '28px')};
             background-color: var(--_enabled-row-container-color);
             color: var(--_enabled-row-label-color);
             transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1);
@@ -352,7 +352,7 @@ const StylePart = css`
         }
 
         tbody td {
-            height: var(--_resolved-row-height);
+            height: ${denseBlockSize('var(--_resolved-row-height)', '28px')};
             padding-inline: var(--_resolved-cell-padding-inline);
             font-family: var(--_cell-label-font);
             font-size: var(--_cell-label-size);
@@ -457,4 +457,4 @@ const StylePart = css`
     }
 `
 
-export const DataTableStyles = [Tokens, StylePart]
+export const DataTableStyles = [DensityStyles, Tokens, StylePart]

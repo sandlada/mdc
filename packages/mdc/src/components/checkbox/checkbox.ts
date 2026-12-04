@@ -11,6 +11,7 @@ import { CreateValidator, DisabledCursorStyles, GetValidityAnchor, mixinConstrai
 import { mixinElementInternals } from '../../utils/behaviors'
 import { CheckboxValidator } from '../../utils/behaviors/validators/checkbox-validator'
 import { composeMixin } from '../../utils/compose-mixin'
+import { mixinContextDefaults } from '../../utils/context-provider'
 import { dispatchActivationClick, isActivationClick, redispatchEvent } from '../../utils/event'
 import { GetFormState, GetFormValue, mixinFormAssociated } from '../../utils/form'
 import { mixinFocusRingOptions } from '../focus-ring/focus-ring-options.mixin'
@@ -48,6 +49,7 @@ const NavigationKeys = new Set([
  */
 @customElement('mdc-checkbox')
 export class MDCCheckbox extends composeMixin(
+    mixinContextDefaults,
     mixinDelegatesAria,
     mixinConstraintValidation,
     mixinFormAssociated,

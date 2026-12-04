@@ -6,7 +6,7 @@
 import { Easing } from '@sandlada/mdk'
 import { css, unsafeCSS } from 'lit'
 import { DisabledCursorStyles } from '../../utils/behaviors'
-import { overrideTokens, stringifyTokens } from '../../utils/style'
+import { DensityDeclarations, denseBlockPadding, denseBlockSize, overrideTokens, stringifyTokens } from '../../utils/style'
 import type { IconDefinition } from '../icon/icon.definition'
 import type { RippleDefinition } from '../ripple/ripple.definition'
 import { ListItemDefinition } from './list.definition'
@@ -35,7 +35,7 @@ const TrailingIconStyles = overrideTokens<typeof IconDefinition>('--mdc-icon')({
 export const ListItemStyles = [
     css`
     @layer mdc.list-item.variable {
-        :host { ${ListItemTokens}; }
+        :host { ${ListItemTokens}; ${DensityDeclarations}; }
     }
 
     @layer mdc.list-item.base {
@@ -69,11 +69,11 @@ export const ListItemStyles = [
             flex: 1 1 0%;
             min-width: 0;
             overflow: hidden;
-            min-height: var(--_one-line-container-height);
+            min-height: ${denseBlockSize('var(--_one-line-container-height)', '40px')};
             padding-inline-start: var(--_enabled-container-padding-inline-start);
             padding-inline-end: var(--_enabled-container-padding-inline-end);
-            padding-block-start: var(--_enabled-container-padding-block-start);
-            padding-block-end: var(--_enabled-container-padding-block-end);
+            padding-block-start: ${denseBlockPadding('var(--_enabled-container-padding-block-start)', '2px')};
+            padding-block-end: ${denseBlockPadding('var(--_enabled-container-padding-block-end)', '2px')};
             border-start-start-radius: var(--_enabled-container-shape-start-start);
             border-start-end-radius: var(--_enabled-container-shape-start-end);
             border-end-start-radius: var(--_enabled-container-shape-end-start);
@@ -93,13 +93,13 @@ export const ListItemStyles = [
         }
 
         .container.one-line {
-            min-height: var(--_one-line-container-height);
+            min-height: ${denseBlockSize('var(--_one-line-container-height)', '40px')};
         }
         .container.two-line {
-            min-height: var(--_two-line-container-height);
+            min-height: ${denseBlockSize('var(--_two-line-container-height)', '48px')};
         }
         .container.three-line {
-            min-height: var(--_three-line-container-height);
+            min-height: ${denseBlockSize('var(--_three-line-container-height)', '64px')};
         }
 
         .container:is(.button, .link):not(.disabled, .soft-disabled):hover {

@@ -114,3 +114,13 @@ export {
     overrideTokens,
     type OverrideTokensOptions
 } from './override-tokens'
+
+export {
+    DensityDeclarations,
+    DensityScaleMax,
+    DensityScaleMin,
+    DensityStepPx,
+    DensityStyles,
+    denseBlockPadding,
+    denseBlockSize,
+} from './density'

@@ -18,6 +18,7 @@ import {
 } from '../../utils/behaviors'
 import { CheckboxValidator } from '../../utils/behaviors/validators/checkbox-validator'
 import { composeMixin } from '../../utils/compose-mixin'
+import { mixinContextDefaults } from '../../utils/context-provider'
 import { OpacityTransitionController } from '../../utils/motion'
 import { forwardActivationClick, redispatchEvent } from '../../utils/event'
 import { GetFormState, GetFormValue, mixinFormAssociated } from '../../utils/form'
@@ -77,6 +78,7 @@ function installKeyboardModalityTracking() {
  */
 @customElement('mdc-switch')
 export class MDCSwitch extends composeMixin(
+    mixinContextDefaults,
     mixinDelegatesAria,
     mixinConstraintValidation,
     mixinFormAssociated,
