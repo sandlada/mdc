@@ -23,35 +23,46 @@ import {
     GetFormState,
     GetFormValue,
     mixinFormAssociated,
+    type FormRestoreState,
+    type FormValue,
 } from '../../../utils/form'
+import { LocaleController } from '../../../utils/i18n'
+import '../../chip/chip'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import '../../field/field'
 import type { MDCField } from '../../field/field'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
+import '../../icon/icon'
+import '../../icon-button/icon-button'
 import {
     type FieldVariant,
     type FloatingLabelBehavior,
     type IMDCSelect,
     type IMDCSelectMenuEventDetail,
     type IMDCSelectOption,
+    type IMDCSelectOptionGroup,
+    SelectDisplayMode,
     SelectMenuColorStyle,
     SelectMenuPlacement,
 } from '../select.interface'
 import { SelectStyles } from '../select.style'
+import { SelectOptionGroupSlotChangeEvent } from './base-select-option-group'
 import { SelectMenuController } from './select-menu-controller'
 import { SelectOptionsController } from './select-options-controller'
 
 const ValidVariants: readonly string[] = ['filled', 'outlined']
 const ValidMenuPlacements: readonly string[] = Object.values(SelectMenuPlacement)
 const ValidMenuColorStyles: readonly string[] = Object.values(SelectMenuColorStyle)
+const ValidDisplayModes: readonly string[] = Object.values(SelectDisplayMode)
 
 /**
  * Abstract base for `mdc-select`.
  *
  * Implements Material Design 3 / Android Exposed Dropdown Menu semantics:
  * `mdc-field` chrome, `role="combobox"` trigger, floating `role="listbox"`
- * menu positioned via `@floating-ui/dom`, keyboard navigation + typeahead,
- * form association, and constraint validation via `SelectValidator`.
+ * menu positioned via `@floating-ui/dom`, single & multi-selection, clearable
+ * action, option groups, keyboard navigation + typeahead, form association,
+ * and constraint validation via `SelectValidator`.
  */
 export abstract class BaseSelect extends composeMixin(
     mixinContextDefaults,
@@ -81,8 +92,29 @@ export abstract class BaseSelect extends composeMixin(
     @property({ type: String })
     public value: string = ''
 
+    @property({ type: Array })
+    public values: string[] = []
+
     @property({ type: Number, attribute: 'selected-index' })
     public selectedIndex: number = -1
+
+    @property({ type: Boolean, reflect: true })
+    public multiple: boolean = false
+
+    @property({ type: Boolean, reflect: true })
+    public clearable: boolean = false
+
+    @property({ type: Boolean, attribute: 'close-on-select', reflect: true })
+    public closeOnSelect: boolean = false
+
+    @property({ type: String, attribute: 'display-mode', reflect: true })
+    public displayMode: SelectDisplayMode = SelectDisplayMode.Chips
+
+    @property({ type: String, attribute: 'clear-label' })
+    public clearLabel: string = ''
+
+    @property({ type: String })
+    public locale: string = ''
 
     @property({ type: String })
     public label: string = ''
@@ -161,6 +193,10 @@ export abstract class BaseSelect extends composeMixin(
 
     private initialValue: string | null = null
 
+    protected readonly localeController = new LocaleController(this, {
+        getExplicitLocale: () => this.locale,
+    })
+
     private readonly menuController = new SelectMenuController(this, {
         getAnchorElement: () => this.fieldElement ?? this.triggerElement,
         getMenuElement: () => this.menuElement,
@@ -175,10 +211,17 @@ export abstract class BaseSelect extends composeMixin(
 
     private readonly optionsController = new SelectOptionsController(this, {
         getOptions: () => this.options,
+        getGroups: () => this.optionGroups,
         getTriggerElement: () => this.triggerElement,
+        isMultiple: () => this.multiple,
+        getCloseOnSelect: () => this.closeOnSelect,
         getValue: () => this.value,
         setValue: (value) => {
             this.value = value
+        },
+        getValues: () => this.values,
+        setValues: (values) => {
+            this.values = values
         },
         getSelectedIndex: () => this.selectedIndex,
         setSelectedIndex: (index) => {
@@ -216,12 +259,32 @@ export abstract class BaseSelect extends composeMixin(
         return this.triggerElement ?? null
     }
 
-    public get options(): IMDCSelectOption[] {
-        const directChildren = Array.from(this.children).filter(
-            (el): el is HTMLElement & IMDCSelectOption => el.tagName === 'MDC-SELECT-OPTION',
+    protected get optionGroups(): IMDCSelectOptionGroup[] {
+        const direct = Array.from(this.children).filter(
+            (el): el is HTMLElement & IMDCSelectOptionGroup => el.tagName === 'MDC-SELECT-OPTION-GROUP',
         )
-        if (directChildren.length > 0) {
-            return directChildren
+        if (direct.length > 0) {
+            return direct
+        }
+        return (this.assignedOptions ?? []).filter(
+            (el): el is HTMLElement & IMDCSelectOptionGroup => el.tagName === 'MDC-SELECT-OPTION-GROUP',
+        )
+    }
+
+    public get options(): IMDCSelectOption[] {
+        const result: IMDCSelectOption[] = []
+        const collectFrom = (parent: ParentNode): void => {
+            for (const child of Array.from(parent.children)) {
+                if (child.tagName === 'MDC-SELECT-OPTION') {
+                    result.push(child as HTMLElement & IMDCSelectOption)
+                } else if (child.tagName === 'MDC-SELECT-OPTION-GROUP') {
+                    collectFrom(child)
+                }
+            }
+        }
+        collectFrom(this)
+        if (result.length > 0) {
+            return result
         }
         return (this.assignedOptions ?? []).filter(
             (el): el is HTMLElement & IMDCSelectOption => el.tagName === 'MDC-SELECT-OPTION',
@@ -244,6 +307,12 @@ export abstract class BaseSelect extends composeMixin(
         if (this.hasAttribute('value') && !this.value) {
             this.value = this.getAttribute('value') ?? ''
         }
+        this.addEventListener(SelectOptionGroupSlotChangeEvent, this.handleGroupSlotChange)
+    }
+
+    public override disconnectedCallback(): void {
+        this.removeEventListener(SelectOptionGroupSlotChangeEvent, this.handleGroupSlotChange)
+        super.disconnectedCallback()
     }
 
     public override focus(options?: FocusOptions): void {
@@ -323,6 +392,11 @@ export abstract class BaseSelect extends composeMixin(
         this.optionsController.select(value)
     }
 
+    public clear(): void {
+        this.optionsController.clearSelection(false)
+        this.nativeError = false
+    }
+
     public reset(): void {
         this.optionsController.reset(this.initialValue)
         this.nativeError = false
@@ -338,11 +412,27 @@ export abstract class BaseSelect extends composeMixin(
 
     // ── Form Association ────────────────────────────────────────────────────
 
-    public override [GetFormValue](): string | null {
-        return this.disabled ? null : this.value
+    public override [GetFormValue](): FormValue | null {
+        if (this.disabled) {
+            return null
+        }
+        if (this.multiple) {
+            if (!this.name || this.values.length === 0) {
+                return null
+            }
+            const formData = new FormData()
+            for (const val of this.values) {
+                formData.append(this.name, val)
+            }
+            return formData
+        }
+        return this.value
     }
 
     public override [GetFormState](): string {
+        if (this.multiple) {
+            return JSON.stringify(this.values)
+        }
         return this.value
     }
 
@@ -350,8 +440,28 @@ export abstract class BaseSelect extends composeMixin(
         this.reset()
     }
 
-    public override formStateRestoreCallback(state: string): void {
-        this.value = state
+    public override formStateRestoreCallback(state: FormRestoreState | null): void {
+        if (this.multiple) {
+            if (Array.isArray(state)) {
+                this.values = state.map(([, v]) => String(v))
+                return
+            }
+            if (typeof state === 'string') {
+                try {
+                    const parsed = JSON.parse(state)
+                    if (Array.isArray(parsed)) {
+                        this.values = parsed.map(String)
+                        return
+                    }
+                } catch {
+                    this.values = state ? [state] : []
+                    return
+                }
+            }
+            this.values = []
+            return
+        }
+        this.value = typeof state === 'string' ? state : ''
     }
 
     public override formDisabledCallback(disabled: boolean): void {
@@ -362,7 +472,7 @@ export abstract class BaseSelect extends composeMixin(
 
     public override [CreateValidator](): SelectValidator {
         return new SelectValidator(() => ({
-            value: this.value,
+            value: this.multiple ? (this.values[0] ?? '') : this.value,
             required: this.required,
         }))
     }
@@ -385,10 +495,24 @@ export abstract class BaseSelect extends composeMixin(
         if (!ValidMenuColorStyles.includes(this.menuColorStyle)) {
             throw new Error(`[mdc-select] Unsupported menuColorStyle "${String(this.menuColorStyle)}". Supported values are "standard" | "vibrant".`)
         }
+        if (!ValidDisplayModes.includes(this.displayMode)) {
+            throw new Error(`[mdc-select] Unsupported displayMode "${String(this.displayMode)}". Supported values are "chips" | "summary".`)
+        }
+
+        if (changedProperties.has('multiple')) {
+            this.optionsController.propagateMultipleToOptions()
+        }
 
         if (this.hasUpdated) {
-            if (changedProperties.has('value') && !changedProperties.has('selectedIndex')) {
-                this.optionsController.syncOptionsFromValue()
+            if (this.multiple && changedProperties.has('values')) {
+                this.optionsController.syncOptionsFromValues()
+            } else if (changedProperties.has('value') && !changedProperties.has('selectedIndex')) {
+                if (this.multiple) {
+                    this.values = this.value ? [this.value] : []
+                    this.optionsController.syncOptionsFromValues()
+                } else {
+                    this.optionsController.syncOptionsFromValue()
+                }
             } else if (changedProperties.has('selectedIndex')) {
                 this.optionsController.syncOptionsFromIndex()
             }
@@ -417,8 +541,17 @@ export abstract class BaseSelect extends composeMixin(
 
     // ── Computed Helpers ───────────────────────────────────────────────────
 
+    protected hasSelection(): boolean {
+        return this.multiple
+            ? this.values.length > 0
+            : this.value.length > 0 || this.selectedIndex >= 0
+    }
+
     public isPopulated(): boolean {
-        return this.displayTextState.length > 0 || this.value.length > 0 || this.open
+        return this.displayTextState.length > 0
+            || this.value.length > 0
+            || this.values.length > 0
+            || this.open
     }
 
     public isInvalid(): boolean {
@@ -435,12 +568,25 @@ export abstract class BaseSelect extends composeMixin(
         return ''
     }
 
+    protected getResolvedClearLabel(): string {
+        return this.localeController.message(
+            'select',
+            'clear',
+            'common',
+            'clear',
+            this.clearLabel || undefined,
+        )
+    }
+
     // ── Render ──────────────────────────────────────────────────────────────
 
     protected override render(): TemplateResult {
         const { ariaInvalid, ariaLabel } = this
         const showPlaceholder = !this.displayTextState && Boolean(this.placeholder)
         const textToShow = this.displayTextState || (this.open || this.floatingLabelBehavior === 'always' ? this.placeholder : '')
+        const selected = this.selectedOptions
+        const showChips = this.multiple && this.displayMode === SelectDisplayMode.Chips && selected.length > 0
+        const showClearButton = this.clearable && this.hasSelection() && !this.isDisabledOrSoftDisabled
 
         return html`
             <mdc-field
@@ -463,6 +609,7 @@ export abstract class BaseSelect extends composeMixin(
                 .invalid=${this.isInvalid()}
                 .floatingLabelBehavior=${this.floatingLabelBehavior}
                 .alignEnd=${this.alignEnd}
+                .multiline=${showChips}
                 @click=${this.handleFieldClick}
                 @field-label-pointer=${this.handleFieldLabelPointer}
             >
@@ -486,12 +633,47 @@ export abstract class BaseSelect extends composeMixin(
                     @blur=${this.handleTriggerBlur}
                     @keydown=${this.optionsController.handleTriggerKeydown}
                 >
-                    <span class="display-text ${classMap({ placeholder: showPlaceholder })}" part="value">
-                        ${textToShow}
-                    </span>
+                    ${showChips
+                        ? html`
+                            <div class="chips" part="chips">
+                                ${selected.map((option) => html`
+                                    <mdc-chip
+                                        variant="input"
+                                        remove-only
+                                        ?disabled=${this.isDisabledOrSoftDisabled}
+                                        .label=${option.headlineText}
+                                        .value=${option.value}
+                                        @chip-close=${(event: Event) => this.handleChipClose(event, option.value)}
+                                        @click=${this.stopChipPropagation}
+                                    >${option.headlineText}</mdc-chip>
+                                `)}
+                            </div>
+                        `
+                        : html`
+                            <span class="display-text ${classMap({ placeholder: showPlaceholder })}" part="value">
+                                ${textToShow}
+                            </span>
+                        `}
                 </div>
 
                 <slot name="suffix" slot="suffix"></slot>
+                ${showClearButton
+                    ? html`
+                        <span class="clear-button-wrapper" slot="trailing-icon">
+                            <mdc-icon-button
+                                class="clear-button"
+                                part="clear-button"
+                                exportparts="container: clear-button-container"
+                                variant="standard"
+                                size="extra-small"
+                                aria-label=${this.getResolvedClearLabel()}
+                                @click=${this.handleClearClick}
+                            >
+                                <mdc-icon>close</mdc-icon>
+                            </mdc-icon-button>
+                        </span>
+                    `
+                    : nothing}
                 <span class="dropdown-icon-slot" slot="trailing-icon">
                     <slot name="trailing-icon">
                         ${this.renderDropdownArrow()}
@@ -507,6 +689,7 @@ export abstract class BaseSelect extends composeMixin(
                 role="listbox"
                 popover="manual"
                 data-placement=${this.menuController.resolvedPlacement}
+                aria-multiselectable=${this.multiple ? 'true' : nothing}
                 aria-label=${ariaLabel || this.label || nothing}
             >
                 ${this.renderElevation()}
@@ -526,6 +709,33 @@ export abstract class BaseSelect extends composeMixin(
     }
 
     // ── UI Event Handlers ───────────────────────────────────────────────────
+
+    private readonly handleGroupSlotChange = (): void => {
+        this.optionsController.handleSlotChange()
+    }
+
+    private readonly handleChipClose = (event: Event, value: string): void => {
+        event.stopPropagation()
+        if (this.isDisabledOrSoftDisabled) {
+            return
+        }
+        this.optionsController.deselectValue(value, true)
+    }
+
+    private readonly stopChipPropagation = (event: Event): void => {
+        event.stopPropagation()
+    }
+
+    private readonly handleClearClick = (event: MouseEvent): void => {
+        event.preventDefault()
+        event.stopPropagation()
+        if (this.isDisabledOrSoftDisabled) {
+            return
+        }
+        this.optionsController.clearSelection(true)
+        this.dispatchEvent(new Event('clear', { bubbles: true, composed: true }))
+        this.focus()
+    }
 
     private readonly handleFieldClick = (event: MouseEvent): void => {
         if (this.isDisabledOrSoftDisabled) {

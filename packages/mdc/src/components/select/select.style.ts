@@ -64,7 +64,8 @@ const ComponentPart = css`
             pointer-events: auto;
         }
 
-        :host([disabled-cursor]) .field {
+        :host([disabled-cursor]) .field,
+        :host([disabled-cursor]) .clear-button {
             cursor: not-allowed;
         }
 
@@ -108,6 +109,25 @@ const ComponentPart = css`
 
         .display-text.placeholder {
             color: var(--_enabled-placeholder-color);
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: var(--_chips-gap);
+            width: 100%;
+            padding-block: 2px;
+        }
+
+        .clear-button-wrapper {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .clear-button {
+            --mdc-icon-button-standard-enabled-icon-color: var(--_enabled-dropdown-icon-color);
         }
 
         .dropdown-icon-slot {

@@ -98,6 +98,22 @@ export interface IMDCTextFieldAttributes {
     alignEnd: boolean
     /** Automatically validates on blur. */
     autoValidate: boolean
+    /** Renders a password visibility toggle button when `type="password"`. */
+    togglePassword: boolean
+    /** Enables native CSS `field-sizing: content` auto-resizing when `type="textarea"`. */
+    autosize: boolean
+    /** Minimum visible rows when `type="textarea"` and `autosize` is enabled. */
+    minRows: number
+    /** Maximum visible rows when `type="textarea"` and `autosize` is enabled (0 = unbounded). */
+    maxRows: number
+    /** BCP-47 locale override for localized clear and password toggle labels. */
+    locale: string
+    /** Explicit accessible label override for the clear button. */
+    clearLabel: string
+    /** Explicit accessible label override when password is hidden. */
+    showPasswordLabel: string
+    /** Explicit accessible label override when password is visible. */
+    hidePasswordLabel: string
 }
 
 /**

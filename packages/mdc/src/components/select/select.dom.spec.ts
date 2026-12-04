@@ -5,7 +5,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { html } from 'lit'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('lit', async (importOriginal) => ({
     ...(await importOriginal<typeof import('lit')>()),
@@ -13,11 +13,15 @@ vi.mock('lit', async (importOriginal) => ({
 }))
 
 import { CreateValidator } from '../../utils/behaviors'
+import { GlobalMDCContextProvider } from '../../utils/context-provider'
+import { GetFormValue } from '../../utils/form'
 import { fixture } from '../../utils/testing/fixture'
 import './select'
 import './select-option'
+import './select-option-group'
 import type { MDCSelect } from './select'
 import type { MDCSelectOption } from './select-option'
+import type { MDCSelectOptionGroup } from './select-option-group'
 
 describe('mdc-select (DOM)', () => {
     it('initializes selection from pre-selected option', async () => {
@@ -298,6 +302,142 @@ describe('mdc-select (DOM)', () => {
             trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
             await el.updateComplete
             expect(el.options[0].active).toBe(true)
+        })
+    })
+
+    describe('Multi-selection, clearable, and option groups', () => {
+        afterEach(() => {
+            GlobalMDCContextProvider.reset()
+        })
+
+        it('supports multiple selection with values, option checkboxes, chips display, and keeps menu open', async () => {
+            const el = await fixture<MDCSelect>(html`
+                <mdc-select name="fruits" label="Fruits" multiple quick>
+                    <mdc-select-option value="apple" selected>Apple</mdc-select-option>
+                    <mdc-select-option value="banana">Banana</mdc-select-option>
+                    <mdc-select-option value="cherry">Cherry</mdc-select-option>
+                </mdc-select>
+            `)
+
+            expect(el.values).toEqual(['apple'])
+            expect(el.value).toBe('apple')
+            expect(el.displayText).toBe('Apple')
+            expect(el.shadowRoot!.querySelector('#listbox')?.getAttribute('aria-multiselectable')).toBe('true')
+            expect(el.options[0].multiple).toBe(true)
+            expect(el.options[0].shadowRoot!.querySelector('.checkbox.checked')).not.toBeNull()
+            expect(el.shadowRoot!.querySelectorAll('.chips mdc-chip').length).toBe(1)
+
+            await el.show()
+            const option2Container = el.options[1].shadowRoot!.querySelector('.container') as HTMLElement
+            option2Container.click()
+            await el.updateComplete
+
+            expect(el.values).toEqual(['apple', 'banana'])
+            expect(el.displayText).toBe('Apple, Banana')
+            expect(el.open).toBe(true)
+            expect(el.shadowRoot!.querySelectorAll('.chips mdc-chip').length).toBe(2)
+
+            const formValue = el[GetFormValue]()
+            expect(formValue).toBeInstanceOf(FormData)
+            expect((formValue as FormData).getAll('fruits')).toEqual(['apple', 'banana'])
+
+            // Removing a chip deselects that value without opening/closing menu
+            const firstChip = el.shadowRoot!.querySelector('.chips mdc-chip') as HTMLElement
+            firstChip.dispatchEvent(new CustomEvent('chip-close', { bubbles: true, composed: true, detail: { chip: firstChip } }))
+            await el.updateComplete
+            expect(el.values).toEqual(['banana'])
+        })
+
+        it('supports summary display-mode and close-on-select in multiple mode', async () => {
+            const el = await fixture<MDCSelect>(html`
+                <mdc-select label="Colors" multiple display-mode="summary" close-on-select quick>
+                    <mdc-select-option value="red">Red</mdc-select-option>
+                    <mdc-select-option value="blue">Blue</mdc-select-option>
+                </mdc-select>
+            `)
+
+            await el.show()
+            ;(el.options[0].shadowRoot!.querySelector('.container') as HTMLElement).click()
+            await el.updateComplete
+            await new Promise((r) => setTimeout(r, 0))
+
+            expect(el.values).toEqual(['red'])
+            expect(el.open).toBe(false)
+            expect(el.shadowRoot!.querySelector('.chips')).toBeNull()
+            expect(el.shadowRoot!.querySelector('.display-text')?.textContent?.trim()).toBe('Red')
+        })
+
+        it('renders clearable button with localized label and dispatches clear/input/change', async () => {
+            GlobalMDCContextProvider.attach({
+                locale: 'zh-CN',
+                messages: {
+                    select: { clear: '清空选择' },
+                },
+            })
+
+            const el = await fixture<MDCSelect>(html`
+                <mdc-select label="Fruit" value="apple" clearable quick>
+                    <mdc-select-option value="apple">Apple</mdc-select-option>
+                    <mdc-select-option value="banana">Banana</mdc-select-option>
+                </mdc-select>
+            `)
+
+            const onClear = vi.fn()
+            const onChange = vi.fn()
+            el.addEventListener('clear', onClear)
+            el.addEventListener('change', onChange)
+
+            const clearBtn = el.shadowRoot!.querySelector('.clear-button') as HTMLElement
+            expect(clearBtn).not.toBeNull()
+            expect(clearBtn.getAttribute('aria-label')).toBe('清空选择')
+
+            clearBtn.click()
+            await el.updateComplete
+
+            expect(el.value).toBe('')
+            expect(el.selectedIndex).toBe(-1)
+            expect(el.open).toBe(false)
+            expect(onClear).toHaveBeenCalledTimes(1)
+            expect(onChange).toHaveBeenCalledTimes(1)
+            expect(el.shadowRoot!.querySelector('.clear-button')).toBeNull()
+        })
+
+        it('supports mdc-select-option-group with role="group", aria-labelledby, and disabled propagation', async () => {
+            const el = await fixture<MDCSelect>(html`
+                <mdc-select label="Food" menu-color-style="vibrant" quick>
+                    <mdc-select-option-group label="Citrus">
+                        <mdc-select-option value="orange">Orange</mdc-select-option>
+                        <mdc-select-option value="lemon">Lemon</mdc-select-option>
+                    </mdc-select-option-group>
+                    <mdc-select-option-group label="Unavailable" disabled>
+                        <mdc-select-option value="lychee">Lychee</mdc-select-option>
+                    </mdc-select-option-group>
+                </mdc-select>
+            `)
+
+            const groups = Array.from(el.querySelectorAll('mdc-select-option-group')) as MDCSelectOptionGroup[]
+            expect(groups.length).toBe(2)
+            expect(groups[0].variant).toBe('vibrant')
+
+            const groupContainer = groups[0].shadowRoot!.querySelector('[role="group"]')
+            expect(groupContainer).not.toBeNull()
+            const labelledBy = groupContainer!.getAttribute('aria-labelledby')
+            expect(labelledBy).toBeTruthy()
+            expect(groups[0].shadowRoot!.getElementById(labelledBy!)?.textContent?.trim()).toBe('Citrus')
+
+            expect(el.options.length).toBe(3)
+            expect(el.options[2].groupDisabled).toBe(true)
+            expect(el.options[2].variant).toBe('vibrant')
+
+            // Clicking disabled group option does not select it
+            ;(el.options[2].shadowRoot!.querySelector('.container') as HTMLElement).click()
+            await el.updateComplete
+            expect(el.value).toBe('')
+
+            // Clicking enabled group option selects it
+            ;(el.options[1].shadowRoot!.querySelector('.container') as HTMLElement).click()
+            await el.updateComplete
+            expect(el.value).toBe('lemon')
         })
     })
 })

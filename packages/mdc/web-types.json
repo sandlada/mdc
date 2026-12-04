@@ -9233,6 +9233,894 @@
                     }
                 },
                 {
+                    "name": "mdc-combobox",
+                    "description": "Material Design 3 Combobox (`mdc-combobox`).\n\nCombines `mdc-field` chrome and an editable `<input role=\"combobox\">` with\na floating `role=\"listbox\"` menu (`@floating-ui/dom`), client-side or manual\nfiltering, async `loading` state, `multiple` removable chips, `freeSolo`\narbitrary entry, `clearable` action, keyboard navigation, and form association.",
+                    "source": {
+                        "module": "@sandlada/mdc/components/combobox",
+                        "symbol": "MDCCombobox"
+                    },
+                    "attributes": [
+                        {
+                            "name": "align-end",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "auto-validate",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "clamp-menu-width",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "clear-label",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "clearable",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "close-on-select",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "disable-elevation"
+                        },
+                        {
+                            "name": "error",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "error-text",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "floating-label-behavior",
+                            "default": "'auto'",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'always' | 'auto' | 'never'"
+                            }
+                        },
+                        {
+                            "name": "focus-ring-animation-disabled",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "focus-ring-disabled"
+                        },
+                        {
+                            "name": "focus-ring-inward",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "focus-ring-persistent",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "focus-ring-shape-inherit",
+                            "default": "true",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "free-solo",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "ignore-global-config"
+                        },
+                        {
+                            "name": "input-value",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "label",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "loading",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "loading-text",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "locale",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "manual-filter",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "menu-color-style",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'standard' | 'vibrant'"
+                            }
+                        },
+                        {
+                            "name": "menu-placement",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'bottom-end' | 'bottom-start' | 'top-end' | 'top-start'"
+                            }
+                        },
+                        {
+                            "name": "multiple",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "no-asterisk",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "no-options-text",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "open",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "options",
+                            "default": "[]",
+                            "value": {
+                                "kind": "plain",
+                                "type": "IMDCComboboxOption[]"
+                            }
+                        },
+                        {
+                            "name": "placeholder",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "prefix-text",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "quick",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "readonly",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "required",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "suffix-text",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "supporting-text",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "value",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "values",
+                            "default": "[]",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string[]"
+                            }
+                        },
+                        {
+                            "name": "variant",
+                            "default": "'filled'",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'filled' | 'outlined'"
+                            }
+                        }
+                    ],
+                    "js": {
+                        "properties": [
+                            {
+                                "name": "alignEnd",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "autoValidate",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "clampMenuWidth",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "clearLabel",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "clearable",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "closeOnSelect",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "disableElevation"
+                            },
+                            {
+                                "name": "disabled",
+                                "type": "boolean"
+                            },
+                            {
+                                "name": "error",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "errorText",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "floatingLabelBehavior",
+                                "type": "FloatingLabelBehavior",
+                                "default": "'auto'"
+                            },
+                            {
+                                "name": "focusRingAnimationDisabled",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "focusRingControl",
+                                "type": "HTMLElement | null",
+                                "read-only": true
+                            },
+                            {
+                                "name": "focusRingDisabled"
+                            },
+                            {
+                                "name": "focusRingElement",
+                                "type": "MDCFocusRing | null"
+                            },
+                            {
+                                "name": "focusRingHtmlFor",
+                                "type": "string | null",
+                                "read-only": true
+                            },
+                            {
+                                "name": "focusRingInward",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "focusRingPersistent",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "focusRingShapeInherit",
+                                "type": "boolean",
+                                "default": "true"
+                            },
+                            {
+                                "name": "freeSolo",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "ignoreGlobalConfig"
+                            },
+                            {
+                                "name": "inputValue",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "label",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "loading",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "loadingText",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "locale",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "manualFilter",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "menuColorStyle",
+                                "type": "SelectMenuColorStyle"
+                            },
+                            {
+                                "name": "menuPlacement",
+                                "type": "SelectMenuPlacement"
+                            },
+                            {
+                                "name": "multiple",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "name",
+                                "type": "string"
+                            },
+                            {
+                                "name": "noAsterisk",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "noOptionsText",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "open",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "options",
+                                "type": "IMDCComboboxOption[]",
+                                "default": "[]"
+                            },
+                            {
+                                "name": "placeholder",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "prefixText",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "quick",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "readOnly",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "required",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "softDisabled",
+                                "type": "boolean | undefined"
+                            },
+                            {
+                                "name": "suffixText",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "supportingText",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "value",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "values",
+                                "type": "string[]",
+                                "default": "[]"
+                            },
+                            {
+                                "name": "variant",
+                                "type": "FieldVariant",
+                                "default": "'filled'"
+                            }
+                        ],
+                        "events": [
+                            {
+                                "name": "change",
+                                "type": "Event"
+                            },
+                            {
+                                "name": "clear",
+                                "type": "Event"
+                            },
+                            {
+                                "name": "closed",
+                                "type": "CustomEvent"
+                            },
+                            {
+                                "name": "closing",
+                                "type": "CustomEvent<IMDCComboboxMenuEventDetail>"
+                            },
+                            {
+                                "name": "input",
+                                "type": "Event"
+                            },
+                            {
+                                "name": "opened",
+                                "type": "CustomEvent"
+                            },
+                            {
+                                "name": "opening",
+                                "type": "CustomEvent<IMDCComboboxMenuEventDetail>"
+                            },
+                            {
+                                "name": "query-change",
+                                "type": "CustomEvent<IMDCComboboxQueryEventDetail>"
+                            }
+                        ]
+                    },
+                    "slots": [
+                        {
+                            "name": "",
+                            "description": "`<mdc-select-option>` or `<mdc-select-option-group>` children (optional when using `.options`)."
+                        },
+                        {
+                            "name": "leading-icon",
+                            "description": "Icon placed before the input text."
+                        },
+                        {
+                            "name": "prefix",
+                            "description": "Custom prefix element before the input."
+                        },
+                        {
+                            "name": "suffix",
+                            "description": "Custom suffix element after the input."
+                        },
+                        {
+                            "name": "supporting-text",
+                            "description": "Custom supporting text below container."
+                        },
+                        {
+                            "name": "trailing-icon",
+                            "description": "Custom trailing icon replacing the dropdown toggle button."
+                        }
+                    ],
+                    "css": {
+                        "parts": [
+                            {
+                                "name": "chip"
+                            },
+                            {
+                                "name": "chips"
+                            },
+                            {
+                                "name": "clear-button"
+                            },
+                            {
+                                "name": "clear-button-container"
+                            },
+                            {
+                                "name": "control"
+                            },
+                            {
+                                "name": "counter"
+                            },
+                            {
+                                "name": "elevation"
+                            },
+                            {
+                                "name": "elevation-surface"
+                            },
+                            {
+                                "name": "empty"
+                            },
+                            {
+                                "name": "field"
+                            },
+                            {
+                                "name": "field-background"
+                            },
+                            {
+                                "name": "field-container"
+                            },
+                            {
+                                "name": "field-content"
+                            },
+                            {
+                                "name": "field-indicator"
+                            },
+                            {
+                                "name": "field-input"
+                            },
+                            {
+                                "name": "field-outline"
+                            },
+                            {
+                                "name": "field-supporting-wrapper"
+                            },
+                            {
+                                "name": "focus-ring"
+                            },
+                            {
+                                "name": "input"
+                            },
+                            {
+                                "name": "label"
+                            },
+                            {
+                                "name": "leading-icon"
+                            },
+                            {
+                                "name": "listbox"
+                            },
+                            {
+                                "name": "loading"
+                            },
+                            {
+                                "name": "menu"
+                            },
+                            {
+                                "name": "option"
+                            },
+                            {
+                                "name": "option-container"
+                            },
+                            {
+                                "name": "option-headline"
+                            },
+                            {
+                                "name": "prefix"
+                            },
+                            {
+                                "name": "suffix"
+                            },
+                            {
+                                "name": "supporting-text"
+                            },
+                            {
+                                "name": "toggle-button"
+                            },
+                            {
+                                "name": "toggle-button-container"
+                            },
+                            {
+                                "name": "trailing-icon"
+                            }
+                        ],
+                        "properties": [
+                            {
+                                "name": "--mdc-combobox-caret-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-combobox-chips-gap",
+                                "default": "4px"
+                            },
+                            {
+                                "name": "--mdc-combobox-disabled-dropdown-icon-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-combobox-disabled-dropdown-icon-opacity",
+                                "default": "0.38"
+                            },
+                            {
+                                "name": "--mdc-combobox-disabled-input-text-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-combobox-disabled-input-text-opacity",
+                                "default": "0.38"
+                            },
+                            {
+                                "name": "--mdc-combobox-dropdown-icon-size",
+                                "default": "24px"
+                            },
+                            {
+                                "name": "--mdc-combobox-empty-padding-block-end",
+                                "default": "12px"
+                            },
+                            {
+                                "name": "--mdc-combobox-empty-padding-block-start",
+                                "default": "12px"
+                            },
+                            {
+                                "name": "--mdc-combobox-empty-padding-inline-end",
+                                "default": "16px"
+                            },
+                            {
+                                "name": "--mdc-combobox-empty-padding-inline-start",
+                                "default": "16px"
+                            },
+                            {
+                                "name": "--mdc-combobox-empty-text-color",
+                                "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                            },
+                            {
+                                "name": "--mdc-combobox-empty-text-font",
+                                "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                            },
+                            {
+                                "name": "--mdc-combobox-empty-text-leading",
+                                "default": "var(--md-sys-typescale-body-medium-font-line-height, 20px)"
+                            },
+                            {
+                                "name": "--mdc-combobox-empty-text-size",
+                                "default": "var(--md-sys-typescale-body-medium-font-size, 14px)"
+                            },
+                            {
+                                "name": "--mdc-combobox-empty-text-tracking",
+                                "default": "var(--md-sys-typescale-body-medium-font-tracking, 0px)"
+                            },
+                            {
+                                "name": "--mdc-combobox-empty-text-weight",
+                                "default": "var(--md-ref-typeface-weight-regular, 400)"
+                            },
+                            {
+                                "name": "--mdc-combobox-enabled-dropdown-icon-color",
+                                "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                            },
+                            {
+                                "name": "--mdc-combobox-enabled-input-text-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-combobox-enabled-placeholder-color",
+                                "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                            },
+                            {
+                                "name": "--mdc-combobox-focused-dropdown-icon-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-combobox-focused-state-layer-opacity",
+                                "default": "var(--md-sys-state-focused-state-layer-opacity, 0.1)"
+                            },
+                            {
+                                "name": "--mdc-combobox-hovered-state-layer-opacity",
+                                "default": "var(--md-sys-state-hovered-state-layer-opacity, 0.08)"
+                            },
+                            {
+                                "name": "--mdc-combobox-input-text-font",
+                                "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                            },
+                            {
+                                "name": "--mdc-combobox-input-text-leading",
+                                "default": "var(--md-sys-typescale-body-large-font-line-height, 24px)"
+                            },
+                            {
+                                "name": "--mdc-combobox-input-text-size",
+                                "default": "var(--md-sys-typescale-body-large-font-size, 16px)"
+                            },
+                            {
+                                "name": "--mdc-combobox-input-text-tracking",
+                                "default": "var(--md-sys-typescale-body-large-font-tracking, 0px)"
+                            },
+                            {
+                                "name": "--mdc-combobox-input-text-weight",
+                                "default": "var(--md-ref-typeface-weight-regular, 400)"
+                            },
+                            {
+                                "name": "--mdc-combobox-invalid-caret-color",
+                                "default": "var(--md-sys-color-error, light-dark(#ba1a1a, #ffb4ab))"
+                            },
+                            {
+                                "name": "--mdc-combobox-invalid-dropdown-icon-color",
+                                "default": "var(--md-sys-color-error, light-dark(#ba1a1a, #ffb4ab))"
+                            },
+                            {
+                                "name": "--mdc-combobox-loading-indicator-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-combobox-loading-indicator-size",
+                                "default": "18px"
+                            },
+                            {
+                                "name": "--mdc-combobox-menu-container-color",
+                                "default": "var(--md-sys-color-surface-container-low, light-dark(#eff6ec, #171d17))"
+                            },
+                            {
+                                "name": "--mdc-combobox-menu-container-elevation",
+                                "default": "var(--md-sys-elevation-level-3, 6px)"
+                            },
+                            {
+                                "name": "--mdc-combobox-menu-container-max-height",
+                                "default": "320px"
+                            },
+                            {
+                                "name": "--mdc-combobox-menu-container-min-width",
+                                "default": "112px"
+                            },
+                            {
+                                "name": "--mdc-combobox-menu-container-padding-block-end",
+                                "default": "4px"
+                            },
+                            {
+                                "name": "--mdc-combobox-menu-container-padding-block-start",
+                                "default": "4px"
+                            },
+                            {
+                                "name": "--mdc-combobox-menu-container-padding-inline-end",
+                                "default": "0px"
+                            },
+                            {
+                                "name": "--mdc-combobox-menu-container-padding-inline-start",
+                                "default": "0px"
+                            },
+                            {
+                                "name": "--mdc-combobox-menu-container-shape-end-end",
+                                "default": "16px"
+                            },
+                            {
+                                "name": "--mdc-combobox-menu-container-shape-end-start",
+                                "default": "16px"
+                            },
+                            {
+                                "name": "--mdc-combobox-menu-container-shape-start-end",
+                                "default": "16px"
+                            },
+                            {
+                                "name": "--mdc-combobox-menu-container-shape-start-start",
+                                "default": "16px"
+                            },
+                            {
+                                "name": "--mdc-combobox-pressed-state-layer-opacity",
+                                "default": "var(--md-sys-state-pressed-state-layer-opacity, 0.1)"
+                            },
+                            {
+                                "name": "--mdc-combobox-selection-background-color",
+                                "default": "var(--md-sys-color-primary-container, light-dark(#58d584, #58d584))"
+                            },
+                            {
+                                "name": "--mdc-combobox-selection-color",
+                                "default": "var(--md-sys-color-on-primary-container, light-dark(#00592c, #00592c))"
+                            }
+                        ]
+                    }
+                },
+                {
                     "name": "mdc-context-menu",
                     "description": "A Material Design 3 Context Menu component, modeled primarily after\nAndroid (long-press + right-click + keyboard) and Flutter's `ContextMenuController`\nglobal exclusivity.\n\nSeparates Data/State (`internal/context-menu-state.ts`),\nBehavior (`ContextTriggerController` + `PopoverBehaviorController`),\nand UI (`context-menu.style.ts` + `context-menu.ts`).",
                     "source": {
@@ -31748,7 +32636,38 @@
                             }
                         },
                         {
+                            "name": "clear-label",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "clearable",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "close-on-select",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
                             "name": "disable-elevation"
+                        },
+                        {
+                            "name": "display-mode",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'chips' | 'summary'"
+                            }
                         },
                         {
                             "name": "error",
@@ -31821,6 +32740,14 @@
                             }
                         },
                         {
+                            "name": "locale",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
                             "name": "menu-color-style",
                             "value": {
                                 "kind": "plain",
@@ -31832,6 +32759,14 @@
                             "value": {
                                 "kind": "plain",
                                 "type": "'bottom-end' | 'bottom-start' | 'top-end' | 'top-start'"
+                            }
+                        },
+                        {
+                            "name": "multiple",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
                             }
                         },
                         {
@@ -31923,6 +32858,14 @@
                             }
                         },
                         {
+                            "name": "values",
+                            "default": "[]",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string[]"
+                            }
+                        },
+                        {
                             "name": "variant",
                             "default": "'filled'",
                             "value": {
@@ -31949,11 +32892,30 @@
                                 "default": "false"
                             },
                             {
+                                "name": "clearLabel",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "clearable",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "closeOnSelect",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
                                 "name": "disableElevation"
                             },
                             {
                                 "name": "disabled",
                                 "type": "boolean"
+                            },
+                            {
+                                "name": "displayMode",
+                                "type": "SelectDisplayMode"
                             },
                             {
                                 "name": "displayText",
@@ -32021,12 +32983,22 @@
                                 "default": "''"
                             },
                             {
+                                "name": "locale",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
                                 "name": "menuColorStyle",
                                 "type": "SelectMenuColorStyle"
                             },
                             {
                                 "name": "menuPlacement",
                                 "type": "SelectMenuPlacement"
+                            },
+                            {
+                                "name": "multiple",
+                                "type": "boolean",
+                                "default": "false"
                             },
                             {
                                 "name": "name",
@@ -32102,6 +33074,11 @@
                                 "default": "''"
                             },
                             {
+                                "name": "values",
+                                "type": "string[]",
+                                "default": "[]"
+                            },
+                            {
                                 "name": "variant",
                                 "type": "FieldVariant",
                                 "default": "'filled'"
@@ -32111,6 +33088,10 @@
                             {
                                 "name": "change",
                                 "description": "Dispatched when the user selects a new option.",
+                                "type": "Event"
+                            },
+                            {
+                                "name": "clear",
                                 "type": "Event"
                             },
                             {
@@ -32172,6 +33153,15 @@
                     ],
                     "css": {
                         "parts": [
+                            {
+                                "name": "chips"
+                            },
+                            {
+                                "name": "clear-button"
+                            },
+                            {
+                                "name": "clear-button-container"
+                            },
                             {
                                 "name": "counter"
                             },
@@ -32243,6 +33233,10 @@
                             }
                         ],
                         "properties": [
+                            {
+                                "name": "--mdc-select-chips-gap",
+                                "default": "4px"
+                            },
                             {
                                 "name": "--mdc-select-disabled-display-text-color",
                                 "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
@@ -32449,7 +33443,25 @@
                             }
                         },
                         {
+                            "name": "group-disabled",
+                            "description": "Whether an enclosing `mdc-select-option-group` disables this option.",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
                             "name": "ignore-global-config"
+                        },
+                        {
+                            "name": "multiple",
+                            "description": "Whether the parent `mdc-select` is in multi-selection mode.",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
                         },
                         {
                             "name": "selected",
@@ -32557,6 +33569,12 @@
                                 "default": "true"
                             },
                             {
+                                "name": "groupDisabled",
+                                "description": "Whether an enclosing `mdc-select-option-group` disables this option.",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
                                 "name": "headlineText",
                                 "description": "Computed text shown in the select field when this option is selected.",
                                 "type": "string",
@@ -32564,6 +33582,12 @@
                             },
                             {
                                 "name": "ignoreGlobalConfig"
+                            },
+                            {
+                                "name": "multiple",
+                                "description": "Whether the parent `mdc-select` is in multi-selection mode.",
+                                "type": "boolean",
+                                "default": "false"
                             },
                             {
                                 "name": "rippleControl",
@@ -32610,6 +33634,10 @@
                             },
                             {
                                 "name": "change",
+                                "type": "Event"
+                            },
+                            {
+                                "name": "clear",
                                 "type": "Event"
                             },
                             {
@@ -32660,6 +33688,9 @@
                     "css": {
                         "parts": [
                             {
+                                "name": "checkbox"
+                            },
+                            {
                                 "name": "container"
                             },
                             {
@@ -32700,6 +33731,30 @@
                             }
                         ],
                         "properties": [
+                            {
+                                "name": "--mdc-select-option-checkbox-border-color",
+                                "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                            },
+                            {
+                                "name": "--mdc-select-option-checkbox-border-width",
+                                "default": "2px"
+                            },
+                            {
+                                "name": "--mdc-select-option-checkbox-selected-container-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-select-option-checkbox-selected-icon-color",
+                                "default": "var(--md-sys-color-on-primary, light-dark(#ffffff, #00391a))"
+                            },
+                            {
+                                "name": "--mdc-select-option-checkbox-shape",
+                                "default": "2px"
+                            },
+                            {
+                                "name": "--mdc-select-option-checkbox-size",
+                                "default": "18px"
+                            },
                             {
                                 "name": "--mdc-select-option-disabled-container-color",
                                 "default": "transparent"
@@ -32967,6 +34022,172 @@
                             {
                                 "name": "--mdc-select-option-pressed-state-layer-opacity",
                                 "default": "var(--md-sys-state-pressed-state-layer-opacity, 0.1)"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "mdc-select-option-group",
+                    "description": "Material Design 3 Select Option Group (`mdc-select-option-group`).\n\nGroups related `<mdc-select-option>` elements inside an `<mdc-select>` menu\nwith `role=\"group\"`, `aria-labelledby`, and optional group-level `disabled`.",
+                    "source": {
+                        "module": "@sandlada/mdc/components/select",
+                        "symbol": "MDCSelectOptionGroup"
+                    },
+                    "attributes": [
+                        {
+                            "name": "disabled",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "label",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "variant",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'standard' | 'vibrant'"
+                            }
+                        }
+                    ],
+                    "js": {
+                        "properties": [
+                            {
+                                "name": "disabled",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "label",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "variant",
+                                "type": "SelectMenuColorStyle"
+                            }
+                        ],
+                        "events": [
+                            {
+                                "name": "change",
+                                "type": "Event"
+                            },
+                            {
+                                "name": "clear",
+                                "type": "Event"
+                            },
+                            {
+                                "name": "closed",
+                                "type": "CustomEvent<IMDCSelectMenuEventDetail>"
+                            },
+                            {
+                                "name": "closing",
+                                "type": "CustomEvent<IMDCSelectMenuEventDetail>"
+                            },
+                            {
+                                "name": "input",
+                                "type": "Event"
+                            },
+                            {
+                                "name": "opened",
+                                "type": "CustomEvent<IMDCSelectMenuEventDetail>"
+                            },
+                            {
+                                "name": "opening",
+                                "type": "CustomEvent<IMDCSelectMenuEventDetail>"
+                            },
+                            {
+                                "name": "request-selection",
+                                "type": "CustomEvent<{ option: IMDCSelectOption }>"
+                            }
+                        ]
+                    },
+                    "slots": [
+                        {
+                            "name": "",
+                            "description": "`<mdc-select-option>` children belonging to this group."
+                        },
+                        {
+                            "name": "label",
+                            "description": "Custom group header content (falls back to `label` property)."
+                        }
+                    ],
+                    "css": {
+                        "parts": [
+                            {
+                                "name": "container"
+                            },
+                            {
+                                "name": "label"
+                            },
+                            {
+                                "name": "listbox"
+                            }
+                        ],
+                        "properties": [
+                            {
+                                "name": "--mdc-select-option-group-disabled-opacity",
+                                "default": "0.38"
+                            },
+                            {
+                                "name": "--mdc-select-option-group-divider-color",
+                                "default": "var(--md-sys-color-outline-variant, light-dark(#bccabc, #3d4a3f))"
+                            },
+                            {
+                                "name": "--mdc-select-option-group-divider-height",
+                                "default": "1px"
+                            },
+                            {
+                                "name": "--mdc-select-option-group-divider-inset-block",
+                                "default": "4px"
+                            },
+                            {
+                                "name": "--mdc-select-option-group-label-color",
+                                "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                            },
+                            {
+                                "name": "--mdc-select-option-group-label-font",
+                                "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                            },
+                            {
+                                "name": "--mdc-select-option-group-label-leading",
+                                "default": "var(--md-sys-typescale-label-large-font-line-height, 20px)"
+                            },
+                            {
+                                "name": "--mdc-select-option-group-label-padding-block-end",
+                                "default": "4px"
+                            },
+                            {
+                                "name": "--mdc-select-option-group-label-padding-block-start",
+                                "default": "8px"
+                            },
+                            {
+                                "name": "--mdc-select-option-group-label-padding-inline-end",
+                                "default": "16px"
+                            },
+                            {
+                                "name": "--mdc-select-option-group-label-padding-inline-start",
+                                "default": "16px"
+                            },
+                            {
+                                "name": "--mdc-select-option-group-label-size",
+                                "default": "var(--md-sys-typescale-label-large-font-size, 14px)"
+                            },
+                            {
+                                "name": "--mdc-select-option-group-label-tracking",
+                                "default": "var(--md-sys-typescale-label-large-font-tracking, 0px)"
+                            },
+                            {
+                                "name": "--mdc-select-option-group-label-weight",
+                                "default": "var(--md-ref-typeface-weight-medium, 500)"
                             }
                         ]
                     }
@@ -38931,6 +40152,22 @@
                             }
                         },
                         {
+                            "name": "autosize",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "clear-label",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
                             "name": "clearable",
                             "default": "false",
                             "value": {
@@ -39022,6 +40259,14 @@
                             }
                         },
                         {
+                            "name": "hide-password-label",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
                             "name": "ignore-global-config"
                         },
                         {
@@ -39041,11 +40286,27 @@
                             }
                         },
                         {
+                            "name": "locale",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
                             "name": "max",
                             "default": "''",
                             "value": {
                                 "kind": "plain",
                                 "type": "string"
+                            }
+                        },
+                        {
+                            "name": "max-rows",
+                            "default": "0",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
                             }
                         },
                         {
@@ -39062,6 +40323,14 @@
                             "value": {
                                 "kind": "plain",
                                 "type": "string"
+                            }
+                        },
+                        {
+                            "name": "min-rows",
+                            "default": "0",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
                             }
                         },
                         {
@@ -39129,6 +40398,14 @@
                             }
                         },
                         {
+                            "name": "show-password-label",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
                             "name": "step",
                             "default": "''",
                             "value": {
@@ -39150,6 +40427,14 @@
                             "value": {
                                 "kind": "plain",
                                 "type": "string"
+                            }
+                        },
+                        {
+                            "name": "toggle-password",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
                             }
                         },
                         {
@@ -39198,6 +40483,16 @@
                                 "name": "autofocus",
                                 "type": "boolean",
                                 "default": "false"
+                            },
+                            {
+                                "name": "autosize",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "clearLabel",
+                                "type": "string",
+                                "default": "''"
                             },
                             {
                                 "name": "clearable",
@@ -39276,6 +40571,11 @@
                                 "default": "true"
                             },
                             {
+                                "name": "hidePasswordLabel",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
                                 "name": "ignoreGlobalConfig"
                             },
                             {
@@ -39285,6 +40585,11 @@
                             },
                             {
                                 "name": "label",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "locale",
                                 "type": "string",
                                 "default": "''"
                             },
@@ -39299,6 +40604,11 @@
                                 "default": "-1"
                             },
                             {
+                                "name": "maxRows",
+                                "type": "number",
+                                "default": "0"
+                            },
+                            {
                                 "name": "min",
                                 "type": "string",
                                 "default": "''"
@@ -39307,6 +40617,11 @@
                                 "name": "minLength",
                                 "type": "number",
                                 "default": "-1"
+                            },
+                            {
+                                "name": "minRows",
+                                "type": "number",
+                                "default": "0"
                             },
                             {
                                 "name": "name",
@@ -39360,6 +40675,11 @@
                                 "type": "number | null"
                             },
                             {
+                                "name": "showPasswordLabel",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
                                 "name": "step",
                                 "type": "string",
                                 "default": "''"
@@ -39373,6 +40693,11 @@
                                 "name": "supportingText",
                                 "type": "string",
                                 "default": "''"
+                            },
+                            {
+                                "name": "togglePassword",
+                                "type": "boolean",
+                                "default": "false"
                             },
                             {
                                 "name": "type",
@@ -39482,6 +40807,12 @@
                             },
                             {
                                 "name": "leading-icon"
+                            },
+                            {
+                                "name": "password-toggle"
+                            },
+                            {
+                                "name": "password-toggle-container"
                             },
                             {
                                 "name": "prefix"
@@ -44979,6 +46310,12 @@
                     "name": "children"
                 },
                 {
+                    "name": "chip"
+                },
+                {
+                    "name": "chips"
+                },
+                {
                     "name": "clear-button"
                 },
                 {
@@ -45061,6 +46398,9 @@
                 },
                 {
                     "name": "ellipsis"
+                },
+                {
+                    "name": "empty"
                 },
                 {
                     "name": "end-drawer"
@@ -45245,6 +46585,9 @@
                     "name": "listbox"
                 },
                 {
+                    "name": "loading"
+                },
+                {
                     "name": "loading-background"
                 },
                 {
@@ -45294,6 +46637,12 @@
                 },
                 {
                     "name": "option"
+                },
+                {
+                    "name": "option-container"
+                },
+                {
+                    "name": "option-headline"
                 },
                 {
                     "name": "outline"
@@ -45349,6 +46698,12 @@
                 },
                 {
                     "name": "pane-spacer"
+                },
+                {
+                    "name": "password-toggle"
+                },
+                {
+                    "name": "password-toggle-container"
                 },
                 {
                     "name": "period"
@@ -45560,6 +46915,12 @@
                 },
                 {
                     "name": "thumb"
+                },
+                {
+                    "name": "toggle-button"
+                },
+                {
+                    "name": "toggle-button-container"
                 },
                 {
                     "name": "toolbar"
@@ -49908,6 +51269,194 @@
                 {
                     "name": "--mdc-chip-with-trailing-icon-trailing-space",
                     "default": "8px"
+                },
+                {
+                    "name": "--mdc-combobox-caret-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-combobox-chips-gap",
+                    "default": "4px"
+                },
+                {
+                    "name": "--mdc-combobox-disabled-dropdown-icon-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-combobox-disabled-dropdown-icon-opacity",
+                    "default": "0.38"
+                },
+                {
+                    "name": "--mdc-combobox-disabled-input-text-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-combobox-disabled-input-text-opacity",
+                    "default": "0.38"
+                },
+                {
+                    "name": "--mdc-combobox-dropdown-icon-size",
+                    "default": "24px"
+                },
+                {
+                    "name": "--mdc-combobox-empty-padding-block-end",
+                    "default": "12px"
+                },
+                {
+                    "name": "--mdc-combobox-empty-padding-block-start",
+                    "default": "12px"
+                },
+                {
+                    "name": "--mdc-combobox-empty-padding-inline-end",
+                    "default": "16px"
+                },
+                {
+                    "name": "--mdc-combobox-empty-padding-inline-start",
+                    "default": "16px"
+                },
+                {
+                    "name": "--mdc-combobox-empty-text-color",
+                    "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                },
+                {
+                    "name": "--mdc-combobox-empty-text-font",
+                    "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                },
+                {
+                    "name": "--mdc-combobox-empty-text-leading",
+                    "default": "var(--md-sys-typescale-body-medium-font-line-height, 20px)"
+                },
+                {
+                    "name": "--mdc-combobox-empty-text-size",
+                    "default": "var(--md-sys-typescale-body-medium-font-size, 14px)"
+                },
+                {
+                    "name": "--mdc-combobox-empty-text-tracking",
+                    "default": "var(--md-sys-typescale-body-medium-font-tracking, 0px)"
+                },
+                {
+                    "name": "--mdc-combobox-empty-text-weight",
+                    "default": "var(--md-ref-typeface-weight-regular, 400)"
+                },
+                {
+                    "name": "--mdc-combobox-enabled-dropdown-icon-color",
+                    "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                },
+                {
+                    "name": "--mdc-combobox-enabled-input-text-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-combobox-enabled-placeholder-color",
+                    "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                },
+                {
+                    "name": "--mdc-combobox-focused-dropdown-icon-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-combobox-focused-state-layer-opacity",
+                    "default": "var(--md-sys-state-focused-state-layer-opacity, 0.1)"
+                },
+                {
+                    "name": "--mdc-combobox-hovered-state-layer-opacity",
+                    "default": "var(--md-sys-state-hovered-state-layer-opacity, 0.08)"
+                },
+                {
+                    "name": "--mdc-combobox-input-text-font",
+                    "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                },
+                {
+                    "name": "--mdc-combobox-input-text-leading",
+                    "default": "var(--md-sys-typescale-body-large-font-line-height, 24px)"
+                },
+                {
+                    "name": "--mdc-combobox-input-text-size",
+                    "default": "var(--md-sys-typescale-body-large-font-size, 16px)"
+                },
+                {
+                    "name": "--mdc-combobox-input-text-tracking",
+                    "default": "var(--md-sys-typescale-body-large-font-tracking, 0px)"
+                },
+                {
+                    "name": "--mdc-combobox-input-text-weight",
+                    "default": "var(--md-ref-typeface-weight-regular, 400)"
+                },
+                {
+                    "name": "--mdc-combobox-invalid-caret-color",
+                    "default": "var(--md-sys-color-error, light-dark(#ba1a1a, #ffb4ab))"
+                },
+                {
+                    "name": "--mdc-combobox-invalid-dropdown-icon-color",
+                    "default": "var(--md-sys-color-error, light-dark(#ba1a1a, #ffb4ab))"
+                },
+                {
+                    "name": "--mdc-combobox-loading-indicator-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-combobox-loading-indicator-size",
+                    "default": "18px"
+                },
+                {
+                    "name": "--mdc-combobox-menu-container-color",
+                    "default": "var(--md-sys-color-surface-container-low, light-dark(#eff6ec, #171d17))"
+                },
+                {
+                    "name": "--mdc-combobox-menu-container-elevation",
+                    "default": "var(--md-sys-elevation-level-3, 6px)"
+                },
+                {
+                    "name": "--mdc-combobox-menu-container-max-height",
+                    "default": "320px"
+                },
+                {
+                    "name": "--mdc-combobox-menu-container-min-width",
+                    "default": "112px"
+                },
+                {
+                    "name": "--mdc-combobox-menu-container-padding-block-end",
+                    "default": "4px"
+                },
+                {
+                    "name": "--mdc-combobox-menu-container-padding-block-start",
+                    "default": "4px"
+                },
+                {
+                    "name": "--mdc-combobox-menu-container-padding-inline-end",
+                    "default": "0px"
+                },
+                {
+                    "name": "--mdc-combobox-menu-container-padding-inline-start",
+                    "default": "0px"
+                },
+                {
+                    "name": "--mdc-combobox-menu-container-shape-end-end",
+                    "default": "16px"
+                },
+                {
+                    "name": "--mdc-combobox-menu-container-shape-end-start",
+                    "default": "16px"
+                },
+                {
+                    "name": "--mdc-combobox-menu-container-shape-start-end",
+                    "default": "16px"
+                },
+                {
+                    "name": "--mdc-combobox-menu-container-shape-start-start",
+                    "default": "16px"
+                },
+                {
+                    "name": "--mdc-combobox-pressed-state-layer-opacity",
+                    "default": "var(--md-sys-state-pressed-state-layer-opacity, 0.1)"
+                },
+                {
+                    "name": "--mdc-combobox-selection-background-color",
+                    "default": "var(--md-sys-color-primary-container, light-dark(#58d584, #58d584))"
+                },
+                {
+                    "name": "--mdc-combobox-selection-color",
+                    "default": "var(--md-sys-color-on-primary-container, light-dark(#00592c, #00592c))"
                 },
                 {
                     "name": "--mdc-connected-button-group-enabled-extra-large-inner-shape-end-end",
@@ -60190,6 +61739,10 @@
                     "default": "12px"
                 },
                 {
+                    "name": "--mdc-select-chips-gap",
+                    "default": "4px"
+                },
+                {
                     "name": "--mdc-select-disabled-display-text-color",
                     "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
                 },
@@ -60304,6 +61857,30 @@
                 {
                     "name": "--mdc-select-menu-container-shape-start-start",
                     "default": "16px"
+                },
+                {
+                    "name": "--mdc-select-option-checkbox-border-color",
+                    "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                },
+                {
+                    "name": "--mdc-select-option-checkbox-border-width",
+                    "default": "2px"
+                },
+                {
+                    "name": "--mdc-select-option-checkbox-selected-container-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-select-option-checkbox-selected-icon-color",
+                    "default": "var(--md-sys-color-on-primary, light-dark(#ffffff, #00391a))"
+                },
+                {
+                    "name": "--mdc-select-option-checkbox-shape",
+                    "default": "2px"
+                },
+                {
+                    "name": "--mdc-select-option-checkbox-size",
+                    "default": "18px"
                 },
                 {
                     "name": "--mdc-select-option-disabled-container-color",
@@ -60488,6 +62065,62 @@
                 {
                     "name": "--mdc-select-option-focused-state-layer-opacity",
                     "default": "var(--md-sys-state-focused-state-layer-opacity, 0.1)"
+                },
+                {
+                    "name": "--mdc-select-option-group-disabled-opacity",
+                    "default": "0.38"
+                },
+                {
+                    "name": "--mdc-select-option-group-divider-color",
+                    "default": "var(--md-sys-color-outline-variant, light-dark(#bccabc, #3d4a3f))"
+                },
+                {
+                    "name": "--mdc-select-option-group-divider-height",
+                    "default": "1px"
+                },
+                {
+                    "name": "--mdc-select-option-group-divider-inset-block",
+                    "default": "4px"
+                },
+                {
+                    "name": "--mdc-select-option-group-label-color",
+                    "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                },
+                {
+                    "name": "--mdc-select-option-group-label-font",
+                    "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                },
+                {
+                    "name": "--mdc-select-option-group-label-leading",
+                    "default": "var(--md-sys-typescale-label-large-font-line-height, 20px)"
+                },
+                {
+                    "name": "--mdc-select-option-group-label-padding-block-end",
+                    "default": "4px"
+                },
+                {
+                    "name": "--mdc-select-option-group-label-padding-block-start",
+                    "default": "8px"
+                },
+                {
+                    "name": "--mdc-select-option-group-label-padding-inline-end",
+                    "default": "16px"
+                },
+                {
+                    "name": "--mdc-select-option-group-label-padding-inline-start",
+                    "default": "16px"
+                },
+                {
+                    "name": "--mdc-select-option-group-label-size",
+                    "default": "var(--md-sys-typescale-label-large-font-size, 14px)"
+                },
+                {
+                    "name": "--mdc-select-option-group-label-tracking",
+                    "default": "var(--md-sys-typescale-label-large-font-tracking, 0px)"
+                },
+                {
+                    "name": "--mdc-select-option-group-label-weight",
+                    "default": "var(--md-ref-typeface-weight-medium, 500)"
                 },
                 {
                     "name": "--mdc-select-option-hovered-container-color",

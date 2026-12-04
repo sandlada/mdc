@@ -190,6 +190,9 @@ describe('i18n Intl helpers (node)', () => {
                 'search',
                 'dialog',
                 'snackbar',
+                'select',
+                'textField',
+                'combobox',
             ])
         })
 

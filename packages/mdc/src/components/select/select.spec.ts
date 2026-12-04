@@ -5,8 +5,11 @@
  */
 import { describe, expect, it } from 'vitest'
 import { SelectOptionDefinitions } from './select-option.definition'
+import { SelectOptionGroupDefinitions } from './select-option-group.definition'
+import { SelectOptionGroupStyles } from './select-option-group.style'
 import { SelectOptionStyles } from './select-option.style'
 import { MDCSelectOption } from './select-option'
+import { MDCSelectOptionGroup } from './select-option-group'
 import { SelectDefinitions } from './select.definition'
 import { SelectStyles } from './select.style'
 import { MDCSelect } from './select'
@@ -37,6 +40,13 @@ describe('MDCSelect', () => {
         expect(select.menuColorStyle).toBe('standard')
         expect(select.typeaheadDelay).toBe(500)
         expect(select.autoValidate).toBe(false)
+        expect(select.multiple).toBe(false)
+        expect(select.values).toEqual([])
+        expect(select.clearable).toBe(false)
+        expect(select.closeOnSelect).toBe(false)
+        expect(select.displayMode).toBe('chips')
+        expect(select.clearLabel).toBe('')
+        expect(select.locale).toBe('')
     })
 
     it('participates in form association', () => {
@@ -55,10 +65,14 @@ describe('MDCSelect', () => {
         const select3 = new MDCSelect()
         ;(select3 as unknown as { menuColorStyle: string }).menuColorStyle = 'neon'
         expect(() => (select3 as unknown as { willUpdate(p: Map<string, unknown>): void }).willUpdate(new Map())).toThrow()
+
+        const select4 = new MDCSelect()
+        ;(select4 as unknown as { displayMode: string }).displayMode = 'invalid'
+        expect(() => (select4 as unknown as { willUpdate(p: Map<string, unknown>): void }).willUpdate(new Map())).toThrow()
     })
 
-    it('enforces z-index constraint [-1, 0, 1] in SelectStyles and SelectOptionStyles', () => {
-        const allCss = [...SelectStyles, ...SelectOptionStyles].map((s) => s.cssText).join('\n')
+    it('enforces z-index constraint [-1, 0, 1] in SelectStyles, SelectOptionStyles, and SelectOptionGroupStyles', () => {
+        const allCss = [...SelectStyles, ...SelectOptionStyles, ...SelectOptionGroupStyles].map((s) => s.cssText).join('\n')
         const matches = [...allCss.matchAll(/z-index\s*:\s*([^;]+);/g)]
         for (const match of matches) {
             const val = match[1].trim()
@@ -67,11 +81,33 @@ describe('MDCSelect', () => {
     })
 
     it('uses leading instead of line-height in token definitions', () => {
-        for (const def of [SelectDefinitions.Standard, SelectDefinitions.Vibrant, SelectOptionDefinitions.Standard, SelectOptionDefinitions.Vibrant]) {
+        for (const def of [
+            SelectDefinitions.Standard,
+            SelectDefinitions.Vibrant,
+            SelectOptionDefinitions.Standard,
+            SelectOptionDefinitions.Vibrant,
+            SelectOptionGroupDefinitions.Standard,
+            SelectOptionGroupDefinitions.Vibrant,
+        ]) {
             for (const key of Object.keys(def)) {
                 expect(key.endsWith('line-height')).toBe(false)
             }
         }
+    })
+})
+
+describe('MDCSelectOptionGroup', () => {
+    it('instantiates with defaults', () => {
+        const group = new MDCSelectOptionGroup()
+        expect(group.label).toBe('')
+        expect(group.disabled).toBe(false)
+        expect(group.variant).toBe('standard')
+    })
+
+    it('throws on unsupported variant', () => {
+        const group = new MDCSelectOptionGroup()
+        ;(group as unknown as { variant: string }).variant = 'invalid'
+        expect(() => (group as unknown as { willUpdate(p: Map<string, unknown>): void }).willUpdate(new Map())).toThrow()
     })
 })
 

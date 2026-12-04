@@ -3,9 +3,10 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
+import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
 import { live } from 'lit/directives/live.js'
+import { styleMap } from 'lit/directives/style-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
 import {
     CreateValidator,
@@ -28,9 +29,12 @@ import {
     GetFormValue,
     mixinFormAssociated,
 } from '../../../utils/form'
+import { LocaleController } from '../../../utils/i18n'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import type { MDCField } from '../../field/field'
 import '../../field/field'
+import '../../icon/icon'
+import '../../icon-button/icon-button'
 import {
     type FieldVariant,
     type FloatingLabelBehavior,
@@ -183,11 +187,42 @@ export abstract class BaseTextField extends composeMixin(
     @property({ type: Boolean, attribute: 'auto-validate' })
     public autoValidate: boolean = false
 
+    @property({ type: Boolean, attribute: 'toggle-password', reflect: true })
+    public togglePassword: boolean = false
+
+    @property({ type: Boolean, reflect: true })
+    public autosize: boolean = false
+
+    @property({ type: Number, attribute: 'min-rows' })
+    public minRows: number = 0
+
+    @property({ type: Number, attribute: 'max-rows' })
+    public maxRows: number = 0
+
+    @property({ type: String })
+    public locale: string = ''
+
+    @property({ type: String, attribute: 'clear-label' })
+    public clearLabel: string = ''
+
+    @property({ type: String, attribute: 'show-password-label' })
+    public showPasswordLabel: string = ''
+
+    @property({ type: String, attribute: 'hide-password-label' })
+    public hidePasswordLabel: string = ''
+
     @state()
     protected focused: boolean = false
 
     @state()
     protected nativeError: boolean = false
+
+    @state()
+    protected passwordVisible: boolean = false
+
+    protected readonly localeController = new LocaleController(this, {
+        getExplicitLocale: () => this.locale,
+    })
 
     @query('.input')
     protected readonly inputElement!: HTMLInputElement | HTMLTextAreaElement | null
@@ -321,6 +356,13 @@ export abstract class BaseTextField extends composeMixin(
         }
     }
 
+    protected override willUpdate(changedProperties: PropertyValues<this>): void {
+        super.willUpdate(changedProperties)
+        if (changedProperties.has('type') && this.type !== 'password' && this.passwordVisible) {
+            this.passwordVisible = false
+        }
+    }
+
     protected override update(changedProperties: PropertyValues<this>): void {
         if (changedProperties.has('value') && this.inputElement) {
             if (this.inputElement.value !== this.value) {
@@ -416,9 +458,38 @@ export abstract class BaseTextField extends composeMixin(
         return ''
     }
 
+    protected getResolvedClearLabel(): string {
+        return this.localeController.message(
+            'textField',
+            'clear',
+            'common',
+            'clear',
+            this.clearLabel || undefined,
+        )
+    }
+
+    protected getResolvedPasswordToggleLabel(): string {
+        return this.passwordVisible
+            ? this.localeController.message(
+                'textField',
+                'hidePassword',
+                undefined,
+                undefined,
+                this.hidePasswordLabel || undefined,
+            )
+            : this.localeController.message(
+                'textField',
+                'showPassword',
+                undefined,
+                undefined,
+                this.showPasswordLabel || undefined,
+            )
+    }
+
     // ── Render ─────────────────────────────────────────────────────────────
 
     protected override render(): TemplateResult {
+        const showPasswordToggle = this.type === 'password' && this.togglePassword
         return html`
             <mdc-field
                 class="field"
@@ -442,7 +513,7 @@ export abstract class BaseTextField extends composeMixin(
                 .floatingLabelBehavior=${this.floatingLabelBehavior}
                 .alignEnd=${this.alignEnd}
                 .multiline=${this.type === 'textarea'}
-                .resizable=${this.type === 'textarea'}
+                .resizable=${this.type === 'textarea' && !this.autosize}
             >
                 <slot name="leading-icon" slot="leading-icon"></slot>
                 <slot name="prefix" slot="prefix"></slot>
@@ -455,7 +526,7 @@ export abstract class BaseTextField extends composeMixin(
                             type="button"
                             class="clear-button"
                             part="clear-button"
-                            aria-label="Clear text"
+                            aria-label=${this.getResolvedClearLabel()}
                             tabindex="-1"
                             @click=${this.handleClearClick}
                         >
@@ -463,6 +534,26 @@ export abstract class BaseTextField extends composeMixin(
                                 <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
                             </svg>
                         </button>
+                    </span>
+                ` : nothing}
+
+                ${showPasswordToggle ? html`
+                    <span class="password-toggle-wrapper" slot="trailing-icon">
+                        <mdc-icon-button
+                            class="password-toggle"
+                            part="password-toggle"
+                            exportparts="container: password-toggle-container"
+                            variant="standard"
+                            size="small"
+                            ?disabled=${this.disabled}
+                            .softDisabled=${this.softDisabled}
+                            .disabledCursor=${this.disabledCursor}
+                            aria-label=${this.getResolvedPasswordToggleLabel()}
+                            aria-pressed=${this.passwordVisible ? 'true' : 'false'}
+                            @click=${this.handlePasswordToggleClick}
+                        >
+                            <mdc-icon>${this.passwordVisible ? 'visibility_off' : 'visibility'}</mdc-icon>
+                        </mdc-icon-button>
                     </span>
                 ` : nothing}
 
@@ -485,11 +576,21 @@ export abstract class BaseTextField extends composeMixin(
         const inputClass = this.shouldHidePlaceholder ? 'input hide-placeholder' : 'input'
 
         if (this.type === 'textarea') {
+            const effectiveMinRows = this.minRows > 0 ? this.minRows : Math.max(1, this.rows)
+            const textareaStyle = this.autosize
+                ? {
+                      'min-height': `calc(${effectiveMinRows} * var(--_input-text-leading))`,
+                      ...(this.maxRows > 0 ? { 'max-height': `calc(${this.maxRows} * var(--_input-text-leading))` } : {}),
+                  }
+                : {}
+            const textareaClass = this.autosize ? `${inputClass} autosize` : inputClass
+
             return html`
                 <textarea
                     id="input"
-                    class=${inputClass}
+                    class=${textareaClass}
                     part="input"
+                    style=${styleMap(textareaStyle)}
                     .value=${live(this.value)}
                     ?disabled=${this.disabled}
                     ?required=${this.required}
@@ -499,7 +600,7 @@ export abstract class BaseTextField extends composeMixin(
                     maxlength=${this.maxLength > -1 ? this.maxLength : nothing}
                     autocomplete=${this.autocomplete || nothing}
                     inputmode=${this.inputMode || nothing}
-                    rows=${this.rows}
+                    rows=${this.autosize ? effectiveMinRows : this.rows}
                     cols=${this.cols}
                     aria-disabled=${this.softDisabled ? 'true' : nothing}
                     aria-label=${ariaLabel || this.label || nothing}
@@ -514,12 +615,14 @@ export abstract class BaseTextField extends composeMixin(
             `
         }
 
+        const effectiveType = this.type === 'password' && this.passwordVisible ? 'text' : this.type
+
         return html`
             <input
                 id="input"
                 class=${inputClass}
                 part="input"
-                type=${this.type}
+                type=${effectiveType}
                 .value=${live(this.value)}
                 ?disabled=${this.disabled}
                 ?required=${this.required}
@@ -608,5 +711,16 @@ export abstract class BaseTextField extends composeMixin(
         this.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
         this.dispatchEvent(new Event('change', { bubbles: true }))
         this.focus()
+    }
+
+    protected handlePasswordToggleClick(event: MouseEvent): void {
+        if (this.isDisabledOrSoftDisabled) {
+            event.preventDefault()
+            event.stopPropagation()
+            return
+        }
+        event.preventDefault()
+        event.stopPropagation()
+        this.passwordVisible = !this.passwordVisible
     }
 }

@@ -1749,6 +1749,304 @@
             }
         },
         {
+            "name": "mdc-combobox",
+            "attributes": [
+                {
+                    "name": "align-end",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "auto-validate",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "clamp-menu-width",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "clear-label",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "clearable",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "close-on-select",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "disable-elevation"
+                },
+                {
+                    "name": "error",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "error-text",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "floating-label-behavior",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `'auto'`"
+                    },
+                    "valueSet": "mdc-combobox-floating-label-behavior"
+                },
+                {
+                    "name": "focus-ring-animation-disabled",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "focus-ring-disabled"
+                },
+                {
+                    "name": "focus-ring-inward",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "focus-ring-persistent",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "focus-ring-shape-inherit",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `true`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "free-solo",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "ignore-global-config"
+                },
+                {
+                    "name": "input-value",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "label",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "loading",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "loading-text",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "locale",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "manual-filter",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "menu-color-style",
+                    "valueSet": "mdc-combobox-menu-color-style"
+                },
+                {
+                    "name": "menu-placement",
+                    "valueSet": "mdc-combobox-menu-placement"
+                },
+                {
+                    "name": "multiple",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "no-asterisk",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "no-options-text",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "open",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "options",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `IMDCComboboxOption[]`\n\nDefault: `[]`"
+                    }
+                },
+                {
+                    "name": "placeholder",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "prefix-text",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "quick",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "readonly",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "required",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "suffix-text",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "supporting-text",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "value",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "values",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string[]`\n\nDefault: `[]`"
+                    }
+                },
+                {
+                    "name": "variant",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `'filled'`"
+                    },
+                    "valueSet": "mdc-combobox-variant"
+                }
+            ],
+            "references": [
+                {
+                    "name": "MDC Documentation",
+                    "url": "https://mdc.sandlada.com"
+                }
+            ],
+            "description": {
+                "kind": "markdown",
+                "value": "Material Design 3 Combobox (`mdc-combobox`).\n\nCombines `mdc-field` chrome and an editable `<input role=\"combobox\">` with\na floating `role=\"listbox\"` menu (`@floating-ui/dom`), client-side or manual\nfiltering, async `loading` state, `multiple` removable chips, `freeSolo`\narbitrary entry, `clearable` action, keyboard navigation, and form association.\n\n**Slots**\n- *(default)*: `<mdc-select-option>` or `<mdc-select-option-group>` children (optional when using `.options`).\n- `leading-icon`: Icon placed before the input text.\n- `prefix`: Custom prefix element before the input.\n- `suffix`: Custom suffix element after the input.\n- `supporting-text`: Custom supporting text below container.\n- `trailing-icon`: Custom trailing icon replacing the dropdown toggle button.\n\n**Events**\n- `change` (`Event`)\n- `clear` (`Event`)\n- `closed` (`CustomEvent`)\n- `closing` (`CustomEvent<IMDCComboboxMenuEventDetail>`)\n- `input` (`Event`)\n- `opened` (`CustomEvent`)\n- `opening` (`CustomEvent<IMDCComboboxMenuEventDetail>`)\n- `query-change` (`CustomEvent<IMDCComboboxQueryEventDetail>`)\n\n**CSS Shadow Parts**\n- `::part(chip)`\n- `::part(chips)`\n- `::part(clear-button)`\n- `::part(clear-button-container)`\n- `::part(control)`\n- `::part(counter)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(empty)`\n- `::part(field)`\n- `::part(field-background)`\n- `::part(field-container)`\n- `::part(field-content)`\n- `::part(field-indicator)`\n- `::part(field-input)`\n- `::part(field-outline)`\n- `::part(field-supporting-wrapper)`\n- `::part(focus-ring)`\n- `::part(input)`\n- `::part(label)`\n- `::part(leading-icon)`\n- `::part(listbox)`\n- `::part(loading)`\n- `::part(menu)`\n- `::part(option)`\n- `::part(option-container)`\n- `::part(option-headline)`\n- `::part(prefix)`\n- `::part(suffix)`\n- `::part(supporting-text)`\n- `::part(toggle-button)`\n- `::part(toggle-button-container)`\n- `::part(trailing-icon)`"
+            }
+        },
+        {
             "name": "mdc-context-menu",
             "attributes": [
                 {
@@ -1835,7 +2133,7 @@
                 },
                 {
                     "name": "variant",
-                    "valueSet": "mdc-context-menu-variant"
+                    "valueSet": "mdc-combobox-menu-color-style"
                 }
             ],
             "references": [
@@ -2329,7 +2627,7 @@
                         "kind": "markdown",
                         "value": "Default: `'standard'`"
                     },
-                    "valueSet": "mdc-context-menu-variant"
+                    "valueSet": "mdc-combobox-menu-color-style"
                 }
             ],
             "references": [
@@ -2375,7 +2673,7 @@
                         "kind": "markdown",
                         "value": "Default: `'standard'`"
                     },
-                    "valueSet": "mdc-context-menu-variant"
+                    "valueSet": "mdc-combobox-menu-color-style"
                 }
             ],
             "references": [
@@ -2989,7 +3287,7 @@
                         "kind": "markdown",
                         "value": "Default: `'auto'`"
                     },
-                    "valueSet": "mdc-field-floating-label-behavior"
+                    "valueSet": "mdc-combobox-floating-label-behavior"
                 },
                 {
                     "name": "focus-ring-animation-disabled",
@@ -3119,7 +3417,7 @@
                         "kind": "markdown",
                         "value": "Default: `'filled'`"
                     },
-                    "valueSet": "mdc-field-variant"
+                    "valueSet": "mdc-combobox-variant"
                 }
             ],
             "references": [
@@ -3185,7 +3483,7 @@
                         "kind": "markdown",
                         "value": "Default: `'standard'`"
                     },
-                    "valueSet": "mdc-context-menu-variant"
+                    "valueSet": "mdc-combobox-menu-color-style"
                 }
             ],
             "references": [
@@ -4394,7 +4692,7 @@
                         "kind": "markdown",
                         "value": "Alias of `variant` under the interface name. Mapped to the\n`color-style` attribute; kept in sync with `variant`.\n\nDefault: `'standard'`"
                     },
-                    "valueSet": "mdc-context-menu-variant"
+                    "valueSet": "mdc-combobox-menu-color-style"
                 },
                 {
                     "name": "disable-elevation"
@@ -4447,7 +4745,7 @@
                         "kind": "markdown",
                         "value": "Expressive color-style axis, reflected by the `variant` attribute.\n`standard` (default) or `vibrant`. Kept in sync with `colorStyle`.\n\nDefault: `'standard'`"
                     },
-                    "valueSet": "mdc-context-menu-variant"
+                    "valueSet": "mdc-combobox-menu-color-style"
                 }
             ],
             "references": [
@@ -4483,7 +4781,7 @@
                         "kind": "markdown",
                         "value": "Expressive color-style axis inherited from the parent menu.\n\nDefault: `'standard'`"
                     },
-                    "valueSet": "mdc-context-menu-variant"
+                    "valueSet": "mdc-combobox-menu-color-style"
                 }
             ],
             "references": [
@@ -4638,7 +4936,7 @@
                         "kind": "markdown",
                         "value": "Expressive color-style axis inherited from the parent menu.\n`standard` (default) or `vibrant`.\n\nDefault: `'standard'`"
                     },
-                    "valueSet": "mdc-context-menu-variant"
+                    "valueSet": "mdc-combobox-menu-color-style"
                 }
             ],
             "references": [
@@ -4767,7 +5065,7 @@
                         "kind": "markdown",
                         "value": "Expressive color-style axis inherited from the parent menu.\n`standard` (default) or `vibrant`.\n\nDefault: `'standard'`"
                     },
-                    "valueSet": "mdc-context-menu-variant"
+                    "valueSet": "mdc-combobox-menu-color-style"
                 }
             ],
             "references": [
@@ -6523,7 +6821,34 @@
                     "valueSet": "v"
                 },
                 {
+                    "name": "clear-label",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "clearable",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "close-on-select",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
                     "name": "disable-elevation"
+                },
+                {
+                    "name": "display-mode",
+                    "valueSet": "mdc-select-display-mode"
                 },
                 {
                     "name": "error",
@@ -6546,7 +6871,7 @@
                         "kind": "markdown",
                         "value": "Default: `'auto'`"
                     },
-                    "valueSet": "mdc-field-floating-label-behavior"
+                    "valueSet": "mdc-combobox-floating-label-behavior"
                 },
                 {
                     "name": "focus-ring-animation-disabled",
@@ -6594,12 +6919,27 @@
                     }
                 },
                 {
+                    "name": "locale",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
                     "name": "menu-color-style",
-                    "valueSet": "mdc-context-menu-variant"
+                    "valueSet": "mdc-combobox-menu-color-style"
                 },
                 {
                     "name": "menu-placement",
-                    "valueSet": "mdc-select-menu-placement"
+                    "valueSet": "mdc-combobox-menu-placement"
+                },
+                {
+                    "name": "multiple",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
                 },
                 {
                     "name": "no-asterisk",
@@ -6683,12 +7023,19 @@
                     }
                 },
                 {
+                    "name": "values",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string[]`\n\nDefault: `[]`"
+                    }
+                },
+                {
                     "name": "variant",
                     "description": {
                         "kind": "markdown",
                         "value": "Default: `'filled'`"
                     },
-                    "valueSet": "mdc-field-variant"
+                    "valueSet": "mdc-combobox-variant"
                 }
             ],
             "references": [
@@ -6699,7 +7046,7 @@
             ],
             "description": {
                 "kind": "markdown",
-                "value": "Material Design 3 Select (`mdc-select`).\n\nExposed dropdown menu combining `mdc-field` chrome (`filled` / `outlined`)\nwith a floating `role=\"listbox\"` menu of `<mdc-select-option>` items.\n\n**Slots**\n- *(default)*: The `<mdc-select-option>` children.\n- `leading-icon`: Icon placed before the selected value.\n- `prefix`: Custom prefix element before the selected value.\n- `suffix`: Custom suffix element after the selected value.\n- `supporting-text`: Custom supporting text below the container.\n- `trailing-icon`: Custom icon replacing the default dropdown arrow.\n\n**Events**\n- `change` (`Event`): Dispatched when the user selects a new option.\n- `closed` (`CustomEvent`): Dispatched after the dropdown closes.\n- `closing` (`CustomEvent<IMDCSelectMenuEventDetail>`): Cancelable event dispatched before the dropdown closes.\n- `input` (`Event`): Dispatched when the user selects a new option.\n- `opened` (`CustomEvent`): Dispatched after the dropdown opens.\n- `opening` (`CustomEvent<IMDCSelectMenuEventDetail>`): Cancelable event dispatched before the dropdown opens.\n- `request-selection` (`CustomEvent<{ option: IMDCSelectOption }>`)\n\n**CSS Shadow Parts**\n- `::part(counter)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(field)`\n- `::part(field-background)`\n- `::part(field-container)`\n- `::part(field-content)`\n- `::part(field-indicator)`\n- `::part(field-input)`\n- `::part(field-outline)`\n- `::part(field-supporting-wrapper)`\n- `::part(focus-ring)`\n- `::part(icon)`\n- `::part(label)`\n- `::part(leading-icon)`\n- `::part(listbox)`\n- `::part(menu)`\n- `::part(prefix)`\n- `::part(suffix)`\n- `::part(supporting-text)`\n- `::part(trailing-icon)`\n- `::part(trigger)`\n- `::part(value)`"
+                "value": "Material Design 3 Select (`mdc-select`).\n\nExposed dropdown menu combining `mdc-field` chrome (`filled` / `outlined`)\nwith a floating `role=\"listbox\"` menu of `<mdc-select-option>` items.\n\n**Slots**\n- *(default)*: The `<mdc-select-option>` children.\n- `leading-icon`: Icon placed before the selected value.\n- `prefix`: Custom prefix element before the selected value.\n- `suffix`: Custom suffix element after the selected value.\n- `supporting-text`: Custom supporting text below the container.\n- `trailing-icon`: Custom icon replacing the default dropdown arrow.\n\n**Events**\n- `change` (`Event`): Dispatched when the user selects a new option.\n- `clear` (`Event`)\n- `closed` (`CustomEvent`): Dispatched after the dropdown closes.\n- `closing` (`CustomEvent<IMDCSelectMenuEventDetail>`): Cancelable event dispatched before the dropdown closes.\n- `input` (`Event`): Dispatched when the user selects a new option.\n- `opened` (`CustomEvent`): Dispatched after the dropdown opens.\n- `opening` (`CustomEvent<IMDCSelectMenuEventDetail>`): Cancelable event dispatched before the dropdown opens.\n- `request-selection` (`CustomEvent<{ option: IMDCSelectOption }>`)\n\n**CSS Shadow Parts**\n- `::part(chips)`\n- `::part(clear-button)`\n- `::part(clear-button-container)`\n- `::part(counter)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(field)`\n- `::part(field-background)`\n- `::part(field-container)`\n- `::part(field-content)`\n- `::part(field-indicator)`\n- `::part(field-input)`\n- `::part(field-outline)`\n- `::part(field-supporting-wrapper)`\n- `::part(focus-ring)`\n- `::part(icon)`\n- `::part(label)`\n- `::part(leading-icon)`\n- `::part(listbox)`\n- `::part(menu)`\n- `::part(prefix)`\n- `::part(suffix)`\n- `::part(supporting-text)`\n- `::part(trailing-icon)`\n- `::part(trigger)`\n- `::part(value)`"
             }
         },
         {
@@ -6776,7 +7123,23 @@
                     "valueSet": "v"
                 },
                 {
+                    "name": "group-disabled",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Whether an enclosing `mdc-select-option-group` disables this option.\n\nDefault: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
                     "name": "ignore-global-config"
+                },
+                {
+                    "name": "multiple",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Whether the parent `mdc-select` is in multi-selection mode.\n\nDefault: `false`"
+                    },
+                    "valueSet": "v"
                 },
                 {
                     "name": "selected",
@@ -6806,7 +7169,7 @@
                         "kind": "markdown",
                         "value": "Color style inherited from the parent `mdc-select`."
                     },
-                    "valueSet": "mdc-context-menu-variant"
+                    "valueSet": "mdc-combobox-menu-color-style"
                 }
             ],
             "references": [
@@ -6817,7 +7180,41 @@
             ],
             "description": {
                 "kind": "markdown",
-                "value": "Material Design 3 Select Option (`mdc-select-option`).\n\nA selectable option item inside `<mdc-select>`.\n\n**Slots**\n- *(default)*: The primary option label.\n- `end`: Trailing icon or metadata (defaults to checkmark when selected).\n- `start`: Leading icon or avatar.\n- `supporting-text`: Secondary supporting text below the label.\n\n**Events**\n- `SelectOptionRequestSelectionEvent` (`CustomEvent`)\n- `change` (`Event`)\n- `closed` (`CustomEvent<IMDCSelectMenuEventDetail>`)\n- `closing` (`CustomEvent<IMDCSelectMenuEventDetail>`)\n- `input` (`Event`)\n- `opened` (`CustomEvent<IMDCSelectMenuEventDetail>`)\n- `opening` (`CustomEvent<IMDCSelectMenuEventDetail>`)\n- `request-selection` (`CustomEvent<{ option: IMDCSelectOption }>`): Dispatched when the option is clicked or activated.\n\n**CSS Shadow Parts**\n- `::part(container)`\n- `::part(content)`\n- `::part(focus-ring)`\n- `::part(focus-state-layer)`\n- `::part(headline)`\n- `::part(hover-state-layer)`\n- `::part(indicator)`\n- `::part(leading-icon)`\n- `::part(press-state-layer)`\n- `::part(ripple)`\n- `::part(ripple-surface)`\n- `::part(supporting-text)`\n- `::part(trailing-icon)`"
+                "value": "Material Design 3 Select Option (`mdc-select-option`).\n\nA selectable option item inside `<mdc-select>`.\n\n**Slots**\n- *(default)*: The primary option label.\n- `end`: Trailing icon or metadata (defaults to checkmark when selected).\n- `start`: Leading icon or avatar.\n- `supporting-text`: Secondary supporting text below the label.\n\n**Events**\n- `SelectOptionRequestSelectionEvent` (`CustomEvent`)\n- `change` (`Event`)\n- `clear` (`Event`)\n- `closed` (`CustomEvent<IMDCSelectMenuEventDetail>`)\n- `closing` (`CustomEvent<IMDCSelectMenuEventDetail>`)\n- `input` (`Event`)\n- `opened` (`CustomEvent<IMDCSelectMenuEventDetail>`)\n- `opening` (`CustomEvent<IMDCSelectMenuEventDetail>`)\n- `request-selection` (`CustomEvent<{ option: IMDCSelectOption }>`): Dispatched when the option is clicked or activated.\n\n**CSS Shadow Parts**\n- `::part(checkbox)`\n- `::part(container)`\n- `::part(content)`\n- `::part(focus-ring)`\n- `::part(focus-state-layer)`\n- `::part(headline)`\n- `::part(hover-state-layer)`\n- `::part(indicator)`\n- `::part(leading-icon)`\n- `::part(press-state-layer)`\n- `::part(ripple)`\n- `::part(ripple-surface)`\n- `::part(supporting-text)`\n- `::part(trailing-icon)`"
+            }
+        },
+        {
+            "name": "mdc-select-option-group",
+            "attributes": [
+                {
+                    "name": "disabled",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "label",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "variant",
+                    "valueSet": "mdc-combobox-menu-color-style"
+                }
+            ],
+            "references": [
+                {
+                    "name": "MDC Documentation",
+                    "url": "https://mdc.sandlada.com"
+                }
+            ],
+            "description": {
+                "kind": "markdown",
+                "value": "Material Design 3 Select Option Group (`mdc-select-option-group`).\n\nGroups related `<mdc-select-option>` elements inside an `<mdc-select>` menu\nwith `role=\"group\"`, `aria-labelledby`, and optional group-level `disabled`.\n\n**Slots**\n- *(default)*: `<mdc-select-option>` children belonging to this group.\n- `label`: Custom group header content (falls back to `label` property).\n\n**Events**\n- `change` (`Event`)\n- `clear` (`Event`)\n- `closed` (`CustomEvent<IMDCSelectMenuEventDetail>`)\n- `closing` (`CustomEvent<IMDCSelectMenuEventDetail>`)\n- `input` (`Event`)\n- `opened` (`CustomEvent<IMDCSelectMenuEventDetail>`)\n- `opening` (`CustomEvent<IMDCSelectMenuEventDetail>`)\n- `request-selection` (`CustomEvent<{ option: IMDCSelectOption }>`)\n\n**CSS Shadow Parts**\n- `::part(container)`\n- `::part(label)`\n- `::part(listbox)`"
             }
         },
         {
@@ -8072,6 +8469,21 @@
                     "valueSet": "v"
                 },
                 {
+                    "name": "autosize",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "clear-label",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
                     "name": "clearable",
                     "description": {
                         "kind": "markdown",
@@ -8122,7 +8534,7 @@
                         "kind": "markdown",
                         "value": "Default: `'auto'`"
                     },
-                    "valueSet": "mdc-field-floating-label-behavior"
+                    "valueSet": "mdc-combobox-floating-label-behavior"
                 },
                 {
                     "name": "focus-ring-animation-disabled",
@@ -8160,6 +8572,13 @@
                     "valueSet": "v"
                 },
                 {
+                    "name": "hide-password-label",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
                     "name": "ignore-global-config"
                 },
                 {
@@ -8177,10 +8596,24 @@
                     }
                 },
                 {
+                    "name": "locale",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
                     "name": "max",
                     "description": {
                         "kind": "markdown",
                         "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "max-rows",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `0`"
                     }
                 },
                 {
@@ -8195,6 +8628,13 @@
                     "description": {
                         "kind": "markdown",
                         "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "min-rows",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `0`"
                     }
                 },
                 {
@@ -8257,6 +8697,13 @@
                     }
                 },
                 {
+                    "name": "show-password-label",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
                     "name": "step",
                     "description": {
                         "kind": "markdown",
@@ -8276,6 +8723,14 @@
                         "kind": "markdown",
                         "value": "Type: `string`\n\nDefault: `''`"
                     }
+                },
+                {
+                    "name": "toggle-password",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
                 },
                 {
                     "name": "type",
@@ -8298,7 +8753,7 @@
                         "kind": "markdown",
                         "value": "Default: `'filled'`"
                     },
-                    "valueSet": "mdc-field-variant"
+                    "valueSet": "mdc-combobox-variant"
                 }
             ],
             "references": [
@@ -8309,7 +8764,7 @@
             ],
             "description": {
                 "kind": "markdown",
-                "value": "Material Design 3 Text Field.\n\nText fields let users enter and edit text. They typically appear in forms\nand dialogs.\n\nVariants:\n- `filled`   : filled container with active indicator underline.\n- `outlined` : transparent container with 4-sided outline and label notch.\n\n**Slots**\n- `counter`: Custom character counter element.\n- `leading-icon`: Icon placed before the input text.\n- `prefix`: Custom prefix element before input text.\n- `suffix`: Custom suffix element after input text.\n- `supporting-text`: Custom supporting text below container.\n- `trailing-icon`: Icon placed after the input text.\n\n**Events**\n- `change` (`Event`)\n- `input` (`Event`)\n- `select` (`Event`)\n\n**CSS Shadow Parts**\n- `::part(clear-button)`\n- `::part(counter)`\n- `::part(field)`\n- `::part(field-background)`\n- `::part(field-container)`\n- `::part(field-content)`\n- `::part(field-indicator)`\n- `::part(field-input)`\n- `::part(field-outline)`\n- `::part(field-supporting-wrapper)`\n- `::part(focus-ring)`\n- `::part(input)`\n- `::part(label)`\n- `::part(leading-icon)`\n- `::part(prefix)`\n- `::part(suffix)`\n- `::part(supporting-text)`\n- `::part(trailing-icon)`"
+                "value": "Material Design 3 Text Field.\n\nText fields let users enter and edit text. They typically appear in forms\nand dialogs.\n\nVariants:\n- `filled`   : filled container with active indicator underline.\n- `outlined` : transparent container with 4-sided outline and label notch.\n\n**Slots**\n- `counter`: Custom character counter element.\n- `leading-icon`: Icon placed before the input text.\n- `prefix`: Custom prefix element before input text.\n- `suffix`: Custom suffix element after input text.\n- `supporting-text`: Custom supporting text below container.\n- `trailing-icon`: Icon placed after the input text.\n\n**Events**\n- `change` (`Event`)\n- `input` (`Event`)\n- `select` (`Event`)\n\n**CSS Shadow Parts**\n- `::part(clear-button)`\n- `::part(counter)`\n- `::part(field)`\n- `::part(field-background)`\n- `::part(field-container)`\n- `::part(field-content)`\n- `::part(field-indicator)`\n- `::part(field-input)`\n- `::part(field-outline)`\n- `::part(field-supporting-wrapper)`\n- `::part(focus-ring)`\n- `::part(input)`\n- `::part(label)`\n- `::part(leading-icon)`\n- `::part(password-toggle)`\n- `::part(password-toggle-container)`\n- `::part(prefix)`\n- `::part(suffix)`\n- `::part(supporting-text)`\n- `::part(trailing-icon)`"
             }
         },
         {
@@ -9471,6 +9926,59 @@
             ]
         },
         {
+            "name": "mdc-combobox-floating-label-behavior",
+            "values": [
+                {
+                    "name": "always"
+                },
+                {
+                    "name": "auto"
+                },
+                {
+                    "name": "never"
+                }
+            ]
+        },
+        {
+            "name": "mdc-combobox-menu-color-style",
+            "values": [
+                {
+                    "name": "standard"
+                },
+                {
+                    "name": "vibrant"
+                }
+            ]
+        },
+        {
+            "name": "mdc-combobox-menu-placement",
+            "values": [
+                {
+                    "name": "bottom-end"
+                },
+                {
+                    "name": "bottom-start"
+                },
+                {
+                    "name": "top-end"
+                },
+                {
+                    "name": "top-start"
+                }
+            ]
+        },
+        {
+            "name": "mdc-combobox-variant",
+            "values": [
+                {
+                    "name": "filled"
+                },
+                {
+                    "name": "outlined"
+                }
+            ]
+        },
+        {
             "name": "mdc-context-menu-placement",
             "values": [
                 {
@@ -9525,17 +10033,6 @@
                 },
                 {
                     "name": "manual"
-                }
-            ]
-        },
-        {
-            "name": "mdc-context-menu-variant",
-            "values": [
-                {
-                    "name": "standard"
-                },
-                {
-                    "name": "vibrant"
                 }
             ]
         },
@@ -9705,31 +10202,6 @@
                 },
                 {
                     "name": "tonal-tertiary"
-                }
-            ]
-        },
-        {
-            "name": "mdc-field-floating-label-behavior",
-            "values": [
-                {
-                    "name": "always"
-                },
-                {
-                    "name": "auto"
-                },
-                {
-                    "name": "never"
-                }
-            ]
-        },
-        {
-            "name": "mdc-field-variant",
-            "values": [
-                {
-                    "name": "filled"
-                },
-                {
-                    "name": "outlined"
                 }
             ]
         },
@@ -10246,19 +10718,13 @@
             ]
         },
         {
-            "name": "mdc-select-menu-placement",
+            "name": "mdc-select-display-mode",
             "values": [
                 {
-                    "name": "bottom-end"
+                    "name": "chips"
                 },
                 {
-                    "name": "bottom-start"
-                },
-                {
-                    "name": "top-end"
-                },
-                {
-                    "name": "top-start"
+                    "name": "summary"
                 }
             ]
         },

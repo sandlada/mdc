@@ -45,6 +45,14 @@ Material Design 3 `text-field` component (`mdc-text-field`).
 | `floatingLabelBehavior` | `FloatingLabelBehavior` | `'auto'` |
 | `alignEnd` | `boolean` | `false` |
 | `autoValidate` | `boolean` | `false` |
+| `togglePassword` | `boolean` | `false` |
+| `autosize` | `boolean` | `false` |
+| `minRows` | `number` | `0` |
+| `maxRows` | `number` | `0` |
+| `locale` | `string` | `''` |
+| `clearLabel` | `string` | `''` |
+| `showPasswordLabel` | `string` | `''` |
+| `hidePasswordLabel` | `string` | `''` |
 
 ## Events
 

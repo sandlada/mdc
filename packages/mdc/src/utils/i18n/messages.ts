@@ -87,6 +87,24 @@ export interface IMDCSnackbarMessages {
     close: string
 }
 
+export interface IMDCSelectMessages {
+    clear: string
+    selectedCount: string
+}
+
+export interface IMDCTextFieldMessages {
+    clear: string
+    showPassword: string
+    hidePassword: string
+}
+
+export interface IMDCComboboxMessages {
+    clear: string
+    noOptions: string
+    loading: string
+    removeItem: string
+}
+
 export interface IMDCLocaleMessages {
     common: IMDCCommonMessages
     datePicker: IMDCDatePickerMessages
@@ -96,6 +114,9 @@ export interface IMDCLocaleMessages {
     search: IMDCSearchMessages
     dialog: IMDCDialogMessages
     snackbar: IMDCSnackbarMessages
+    select: IMDCSelectMessages
+    textField: IMDCTextFieldMessages
+    combobox: IMDCComboboxMessages
 }
 
 export type IMDCLocaleSection = keyof IMDCLocaleMessages
@@ -181,6 +202,21 @@ export const DefaultMDCLocaleMessages: IMDCLocaleMessages = {
     },
     snackbar: {
         close: 'Close',
+    },
+    select: {
+        clear: 'Clear selection',
+        selectedCount: '{count} selected',
+    },
+    textField: {
+        clear: 'Clear text',
+        showPassword: 'Show password',
+        hidePassword: 'Hide password',
+    },
+    combobox: {
+        clear: 'Clear',
+        noOptions: 'No options',
+        loading: 'Loading...',
+        removeItem: 'Remove {label}',
     },
 }
 

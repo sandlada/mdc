@@ -22,6 +22,7 @@ import type { MDCCard } from '../components/card/index.js'
 import type { Carousel, CarouselItem, ICarouselActiveChangeDetail } from '../components/carousel/index.js'
 import type { MDCCheckbox } from '../components/checkbox/index.js'
 import type { IMDCChipCloseEventDetail, IMDCChipNavigateEventDetail, IMDCChipSetSelectionEventDetail, IMDCChipToggleEventDetail, MDCChip, MDCChipSet } from '../components/chip/index.js'
+import type { IMDCComboboxMenuEventDetail, IMDCComboboxQueryEventDetail, MDCCombobox } from '../components/combobox/index.js'
 import type { IMDCContextMenuLifecycleDetail, IMDCContextMenuSelectDetail, MDCContextMenu } from '../components/context-menu/index.js'
 import type { IMDCDataTableExpandChangeDetail, IMDCDataTableRowClickDetail, IMDCDataTableSelectionChangeDetail, IMDCDataTableSortChangeDetail, MDCDataTable } from '../components/data-table/index.js'
 import type { DatePicker } from '../components/date-picker/index.js'
@@ -58,7 +59,7 @@ import type { MDCRipple } from '../components/ripple/index.js'
 import type { MDCScaffold } from '../components/scaffold/index.js'
 import type { ISearchAvatarClickDetail, ISearchValueEventDetail, MDCSearchBar, MDCSearchView } from '../components/search/index.js'
 import type { SegmentedButton, SegmentedButtonSet } from '../components/segmented-button/index.js'
-import type { IMDCSelectMenuEventDetail, IMDCSelectOption, MDCSelect, MDCSelectOption } from '../components/select/index.js'
+import type { IMDCSelectMenuEventDetail, IMDCSelectOption, MDCSelect, MDCSelectOption, MDCSelectOptionGroup } from '../components/select/index.js'
 import type { IMDCShapeChangeDetail, IMDCShapeMorphEndDetail, IMDCShapeMorphStartDetail, MDCShape } from '../components/shape/index.js'
 import type { SideSheet } from '../components/side-sheet/index.js'
 import type { IMDCSkeletonGroupLoadedEventDetail, IMDCSkeletonLoadedEventDetail, MDCSkeleton, MDCSkeletonGroup } from '../components/skeleton/index.js'
@@ -823,6 +824,103 @@ export interface MDCChipSetJSXOwnProps {
     'on:chip-toggle'?: (event: CustomEvent<IMDCChipToggleEventDetail>) => void
     'onChip-toggle'?: (event: CustomEvent<IMDCChipToggleEventDetail>) => void
     'onchip-toggle'?: (event: CustomEvent<IMDCChipToggleEventDetail>) => void
+}
+
+export interface MDCComboboxJSXOwnProps {
+    'align-end'?: MDCCombobox['alignEnd']
+    alignEnd?: MDCCombobox['alignEnd']
+    'auto-validate'?: MDCCombobox['autoValidate']
+    autoValidate?: MDCCombobox['autoValidate']
+    'clamp-menu-width'?: MDCCombobox['clampMenuWidth']
+    clampMenuWidth?: MDCCombobox['clampMenuWidth']
+    'clear-label'?: MDCCombobox['clearLabel']
+    clearLabel?: MDCCombobox['clearLabel']
+    clearable?: MDCCombobox['clearable']
+    'close-on-select'?: MDCCombobox['closeOnSelect']
+    closeOnSelect?: MDCCombobox['closeOnSelect']
+    'disable-elevation'?: MDCCombobox['disableElevation']
+    disableElevation?: MDCCombobox['disableElevation']
+    disabled?: MDCCombobox['disabled']
+    error?: MDCCombobox['error']
+    'error-text'?: MDCCombobox['errorText']
+    errorText?: MDCCombobox['errorText']
+    'floating-label-behavior'?: MDCCombobox['floatingLabelBehavior']
+    floatingLabelBehavior?: MDCCombobox['floatingLabelBehavior']
+    'focus-ring-animation-disabled'?: MDCCombobox['focusRingAnimationDisabled']
+    'focus-ring-disabled'?: MDCCombobox['focusRingDisabled']
+    'focus-ring-inward'?: MDCCombobox['focusRingInward']
+    'focus-ring-persistent'?: MDCCombobox['focusRingPersistent']
+    'focus-ring-shape-inherit'?: MDCCombobox['focusRingShapeInherit']
+    focusRingAnimationDisabled?: MDCCombobox['focusRingAnimationDisabled']
+    focusRingDisabled?: MDCCombobox['focusRingDisabled']
+    focusRingElement?: MDCCombobox['focusRingElement']
+    focusRingInward?: MDCCombobox['focusRingInward']
+    focusRingPersistent?: MDCCombobox['focusRingPersistent']
+    focusRingShapeInherit?: MDCCombobox['focusRingShapeInherit']
+    'free-solo'?: MDCCombobox['freeSolo']
+    freeSolo?: MDCCombobox['freeSolo']
+    'ignore-global-config'?: MDCCombobox['ignoreGlobalConfig']
+    ignoreGlobalConfig?: MDCCombobox['ignoreGlobalConfig']
+    'input-value'?: MDCCombobox['inputValue']
+    inputValue?: MDCCombobox['inputValue']
+    label?: MDCCombobox['label']
+    loading?: MDCCombobox['loading']
+    'loading-text'?: MDCCombobox['loadingText']
+    loadingText?: MDCCombobox['loadingText']
+    locale?: MDCCombobox['locale']
+    'manual-filter'?: MDCCombobox['manualFilter']
+    manualFilter?: MDCCombobox['manualFilter']
+    'menu-color-style'?: MDCCombobox['menuColorStyle']
+    'menu-placement'?: MDCCombobox['menuPlacement']
+    menuColorStyle?: MDCCombobox['menuColorStyle']
+    menuPlacement?: MDCCombobox['menuPlacement']
+    multiple?: MDCCombobox['multiple']
+    name?: MDCCombobox['name']
+    'no-asterisk'?: MDCCombobox['noAsterisk']
+    'no-options-text'?: MDCCombobox['noOptionsText']
+    noAsterisk?: MDCCombobox['noAsterisk']
+    noOptionsText?: MDCCombobox['noOptionsText']
+    open?: MDCCombobox['open']
+    options?: MDCCombobox['options']
+    placeholder?: MDCCombobox['placeholder']
+    'prefix-text'?: MDCCombobox['prefixText']
+    prefixText?: MDCCombobox['prefixText']
+    quick?: MDCCombobox['quick']
+    readOnly?: MDCCombobox['readOnly']
+    readonly?: MDCCombobox['readOnly']
+    required?: MDCCombobox['required']
+    softDisabled?: MDCCombobox['softDisabled']
+    'suffix-text'?: MDCCombobox['suffixText']
+    suffixText?: MDCCombobox['suffixText']
+    'supporting-text'?: MDCCombobox['supportingText']
+    supportingText?: MDCCombobox['supportingText']
+    value?: MDCCombobox['value']
+    values?: MDCCombobox['values']
+    variant?: MDCCombobox['variant']
+    'on:change'?: (event: Event) => void
+    onChange?: (event: Event) => void
+    onchange?: (event: Event) => void
+    'on:clear'?: (event: Event) => void
+    onClear?: (event: Event) => void
+    onclear?: (event: Event) => void
+    'on:closed'?: (event: CustomEvent) => void
+    onClosed?: (event: CustomEvent) => void
+    onclosed?: (event: CustomEvent) => void
+    'on:closing'?: (event: CustomEvent<IMDCComboboxMenuEventDetail>) => void
+    onClosing?: (event: CustomEvent<IMDCComboboxMenuEventDetail>) => void
+    onclosing?: (event: CustomEvent<IMDCComboboxMenuEventDetail>) => void
+    'on:input'?: (event: Event) => void
+    onInput?: (event: Event) => void
+    oninput?: (event: Event) => void
+    'on:opened'?: (event: CustomEvent) => void
+    onOpened?: (event: CustomEvent) => void
+    onopened?: (event: CustomEvent) => void
+    'on:opening'?: (event: CustomEvent<IMDCComboboxMenuEventDetail>) => void
+    onOpening?: (event: CustomEvent<IMDCComboboxMenuEventDetail>) => void
+    onopening?: (event: CustomEvent<IMDCComboboxMenuEventDetail>) => void
+    'on:query-change'?: (event: CustomEvent<IMDCComboboxQueryEventDetail>) => void
+    'onQuery-change'?: (event: CustomEvent<IMDCComboboxQueryEventDetail>) => void
+    'onquery-change'?: (event: CustomEvent<IMDCComboboxQueryEventDetail>) => void
 }
 
 export interface MDCContextMenuJSXOwnProps {
@@ -2954,9 +3052,16 @@ export interface MDCSelectJSXOwnProps {
     autoValidate?: MDCSelect['autoValidate']
     'clamp-menu-width'?: MDCSelect['clampMenuWidth']
     clampMenuWidth?: MDCSelect['clampMenuWidth']
+    'clear-label'?: MDCSelect['clearLabel']
+    clearLabel?: MDCSelect['clearLabel']
+    clearable?: MDCSelect['clearable']
+    'close-on-select'?: MDCSelect['closeOnSelect']
+    closeOnSelect?: MDCSelect['closeOnSelect']
     'disable-elevation'?: MDCSelect['disableElevation']
     disableElevation?: MDCSelect['disableElevation']
     disabled?: MDCSelect['disabled']
+    'display-mode'?: MDCSelect['displayMode']
+    displayMode?: MDCSelect['displayMode']
     error?: MDCSelect['error']
     'error-text'?: MDCSelect['errorText']
     errorText?: MDCSelect['errorText']
@@ -2976,10 +3081,12 @@ export interface MDCSelectJSXOwnProps {
     'ignore-global-config'?: MDCSelect['ignoreGlobalConfig']
     ignoreGlobalConfig?: MDCSelect['ignoreGlobalConfig']
     label?: MDCSelect['label']
+    locale?: MDCSelect['locale']
     'menu-color-style'?: MDCSelect['menuColorStyle']
     'menu-placement'?: MDCSelect['menuPlacement']
     menuColorStyle?: MDCSelect['menuColorStyle']
     menuPlacement?: MDCSelect['menuPlacement']
+    multiple?: MDCSelect['multiple']
     name?: MDCSelect['name']
     'no-asterisk'?: MDCSelect['noAsterisk']
     noAsterisk?: MDCSelect['noAsterisk']
@@ -2999,6 +3106,7 @@ export interface MDCSelectJSXOwnProps {
     'typeahead-delay'?: MDCSelect['typeaheadDelay']
     typeaheadDelay?: MDCSelect['typeaheadDelay']
     value?: MDCSelect['value']
+    values?: MDCSelect['values']
     variant?: MDCSelect['variant']
     /** Dispatched when the user selects a new option. */
     'on:change'?: (event: Event) => void
@@ -3006,6 +3114,9 @@ export interface MDCSelectJSXOwnProps {
     onChange?: (event: Event) => void
     /** Dispatched when the user selects a new option. */
     onchange?: (event: Event) => void
+    'on:clear'?: (event: Event) => void
+    onClear?: (event: Event) => void
+    onclear?: (event: Event) => void
     /** Dispatched after the dropdown closes. */
     'on:closed'?: (event: CustomEvent) => void
     /** Dispatched after the dropdown closes. */
@@ -3069,8 +3180,14 @@ export interface MDCSelectOptionJSXOwnProps {
     focusRingInward?: MDCSelectOption['focusRingInward']
     focusRingPersistent?: MDCSelectOption['focusRingPersistent']
     focusRingShapeInherit?: MDCSelectOption['focusRingShapeInherit']
+    /** Whether an enclosing `mdc-select-option-group` disables this option. */
+    'group-disabled'?: MDCSelectOption['groupDisabled']
+    /** Whether an enclosing `mdc-select-option-group` disables this option. */
+    groupDisabled?: MDCSelectOption['groupDisabled']
     'ignore-global-config'?: MDCSelectOption['ignoreGlobalConfig']
     ignoreGlobalConfig?: MDCSelectOption['ignoreGlobalConfig']
+    /** Whether the parent `mdc-select` is in multi-selection mode. */
+    multiple?: MDCSelectOption['multiple']
     rippleElement?: MDCSelectOption['rippleElement']
     /** Whether the option is currently selected. */
     selected?: MDCSelectOption['selected']
@@ -3087,6 +3204,9 @@ export interface MDCSelectOptionJSXOwnProps {
     'on:change'?: (event: Event) => void
     onChange?: (event: Event) => void
     onchange?: (event: Event) => void
+    'on:clear'?: (event: Event) => void
+    onClear?: (event: Event) => void
+    onclear?: (event: Event) => void
     'on:closed'?: (event: CustomEvent<IMDCSelectMenuEventDetail>) => void
     onClosed?: (event: CustomEvent<IMDCSelectMenuEventDetail>) => void
     onclosed?: (event: CustomEvent<IMDCSelectMenuEventDetail>) => void
@@ -3107,6 +3227,36 @@ export interface MDCSelectOptionJSXOwnProps {
     /** Dispatched when the option is clicked or activated. */
     'onRequest-selection'?: (event: CustomEvent<{ option: IMDCSelectOption }>) => void
     /** Dispatched when the option is clicked or activated. */
+    'onrequest-selection'?: (event: CustomEvent<{ option: IMDCSelectOption }>) => void
+}
+
+export interface MDCSelectOptionGroupJSXOwnProps {
+    disabled?: MDCSelectOptionGroup['disabled']
+    label?: MDCSelectOptionGroup['label']
+    variant?: MDCSelectOptionGroup['variant']
+    'on:change'?: (event: Event) => void
+    onChange?: (event: Event) => void
+    onchange?: (event: Event) => void
+    'on:clear'?: (event: Event) => void
+    onClear?: (event: Event) => void
+    onclear?: (event: Event) => void
+    'on:closed'?: (event: CustomEvent<IMDCSelectMenuEventDetail>) => void
+    onClosed?: (event: CustomEvent<IMDCSelectMenuEventDetail>) => void
+    onclosed?: (event: CustomEvent<IMDCSelectMenuEventDetail>) => void
+    'on:closing'?: (event: CustomEvent<IMDCSelectMenuEventDetail>) => void
+    onClosing?: (event: CustomEvent<IMDCSelectMenuEventDetail>) => void
+    onclosing?: (event: CustomEvent<IMDCSelectMenuEventDetail>) => void
+    'on:input'?: (event: Event) => void
+    onInput?: (event: Event) => void
+    oninput?: (event: Event) => void
+    'on:opened'?: (event: CustomEvent<IMDCSelectMenuEventDetail>) => void
+    onOpened?: (event: CustomEvent<IMDCSelectMenuEventDetail>) => void
+    onopened?: (event: CustomEvent<IMDCSelectMenuEventDetail>) => void
+    'on:opening'?: (event: CustomEvent<IMDCSelectMenuEventDetail>) => void
+    onOpening?: (event: CustomEvent<IMDCSelectMenuEventDetail>) => void
+    onopening?: (event: CustomEvent<IMDCSelectMenuEventDetail>) => void
+    'on:request-selection'?: (event: CustomEvent<{ option: IMDCSelectOption }>) => void
+    'onRequest-selection'?: (event: CustomEvent<{ option: IMDCSelectOption }>) => void
     'onrequest-selection'?: (event: CustomEvent<{ option: IMDCSelectOption }>) => void
 }
 
@@ -3616,6 +3766,9 @@ export interface MDCTextFieldJSXOwnProps {
     autoValidate?: MDCTextField['autoValidate']
     autocomplete?: MDCTextField['autocomplete']
     autofocus?: MDCTextField['autofocus']
+    autosize?: MDCTextField['autosize']
+    'clear-label'?: MDCTextField['clearLabel']
+    clearLabel?: MDCTextField['clearLabel']
     clearable?: MDCTextField['clearable']
     cols?: MDCTextField['cols']
     counter?: MDCTextField['counter']
@@ -3638,16 +3791,23 @@ export interface MDCTextFieldJSXOwnProps {
     focusRingInward?: MDCTextField['focusRingInward']
     focusRingPersistent?: MDCTextField['focusRingPersistent']
     focusRingShapeInherit?: MDCTextField['focusRingShapeInherit']
+    'hide-password-label'?: MDCTextField['hidePasswordLabel']
+    hidePasswordLabel?: MDCTextField['hidePasswordLabel']
     'ignore-global-config'?: MDCTextField['ignoreGlobalConfig']
     ignoreGlobalConfig?: MDCTextField['ignoreGlobalConfig']
     inputMode?: MDCTextField['inputMode']
     inputmode?: MDCTextField['inputMode']
     label?: MDCTextField['label']
+    locale?: MDCTextField['locale']
     max?: MDCTextField['max']
+    'max-rows'?: MDCTextField['maxRows']
     maxLength?: MDCTextField['maxLength']
+    maxRows?: MDCTextField['maxRows']
     maxlength?: MDCTextField['maxLength']
     min?: MDCTextField['min']
+    'min-rows'?: MDCTextField['minRows']
     minLength?: MDCTextField['minLength']
+    minRows?: MDCTextField['minRows']
     minlength?: MDCTextField['minLength']
     name?: MDCTextField['name']
     'no-asterisk'?: MDCTextField['noAsterisk']
@@ -3663,11 +3823,15 @@ export interface MDCTextFieldJSXOwnProps {
     selectionDirection?: MDCTextField['selectionDirection']
     selectionEnd?: MDCTextField['selectionEnd']
     selectionStart?: MDCTextField['selectionStart']
+    'show-password-label'?: MDCTextField['showPasswordLabel']
+    showPasswordLabel?: MDCTextField['showPasswordLabel']
     step?: MDCTextField['step']
     'suffix-text'?: MDCTextField['suffixText']
     suffixText?: MDCTextField['suffixText']
     'supporting-text'?: MDCTextField['supportingText']
     supportingText?: MDCTextField['supportingText']
+    'toggle-password'?: MDCTextField['togglePassword']
+    togglePassword?: MDCTextField['togglePassword']
     type?: MDCTextField['type']
     value?: MDCTextField['value']
     valueAsDate?: MDCTextField['valueAsDate']
@@ -3957,6 +4121,7 @@ export interface MDCIntrinsicElements {
     'mdc-checkbox': MDCJSXElementProps<MDCCheckboxJSXOwnProps>
     'mdc-chip': MDCJSXElementProps<MDCChipJSXOwnProps>
     'mdc-chip-set': MDCJSXElementProps<MDCChipSetJSXOwnProps>
+    'mdc-combobox': MDCJSXElementProps<MDCComboboxJSXOwnProps>
     'mdc-context-menu': MDCJSXElementProps<MDCContextMenuJSXOwnProps>
     'mdc-data-table': MDCJSXElementProps<MDCDataTableJSXOwnProps>
     'mdc-date-picker': MDCJSXElementProps<DatePickerJSXOwnProps>
@@ -4011,6 +4176,7 @@ export interface MDCIntrinsicElements {
     'mdc-segmented-button-set': MDCJSXElementProps<SegmentedButtonSetJSXOwnProps>
     'mdc-select': MDCJSXElementProps<MDCSelectJSXOwnProps>
     'mdc-select-option': MDCJSXElementProps<MDCSelectOptionJSXOwnProps>
+    'mdc-select-option-group': MDCJSXElementProps<MDCSelectOptionGroupJSXOwnProps>
     'mdc-shape': MDCJSXElementProps<MDCShapeJSXOwnProps>
     'mdc-side-sheet': MDCJSXElementProps<SideSheetJSXOwnProps>
     'mdc-skeleton': MDCJSXElementProps<MDCSkeletonJSXOwnProps>
