@@ -88,6 +88,8 @@ export interface ISnackbar extends LitElement {
     hasAction: boolean
     /** Whether the snackbar has a leading icon. */
     hasIcon: boolean
+    /** BCP-47 locale override for localized labels. */
+    locale: string
 }
 
 /**

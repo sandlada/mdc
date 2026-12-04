@@ -487,8 +487,8 @@ export const NavigationDrawerStyles = [
         /* ── Dividers & Anchors ───────────────────────────────────── */
         mdc-divider {
             position: absolute;
-            left: 0;
-            right: 0;
+            inset-inline-start: 0;
+            inset-inline-end: 0;
             height: 1px;
             opacity: 0;
             transition-property: opacity, background;

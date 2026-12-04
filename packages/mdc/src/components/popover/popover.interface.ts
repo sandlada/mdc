@@ -102,6 +102,8 @@ export interface IMDCPopoverAttributes {
     for: string
     /** Accessible label for the popover dialog surface. */
     label: string | null
+    /** BCP-47 locale override for localized controls. */
+    locale: string
     /** Whether to display a close icon button in the header. */
     closable: boolean
     /** Delay in ms before showing on hover. */

@@ -8,6 +8,7 @@ import { html, isServer, LitElement, type PropertyValues, type TemplateResult } 
 import { property, query } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { live } from 'lit/directives/live.js'
+import { LocaleController } from '../../../utils/i18n'
 import '../../elevation/elevation'
 import '../../icon-button/icon-button'
 import { SearchViewVariant, type IMDCSearchBar, type IMDCSearchView } from '../search.interface'
@@ -33,8 +34,26 @@ export abstract class BaseSearchView extends LitElement implements IMDCSearchVie
     @property({ type: String, reflect: true })
     public variant: SearchViewVariant = SearchViewVariant.Fullscreen
 
-    @property({ type: String, attribute: 'supporting-text' })
-    public supportingText: string = 'Search'
+    protected readonly localeController = new LocaleController(this)
+
+    private _supportingText?: string
+
+    @property({ type: String })
+    public locale: string = ''
+
+    @property({
+        type: String,
+        attribute: 'supporting-text',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get supportingText(): string {
+        return this._supportingText ?? this.localeController.message('search', 'viewSupportingText')
+    }
+    public set supportingText(value: string | undefined) {
+        const old = this._supportingText
+        this._supportingText = value
+        this.requestUpdate('supportingText', old)
+    }
 
     @property({ type: String })
     public value: string = ''
@@ -174,7 +193,7 @@ export abstract class BaseSearchView extends LitElement implements IMDCSearchVie
                             <slot name="leading-icon">
                                 <mdc-icon-button
                                     class="back-button"
-                                    aria-label="Close search"
+                                    aria-label=${this.localeController.message('search', 'closeSearch')}
                                     @click=${this.handleBackClick}
                                 >
                                     ${this.renderBackIcon()}
@@ -194,7 +213,7 @@ export abstract class BaseSearchView extends LitElement implements IMDCSearchVie
                         <span class="trailing-icon">
                             <mdc-icon-button
                                 class="clear-button"
-                                aria-label="Clear search"
+                                aria-label=${this.localeController.message('search', 'clearSearch')}
                                 ?hidden=${this.value.length === 0}
                                 @click=${this.handleClearClick}
                             >

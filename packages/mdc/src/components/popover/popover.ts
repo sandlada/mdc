@@ -7,6 +7,7 @@ import { html, LitElement, nothing, type PropertyValues, type TemplateResult } f
 import { customElement, property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { mixinDelegatesAria } from '../../utils/aria'
 import { composeMixin } from '../../utils/compose-mixin'
+import { LocaleController } from '../../utils/i18n'
 import { OverlayController, OverlayDismissReasons } from '../../utils/overlay'
 import { TriggerController, TriggerKinds } from '../../utils/trigger'
 import '../elevation/elevation'
@@ -107,6 +108,9 @@ export class MDCPopover extends composeMixin(
     @property({ type: String })
     public label: string | null = null
 
+    @property({ type: String })
+    public locale: string = ''
+
     @property({ type: Boolean, reflect: true })
     public closable: boolean = false
 
@@ -133,6 +137,8 @@ export class MDCPopover extends composeMixin(
 
     @queryAssignedElements({ slot: 'trigger', flatten: true })
     private readonly triggerSlotElements!: HTMLElement[]
+
+    protected readonly localeController = new LocaleController(this)
 
     private readonly overlay = new OverlayController(this, {
         getSurfaceElement: () => this.surfaceElement,
@@ -265,7 +271,7 @@ export class MDCPopover extends composeMixin(
                         ${this.closable ? html`
                             <mdc-icon-button
                                 class="close-btn"
-                                aria-label="Close"
+                                aria-label=${this.localeController.message('common', 'close')}
                                 @click=${this.handleCloseButtonClick}
                             >
                                 <mdc-icon>close</mdc-icon>

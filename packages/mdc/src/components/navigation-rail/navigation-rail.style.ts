@@ -155,8 +155,8 @@ export const NavigationRailStyles = [
         @layer mdc.navigation-rail.component {
             mdc-divider {
                 position: absolute;
-                left: 0;
-                right: 0;
+                inset-inline-start: 0;
+                inset-inline-end: 0;
                 height: 1px;
                 opacity: 0;
                 transition-property: opacity;
@@ -372,7 +372,7 @@ export const NavigationRailStyles = [
 
             .anchor {
                 position: absolute;
-                left: 0px;
+                inset-inline-start: 0px;
                 width: 100%;
                 height: 1px;
                 pointer-events: none;

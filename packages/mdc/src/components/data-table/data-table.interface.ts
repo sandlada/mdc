@@ -196,6 +196,8 @@ export interface IMDCDataTableAttributes<T extends DataTableRowRecord = DataTabl
     manualFilter: boolean
     /** Optional CSS max-height for the scrollable table body (e.g. `'360px'`). */
     maxHeight: string
+    /** BCP-47 locale override for localized labels. */
+    locale: string
 }
 
 export interface IMDCDataTableEvents<T extends DataTableRowRecord = DataTableRowRecord> {
