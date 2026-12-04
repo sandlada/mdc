@@ -209,7 +209,7 @@ export abstract class BaseBottomSheet extends composeMixin(
             >
                 ${isModal && !this.noFocusTrap ? this.renderFocusTrap('first') : nothing}
 
-                <span class="scrim" aria-hidden="true"></span>
+                <span class="scrim" part="scrim" aria-hidden="true"></span>
 
                 <div
                     class="container"
@@ -221,7 +221,7 @@ export abstract class BaseBottomSheet extends composeMixin(
                     ${this.renderElevation()}
                     <div
                         class="drag-handle"
-                        part="drag-handle"
+                        part="drag-handle handle"
                         aria-hidden="true"
                         @pointerdown=${this.handleDragHandlePointerDown}
                     >
@@ -230,7 +230,7 @@ export abstract class BaseBottomSheet extends composeMixin(
                     <header class="header" part="header">
                         <slot name="header" @slotchange=${this.handleHeaderSlotChange}></slot>
                     </header>
-                    <div class="content" part="content">
+                    <div class="content" part="content body">
                         <slot @slotchange=${this.handleContentSlotChange}></slot>
                     </div>
                 </div>

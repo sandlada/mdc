@@ -87,7 +87,7 @@ export class MDCNavigationRailSection extends LitElement {
 
     public override render(): TemplateResult<1> {
         return html`
-            <div class=${classMap(this.getContainerClasses())}>
+            <div class=${classMap(this.getContainerClasses())} part="container">
                 ${this.renderHeaderSlot()}
                 ${this.renderDefaultSlot()}
             </div>

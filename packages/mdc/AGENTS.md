@@ -50,6 +50,16 @@
 - **New Component Checklist**: `interface` -> `internal/base-{name}.ts` -> `{name}.ts` -> `{name}.definition.ts` -> `index.ts` -> `packages/mdc/package.json` `"exports"` (`./components/{name}`) -> `dev-app` (`shared/base-imports.ts`, `components/{name}/index.html`) -> `docs` (`src/scripts/base-imports.ts`).
 - **`legacy-*` Components**: `legacy-menu` and `legacy-slider` are official MD3-style components (distinguished from MD3E `menu` and `slider`), NOT fallbacks, legacy aliases, or deprecated shims, and must be preserved.
 
+### Shadow Parts (`part` & `exportparts`) Specification
+
+- **Canonical Part Names** (prefer these semantic names on internal shadow DOM elements):
+  - **Containers**: `container`, `surface`, `scrim`, `backdrop`, `header`, `body`, `footer`, `actions`
+  - **Text & media**: `label`, `headline`, `supporting-text`, `error-text`, `icon`, `leading-icon`, `trailing-icon`, `prefix`, `suffix`
+  - **Controls**: `control`, `input`, `track`, `handle`, `thumb`, `indicator`, `divider`, `menu`, `listbox`, `option`, `close-button`
+- **Backward Compatibility**: Preserve existing component-specific parts (`elevation`, `focus-ring`, `ripple`, `anchor`, `surface`, `scrim`, `arrow`, `pane-*`, `splitter`, `resize-grip`, `levitated-*`, etc.).
+- **Composite Components (`exportparts`)**: Components rendering nested `<mdc-*>` elements in their shadow DOM MUST expose `exportparts="..."` so consumers can style nested parts from outside via `::part(...)`. Use `inner: outer` aliasing whenever a nested part name would collide with a host part or another child component (e.g., `exportparts="container: field-container, ..."` on `<mdc-field>`, `surface: elevation-surface` on `<mdc-elevation>`, `surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer` on `<mdc-ripple>`).
+- **CEM Auto-Discovery**: `packages/mdc/scripts/cem-plugins/css-parts-discovery.plugin.js` automatically extracts `part="..."` and `exportparts="..."` (mapped/aliased names) across classes, superclasses, and composed mixins into `custom-elements.json` `cssParts` (merging with `@csspart` JSDoc descriptions).
+
 ---
 
 ## 4. Vitest Testing (`node` & `happy-dom`)

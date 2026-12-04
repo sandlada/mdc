@@ -173,6 +173,7 @@ export abstract class BasePullToRefresh extends composeMixin(
         return html`
             <div
                 class=${classMap({ 'indicator-layer': true, animating })}
+                part="indicator"
                 style=${styleMap(indicatorLayerStyles)}
                 aria-hidden="true"
             >
@@ -189,6 +190,7 @@ export abstract class BasePullToRefresh extends composeMixin(
 
             <div
                 class=${classMap({ content: true, animating })}
+                part="body"
                 style=${styleMap(contentStyles)}
                 aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : 'false'}
                 @pointerdown=${this.handlePointerDown}
@@ -224,6 +226,8 @@ export abstract class BasePullToRefresh extends composeMixin(
             return html`
                 <div class="circular-container">
                     <mdc-progress-indicator
+                        part="progress-indicator"
+                        exportparts="container: progress-container, track: progress-track, indicator: progress-indicator-bar"
                         variant="circular"
                         circular-size="extra-small"
                         ?indeterminate=${isRefreshing}
@@ -235,6 +239,8 @@ export abstract class BasePullToRefresh extends composeMixin(
 
         return html`
             <mdc-loading-indicator
+                part="loading-indicator"
+                exportparts="container: loading-container, background: loading-background, indicator: loading-shape"
                 contained
                 variant=${this.variant}
                 ?indeterminate=${isRefreshing}

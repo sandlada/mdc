@@ -165,20 +165,20 @@ export class MDCSwitch extends composeMixin(
         const classes = classMap(this.getRenderClasses())
 
         return html`
-            <div class="${classes} switch">
+            <div class="${classes} switch" part="container">
                 ${this.renderInput()}
 
-                <span class="outline" aria-hidden="true"></span>
+                <span class="outline" part="outline" aria-hidden="true"></span>
 
-                <span class="handle-container">
+                <span class="handle-container" part="handle-container">
                     ${this.renderRipple()}
-                    <span class="handle">
+                    <span class="handle" part="handle">
                         ${this.hideSelectedIcon ? nothing : this.renderSelectedIcon()}
                         ${this.showUnselectedIcon ? this.renderUnselectedIcon() : nothing}
                     </span>
                 </span>
 
-                <span class="track" aria-hidden="true"></span>
+                <span class="track" part="track" aria-hidden="true"></span>
 
                 ${this.renderFocusRing()}
             </div>
@@ -191,6 +191,7 @@ export class MDCSwitch extends composeMixin(
         return html`
             <input
                 id="input"
+                part="input"
                 class="touch input"
                 .checked=${this.selected}
                 type="checkbox"

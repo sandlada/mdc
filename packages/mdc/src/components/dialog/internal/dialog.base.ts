@@ -172,7 +172,7 @@ export abstract class BaseDialog extends composeMixin(mixinContextDefaults, mixi
 
     protected renderScrim() {
         return html`
-            <span aria-hidden="true" class="${this.quick ? 'scrim quick' : 'scrim'}"></span>
+            <span aria-hidden="true" part="scrim" class="${this.quick ? 'scrim quick' : 'scrim'}"></span>
         `
     }
 
@@ -194,6 +194,7 @@ export abstract class BaseDialog extends composeMixin(mixinContextDefaults, mixi
         return html`
             <dialog
                 class="${classMap(this.getDialogClasses())}"
+                part="dialog"
                 aria-label=${ariaLabel || nothing}
                 aria-labelledby=${this.hasHeadline && !ariaLabel ? 'headline' : nothing}
                 aria-describedby=${this.hasContent ? 'content' : nothing}
@@ -206,8 +207,8 @@ export abstract class BaseDialog extends composeMixin(mixinContextDefaults, mixi
             >
                 ${!this.noFocusTrap ? html`<div class="first-focus-trap" tabindex="0"
                     @focus=${this.handleFirstFocusTrapFocus}></div>` : nothing}
-                <div class="container" @click=${this.handleContentClick}>
-                    <mdc-elevation aria-hidden="true"></mdc-elevation>
+                <div class="container" part="container" @click=${this.handleContentClick}>
+                    <mdc-elevation part="elevation" exportparts="surface: elevation-surface" aria-hidden="true"></mdc-elevation>
                     ${this.renderContainer()}
                 </div>
                 ${!this.noFocusTrap ? html`<div class="last-focus-trap" tabindex="0"
@@ -218,10 +219,10 @@ export abstract class BaseDialog extends composeMixin(mixinContextDefaults, mixi
 
     protected renderContainer() {
         return html`
-            <div class="headline">
+            <div class="headline" part="header">
                 ${this.renderHeadlineIcon()}
                 ${this.renderHeadlineLabel()}
-                <mdc-divider></mdc-divider>
+                <mdc-divider part="divider"></mdc-divider>
             </div>
             ${this.renderContent()}
             ${this.renderActions()}
@@ -230,22 +231,22 @@ export abstract class BaseDialog extends composeMixin(mixinContextDefaults, mixi
 
     protected renderHeadlineLabel() {
         return html`
-            <h2 id="headline" aria-hidden=${!this.hasHeadline ? 'true' : nothing}>
+            <h2 id="headline" part="headline" aria-hidden=${!this.hasHeadline ? 'true' : nothing}>
                 <slot name="headline" @slotchange=${this.handleHeadlineChange}></slot>
             </h2>
         `
     }
     protected renderHeadlineIcon() {
         return html`
-            <div class="icon" aria-hidden="true">
+            <div class="icon" part="icon" aria-hidden="true">
                 <slot name="icon" @slotchange=${this.handleIconChange}></slot>
             </div>
         `
     }
     protected renderActions() {
         return html`
-            <div class="actions">
-                <mdc-divider></mdc-divider>
+            <div class="actions" part="actions">
+                <mdc-divider part="divider"></mdc-divider>
                 <slot name="actions" @slotchange=${this.handleActionsChange}></slot>
             </div>
         `
@@ -253,7 +254,7 @@ export abstract class BaseDialog extends composeMixin(mixinContextDefaults, mixi
     protected renderContent() {
         return html`
             <div class="scroller">
-                <div class="content" id="content">
+                <div class="content" id="content" part="body">
                     <div class="top anchor"></div>
                     <slot name="content" @slotchange=${this.handleContentChange}></slot>
                     <div class="bottom anchor"></div>

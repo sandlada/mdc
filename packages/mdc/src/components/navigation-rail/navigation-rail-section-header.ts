@@ -72,7 +72,7 @@ export class MDCNavigationRailSectionHeader extends LitElement {
 
     public override render(): TemplateResult<1> {
         return html`
-            <span class="section-header">
+            <span class="section-header" part="label">
                 <slot @slotchange=${this.handleDefaultSlotChange}>${this.header ?? ''}</slot>
             </span>
         `

@@ -180,14 +180,15 @@ export class MDCLoadingIndicator
         return html`
             <div
                 class="${classes}"
+                part="container"
                 role="progressbar"
                 aria-label="${ariaLabel || nothing}"
                 aria-valuemin="0"
                 aria-valuemax="1"
                 aria-valuenow=${this.indeterminate ? nothing : this.progress}
             >
-                <span class="background" aria-hidden="true"></span>
-                <svg class="indicator" viewBox="0 0 ${INDICATOR_SIZE_PX} ${INDICATOR_SIZE_PX}" aria-hidden="true">
+                <span class="background" part="background" aria-hidden="true"></span>
+                <svg class="indicator" part="indicator" viewBox="0 0 ${INDICATOR_SIZE_PX} ${INDICATOR_SIZE_PX}" aria-hidden="true">
                     <path d=${frame.path} transform=${transform} />
                 </svg>
             </div>

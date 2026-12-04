@@ -168,7 +168,7 @@ export class MDCSnackbarHost extends LitElement implements ISnackbarHost {
 
     protected override render(): TemplateResult {
         return html`
-            <div class="container">
+            <div class="container" part="container">
                 ${repeat(
                     this.activeItems,
                     (item) => item.id,
@@ -176,6 +176,8 @@ export class MDCSnackbarHost extends LitElement implements ISnackbarHost {
                         const { options } = item
                         return html`
                             <mdc-snackbar
+                                part="snackbar"
+                                exportparts="container: snackbar-container, elevation: snackbar-elevation, elevation-surface: snackbar-elevation-surface, background: snackbar-background, body: snackbar-body, actions: snackbar-actions, icon: snackbar-icon, label: snackbar-label, action-button: snackbar-action-button, close-button: snackbar-close-button"
                                 data-id=${item.id}
                                 .open=${true}
                                 .duration=${options.duration ?? SnackbarDuration.Short}

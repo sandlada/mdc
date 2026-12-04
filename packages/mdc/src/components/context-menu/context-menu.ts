@@ -279,8 +279,8 @@ export class MDCContextMenu extends composeMixin(
                 tabindex="-1"
                 @keydown=${this.handleMenuKeyDown}
             >
-                <mdc-elevation class="elevation"></mdc-elevation>
-                <div class="list" role="none">
+                <mdc-elevation class="elevation" part="elevation" exportparts="surface: elevation-surface"></mdc-elevation>
+                <div class="list" part="list" role="none">
                     <slot name="menu" @slotchange=${this.handleMenuSlotChange}></slot>
                     ${this.hasCustomMenuSlot ? nothing : this.renderEntries(this.items)}
                 </div>
@@ -291,10 +291,10 @@ export class MDCContextMenu extends composeMixin(
     private renderEntries(entries: ReadonlyArray<ContextMenuEntry>, isNested = false): TemplateResult[] {
         return entries.map((entry, index) => {
             if (entry.type === ContextMenuEntryTypes.Divider) {
-                return html`<div class="menu-divider" role="separator"></div>`
+                return html`<div class="menu-divider" part="divider" role="separator"></div>`
             }
             if (entry.type === ContextMenuEntryTypes.Label) {
-                return html`<div class="menu-label" role="presentation">${entry.label}</div>`
+                return html`<div class="menu-label" part="headline" role="presentation">${entry.label}</div>`
             }
             if (entry.type === ContextMenuEntryTypes.Submenu) {
                 const isExpanded = this.expandedSubmenuIds.includes(entry.id)
@@ -307,6 +307,7 @@ export class MDCContextMenu extends composeMixin(
                     >
                         <button
                             type="button"
+                            part="option"
                             class=${classMap({
                                 'menu-item': true,
                                 'destructive': Boolean(entry.destructive),
@@ -319,21 +320,22 @@ export class MDCContextMenu extends composeMixin(
                             data-entry-id=${entry.id}
                             @click=${() => this.toggleSubmenu(entry.id)}
                         >
-                            <mdc-ripple ?disabled=${Boolean(entry.disabled)}></mdc-ripple>
-                            <mdc-focus-ring></mdc-focus-ring>
-                            ${entry.icon ? html`<mdc-icon class="item-icon">${entry.icon}</mdc-icon>` : nothing}
-                            <span class="item-label">${entry.label}</span>
-                            <mdc-icon class="submenu-arrow">chevron_right</mdc-icon>
+                            <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer" ?disabled=${Boolean(entry.disabled)}></mdc-ripple>
+                            <mdc-focus-ring part="focus-ring"></mdc-focus-ring>
+                            ${entry.icon ? html`<mdc-icon class="item-icon" part="icon" exportparts="container: icon-container">${entry.icon}</mdc-icon>` : nothing}
+                            <span class="item-label" part="label">${entry.label}</span>
+                            <mdc-icon class="submenu-arrow" part="trailing-icon" exportparts="container: icon-container">chevron_right</mdc-icon>
                         </button>
                         ${isExpanded ? html`
                             <div
                                 class="submenu-surface"
+                                part="menu"
                                 role="menu"
                                 aria-label=${entry.label}
                                 data-submenu-for=${entry.id}
                             >
-                                <mdc-elevation class="elevation"></mdc-elevation>
-                                <div class="list" role="none">
+                                <mdc-elevation class="elevation" part="elevation" exportparts="surface: elevation-surface"></mdc-elevation>
+                                <div class="list" part="list" role="none">
                                     ${this.renderEntries(entry.children, true)}
                                 </div>
                             </div>
@@ -355,6 +357,7 @@ export class MDCContextMenu extends composeMixin(
             return html`
                 <button
                     type="button"
+                    part="option"
                     class=${classMap({
                         'menu-item': true,
                         'destructive': Boolean(entry.destructive),
@@ -372,11 +375,11 @@ export class MDCContextMenu extends composeMixin(
                     }}
                     @click=${() => this.activateEntry(entry, index)}
                 >
-                    <mdc-ripple ?disabled=${Boolean(entry.disabled)}></mdc-ripple>
-                    <mdc-focus-ring></mdc-focus-ring>
+                    <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer" ?disabled=${Boolean(entry.disabled)}></mdc-ripple>
+                    <mdc-focus-ring part="focus-ring"></mdc-focus-ring>
                     ${this.renderLeadingIndicator(entry)}
-                    <span class="item-label">${entry.label}</span>
-                    ${entry.shortcut ? html`<span class="item-shortcut" aria-hidden="true">${entry.shortcut}</span>` : nothing}
+                    <span class="item-label" part="label">${entry.label}</span>
+                    ${entry.shortcut ? html`<span class="item-shortcut" part="shortcut" aria-hidden="true">${entry.shortcut}</span>` : nothing}
                 </button>
             `
         })
@@ -385,14 +388,14 @@ export class MDCContextMenu extends composeMixin(
     private renderLeadingIndicator(entry: ContextMenuInteractiveEntry): TemplateResult | typeof nothing {
         if (entry.type === ContextMenuEntryTypes.Checkbox) {
             return entry.checked
-                ? html`<mdc-icon class="item-indicator">check</mdc-icon>`
+                ? html`<mdc-icon class="item-indicator" part="indicator" exportparts="container: icon-container">check</mdc-icon>`
                 : html`<span class="item-indicator-placeholder" aria-hidden="true"></span>`
         }
         if (entry.type === ContextMenuEntryTypes.Radio) {
-            return html`<mdc-icon class="item-indicator">${entry.checked ? 'radio_button_checked' : 'radio_button_unchecked'}</mdc-icon>`
+            return html`<mdc-icon class="item-indicator" part="indicator" exportparts="container: icon-container">${entry.checked ? 'radio_button_checked' : 'radio_button_unchecked'}</mdc-icon>`
         }
         if (entry.icon) {
-            return html`<mdc-icon class="item-icon">${entry.icon}</mdc-icon>`
+            return html`<mdc-icon class="item-icon" part="icon" exportparts="container: icon-container">${entry.icon}</mdc-icon>`
         }
         return nothing
     }

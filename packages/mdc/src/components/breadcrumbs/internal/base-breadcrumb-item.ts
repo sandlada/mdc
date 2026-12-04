@@ -72,15 +72,15 @@ export abstract class BaseBreadcrumbItem extends composeMixin(
         }
 
         const content = html`
-            ${isInteractive ? html`<mdc-ripple></mdc-ripple>` : nothing}
-            ${isFocusable ? html`<mdc-focus-ring></mdc-focus-ring>` : nothing}
+            ${isInteractive ? html`<mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>` : nothing}
+            ${isFocusable ? html`<mdc-focus-ring part="focus-ring"></mdc-focus-ring>` : nothing}
             ${this.renderLeadingIcon()}
-            <span class="label"><slot></slot></span>
+            <span class="label" part="label"><slot></slot></span>
         `
 
         if (this.current) {
             return html`
-                <span class=${classMap(classes)} aria-current="page">
+                <span class=${classMap(classes)} part="container" aria-current="page">
                     ${content}
                 </span>
             `
@@ -92,6 +92,7 @@ export abstract class BaseBreadcrumbItem extends composeMixin(
             return html`
                 <a
                     class=${classMap(classes)}
+                    part="container"
                     href=${this.href}
                     target=${ifDefined(this.target ?? undefined)}
                     rel=${ifDefined(this.rel ?? undefined)}
@@ -107,6 +108,7 @@ export abstract class BaseBreadcrumbItem extends composeMixin(
             <button
                 type="button"
                 class=${classMap(classes)}
+                part="container"
                 ?disabled=${this.disabled}
                 aria-disabled=${ariaDisabled}
                 @click=${this.handleActivationClick}
@@ -126,9 +128,9 @@ export abstract class BaseBreadcrumbItem extends composeMixin(
     private renderLeadingIcon(): TemplateResult {
         const hasIcon = Boolean(this.icon) || this.hasSlottedIcon
         return html`
-            <span class="icon" ?hidden=${!hasIcon} aria-hidden="true">
+            <span class="icon" part="icon" ?hidden=${!hasIcon} aria-hidden="true">
                 <slot name="icon" @slotchange=${this.handleIconSlotChange}>
-                    ${this.icon ? html`<mdc-icon name=${this.icon}></mdc-icon>` : nothing}
+                    ${this.icon ? html`<mdc-icon part="icon-graphic" exportparts="container: icon-container" name=${this.icon}></mdc-icon>` : nothing}
                 </slot>
             </span>
         `

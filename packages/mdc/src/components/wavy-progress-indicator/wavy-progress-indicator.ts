@@ -254,6 +254,7 @@ export class MDCWavyProgressIndicator
         return html`
             <div
                 class="progress ${classMap(this.getRenderClasses())}"
+                part="container"
                 role="progressbar"
                 aria-label="${ariaLabel || nothing}"
                 aria-valuemin="0"
@@ -261,10 +262,10 @@ export class MDCWavyProgressIndicator
                 aria-valuenow=${this.indeterminate ? nothing : this.value}
             >
                 <svg aria-hidden="true">
-                    <path class="track-path" d=""></path>
-                    <path class="active-path" d=""></path>
-                    <path class="active-path secondary-active-path" d=""></path>
-                    <circle class="stop-dot" cx="0" cy="0" r="0"></circle>
+                    <path class="track-path" part="track" d=""></path>
+                    <path class="active-path" part="indicator" d=""></path>
+                    <path class="active-path secondary-active-path" part="indicator" d=""></path>
+                    <circle class="stop-dot" part="stop-indicator" cx="0" cy="0" r="0"></circle>
                 </svg>
             </div>
         `

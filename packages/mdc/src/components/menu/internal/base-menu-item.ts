@@ -227,6 +227,7 @@ export abstract class BaseMenuItem extends composeMixin(
             return html`
                 <a
                     class="${classes}"
+                    part="container"
                     role=${role}
                     href=${this.href || nothing}
                     target=${this.target || nothing}
@@ -251,6 +252,7 @@ export abstract class BaseMenuItem extends composeMixin(
             return html`
                 <button
                     class="${classes}"
+                    part="container"
                     type="button"
                     role=${role}
                     ?disabled=${this.isDisabled}
@@ -274,6 +276,7 @@ export abstract class BaseMenuItem extends composeMixin(
         return html`
             <li
                 class="${classes}"
+                part="container"
                 role=${role}
                 tabindex="-1"
                 aria-label=${ariaLabel || nothing}
@@ -299,21 +302,21 @@ export abstract class BaseMenuItem extends composeMixin(
     protected renderBody(): TemplateResult {
         const showDefaultCheck = (this.checkable || this.radio) && this.selected && !this.hasLeading
         return html`
-            <div class="item">
-                <span class="leading">
+            <div class="item" part="body">
+                <span class="leading" part="leading-icon">
                     ${showDefaultCheck
-                        ? html`<svg class="check-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.55 18.2 3.65 12.3l1.425-1.425L9.55 15.35l9.175-9.175L20.15 7.6Z"/></svg>`
+                        ? html`<svg class="check-icon" part="indicator" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.55 18.2 3.65 12.3l1.425-1.425L9.55 15.35l9.175-9.175L20.15 7.6Z"/></svg>`
                         : nothing}
                     <slot name="leading" @slotchange=${this.handleLeadingSlotChange}></slot>
                 </span>
-                <span class="content">
-                    <span class="label"><slot></slot></span>
-                    <span class="supporting"><slot name="supporting" @slotchange=${this.handleSupportingSlotChange}></slot></span>
+                <span class="content" part="content">
+                    <span class="label" part="label"><slot></slot></span>
+                    <span class="supporting" part="supporting-text"><slot name="supporting" @slotchange=${this.handleSupportingSlotChange}></slot></span>
                 </span>
-                <span class="trailing">
+                <span class="trailing" part="trailing-icon">
                     <slot name="trailing" @slotchange=${this.handleTrailingSlotChange}></slot>
-                    ${this.shortcut !== null && this.shortcut !== '' ? html`<span class="shortcut">${this.shortcut}</span>` : nothing}
-                    ${this.badge !== null && this.badge !== undefined && this.badge !== '' ? html`<mdc-badge class="badge" size="large" .value=${this.badge}></mdc-badge>` : nothing}
+                    ${this.shortcut !== null && this.shortcut !== '' ? html`<span class="shortcut" part="shortcut">${this.shortcut}</span>` : nothing}
+                    ${this.badge !== null && this.badge !== undefined && this.badge !== '' ? html`<mdc-badge class="badge" part="badge" exportparts="container: badge-container, label: badge-label" size="large" .value=${this.badge}></mdc-badge>` : nothing}
                 </span>
             </div>
         `
@@ -321,7 +324,7 @@ export abstract class BaseMenuItem extends composeMixin(
 
     protected renderTouchTarget(): TemplateResult {
         return html`
-            <span class="touch-target" aria-hidden="true"></span>
+            <span class="touch-target" part="touch-target" aria-hidden="true"></span>
         `
     }
 

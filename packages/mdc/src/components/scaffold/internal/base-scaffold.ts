@@ -353,43 +353,43 @@ export abstract class BaseScaffold extends LitElement implements IMDCScaffold {
 
     protected override render(): TemplateResult {
         return html`
-            <div class="${classMap(this.getRenderClasses())}">
+            <div class="${classMap(this.getRenderClasses())}" part="container">
                 <!-- Start Drawer (Primary / Standard / Modal) -->
-                <div class="start-drawer-area ${this.showStartDrawer ? 'has-drawer' : ''}">
+                <div class="start-drawer-area ${this.showStartDrawer ? 'has-drawer' : ''}" part="start-drawer">
                     <slot name="drawer" @slotchange=${this.handleSlotChange}></slot>
                     <slot name="start-drawer" @slotchange=${this.handleSlotChange}></slot>
                 </div>
 
                 <!-- Start Navigation Rail (Primary) -->
-                <div class="start-rail-area ${this.showStartRail ? 'has-rail' : ''}">
+                <div class="start-rail-area ${this.showStartRail ? 'has-rail' : ''}" part="start-rail">
                     <slot name="rail" @slotchange=${this.handleSlotChange}></slot>
                     <slot name="start-rail" @slotchange=${this.handleSlotChange}></slot>
                 </div>
 
                 <!-- Top App Bar / Header -->
-                <div class="appbar-area ${this.hasAppbar ? 'has-appbar' : ''}">
+                <div class="appbar-area ${this.hasAppbar ? 'has-appbar' : ''}" part="appbar">
                     <slot name="appbar" @slotchange=${this.handleSlotChange}></slot>
                 </div>
 
                 <!-- Main Body Content Area -->
-                <main class="body-area">
+                <main class="body-area" part="body">
                     <slot @slotchange=${this.handleSlotChange}></slot>
                 </main>
 
                 <!-- End Navigation Rail (Secondary / Inspector / Toolbox) -->
-                <div class="end-rail-area ${this.hasEndRail ? 'has-end-rail' : ''}">
+                <div class="end-rail-area ${this.hasEndRail ? 'has-end-rail' : ''}" part="end-rail">
                     <slot name="end-rail" @slotchange=${this.handleSlotChange}></slot>
                     <slot name="trailing-rail" @slotchange=${this.handleSlotChange}></slot>
                 </div>
 
                 <!-- End Drawer / Side Sheet -->
-                <div class="end-drawer-area ${this.hasEndDrawer ? 'has-end-drawer' : ''}">
+                <div class="end-drawer-area ${this.hasEndDrawer ? 'has-end-drawer' : ''}" part="end-drawer">
                     <slot name="end-drawer" @slotchange=${this.handleSlotChange}></slot>
                     <slot name="side-sheet" @slotchange=${this.handleSlotChange}></slot>
                 </div>
 
                 <!-- Bottom Navigation Bar / Bottom App Bar -->
-                <div class="bottom-bar-area ${this.effectiveHasBottomBar ? 'has-bottom-bar' : ''}">
+                <div class="bottom-bar-area ${this.effectiveHasBottomBar ? 'has-bottom-bar' : ''}" part="bottom-bar">
                     <div class="docked-bottom-bar-wrapper ${this.hasDockedBottomBar ? 'is-visible' : ''}">
                         <slot name="bottom-bar" @slotchange=${this.handleSlotChange}></slot>
                     </div>
@@ -400,15 +400,15 @@ export abstract class BaseScaffold extends LitElement implements IMDCScaffold {
 
                 <!-- Content-Scoped Overlay Layer (FAB, Snackbar Host, Bottom Sheet) -->
                 <div class="content-overlay">
-                    <div class="bottom-sheet-area ${this.hasBottomSheet ? 'has-bottom-sheet' : ''}">
+                    <div class="bottom-sheet-area ${this.hasBottomSheet ? 'has-bottom-sheet' : ''}" part="bottom-sheet">
                         <slot name="bottom-sheet" @slotchange=${this.handleSlotChange}></slot>
                     </div>
 
-                    <div class="snackbar-host-area ${this.hasSnackbarHost ? 'has-snackbar-host' : ''}">
+                    <div class="snackbar-host-area ${this.hasSnackbarHost ? 'has-snackbar-host' : ''}" part="snackbar-host">
                         <slot name="snackbar-host" @slotchange=${this.handleSlotChange}></slot>
                     </div>
 
-                    <div class="fab-area ${this.hasFab ? 'has-fab' : ''}">
+                    <div class="fab-area ${this.hasFab ? 'has-fab' : ''}" part="fab">
                         <slot name="fab" @slotchange=${this.handleSlotChange}></slot>
                     </div>
                 </div>

@@ -480,25 +480,25 @@ export class MDCNavigationTab extends composeMixin(
         // `tablist`/`tab`/`aria-selected` relationship is implied.
         const accessibleLabel = this.getAttribute('aria-label') || this.label || nothing
         const content = html`
-            <div aria-hidden="true" class="indicator"></div>
+            <div aria-hidden="true" class="indicator" part="indicator"></div>
             <div aria-hidden="true" class="ripple-layer">
                 ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
             </div>
 
-            <div class="icon-container">
-                <span class="icon default-icon">
+            <div class="icon-container" part="icon-container">
+                <span class="icon default-icon" part="icon">
                     <slot name="icon" @slotchange=${this.handleDefaultIconSlotChange}></slot>
                 </span>
-                <span class="icon inactive-icon">
+                <span class="icon inactive-icon" part="icon inactive-icon">
                     <slot name="inactive-icon" @slotchange=${this.handleInactiveIconSlotChange}></slot>
                 </span>
-                <span class="icon active-icon">
+                <span class="icon active-icon" part="icon active-icon">
                     <slot name="active-icon" @slotchange=${this.handleActiveIconSlotChange}></slot>
                 </span>
-                <div class="label in-icon-container">${this.label}</div>
+                <div class="label in-icon-container" part="label">${this.label}</div>
             </div>
-            <div class="label out-icon-container">${this.label}</div>
-            <div class="badge-container">${this.renderBadgeSlot()}</div>
+            <div class="label out-icon-container" part="label">${this.label}</div>
+            <div class="badge-container" part="badge">${this.renderBadgeSlot()}</div>
             ${this.renderFocusRing()}
         `
 
@@ -506,6 +506,7 @@ export class MDCNavigationTab extends composeMixin(
             return html`
                 <a
                     class="${classes}"
+                    part="container"
                     href=${this.href}
                     target=${this.target || nothing}
                     aria-label=${accessibleLabel}
@@ -522,6 +523,7 @@ export class MDCNavigationTab extends composeMixin(
             <button
                 type="button"
                 class="${classes}"
+                part="container"
                 ?disabled=${this.disabled}
                 aria-label=${accessibleLabel}
                 aria-current=${this.checked ? 'page' : nothing}

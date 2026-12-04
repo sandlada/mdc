@@ -5,6 +5,7 @@
  */
 
 import { composeMixinPlugin } from './scripts/cem-plugins/compose-mixin.plugin.js'
+import { cssPartsDiscoveryPlugin } from './scripts/cem-plugins/css-parts-discovery.plugin.js'
 import { interfaceEventsPlugin } from './scripts/cem-plugins/interface-events.plugin.js'
 import { slotDiscoveryPlugin } from './scripts/cem-plugins/slot-discovery.plugin.js'
 import { loadStyleTokens, styleDefinitionPlugin } from './scripts/cem-plugins/style-definition.plugin.js'
@@ -36,5 +37,6 @@ export default {
         styleDefinitionPlugin({ packageRoot, styleTokens }),
         interfaceEventsPlugin({ packageRoot }),
         slotDiscoveryPlugin(),
+        cssPartsDiscoveryPlugin(),
     ],
 }

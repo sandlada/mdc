@@ -179,19 +179,20 @@ export abstract class BaseFloatingToolbar extends composeMixin(
             <div class="${classMap(this.getWrapperClasses())}">
                 <div
                     class="${classMap(this.getContainerClasses())}"
+                    part="container"
                     role="toolbar"
                     aria-orientation="${this.orientation}"
                     aria-label="${ariaLabel || nothing}"
                     aria-hidden="${this.expanded ? 'false' : 'true'}"
                     ?inert="${!this.expanded}"
                 >
-                    <mdc-elevation></mdc-elevation>
-                    <span class="background" aria-hidden="true"></span>
-                    <div class="actions">
+                    <mdc-elevation part="elevation" exportparts="surface: elevation-surface"></mdc-elevation>
+                    <span class="background" part="background" aria-hidden="true"></span>
+                    <div class="actions" part="actions">
                         <slot @slotchange="${this.handleDefaultSlotChange}"></slot>
                     </div>
                 </div>
-                <div class="${classMap({ 'fab-container': true, 'has-content': this.hasFab })}">
+                <div class="${classMap({ 'fab-container': true, 'has-content': this.hasFab })}" part="fab">
                     <slot name="fab" @slotchange="${this.handleFabSlotChange}"></slot>
                 </div>
             </div>

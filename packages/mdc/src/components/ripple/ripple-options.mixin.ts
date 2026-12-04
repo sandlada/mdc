@@ -174,6 +174,7 @@ export function mixinRippleOptions<T extends MixinBase<LitElement>>(base: T): Mi
                     return html`
                         <mdc-ripple
                             part="ripple"
+                            exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"
                             id="ripple-part"
                             .disabled=${hostDisabled}
                         ></mdc-ripple>
@@ -182,6 +183,7 @@ export function mixinRippleOptions<T extends MixinBase<LitElement>>(base: T): Mi
                 return html`
                     <mdc-ripple
                         part="ripple"
+                        exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"
                         id="ripple-part"
                     ></mdc-ripple>
                 `
@@ -190,6 +192,7 @@ export function mixinRippleOptions<T extends MixinBase<LitElement>>(base: T): Mi
             return html`
                 <mdc-ripple
                     part="ripple"
+                    exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"
                     id="ripple-part"
                     ignore-global-config
                     .disabled=${this.disableRipple || hostDisabled}

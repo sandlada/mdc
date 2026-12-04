@@ -13,7 +13,7 @@ export default defineConfig({
                 test: {
                     name: 'node',
                     environment: 'node',
-                    include: ['src/**/*.spec.ts'],
+                    include: ['src/**/*.spec.ts', 'scripts/**/*.spec.ts'],
                     exclude: ['src/**/*.dom.spec.ts'],
                     setupFiles: ['src/utils/testing/setup.ts'],
                 },

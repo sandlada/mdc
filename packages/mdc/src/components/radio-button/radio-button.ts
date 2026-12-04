@@ -159,17 +159,18 @@ export class RadioButton extends composeMixin(
 
     protected override render(): unknown {
         return html`
-            <div class="${classMap(this.getRenderClasses())}">
+            <div class="${classMap(this.getRenderClasses())}" part="container">
                 ${this.renderRipple()}
                 ${this.renderFocusRing()}
 
-                <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
+                <svg class="icon" part="icon" viewBox="0 0 20 20" aria-hidden="true">
                     <circle class="outer" cx="10" cy="10" r="9" />
                     <circle class="inner" cx="10" cy="10" r="9" />
                 </svg>
 
                 <span
                     class="touch-target"
+                    part="touch-target"
                     aria-hidden="true"
                     @click=${this.handleClick}
                 ></span>

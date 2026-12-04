@@ -196,23 +196,23 @@ export abstract class BaseSplitButton extends composeMixin(
             return html``
         }
         return html`
-            <span class="outline" aria-hidden="true"></span>
+            <span class="outline" part="outline" aria-hidden="true"></span>
         `
     }
 
     protected renderLeadingBackground(): TemplateResult {
         return html`
-            <span class="background" aria-hidden="true"></span>
+            <span class="background" part="background" aria-hidden="true"></span>
         `
     }
 
     protected renderLeadingElevation(): TemplateResult {
         if (this.disableElevation || this.isLeadingDisabled || this.softDisabled) {
             return html`
-                <mdc-elevation id="leading-elevation-part" ignore-global-config disabled></mdc-elevation>
+                <mdc-elevation id="leading-elevation-part" part="leading-elevation" exportparts="surface: leading-elevation-surface" ignore-global-config disabled></mdc-elevation>
             `
         }
-        return html`<mdc-elevation id="leading-elevation-part"></mdc-elevation>`
+        return html`<mdc-elevation id="leading-elevation-part" part="leading-elevation" exportparts="surface: leading-elevation-surface"></mdc-elevation>`
     }
 
     protected renderLeadingContent(): TemplateResult {
@@ -224,7 +224,7 @@ export abstract class BaseSplitButton extends composeMixin(
 
     protected renderLeadingIcon(): TemplateResult {
         return html`
-            <span class="icon" aria-hidden="true">
+            <span class="icon" part="leading-icon icon" aria-hidden="true">
                 <slot name="icon" @slotchange=${this.handleLeadingIconSlotChange}></slot>
             </span>
         `
@@ -232,7 +232,7 @@ export abstract class BaseSplitButton extends composeMixin(
 
     protected renderLeadingLabel(): TemplateResult {
         return html`
-            <span class="label">
+            <span class="label" part="label">
                 <slot @slotchange=${this.handleLeadingLabelSlotChange}></slot>
             </span>
         `
@@ -241,19 +241,19 @@ export abstract class BaseSplitButton extends composeMixin(
     protected renderLeadingRipple(): TemplateResult {
         if (this.disableRipple || this.isLeadingDisabled || this.softDisabled) {
             return html`
-                <mdc-ripple id="leading-ripple-part" ignore-global-config disabled></mdc-ripple>
+                <mdc-ripple id="leading-ripple-part" part="leading-ripple" exportparts="surface: leading-ripple-surface, hover-state-layer: leading-hover-state-layer, focus-state-layer: leading-focus-state-layer, press-state-layer: leading-press-state-layer" ignore-global-config disabled></mdc-ripple>
             `
         }
-        return html`<mdc-ripple id="leading-ripple-part"></mdc-ripple>`
+        return html`<mdc-ripple id="leading-ripple-part" part="leading-ripple" exportparts="surface: leading-ripple-surface, hover-state-layer: leading-hover-state-layer, focus-state-layer: leading-focus-state-layer, press-state-layer: leading-press-state-layer"></mdc-ripple>`
     }
 
     protected renderLeadingFocusRing(): TemplateResult {
         if (this.disableFocusRing) {
             return html`
-                <mdc-focus-ring id="leading-focus-ring-part" ignore-global-config disabled></mdc-focus-ring>
+                <mdc-focus-ring id="leading-focus-ring-part" part="leading-focus-ring" ignore-global-config disabled></mdc-focus-ring>
             `
         }
-        return html`<mdc-focus-ring id="leading-focus-ring-part"></mdc-focus-ring>`
+        return html`<mdc-focus-ring id="leading-focus-ring-part" part="leading-focus-ring"></mdc-focus-ring>`
     }
 
     /* ------------------------------------------------------------------ *
@@ -289,23 +289,23 @@ export abstract class BaseSplitButton extends composeMixin(
             return html``
         }
         return html`
-            <span class="outline" aria-hidden="true"></span>
+            <span class="outline" part="outline" aria-hidden="true"></span>
         `
     }
 
     protected renderTrailingBackground(): TemplateResult {
         return html`
-            <span class="background" aria-hidden="true"></span>
+            <span class="background" part="background" aria-hidden="true"></span>
         `
     }
 
     protected renderTrailingElevation(): TemplateResult {
         if (this.disableElevation || this.isTrailingDisabled || this.softDisabled) {
             return html`
-                <mdc-elevation id="trailing-elevation-part" ignore-global-config disabled></mdc-elevation>
+                <mdc-elevation id="trailing-elevation-part" part="trailing-elevation" exportparts="surface: trailing-elevation-surface" ignore-global-config disabled></mdc-elevation>
             `
         }
-        return html`<mdc-elevation id="trailing-elevation-part"></mdc-elevation>`
+        return html`<mdc-elevation id="trailing-elevation-part" part="trailing-elevation" exportparts="surface: trailing-elevation-surface"></mdc-elevation>`
     }
 
     protected renderTrailingContent(): TemplateResult {
@@ -317,7 +317,7 @@ export abstract class BaseSplitButton extends composeMixin(
 
     protected renderTrailingIcon(): TemplateResult {
         return html`
-            <span class="icon" aria-hidden="true">
+            <span class="icon" part="trailing-icon icon" aria-hidden="true">
                 <slot name="trailing-icon" @slotchange=${this.handleTrailingIconSlotChange}></slot>
             </span>
         `
@@ -325,7 +325,7 @@ export abstract class BaseSplitButton extends composeMixin(
 
     protected renderTrailingLabel(): TemplateResult {
         return html`
-            <span class="label">
+            <span class="label" part="trailing-label">
                 <slot name="trailing-label" @slotchange=${this.handleTrailingLabelSlotChange}></slot>
             </span>
         `
@@ -334,19 +334,19 @@ export abstract class BaseSplitButton extends composeMixin(
     protected renderTrailingRipple(): TemplateResult {
         if (this.disableRipple || this.isTrailingDisabled || this.softDisabled) {
             return html`
-                <mdc-ripple id="trailing-ripple-part" ignore-global-config disabled></mdc-ripple>
+                <mdc-ripple id="trailing-ripple-part" part="trailing-ripple" exportparts="surface: trailing-ripple-surface, hover-state-layer: trailing-hover-state-layer, focus-state-layer: trailing-focus-state-layer, press-state-layer: trailing-press-state-layer" ignore-global-config disabled></mdc-ripple>
             `
         }
-        return html`<mdc-ripple id="trailing-ripple-part"></mdc-ripple>`
+        return html`<mdc-ripple id="trailing-ripple-part" part="trailing-ripple" exportparts="surface: trailing-ripple-surface, hover-state-layer: trailing-hover-state-layer, focus-state-layer: trailing-focus-state-layer, press-state-layer: trailing-press-state-layer"></mdc-ripple>`
     }
 
     protected renderTrailingFocusRing(): TemplateResult {
         if (this.disableFocusRing) {
             return html`
-                <mdc-focus-ring id="trailing-focus-ring-part" ignore-global-config disabled></mdc-focus-ring>
+                <mdc-focus-ring id="trailing-focus-ring-part" part="trailing-focus-ring" ignore-global-config disabled></mdc-focus-ring>
             `
         }
-        return html`<mdc-focus-ring id="trailing-focus-ring-part"></mdc-focus-ring>`
+        return html`<mdc-focus-ring id="trailing-focus-ring-part" part="trailing-focus-ring"></mdc-focus-ring>`
     }
 
     /* ------------------------------------------------------------------ *
@@ -355,7 +355,7 @@ export abstract class BaseSplitButton extends composeMixin(
 
     protected renderTouchTarget(): TemplateResult {
         return html`
-            <span class="touch-target" aria-hidden="true"></span>
+            <span class="touch-target" part="touch-target" aria-hidden="true"></span>
         `
     }
 

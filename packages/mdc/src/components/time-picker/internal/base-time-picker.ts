@@ -367,8 +367,8 @@ export abstract class BaseTimePicker extends composeMixin(
                 const pos = positionForAngle(angle, Radius)
                 const selected = m === this.pendingMinute
                 return html`
-                    <button class=${classMap({ 'dial-label': true, 'selected': selected })} style=${styleMap({ left: `calc(50% + ${pos.x}px - ${HandleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${HandleSize / 2}px)` })} @click=${() => { this.pendingMinute = m; this.syncTexts(); this.requestUpdate() }} aria-label=${`${m} minutes`} aria-pressed=${selected ? 'true' : 'false'}>
-                        <mdc-ripple></mdc-ripple>
+                    <button class=${classMap({ 'dial-label': true, 'selected': selected })} part="option" style=${styleMap({ left: `calc(50% + ${pos.x}px - ${HandleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${HandleSize / 2}px)` })} @click=${() => { this.pendingMinute = m; this.syncTexts(); this.requestUpdate() }} aria-label=${`${m} minutes`} aria-pressed=${selected ? 'true' : 'false'}>
+                        <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
                         ${pad2(m)}
                     </button>
                 `
@@ -383,8 +383,8 @@ export abstract class BaseTimePicker extends composeMixin(
                     const pos = positionForAngle(angle, Radius)
                     const selected = h === this.pendingHour
                     return html`
-                        <button class=${classMap({ 'dial-label': true, 'selected': selected })} style=${styleMap({ left: `calc(50% + ${pos.x}px - ${HandleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${HandleSize / 2}px)` })} @click=${() => { this.pendingHour = h; this.period = periodOf(h); this.selection = 'minute'; this.syncTexts(); this.requestUpdate() }} aria-label=${`${h} hours`} aria-pressed=${selected ? 'true' : 'false'}>
-                            <mdc-ripple></mdc-ripple>
+                        <button class=${classMap({ 'dial-label': true, 'selected': selected })} part="option" style=${styleMap({ left: `calc(50% + ${pos.x}px - ${HandleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${HandleSize / 2}px)` })} @click=${() => { this.pendingHour = h; this.period = periodOf(h); this.selection = 'minute'; this.syncTexts(); this.requestUpdate() }} aria-label=${`${h} hours`} aria-pressed=${selected ? 'true' : 'false'}>
+                            <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
                             ${h}
                         </button>
                     `
@@ -394,8 +394,8 @@ export abstract class BaseTimePicker extends composeMixin(
                     const pos = positionForAngle(angle, Radius * 0.55)
                     const selected = h === this.pendingHour
                     return html`
-                        <button class=${classMap({ 'dial-label': true, 'selected': selected })} style=${styleMap({ left: `calc(50% + ${pos.x}px - ${HandleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${HandleSize / 2}px)` })} @click=${() => { this.pendingHour = h; this.period = periodOf(h); this.selection = 'minute'; this.syncTexts(); this.requestUpdate() }} aria-label=${`${h} hours`} aria-pressed=${selected ? 'true' : 'false'}>
-                            <mdc-ripple></mdc-ripple>
+                        <button class=${classMap({ 'dial-label': true, 'selected': selected })} part="option" style=${styleMap({ left: `calc(50% + ${pos.x}px - ${HandleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${HandleSize / 2}px)` })} @click=${() => { this.pendingHour = h; this.period = periodOf(h); this.selection = 'minute'; this.syncTexts(); this.requestUpdate() }} aria-label=${`${h} hours`} aria-pressed=${selected ? 'true' : 'false'}>
+                            <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
                             ${h}
                         </button>
                     `
@@ -408,8 +408,8 @@ export abstract class BaseTimePicker extends composeMixin(
             const pos = positionForAngle(angle, Radius)
             const selected = hourOfPeriod(this.pendingHour) === h
             return html`
-                <button class=${classMap({ 'dial-label': true, 'selected': selected })} style=${styleMap({ left: `calc(50% + ${pos.x}px - ${HandleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${HandleSize / 2}px)` })} @click=${() => { this.pendingHour = withHourOfPeriod({ hour: this.pendingHour, minute: this.pendingMinute })(h).hour; this.selection = 'minute'; this.syncTexts(); this.requestUpdate() }} aria-label=${`${h} o'clock`} aria-pressed=${selected ? 'true' : 'false'}>
-                    <mdc-ripple></mdc-ripple>
+                <button class=${classMap({ 'dial-label': true, 'selected': selected })} part="option" style=${styleMap({ left: `calc(50% + ${pos.x}px - ${HandleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${HandleSize / 2}px)` })} @click=${() => { this.pendingHour = withHourOfPeriod({ hour: this.pendingHour, minute: this.pendingMinute })(h).hour; this.selection = 'minute'; this.syncTexts(); this.requestUpdate() }} aria-label=${`${h} o'clock`} aria-pressed=${selected ? 'true' : 'false'}>
+                    <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
                     ${h}
                 </button>
             `
@@ -426,13 +426,13 @@ export abstract class BaseTimePicker extends composeMixin(
         const isInner = this.is24Hour && this.selection === 'hour' && this.pendingHour >= 1 && this.pendingHour <= 12
         const trackLength = isInner ? Radius * 0.55 : Radius
         return html`
-            <div class=${classMap({ 'dial': true, 'dragging': this.dragging })} role="radiogroup" aria-label=${this.selection === 'minute' ? 'Select minutes' : 'Select hours'} tabindex="0"
+            <div class=${classMap({ 'dial': true, 'dragging': this.dragging })} part="dial" role="radiogroup" aria-label=${this.selection === 'minute' ? 'Select minutes' : 'Select hours'} tabindex="0"
                 @pointerdown=${this.handleDialPointerDown} @pointermove=${this.handleDialPointerMove} @pointerup=${this.handleDialPointerUp} @keydown=${this.handleDialKeydown}>
-                <div class="dial-track" style=${styleMap({ height: `${trackLength}px`, transform: `translateX(-50%) rotate(${hand + 180}deg)` })}>
-                    <span class="dial-handle" aria-hidden="true" style=${styleMap({ transform: `translateX(-50%) rotate(${-(hand + 180)}deg)` })}>${this.selection === 'minute' ? minuteLabel : hourLabel}</span>
+                <div class="dial-track" part="track" style=${styleMap({ height: `${trackLength}px`, transform: `translateX(-50%) rotate(${hand + 180}deg)` })}>
+                    <span class="dial-handle" part="handle" aria-hidden="true" style=${styleMap({ transform: `translateX(-50%) rotate(${-(hand + 180)}deg)` })}>${this.selection === 'minute' ? minuteLabel : hourLabel}</span>
                 </div>
                 ${this.renderDialLabels()}
-                <div class="dial-center"></div>
+                <div class="dial-center" part="indicator"></div>
             </div>
         `
     }
@@ -458,26 +458,26 @@ export abstract class BaseTimePicker extends composeMixin(
         const hourLabel = this.is24Hour ? pad2(this.pendingHour) : String(hourOfPeriod(this.pendingHour))
         const minuteLabel = pad2(this.pendingMinute)
         return html`
-            <div class="selectors">
+            <div class="selectors" part="selectors">
                 <div class="time-selectors">
-                    <button class=${classMap({ 'time-cell': true, 'selected': this.selection === 'hour' })} @click=${() => this.handleSelectionClick('hour')} aria-label="Select hour" aria-pressed=${this.selection === 'hour' ? 'true' : 'false'}>
-                        <mdc-ripple></mdc-ripple>
+                    <button class=${classMap({ 'time-cell': true, 'selected': this.selection === 'hour' })} part="control" @click=${() => this.handleSelectionClick('hour')} aria-label="Select hour" aria-pressed=${this.selection === 'hour' ? 'true' : 'false'}>
+                        <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
                         ${hourLabel}
                     </button>
                     <span class="separator" aria-hidden="true">:</span>
-                    <button class=${classMap({ 'time-cell': true, 'selected': this.selection === 'minute' })} @click=${() => this.handleSelectionClick('minute')} aria-label="Select minute" aria-pressed=${this.selection === 'minute' ? 'true' : 'false'}>
-                        <mdc-ripple></mdc-ripple>
+                    <button class=${classMap({ 'time-cell': true, 'selected': this.selection === 'minute' })} part="control" @click=${() => this.handleSelectionClick('minute')} aria-label="Select minute" aria-pressed=${this.selection === 'minute' ? 'true' : 'false'}>
+                        <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
                         ${minuteLabel}
                     </button>
                 </div>
                 ${this.is24Hour ? nothing : html`
-                    <div class="period" role="group" aria-label="Select AM or PM">
-                        <button class=${classMap({ 'period-button': true, 'selected': this.period === 'am' })} @click=${() => this.handlePeriodClick('am')} aria-pressed=${this.period === 'am' ? 'true' : 'false'}>
-                            <mdc-ripple></mdc-ripple>
+                    <div class="period" part="period" role="group" aria-label="Select AM or PM">
+                        <button class=${classMap({ 'period-button': true, 'selected': this.period === 'am' })} part="period-button" @click=${() => this.handlePeriodClick('am')} aria-pressed=${this.period === 'am' ? 'true' : 'false'}>
+                            <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
                             AM
                         </button>
-                        <button class=${classMap({ 'period-button': true, 'selected': this.period === 'pm' })} @click=${() => this.handlePeriodClick('pm')} aria-pressed=${this.period === 'pm' ? 'true' : 'false'}>
-                            <mdc-ripple></mdc-ripple>
+                        <button class=${classMap({ 'period-button': true, 'selected': this.period === 'pm' })} part="period-button" @click=${() => this.handlePeriodClick('pm')} aria-pressed=${this.period === 'pm' ? 'true' : 'false'}>
+                            <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
                             PM
                         </button>
                     </div>
@@ -489,23 +489,23 @@ export abstract class BaseTimePicker extends composeMixin(
     protected renderInputs(): unknown {
         return html`
             <div class="inputs">
-                <div class="input-field">
-                    <input class="input-cell" .value=${this.hourText} @input=${(e: Event) => { this.hourText = (e.target as HTMLInputElement).value }} inputmode="numeric" aria-label="Hour" />
-                    <span class="input-label">Hour</span>
+                <div class="input-field" part="field">
+                    <input class="input-cell" part="input" .value=${this.hourText} @input=${(e: Event) => { this.hourText = (e.target as HTMLInputElement).value }} inputmode="numeric" aria-label="Hour" />
+                    <span class="input-label" part="label">Hour</span>
                 </div>
                 <span class="separator" aria-hidden="true">:</span>
-                <div class="input-field">
-                    <input class="input-cell" .value=${this.minuteText} @input=${(e: Event) => { this.minuteText = (e.target as HTMLInputElement).value }} inputmode="numeric" aria-label="Minute" />
-                    <span class="input-label">Minute</span>
+                <div class="input-field" part="field">
+                    <input class="input-cell" part="input" .value=${this.minuteText} @input=${(e: Event) => { this.minuteText = (e.target as HTMLInputElement).value }} inputmode="numeric" aria-label="Minute" />
+                    <span class="input-label" part="label">Minute</span>
                 </div>
                 ${this.is24Hour ? nothing : html`
-                    <div class="period" role="group" aria-label="Select AM or PM">
-                        <button class=${classMap({ 'period-button': true, 'selected': this.period === 'am' })} @click=${() => this.handlePeriodClick('am')} aria-pressed=${this.period === 'am' ? 'true' : 'false'}>
-                            <mdc-ripple></mdc-ripple>
+                    <div class="period" part="period" role="group" aria-label="Select AM or PM">
+                        <button class=${classMap({ 'period-button': true, 'selected': this.period === 'am' })} part="period-button" @click=${() => this.handlePeriodClick('am')} aria-pressed=${this.period === 'am' ? 'true' : 'false'}>
+                            <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
                             AM
                         </button>
-                        <button class=${classMap({ 'period-button': true, 'selected': this.period === 'pm' })} @click=${() => this.handlePeriodClick('pm')} aria-pressed=${this.period === 'pm' ? 'true' : 'false'}>
-                            <mdc-ripple></mdc-ripple>
+                        <button class=${classMap({ 'period-button': true, 'selected': this.period === 'pm' })} part="period-button" @click=${() => this.handlePeriodClick('pm')} aria-pressed=${this.period === 'pm' ? 'true' : 'false'}>
+                            <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
                             PM
                         </button>
                     </div>
@@ -516,24 +516,24 @@ export abstract class BaseTimePicker extends composeMixin(
 
     protected override render(): unknown {
         return html`
-            <span aria-hidden="true" class="scrim"></span>
-            <dialog @cancel=${this.handleDialogCancel} @keydown=${this.handleDialogKeydown} aria-label=${this.headline}>
-                <div class=${classMap(this.getRenderClasses())} aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}>
+            <span aria-hidden="true" class="scrim" part="scrim"></span>
+            <dialog part="dialog" @cancel=${this.handleDialogCancel} @keydown=${this.handleDialogKeydown} aria-label=${this.headline}>
+                <div class=${classMap(this.getRenderClasses())} part="surface" aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}>
                     ${this.renderElevation()}
-                    <h2 class="headline">${this.headline}</h2>
-                    <div class="body">
+                    <h2 class="headline" part="headline">${this.headline}</h2>
+                    <div class="body" part="body">
                         <div class="selectors-column">
                             ${this.variant === 'input' ? this.renderInputs() : this.renderSelectors()}
                         </div>
                         ${this.variant === 'dial' ? this.renderDial() : nothing}
                     </div>
-                    <div class="actions">
-                        <mdc-icon-button class="entry-toggle" variant="filled" @click=${this.handleToggleEntry} aria-label=${this.variant === 'dial' ? 'Switch to text input' : 'Switch to dial'}>
+                    <div class="actions" part="actions">
+                        <mdc-icon-button class="entry-toggle" part="mode-button" exportparts="container: mode-button-container" variant="filled" @click=${this.handleToggleEntry} aria-label=${this.variant === 'dial' ? 'Switch to text input' : 'Switch to dial'}>
                             ${this.variant === 'dial' ? html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V6h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>`}
                         </mdc-icon-button>
                         <span class="actions-spacer"></span>
-                        <mdc-button variant="text" @click=${this.handleDismiss}><span>${this.dismissLabel}</span></mdc-button>
-                        <mdc-button variant="text" @click=${() => { void this.confirm() }}><span>${this.confirmLabel}</span></mdc-button>
+                        <mdc-button part="action-button" exportparts="container: action-button-container, label: action-button-label" variant="text" @click=${this.handleDismiss}><span>${this.dismissLabel}</span></mdc-button>
+                        <mdc-button part="action-button" exportparts="container: action-button-container, label: action-button-label" variant="text" @click=${() => { void this.confirm() }}><span>${this.confirmLabel}</span></mdc-button>
                     </div>
                 </div>
             </dialog>

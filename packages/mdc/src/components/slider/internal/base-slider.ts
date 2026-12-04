@@ -497,9 +497,9 @@ export class BaseSlider extends composeMixin(
                 @pointerleave=${this.handlePointerLeave}
             >
                 ${layout.segments.map((seg) => this.renderSegment(seg))}
-                ${layout.showStartStop ? html`<div class="stop-indicator" data-edge="start" aria-hidden="true"></div>` : nothing}
-                ${layout.showEndStop ? html`<div class="stop-indicator" data-edge="end" aria-hidden="true"></div>` : nothing}
-                ${layout.showCenterDot ? html`<div class="stop-indicator" data-edge="center" aria-hidden="true"></div>` : nothing}
+                ${layout.showStartStop ? html`<div class="stop-indicator" part="indicator" data-edge="start" aria-hidden="true"></div>` : nothing}
+                ${layout.showEndStop ? html`<div class="stop-indicator" part="indicator" data-edge="end" aria-hidden="true"></div>` : nothing}
+                ${layout.showCenterDot ? html`<div class="stop-indicator" part="indicator" data-edge="center" aria-hidden="true"></div>` : nothing}
                 ${tickMarks.map(
                     (tick) => html`
                         <div
@@ -574,6 +574,7 @@ export class BaseSlider extends composeMixin(
         return html`
             <div
                 class="inset-icon"
+                part="icon"
                 ?hidden=${!hasIcon}
                 data-reversed=${String(this.reversed)}
                 data-inactive-surface=${String(onInactiveSurface)}
@@ -614,6 +615,7 @@ export class BaseSlider extends composeMixin(
             <div
                 id=${thumbId}
                 class=${classMap(classes)}
+                part="thumb"
                 data-thumb=${thumb}
                 style=${styleMap({ '--_vf': String(vf) })}
                 role="slider"

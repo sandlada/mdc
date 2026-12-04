@@ -50,6 +50,7 @@ export abstract class BaseExtendedFab extends BaseFab {
         return html`
             <button
                 class="${classMap(this.getRenderClasses())}"
+                part="container"
                 aria-label=${ariaLabel || nothing}
                 aria-haspopup=${ariaHasPopup! || nothing}
                 aria-expanded=${ariaExpanded! || nothing}
@@ -67,7 +68,7 @@ export abstract class BaseExtendedFab extends BaseFab {
 
     protected renderLabel() {
         return html`
-            <span class="label">
+            <span class="label" part="label">
                 <slot @slotchange=${this.handleLabelSlotChange}></slot>
             </span>
         `

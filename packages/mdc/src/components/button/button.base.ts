@@ -188,6 +188,7 @@ export abstract class BaseButton extends composeMixin(
         return html`
             <button
                 class="${classMap(this.getRenderClasses())}"
+                part="container"
                 role=${this.renderButtonRole()}
                 aria-checked=${this.renderButtonChecked()}
                 aria-required=${this.renderButtonRequired()}
@@ -214,13 +215,13 @@ export abstract class BaseButton extends composeMixin(
 
     protected renderBackground() {
         return html`
-            <span class="background" aria-hidden="true"></span>
+            <span class="background" part="background" aria-hidden="true"></span>
         `
     }
 
     protected renderOutline(): unknown {
         return html`
-            <span class="outline" aria-hidden="true"></span>
+            <span class="outline" part="outline" aria-hidden="true"></span>
         `
     }
 
@@ -234,7 +235,7 @@ export abstract class BaseButton extends composeMixin(
 
     protected renderIcon() {
         return html`
-            <span class="icon" aria-hidden="true">
+            <span class="icon" part="icon" aria-hidden="true">
                 <slot name="icon" @slotchange=${this.handleIconSlotChange}></slot>
             </span>
         `
@@ -242,7 +243,7 @@ export abstract class BaseButton extends composeMixin(
 
     protected renderLabel() {
         return html`
-            <span class="label">
+            <span class="label" part="label">
                 <slot @slotchange=${this.syncLabelSlot}></slot>
             </span>
         `
@@ -250,7 +251,7 @@ export abstract class BaseButton extends composeMixin(
 
     protected renderTouchTarget() {
         return html`
-            <span class="touch-target" aria-hidden="true"></span>
+            <span class="touch-target" part="touch-target" aria-hidden="true"></span>
         `
     }
 

@@ -214,16 +214,17 @@ export abstract class BaseMenu extends composeMixin(
         const { ariaLabel } = this
         const label = ariaLabel || this.label
         return html`
-            <span class="trigger">
+            <span class="trigger" part="trigger">
                 <slot name="trigger"></slot>
             </span>
             <div
                 class="${classMap(this.getRenderClasses())}"
+                part="surface"
                 role="menu"
                 aria-label=${label || nothing}
             >
                 ${this.renderElevation()}
-                <div class="content">
+                <div class="content" part="list">
                     <slot name="section-label" @slotchange=${this.handleSectionLabelSlotChange}></slot>
                     <slot @slotchange=${this.handleSlotChange}></slot>
                     <slot name="surface"></slot>

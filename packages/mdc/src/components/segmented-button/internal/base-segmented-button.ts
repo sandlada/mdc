@@ -121,6 +121,7 @@ export abstract class BaseSegmentedButton extends composeMixin(
         return html`
             <button
                 class="${classMap(this.getRenderClasses())}"
+                part="container"
                 tabindex=${this.disabled ? -1 : 0}
                 ?disabled=${this.disabled}
                 aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
@@ -139,13 +140,13 @@ export abstract class BaseSegmentedButton extends composeMixin(
 
     protected renderOutline(): TemplateResult {
         return html`
-            <span class="outline" aria-hidden="true"></span>
+            <span class="outline" part="outline" aria-hidden="true"></span>
         `
     }
 
     protected renderLeading(): TemplateResult {
         return html`
-            <span class="leading" aria-hidden="true">
+            <span class="leading" part="leading-icon" aria-hidden="true">
                 ${this.hasLabel
                     ? html`
                         <span class="graphic">
@@ -161,7 +162,7 @@ export abstract class BaseSegmentedButton extends composeMixin(
 
     protected renderIcon(): TemplateResult {
         return html`
-            <span class="icon">
+            <span class="icon" part="icon">
                 <slot name="icon" @slotchange=${this.handleIconSlotChange}></slot>
             </span>
         `
@@ -169,7 +170,7 @@ export abstract class BaseSegmentedButton extends composeMixin(
 
     protected renderCheckmark(): TemplateResult {
         return html`
-            <svg class="checkmark" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="checkmark" part="indicator" viewBox="0 0 24 24" aria-hidden="true">
                 <path
                     class="checkmark-path"
                     fill="none"
@@ -181,7 +182,7 @@ export abstract class BaseSegmentedButton extends composeMixin(
 
     protected renderLabel(): TemplateResult {
         return html`
-            <span class="label">
+            <span class="label" part="label">
                 <slot @slotchange=${this.handleLabelSlotChange}></slot>
             </span>
         `
@@ -189,7 +190,7 @@ export abstract class BaseSegmentedButton extends composeMixin(
 
     protected renderTouchTarget(): TemplateResult {
         return html`
-            <span class="touch-target" aria-hidden="true"></span>
+            <span class="touch-target" part="touch-target" aria-hidden="true"></span>
         `
     }
 

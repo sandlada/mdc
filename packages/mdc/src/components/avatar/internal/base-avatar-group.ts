@@ -196,8 +196,8 @@ export abstract class BaseAvatarGroup extends composeMixin(
                     aria-label=${`${this.overflowCount} more`}
                     @click=${this.handleOverflowClick}
                 >
-                    <mdc-ripple></mdc-ripple>
-                    <mdc-focus-ring></mdc-focus-ring>
+                    <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
+                    <mdc-focus-ring part="focus-ring"></mdc-focus-ring>
                     <slot name="overflow" @slotchange=${this.handleOverflowSlotChange}>${label}</slot>
                 </button>
             `

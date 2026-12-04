@@ -167,13 +167,15 @@ export abstract class BaseSearchView extends LitElement implements IMDCSearchVie
                 @click=${this.handleDialogClick}
                 @keydown=${this.handleDialogKeydown}
             >
-                <mdc-elevation></mdc-elevation>
+                <mdc-elevation part="elevation" exportparts="surface: elevation-surface"></mdc-elevation>
                 <div class="surface" part="surface">
                     <div class="header" part="header">
-                        <span class="leading-icon">
+                        <span class="leading-icon" part="leading-icon">
                             <slot name="leading-icon">
                                 <mdc-icon-button
                                     class="back-button"
+                                    part="back-button"
+                                    exportparts="container: back-button-container"
                                     aria-label="Close search"
                                     @click=${this.handleBackClick}
                                 >
@@ -183,6 +185,7 @@ export abstract class BaseSearchView extends LitElement implements IMDCSearchVie
                         </span>
                         <input
                             class="input"
+                            part="input"
                             type="search"
                             .value=${live(this.value)}
                             placeholder=${this.supportingText}
@@ -191,9 +194,11 @@ export abstract class BaseSearchView extends LitElement implements IMDCSearchVie
                             @change=${this.handleChange}
                             @keydown=${this.handleInputKeydown}
                         />
-                        <span class="trailing-icon">
+                        <span class="trailing-icon" part="trailing-icon">
                             <mdc-icon-button
                                 class="clear-button"
+                                part="clear-button"
+                                exportparts="container: clear-button-container"
                                 aria-label="Clear search"
                                 ?hidden=${this.value.length === 0}
                                 @click=${this.handleClearClick}

@@ -141,6 +141,7 @@ export abstract class BaseMDCIconButton extends composeMixin(
         return html`
             <button
                 class="${classMap(this.getRenderClasses())}"
+                part="container"
                 id="button"
                 ?disabled=${this.disabled}
                 aria-disabled=${this.isDisabledOrSoftDisabled}
@@ -162,10 +163,10 @@ export abstract class BaseMDCIconButton extends composeMixin(
     }
 
     protected renderBackground() {
-        return html`<span class="background" aria-hidden="true" ></span>`
+        return html`<span class="background" part="background" aria-hidden="true" ></span>`
     }
     protected renderOutline() {
-        return html`<span class="outline" aria-hidden="true"></span>`
+        return html`<span class="outline" part="outline" aria-hidden="true"></span>`
     }
     protected renderIcon() {
         return html`
@@ -173,7 +174,7 @@ export abstract class BaseMDCIconButton extends composeMixin(
         `
     }
     protected renderTouchTarget() {
-        return html`<span class="touch-target" aria-hidden="true"></span>`
+        return html`<span class="touch-target" part="touch-target" aria-hidden="true"></span>`
     }
 
     protected async handleClick(e: MouseEvent) {

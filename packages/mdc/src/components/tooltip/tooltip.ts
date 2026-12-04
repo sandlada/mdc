@@ -150,8 +150,8 @@ export class MDCTooltip extends composeMixin(
 
     protected override render(): TemplateResult {
         return html`
-            <div class="${classMap(this.getRenderClasses())}" role="tooltip">
-                ${this.rich ? html`<mdc-elevation></mdc-elevation>` : nothing}
+            <div class="${classMap(this.getRenderClasses())}" part="container" role="tooltip">
+                ${this.rich ? html`<mdc-elevation part="elevation" exportparts="surface: elevation-surface"></mdc-elevation>` : nothing}
                 ${this.renderHeadline()}
                 ${this.renderContent()}
                 ${this.renderActions()}
@@ -165,7 +165,7 @@ export class MDCTooltip extends composeMixin(
             return nothing
         }
         return html`
-            <div class="headline">
+            <div class="headline" part="headline">
                 <slot name="headline" @slotchange=${this.handleHeadlineSlotChange}></slot>
             </div>
         `
@@ -173,7 +173,7 @@ export class MDCTooltip extends composeMixin(
 
     protected renderContent(): TemplateResult {
         return html`
-            <div class="content">
+            <div class="content" part="body">
                 <slot @slotchange=${this.handleContentSlotChange}></slot>
             </div>
         `
@@ -184,7 +184,7 @@ export class MDCTooltip extends composeMixin(
             return nothing
         }
         return html`
-            <div class="actions">
+            <div class="actions" part="actions">
                 <slot name="actions" @slotchange=${this.handleActionsSlotChange}></slot>
             </div>
         `
@@ -195,7 +195,7 @@ export class MDCTooltip extends composeMixin(
             return nothing
         }
         return html`
-            <svg class="caret" viewBox="0 0 16 8" aria-hidden="true">
+            <svg class="caret" part="arrow" viewBox="0 0 16 8" aria-hidden="true">
                 <path d="M 0,0 L 6.5858,6.5858 A 2,2 0 0 0 9.4142,6.5858 L 16,0 Z"></path>
             </svg>
         `

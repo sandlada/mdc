@@ -161,15 +161,15 @@ export abstract class BaseTab
             <div class="tab ${classMap({ 'disabled': this.disabled, 'soft-disabled': this.softDisabled })}" part="tab" role="presentation" @click=${this.handleContentClick}>
                 ${this.renderFocusRing()}
                 ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
-                <div class="content ${classMap(this.getContentClasses())}" role="presentation">
-                    <span class="icon" aria-hidden="true">
+                <div class="content ${classMap(this.getContentClasses())}" part="content" role="presentation">
+                    <span class="icon" part="icon" aria-hidden="true">
                         <slot name="icon" @slotchange=${this.handleIconSlotChange}></slot>
-                        ${this.hasIcon ? html`<span class="badge"><slot name="badge" @slotchange=${this.handleBadgeSlotChange}></slot></span>` : nothing}
+                        ${this.hasIcon ? html`<span class="badge" part="badge"><slot name="badge" @slotchange=${this.handleBadgeSlotChange}></slot></span>` : nothing}
                     </span>
-                    <span class="label">
+                    <span class="label" part="label">
                         <slot @slotchange=${this.handleSlotChange}>${this.label}</slot>
                     </span>
-                    ${!this.hasIcon ? html`<span class="badge"><slot name="badge" @slotchange=${this.handleBadgeSlotChange}></slot></span>` : nothing}
+                    ${!this.hasIcon ? html`<span class="badge" part="badge"><slot name="badge" @slotchange=${this.handleBadgeSlotChange}></slot></span>` : nothing}
                     ${isPrimary ? indicator : nothing}
                 </div>
                 ${isPrimary ? nothing : indicator}

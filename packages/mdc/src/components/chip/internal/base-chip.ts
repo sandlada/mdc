@@ -398,8 +398,8 @@ export abstract class BaseChip extends composeMixin(
         }
 
         const inner = html`
-            <span class="background" aria-hidden="true"></span>
-            <span class="outline" aria-hidden="true"></span>
+            <span class="background" part="background" aria-hidden="true"></span>
+            <span class="outline" part="outline" aria-hidden="true"></span>
             ${this.elevated ? this.renderElevation() : nothing}
             ${this.renderRipple()}
             ${this.renderFocusRing()}
@@ -413,6 +413,7 @@ export abstract class BaseChip extends composeMixin(
             return html`
                 <a
                     class=${classes}
+                    part="container"
                     role="link"
                     href=${isDisabledAndInert ? nothing : this.href}
                     target=${this.target || nothing}
@@ -429,6 +430,7 @@ export abstract class BaseChip extends composeMixin(
             <button
                 type="button"
                 class=${classes}
+                part="container"
                 role=${role}
                 aria-checked=${variant === ChipVariant.Filter ? String(this.selected) : nothing}
                 aria-pressed=${variant === ChipVariant.Input ? String(this.selected) : nothing}
@@ -458,7 +460,7 @@ export abstract class BaseChip extends composeMixin(
         let primaryTemplate: TemplateResult
         if (this.removeOnly) {
             primaryTemplate = html`
-                <span class="primary-content">
+                <span class="primary-content" part="content">
                     ${this.renderLeading()}
                     ${this.renderLabel()}
                 </span>
@@ -467,6 +469,7 @@ export abstract class BaseChip extends composeMixin(
             primaryTemplate = html`
                 <a
                     class="primary-action"
+                    part="control"
                     role="link"
                     href=${isDisabledAndInert ? nothing : this.href}
                     target=${this.target || nothing}
@@ -486,6 +489,7 @@ export abstract class BaseChip extends composeMixin(
                 <button
                     type="button"
                     class="primary-action"
+                    part="control"
                     role=${role}
                     aria-pressed=${String(this.selected)}
                     aria-label=${resolvedAriaLabel || nothing}
@@ -503,9 +507,9 @@ export abstract class BaseChip extends composeMixin(
         }
 
         return html`
-            <div class=${classes}>
-                <span class="background" aria-hidden="true"></span>
-                <span class="outline" aria-hidden="true"></span>
+            <div class=${classes} part="container">
+                <span class="background" part="background" aria-hidden="true"></span>
+                <span class="outline" part="outline" aria-hidden="true"></span>
                 ${this.elevated ? this.renderElevation() : nothing}
                 ${this.removeOnly ? nothing : this.renderRipple()}
                 ${this.removeOnly ? nothing : this.renderFocusRing()}
@@ -513,6 +517,7 @@ export abstract class BaseChip extends composeMixin(
                 <button
                     type="button"
                     class="trailing-action"
+                    part="close-button"
                     aria-label=${removeAriaLabel}
                     aria-disabled=${isSoftOrAlwaysFocusableDisabled ? 'true' : nothing}
                     ?disabled=${isDisabledAndInert}
@@ -520,16 +525,16 @@ export abstract class BaseChip extends composeMixin(
                     @click=${this.handleTrailingActionClick}
                     @keydown=${this.handleTrailingKeydown}
                 >
-                    <mdc-ripple ?disabled=${this.disabled || this.softDisabled || this.disableRipple}></mdc-ripple>
-                    <mdc-focus-ring ?disabled=${isDisabledAndInert || this.focusRingDisabled}></mdc-focus-ring>
-                    <span class="trailing-icon" aria-hidden="true">
+                    <mdc-ripple part="trailing-ripple" exportparts="surface: trailing-ripple-surface, hover-state-layer: trailing-hover-state-layer, focus-state-layer: trailing-focus-state-layer, press-state-layer: trailing-press-state-layer" ?disabled=${this.disabled || this.softDisabled || this.disableRipple}></mdc-ripple>
+                    <mdc-focus-ring part="trailing-focus-ring" ?disabled=${isDisabledAndInert || this.focusRingDisabled}></mdc-focus-ring>
+                    <span class="trailing-icon" part="trailing-icon" aria-hidden="true">
                         <slot name="trailing-icon" @slotchange=${this.handleTrailingIconSlotChange}>
                             <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
                                 <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
                             </svg>
                         </slot>
                     </span>
-                    <span class="trailing-touch-target" aria-hidden="true"></span>
+                    <span class="trailing-touch-target" part="trailing-touch-target" aria-hidden="true"></span>
                 </button>
             </div>
         `
@@ -538,7 +543,7 @@ export abstract class BaseChip extends composeMixin(
     protected renderLeading(): TemplateResult {
         const useIconSlotForAvatar = this.avatar && !this.hasAssignedAvatar
         return html`
-            <span class="leading" aria-hidden="true" @animationend=${this.handleCheckmarkAnimationEnd}>
+            <span class="leading" part="leading-icon" aria-hidden="true" @animationend=${this.handleCheckmarkAnimationEnd}>
                 ${useIconSlotForAvatar ? nothing : this.renderIcon()}
                 ${this.renderAvatar(useIconSlotForAvatar)}
                 ${this.renderCheckmark()}
@@ -548,7 +553,7 @@ export abstract class BaseChip extends composeMixin(
 
     protected renderIcon(): TemplateResult {
         return html`
-            <span class="icon">
+            <span class="icon" part="icon">
                 <slot name="icon" @slotchange=${this.handleIconSlotChange}></slot>
             </span>
         `
@@ -556,7 +561,7 @@ export abstract class BaseChip extends composeMixin(
 
     protected renderAvatar(useIconSlot = false): TemplateResult {
         return html`
-            <span class="avatar">
+            <span class="avatar" part="avatar">
                 ${useIconSlot
                     ? html`<slot name="icon" @slotchange=${this.handleIconSlotChange}></slot>`
                     : html`<slot name="avatar" @slotchange=${this.handleAvatarSlotChange}></slot>`
@@ -575,7 +580,7 @@ export abstract class BaseChip extends composeMixin(
             return html``
         }
         return html`
-            <span class="checkmark">
+            <span class="checkmark" part="indicator">
                 <slot name="selected-icon" @slotchange=${this.handleSelectedIconSlotChange}>
                     <svg class="checkmark-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
                         <path
@@ -591,7 +596,7 @@ export abstract class BaseChip extends composeMixin(
 
     protected renderLabel(): TemplateResult {
         return html`
-            <span class="label">
+            <span class="label" part="label">
                 <slot @slotchange=${this.handleLabelSlotChange}>${this.label}</slot>
             </span>
         `
@@ -599,7 +604,7 @@ export abstract class BaseChip extends composeMixin(
 
     protected renderStaticTrailing(): TemplateResult {
         return html`
-            <span class="static-trailing-icon" aria-hidden="true">
+            <span class="static-trailing-icon" part="trailing-icon" aria-hidden="true">
                 <slot name="trailing-icon" @slotchange=${this.handleTrailingIconSlotChange}></slot>
             </span>
         `
@@ -607,7 +612,7 @@ export abstract class BaseChip extends composeMixin(
 
     protected renderTouchTarget(): TemplateResult {
         return html`
-            <span class="touch-target" aria-hidden="true"></span>
+            <span class="touch-target" part="touch-target" aria-hidden="true"></span>
         `
     }
 

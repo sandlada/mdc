@@ -297,6 +297,7 @@ export abstract class BaseMenuSubmenu extends composeMixin(
         return html`
             <button
                 class="${classMap(this.getTriggerClasses())}"
+                part="trigger"
                 type="button"
                 role="menuitem"
                 aria-haspopup="menu"
@@ -309,21 +310,22 @@ export abstract class BaseMenuSubmenu extends composeMixin(
                 ${this.renderFocusRing()}
                 ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
                 <slot name="leading"></slot>
-                <span class="trigger-label">${this.label}</span>
-                <span class="trigger-chevron">
+                <span class="trigger-label" part="label">${this.label}</span>
+                <span class="trigger-chevron" part="trailing-icon">
                     ${this.hasTrailing
                         ? nothing
-                        : html`<svg class="trigger-indicator" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5v10z"/></svg>`}
+                        : html`<svg class="trigger-indicator" part="indicator" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5v10z"/></svg>`}
                     <slot name="trailing" @slotchange=${this.handleTrailingSlotChange}></slot>
                 </span>
             </button>
             <div
                 class="${classMap(this.getRenderClasses())}"
+                part="surface"
                 role="menu"
                 aria-label=${label || nothing}
             >
                 ${this.renderElevation()}
-                <div class="content">
+                <div class="content" part="list">
                     <slot name="section-label" @slotchange=${this.handleSectionLabelSlotChange}></slot>
                     <slot @slotchange=${this.handleSlotChange}></slot>
                 </div>

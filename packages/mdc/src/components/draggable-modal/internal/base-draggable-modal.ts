@@ -80,7 +80,7 @@ export abstract class BaseDraggableModal extends LitElement implements IMDCDragg
             cursor: this.controller.isDragging ? 'grabbing' : 'default',
         }
         return html`
-            <div class="draggable-container" style=${styleMap(styles)}>
+            <div class="draggable-container" part="container" style=${styleMap(styles)}>
                 <slot></slot>
             </div>
         `

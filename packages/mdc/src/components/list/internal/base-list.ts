@@ -105,6 +105,7 @@ export abstract class BaseList extends composeMixin(
         return html`
             <div
                 class="container"
+                part="container"
                 role=${isListbox ? 'listbox' : 'list'}
                 aria-multiselectable=${this.selectionMode === 'multiple' ? 'true' : nothing}
                 aria-label=${ariaLabel || nothing}

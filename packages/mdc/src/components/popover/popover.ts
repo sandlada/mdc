@@ -255,25 +255,27 @@ export class MDCPopover extends composeMixin(
                 @pointerenter=${() => this.triggerController.notifySurfacePointerEnter()}
                 @pointerleave=${(e: PointerEvent) => this.triggerController.notifySurfacePointerLeave(e)}
             >
-                <mdc-elevation class="elevation"></mdc-elevation>
+                <mdc-elevation class="elevation" part="elevation" exportparts="surface: elevation-surface"></mdc-elevation>
                 ${this.arrow ? html`<div class="arrow" part="arrow" aria-hidden="true"></div>` : nothing}
-                <div class="content">
+                <div class="content" part="body">
                     <div class="header-row" ?hidden=${!this.hasHeader && !this.closable}>
-                        <div class="header" ?hidden=${!this.hasHeader}>
+                        <div class="header" part="header" ?hidden=${!this.hasHeader}>
                             <slot name="header" @slotchange=${this.handleHeaderSlotChange}></slot>
                         </div>
                         ${this.closable ? html`
                             <mdc-icon-button
                                 class="close-btn"
+                                part="close-button"
+                                exportparts="container: close-button-container"
                                 aria-label="Close"
                                 @click=${this.handleCloseButtonClick}
                             >
-                                <mdc-icon>close</mdc-icon>
+                                <mdc-icon exportparts="container: close-icon-container">close</mdc-icon>
                             </mdc-icon-button>
                         ` : nothing}
                     </div>
                     <slot></slot>
-                    <div class="footer" ?hidden=${!this.hasFooter}>
+                    <div class="footer" part="footer" ?hidden=${!this.hasFooter}>
                         <slot name="footer" @slotchange=${this.handleFooterSlotChange}></slot>
                     </div>
                 </div>

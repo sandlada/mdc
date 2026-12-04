@@ -78,6 +78,7 @@ export class MDCProgressIndicator
         return html`
             <div
                 class="progress ${classMap(this.getRenderClasses())}"
+                part="container"
                 role="progressbar"
                 aria-label="${ariaLabel || nothing}"
                 aria-valuemin="0"
@@ -111,11 +112,11 @@ export class MDCProgressIndicator
             transform: `scaleX(${(this.indeterminate ? 1 : fraction) * 100}%)`,
         }
         return html`
-            <div class="inactive-track"></div>
-            <div class="bar primary-bar" style=${styleMap(progressStyles)}>
+            <div class="inactive-track" part="track"></div>
+            <div class="bar primary-bar" part="indicator" style=${styleMap(progressStyles)}>
                 <div class="bar-inner"></div>
             </div>
-            <div class="bar secondary-bar">
+            <div class="bar secondary-bar" part="indicator">
                 <div class="bar-inner"></div>
             </div>
         `
@@ -141,8 +142,8 @@ export class MDCProgressIndicator
         const dashOffset = (1 - fraction) * 100
         return html`
             <svg viewBox="0 0 4800 4800">
-                <circle class="track" pathLength="100"></circle>
-                <circle class="active-track" pathLength="100" stroke-dashoffset=${dashOffset}></circle>
+                <circle class="track" part="track" pathLength="100"></circle>
+                <circle class="active-track" part="indicator" pathLength="100" stroke-dashoffset=${dashOffset}></circle>
             </svg>
         `
     }
@@ -156,7 +157,7 @@ export class MDCProgressIndicator
      */
     protected renderCircularIndeterminate(): TemplateResult {
         return html`
-            <div class="spinner">
+            <div class="spinner" part="indicator">
                 <div class="left">
                     <div class="circle"></div>
                 </div>

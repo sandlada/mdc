@@ -157,7 +157,7 @@ export class Elevation extends LitElement implements IMDCElevation {
 
     protected override render() {
         return html`
-            <span aria-hidden="true" class="elevation"></span>
+            <span aria-hidden="true" class="elevation" part="surface"></span>
         `
     }
 

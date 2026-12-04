@@ -319,7 +319,7 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
 
     protected override render(): TemplateResult {
         return html`
-            <div class="anchor">
+            <div class="anchor" part="anchor">
                 <slot name="trigger"></slot>
             </div>
             <div
@@ -328,6 +328,7 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
             >
                 <div
                     class="${classMap(this.getRenderClasses())}"
+                    part="surface"
                     role="menu"
                     tabindex="-1"
                     aria-label=${this.label ?? nothing}
@@ -335,9 +336,9 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
                     ?inert=${this.closing}
                     @animationend=${this.handleSurfaceAnimationEnd}
                 >
-                    <mdc-elevation aria-hidden="true"></mdc-elevation>
+                    <mdc-elevation part="elevation" exportparts="surface: elevation-surface" aria-hidden="true"></mdc-elevation>
                     <div class="clip">
-                        <div class="items">
+                        <div class="items" part="list">
                             <div class="item-padding">
                                 <slot name="section-label"></slot>
                                 <slot @slotchange=${this.handleSlotChange}></slot>

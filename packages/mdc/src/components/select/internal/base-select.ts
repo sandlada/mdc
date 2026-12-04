@@ -446,6 +446,7 @@ export abstract class BaseSelect extends composeMixin(
             <mdc-field
                 class="field"
                 part="field"
+                exportparts="container: field-container, background: field-background, outline: field-outline, indicator: field-indicator, leading-icon, content: field-content, prefix, input: field-input, suffix, trailing-icon, label, supporting-wrapper: field-supporting-wrapper, supporting-text, counter, focus-ring"
                 .variant=${this.variant}
                 .label=${this.label}
                 .supportingText=${this.supportingText}
@@ -485,7 +486,7 @@ export abstract class BaseSelect extends composeMixin(
                     @blur=${this.handleTriggerBlur}
                     @keydown=${this.optionsController.handleTriggerKeydown}
                 >
-                    <span class="display-text ${classMap({ placeholder: showPlaceholder })}">
+                    <span class="display-text ${classMap({ placeholder: showPlaceholder })}" part="value">
                         ${textToShow}
                     </span>
                 </div>
@@ -509,7 +510,7 @@ export abstract class BaseSelect extends composeMixin(
                 aria-label=${ariaLabel || this.label || nothing}
             >
                 ${this.renderElevation()}
-                <div class="menu-items">
+                <div class="menu-items" part="listbox">
                     <slot @slotchange=${this.optionsController.handleSlotChange}></slot>
                 </div>
             </div>
@@ -518,7 +519,7 @@ export abstract class BaseSelect extends composeMixin(
 
     protected renderDropdownArrow(): TemplateResult {
         return html`
-            <svg class="dropdown-arrow" viewBox="0 0 24 24" aria-hidden="true">
+            <svg class="dropdown-arrow" part="icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M7 10l5 5 5-5z" />
             </svg>
         `

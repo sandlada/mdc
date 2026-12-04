@@ -123,9 +123,10 @@ export abstract class BaseSearchBar extends composeMixin(
             <div
                 role="search"
                 class="search ${classMap(this.getRenderClasses())}"
+                part="container"
                 @click=${this.handleContainerClick}
             >
-                <span class="background" aria-hidden="true"></span>
+                <span class="background" part="background" aria-hidden="true"></span>
                 ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
                 ${this.renderLeadingIcon()}
                 ${this.renderInput(isLinked)}
@@ -140,7 +141,7 @@ export abstract class BaseSearchBar extends composeMixin(
 
     protected renderLeadingIcon(): TemplateResult {
         return html`
-            <span class="leading-icon icon">
+            <span class="leading-icon icon" part="leading-icon">
                 <slot name="leading-icon" @slotchange=${this.handleLeadingIconSlotChange}>
                     ${this.hideLeadingIcon ? nothing : this.renderDefaultLeadingIcon()}
                 </slot>
@@ -158,7 +159,7 @@ export abstract class BaseSearchBar extends composeMixin(
 
     protected renderTrailingIcon(): TemplateResult {
         return html`
-            <span class="trailing-icon icon">
+            <span class="trailing-icon icon" part="trailing-icon">
                 <slot name="trailing-icon" @slotchange=${this.handleTrailingIconSlotChange}></slot>
             </span>
         `
@@ -168,6 +169,7 @@ export abstract class BaseSearchBar extends composeMixin(
         return html`
             <input
                 class="input"
+                part="input"
                 id="input"
                 .value=${live(this.value)}
                 placeholder=${this.supportingText}
@@ -186,7 +188,7 @@ export abstract class BaseSearchBar extends composeMixin(
     }
 
     protected renderTouchTarget(): TemplateResult {
-        return html`<span class="touch-target" aria-hidden="true"></span>`
+        return html`<span class="touch-target" part="touch-target" aria-hidden="true"></span>`
     }
 
     protected renderAvatar(): TemplateResult {
@@ -201,6 +203,8 @@ export abstract class BaseSearchBar extends composeMixin(
         return html`
             <mdc-icon-button
                 class="avatar"
+                part="avatar"
+                exportparts="container: avatar-container, background: avatar-background, outline: avatar-outline, touch-target: avatar-touch-target, ripple: avatar-ripple, focus-ring: avatar-focus-ring"
                 aria-label="Account"
                 ?disabled=${this.disabled}
                 ?soft-disabled=${this.softDisabled}

@@ -291,7 +291,7 @@ export class MDCBadge extends composeMixin(
 
     protected override render(): TemplateResult {
         return html`
-            <div class=${classMap(this.getRenderClasses())}>
+            <div class=${classMap(this.getRenderClasses())} part="container">
                 ${this.renderLabel()}
             </div>
         `
@@ -299,7 +299,7 @@ export class MDCBadge extends composeMixin(
 
     protected renderLabel() {
         return html`
-            <span class="label">${this.displayText}</span>
+            <span class="label" part="label">${this.displayText}</span>
         `
     }
 

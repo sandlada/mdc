@@ -476,18 +476,18 @@ export abstract class BaseDatePicker extends composeMixin(
 
     protected renderDocked(): unknown {
         return html`
-            <div class="docked-wrap">
-                <button class="docked-field ${this.softDisabled ? 'soft-disabled' : ''}" @click=${this.handleTriggerClick} @keydown=${this.handleTriggerKeydown} ?disabled=${this.disabled} aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing} aria-haspopup="dialog" aria-expanded=${this.open ? 'true' : 'false'}>
-                    <span class="field-notch">Date</span>
-                    <span class="field-value">${this.renderFieldText()}</span>
-                    <span class="field-trailing">
+            <div class="docked-wrap" part="container">
+                <button class="docked-field ${this.softDisabled ? 'soft-disabled' : ''}" part="control" @click=${this.handleTriggerClick} @keydown=${this.handleTriggerKeydown} ?disabled=${this.disabled} aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing} aria-haspopup="dialog" aria-expanded=${this.open ? 'true' : 'false'}>
+                    <span class="field-notch" part="label">Date</span>
+                    <span class="field-value" part="value">${this.renderFieldText()}</span>
+                    <span class="field-trailing" part="trailing-icon">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V8h14zM7 10h5v5H7z"/></svg>
                     </span>
                 </button>
-                <span class="field-supporting">MM/DD/YYYY</span>
+                <span class="field-supporting" part="supporting-text">MM/DD/YYYY</span>
             </div>
-            <div class="docked-menu" ?hidden=${!this.open}>
-                <div class=${classMap({ ...this.getRenderClasses(), 'docked': true })} role="dialog" aria-label=${this.supportingText}>
+            <div class="docked-menu" part="menu" ?hidden=${!this.open}>
+                <div class=${classMap({ ...this.getRenderClasses(), 'docked': true })} part="surface" role="dialog" aria-label=${this.supportingText}>
                     ${this.renderElevation()}
                     ${this.displayMode === 'year' ? this.renderYears() : this.displayMode === 'input' ? this.renderInputs() : this.renderCalendar('docked')}
                     ${this.renderActions()}
@@ -591,16 +591,16 @@ export abstract class BaseDatePicker extends composeMixin(
 
     protected renderModalNav(): unknown {
         return html`
-            <div class="nav-row">
-                <mdc-button class="menu-button" variant="text" trailing-icon @click=${this.handleShowYear} aria-label="Select year" aria-haspopup="listbox">
+            <div class="nav-row" part="nav">
+                <mdc-button class="menu-button" part="menu-button" exportparts="container: menu-button-container, label: menu-button-label, icon: menu-button-icon" variant="text" trailing-icon @click=${this.handleShowYear} aria-label="Select year" aria-haspopup="listbox">
                     <span>${this.longMonthName(this.pendingMonth)}</span>
                     <svg slot="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
                 </mdc-button>
                 <div class="nav-buttons">
-                    <mdc-icon-button variant="standard" @click=${this.handlePrevMonth} aria-label="Previous month">
+                    <mdc-icon-button part="nav-button" exportparts="container: nav-button-container" variant="standard" @click=${this.handlePrevMonth} aria-label="Previous month">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
                     </mdc-icon-button>
-                    <mdc-icon-button variant="standard" @click=${this.handleNextMonth} aria-label="Next month">
+                    <mdc-icon-button part="nav-button" exportparts="container: nav-button-container" variant="standard" @click=${this.handleNextMonth} aria-label="Next month">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
                     </mdc-icon-button>
                 </div>
@@ -621,7 +621,7 @@ export abstract class BaseDatePicker extends composeMixin(
         const yearActive = this.openSubMenu === 'year'
         const monthGroup = monthActive || !isOpen
             ? html`
-                <mdc-button class="menu-button" variant="text" trailing-icon @click=${() => this.toggleSubMenu('month')} aria-label="Select month" aria-haspopup="listbox" aria-expanded=${monthActive ? 'true' : 'false'}>
+                <mdc-button class="menu-button" part="menu-button" exportparts="container: menu-button-container, label: menu-button-label, icon: menu-button-icon" variant="text" trailing-icon @click=${() => this.toggleSubMenu('month')} aria-label="Select month" aria-haspopup="listbox" aria-expanded=${monthActive ? 'true' : 'false'}>
                     <span>${this.shortMonthName(this.pendingMonth)}</span>
                     <svg slot="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
                 </mdc-button>
@@ -629,47 +629,47 @@ export abstract class BaseDatePicker extends composeMixin(
             : html`<span class="menu-group-label">${this.shortMonthName(this.pendingMonth)}</span>`
         const yearGroup = yearActive || !isOpen
             ? html`
-                <mdc-button class="menu-button" variant="text" trailing-icon @click=${() => this.toggleSubMenu('year')} aria-label="Select year" aria-haspopup="listbox" aria-expanded=${yearActive ? 'true' : 'false'}>
+                <mdc-button class="menu-button" part="menu-button" exportparts="container: menu-button-container, label: menu-button-label, icon: menu-button-icon" variant="text" trailing-icon @click=${() => this.toggleSubMenu('year')} aria-label="Select year" aria-haspopup="listbox" aria-expanded=${yearActive ? 'true' : 'false'}>
                     <span>${parts.year}</span>
                     <svg slot="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
                 </mdc-button>
             `
             : html`<span class="menu-group-label">${parts.year}</span>`
         return html`
-            <div class="nav-row docked-nav">
+            <div class="nav-row docked-nav" part="nav">
                 <div class="menu-group">
                     ${isOpen ? nothing : html`
-                        <mdc-icon-button variant="standard" @click=${this.handlePrevMonth} aria-label="Previous month">
+                        <mdc-icon-button part="nav-button" exportparts="container: nav-button-container" variant="standard" @click=${this.handlePrevMonth} aria-label="Previous month">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
                         </mdc-icon-button>
                     `}
                     ${monthGroup}
                     ${isOpen ? nothing : html`
-                        <mdc-icon-button variant="standard" @click=${this.handleNextMonth} aria-label="Next month">
+                        <mdc-icon-button part="nav-button" exportparts="container: nav-button-container" variant="standard" @click=${this.handleNextMonth} aria-label="Next month">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
                         </mdc-icon-button>
                     `}
                 </div>
                 <div class="menu-group">
                     ${isOpen ? nothing : html`
-                        <mdc-icon-button variant="standard" @click=${this.handlePrevYear} aria-label="Previous year">
+                        <mdc-icon-button part="nav-button" exportparts="container: nav-button-container" variant="standard" @click=${this.handlePrevYear} aria-label="Previous year">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
                         </mdc-icon-button>
                     `}
                     ${yearGroup}
                     ${isOpen ? nothing : html`
-                        <mdc-icon-button variant="standard" @click=${this.handleNextYear} aria-label="Next year">
+                        <mdc-icon-button part="nav-button" exportparts="container: nav-button-container" variant="standard" @click=${this.handleNextYear} aria-label="Next year">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
                         </mdc-icon-button>
                     `}
                 </div>
                 ${isOpen ? html`
-                    <div class="menu" role="listbox" aria-label=${monthActive ? 'Select month' : 'Select year'}>
+                    <div class="menu" part="listbox" role="listbox" aria-label=${monthActive ? 'Select month' : 'Select year'}>
                         ${monthActive ? months.map((name, index) => {
                             const selected = parts.month === index + 1
                             return html`
-                                <button class=${classMap({ 'menu-item': true, 'selected': selected })} @click=${() => this.handleDockedMonthClick(index + 1)} role="option" aria-selected=${selected ? 'true' : 'false'}>
-                                    <mdc-ripple></mdc-ripple>
+                                <button class=${classMap({ 'menu-item': true, 'selected': selected })} part="option" @click=${() => this.handleDockedMonthClick(index + 1)} role="option" aria-selected=${selected ? 'true' : 'false'}>
+                                    <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
                                     <span>${name}</span>
                                 </button>
@@ -677,8 +677,8 @@ export abstract class BaseDatePicker extends composeMixin(
                         }) : years.map((year) => {
                             const selected = parts.year === year
                             return html`
-                                <button class=${classMap({ 'menu-item': true, 'selected': selected })} @click=${() => this.handleDockedYearClick(year)} role="option" aria-selected=${selected ? 'true' : 'false'}>
-                                    <mdc-ripple></mdc-ripple>
+                                <button class=${classMap({ 'menu-item': true, 'selected': selected })} part="option" @click=${() => this.handleDockedYearClick(year)} role="option" aria-selected=${selected ? 'true' : 'false'}>
+                                    <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
                                     <span>${year}</span>
                                 </button>
@@ -707,14 +707,14 @@ export abstract class BaseDatePicker extends composeMixin(
             const d = new Date(baseSunday + ((this.firstDayOfWeek + i) % 7) * 86400000)
             weekdayNames.push(d.toLocaleDateString('en-US', { weekday: 'narrow', timeZone: 'UTC' }))
         }
-        return html`<div class="weekdays" role="row">${weekdayNames.map((name) => html`<span class="weekday" role="columnheader">${name}</span>`)}</div>`
+        return html`<div class="weekdays" part="weekdays" role="row">${weekdayNames.map((name) => html`<span class="weekday" role="columnheader">${name}</span>`)}</div>`
     }
 
     protected renderDayGrid(monthMillis: number): unknown {
         const weeks = buildMonthGrid(monthMillis)(this.firstDayOfWeek)((millis) => this.isDayDisabled(millis))
         const label = this.longMonthName(monthMillis)
         return html`
-            <div class="grid" role="grid" aria-label=${label} @keydown=${this.handleGridKeydown}>
+            <div class="grid" part="grid" role="grid" aria-label=${label} @keydown=${this.handleGridKeydown}>
                 ${weeks.map((week) => week.map((cell) => {
             const parts = fromUTCMidnight(cell.millis)
             const column = (new Date(cell.millis).getUTCDay() - this.firstDayOfWeek + 7) % 7
@@ -737,8 +737,8 @@ export abstract class BaseDatePicker extends composeMixin(
                 'col-last': column === 6,
             }
             return html`
-                        <button class=${classMap(classes)} data-millis=${cell.millis} ?disabled=${cell.disabled} @click=${() => this.handleDayClick(cell.millis)} role="gridcell" aria-selected=${isSelected ? 'true' : 'false'} aria-label=${`${parts.month}/${parts.day}/${parts.year}`} tabindex=${isSelected || cell.millis === todayMillis ? '0' : '-1'}>
-                            <mdc-ripple></mdc-ripple>
+                        <button class=${classMap(classes)} part="day" data-millis=${cell.millis} ?disabled=${cell.disabled} @click=${() => this.handleDayClick(cell.millis)} role="gridcell" aria-selected=${isSelected ? 'true' : 'false'} aria-label=${`${parts.month}/${parts.day}/${parts.year}`} tabindex=${isSelected || cell.millis === todayMillis ? '0' : '-1'}>
+                            <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
                             <span class="day-inner">${parts.day}</span>
                         </button>
                     `
@@ -772,18 +772,18 @@ export abstract class BaseDatePicker extends composeMixin(
         const maxYear = this.max !== null ? fromUTCMidnight(this.max).year : currentYear + 100
         const years = buildYearList(minYear)(maxYear)
         return html`
-            <div class="nav-row">
-                <mdc-button class="menu-button" variant="text" trailing-icon @click=${this.handleShowCalendar} aria-label="Back to calendar">
+            <div class="nav-row" part="nav">
+                <mdc-button class="menu-button" part="menu-button" exportparts="container: menu-button-container, label: menu-button-label, icon: menu-button-icon" variant="text" trailing-icon @click=${this.handleShowCalendar} aria-label="Back to calendar">
                     <span>${this.longMonthName(this.pendingMonth)}</span>
                     <svg slot="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14l5-5 5 5z"/></svg>
                 </mdc-button>
             </div>
-            <div class="years" role="listbox" aria-label="Select year">
+            <div class="years" part="years" role="listbox" aria-label="Select year">
                 ${years.map((year) => {
             const selected = fromUTCMidnight(this.pendingMonth).year === year
             return html`
-                        <button class=${classMap({ 'year': true, 'selected': selected, 'today': year === currentYear })} @click=${() => this.handleYearClick(year)} role="option" aria-selected=${selected ? 'true' : 'false'}>
-                            <mdc-ripple></mdc-ripple>
+                        <button class=${classMap({ 'year': true, 'selected': selected, 'today': year === currentYear })} part="year" @click=${() => this.handleYearClick(year)} role="option" aria-selected=${selected ? 'true' : 'false'}>
+                            <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
                             <span class="year-inner">${year}</span>
                         </button>
                     `
@@ -795,9 +795,9 @@ export abstract class BaseDatePicker extends composeMixin(
     protected renderInputField(label: string, field: 'start' | 'end'): unknown {
         const text = field === 'start' ? this.inputText : this.inputEndText
         return html`
-            <label class="input-field">
-                <span class="input-label">${label}</span>
-                <input .value=${text} @input=${(e: Event) => {
+            <label class="input-field" part="field">
+                <span class="input-label" part="label">${label}</span>
+                <input part="input" .value=${text} @input=${(e: Event) => {
                 if (field === 'start') this.inputText = (e.target as HTMLInputElement).value
                 else this.inputEndText = (e.target as HTMLInputElement).value
             }} placeholder="mm/dd/yyyy" aria-label=${label} inputmode="numeric" />
@@ -828,14 +828,14 @@ export abstract class BaseDatePicker extends composeMixin(
     protected renderActions(): unknown {
         const end = html`
             <span class="actions-end">
-                <mdc-button variant="text" @click=${this.handleDismiss}><span>${this.dismissLabel}</span></mdc-button>
-                <mdc-button variant="text" @click=${() => { void this.confirm() }}><span>${this.confirmLabel}</span></mdc-button>
+                <mdc-button part="action-button" exportparts="container: action-button-container, label: action-button-label" variant="text" @click=${this.handleDismiss}><span>${this.dismissLabel}</span></mdc-button>
+                <mdc-button part="action-button" exportparts="container: action-button-container, label: action-button-label" variant="text" @click=${() => { void this.confirm() }}><span>${this.confirmLabel}</span></mdc-button>
             </span>
         `
-        if (!this.shouldShowClear()) return html`<div class="actions">${end}</div>`
+        if (!this.shouldShowClear()) return html`<div class="actions" part="actions">${end}</div>`
         return html`
-            <div class="actions actions-split">
-                <mdc-button variant="text" @click=${this.handleClear}><span>${this.clearLabel}</span></mdc-button>
+            <div class="actions actions-split" part="actions">
+                <mdc-button part="action-button" exportparts="container: action-button-container, label: action-button-label" variant="text" @click=${this.handleClear}><span>${this.clearLabel}</span></mdc-button>
                 ${end}
             </div>
         `
@@ -849,35 +849,35 @@ export abstract class BaseDatePicker extends composeMixin(
 
     protected renderFullscreen(headlineText: string): unknown {
         return html`
-            <span aria-hidden="true" class="scrim"></span>
-            <dialog class="fullscreen" @cancel=${this.handleDialogCancel} @keydown=${this.handleDialogKeydown} aria-label=${this.supportingText}>
-                <div class=${classMap({ ...this.getRenderClasses(), 'fullscreen': true })}>
+            <span aria-hidden="true" class="scrim" part="scrim"></span>
+            <dialog class="fullscreen" part="dialog" @cancel=${this.handleDialogCancel} @keydown=${this.handleDialogKeydown} aria-label=${this.supportingText}>
+                <div class=${classMap({ ...this.getRenderClasses(), 'fullscreen': true })} part="surface">
                     ${this.renderElevation()}
-                    <div class="top-bar">
-                        <mdc-icon-button variant="standard" @click=${this.handleDismiss} aria-label="Close">
+                    <div class="top-bar" part="header">
+                        <mdc-icon-button part="close-button" exportparts="container: close-button-container" variant="standard" @click=${this.handleDismiss} aria-label="Close">
                             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
                         </mdc-icon-button>
-                        <mdc-button variant="text" @click=${() => { void this.confirm() }}><span>${this.confirmLabel === 'OK' ? 'Save' : this.confirmLabel}</span></mdc-button>
+                        <mdc-button part="action-button" exportparts="container: action-button-container, label: action-button-label" variant="text" @click=${() => { void this.confirm() }}><span>${this.confirmLabel === 'OK' ? 'Save' : this.confirmLabel}</span></mdc-button>
                     </div>
-                    <div class="header header-center">
-                        <p class="supporting-text">${this.supportingText}</p>
-                        <h2 class="headline">
+                    <div class="header header-center" part="header">
+                        <p class="supporting-text" part="supporting-text">${this.supportingText}</p>
+                        <h2 class="headline" part="headline">
                             <span>${headlineText}</span>
                             ${this.showModeToggle && this.displayMode !== 'input' ? html`
-                                <mdc-icon-button variant="standard" @click=${this.handleToggleMode} aria-label="Switch to input">
+                                <mdc-icon-button part="mode-button" exportparts="container: mode-button-container" variant="standard" @click=${this.handleToggleMode} aria-label="Switch to input">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>
                                 </mdc-icon-button>
                             ` : nothing}
                         </h2>
                     </div>
-                    <div class="divider" role="separator"></div>
-                    <div class="months">
+                    <div class="divider" part="divider" role="separator"></div>
+                    <div class="months" part="body">
                         ${this.displayMode === 'input' ? this.renderInputs() : html`
                             ${this.renderWeekdays()}
                             ${this.renderStackedMonths()}
                         `}
                     </div>
-                    <div class="divider" role="separator"></div>
+                    <div class="divider" part="divider" role="separator"></div>
                     ${this.renderActions()}
                 </div>
             </dialog>
@@ -890,22 +890,22 @@ export abstract class BaseDatePicker extends composeMixin(
         const headlineText = isInput ? this.renderInputHeadlineText() : this.renderHeadlineText()
         if (this.variant === 'fullscreen') return this.renderFullscreen(headlineText)
         return html`
-            <span aria-hidden="true" class="scrim"></span>
-            <dialog @cancel=${this.handleDialogCancel} @keydown=${this.handleDialogKeydown} aria-label=${this.supportingText}>
-                <div class=${classMap(this.getRenderClasses())}>
+            <span aria-hidden="true" class="scrim" part="scrim"></span>
+            <dialog part="dialog" @cancel=${this.handleDialogCancel} @keydown=${this.handleDialogKeydown} aria-label=${this.supportingText}>
+                <div class=${classMap(this.getRenderClasses())} part="surface">
                     ${this.renderElevation()}
-                    <div class="header">
-                        <p class="supporting-text">${this.supportingText}</p>
-                        <h2 class="headline">
+                    <div class="header" part="header">
+                        <p class="supporting-text" part="supporting-text">${this.supportingText}</p>
+                        <h2 class="headline" part="headline">
                             <span>${headlineText}</span>
                             ${this.showModeToggle ? html`
-                                <mdc-icon-button variant="standard" @click=${this.handleToggleMode} aria-label=${this.displayMode === 'input' ? 'Switch to calendar' : 'Switch to input'}>
+                                <mdc-icon-button part="mode-button" exportparts="container: mode-button-container" variant="standard" @click=${this.handleToggleMode} aria-label=${this.displayMode === 'input' ? 'Switch to calendar' : 'Switch to input'}>
                                     ${this.displayMode === 'input' ? html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V8h14z"/></svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>`}
                                 </mdc-icon-button>
                             ` : nothing}
                         </h2>
                     </div>
-                    <div class="divider" role="separator"></div>
+                    <div class="divider" part="divider" role="separator"></div>
                     ${this.renderDialogBody()}
                     ${this.renderActions()}
                 </div>
