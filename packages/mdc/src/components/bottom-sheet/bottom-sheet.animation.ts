@@ -3,7 +3,12 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { Easing } from '@sandlada/mdk'
+import {
+    MotionRole,
+    MotionScheme,
+    MotionSpeed,
+    resolveMotionToken,
+} from '../../utils/motion'
 import {
     SheetScrimOpacityPeak,
     type SheetAnimation,
@@ -26,76 +31,16 @@ const formatTranslateY = (value: number | string): string =>
 
 /**
  * The default bottom-sheet open animation.
- *  - Scrim: opacity `fromScrim` -> 0.32 over 500ms, linear.
- *  - Container: `translateY(fromY)` -> `translateY(toY)` over 500ms, Emphasized.
+ * Uses `MotionScheme` spatial default token (500ms, Expressive or Standard).
  */
 export const BottomSheetDefaultOpenAnimation = (
     toY: number = 0,
     fromY: number | string = '100%',
     fromScrim: number = 0,
-): BottomSheetAnimation => ({
-    scrim: [
-        [
-            [
-                { opacity: fromScrim },
-                { opacity: SheetScrimOpacityPeak },
-            ],
-            { duration: 500, easing: 'linear' },
-        ],
-    ],
-    container: [
-        [
-            [
-                { transform: `translateY(${formatTranslateY(fromY)})` },
-                { transform: `translateY(${toY}px)` },
-            ],
-            { duration: 500, easing: Easing.Emphasized.ToCSSValue() },
-        ],
-    ],
-})
-
-/**
- * The default bottom-sheet close animation. Mirror of `BottomSheetDefaultOpenAnimation`
- * with shorter durations and the accelerating easing curve.
- *  - Scrim: opacity `fromScrim` -> 0 over 150ms, linear.
- *  - Container: `translateY(fromY)` -> `translateY(100%)` over 150ms, EmphasizedAccelerate.
- */
-export const BottomSheetDefaultCloseAnimation = (
-    fromY: number = 0,
-    fromScrim: number = SheetScrimOpacityPeak,
-): BottomSheetAnimation => ({
-    scrim: [
-        [
-            [
-                { opacity: fromScrim },
-                { opacity: 0 },
-            ],
-            { duration: 150, easing: 'linear' },
-        ],
-    ],
-    container: [
-        [
-            [
-                { transform: `translateY(${fromY}px)` },
-                { transform: 'translateY(100%)' },
-            ],
-            { duration: 150, easing: Easing.EmphasizedAccelerate.ToCSSValue() },
-        ],
-    ],
-})
-
-/**
- * The detent-change animation. Animates `translateY` from `fromY` to `toY`
- * over 350ms Emphasized and restores scrim to `0.32` whenever `|fromY - toY| > 0.5`.
- */
-export const BottomSheetDetentChangeAnimation = (
-    fromY: number,
-    toY: number,
-    fromScrim: number = SheetScrimOpacityPeak,
+    motionScheme: MotionScheme = MotionScheme.Expressive,
 ): BottomSheetAnimation => {
-    if (Math.abs(fromY - toY) <= 0.5) {
-        return { container: [] }
-    }
+    const token = resolveMotionToken(motionScheme)(MotionRole.Spatial)(MotionSpeed.Default)
+    const duration = token.duration.Value
     return {
         scrim: [
             [
@@ -103,7 +48,77 @@ export const BottomSheetDetentChangeAnimation = (
                     { opacity: fromScrim },
                     { opacity: SheetScrimOpacityPeak },
                 ],
-                { duration: 350, easing: 'linear' },
+                { duration, easing: 'linear' },
+            ],
+        ],
+        container: [
+            [
+                [
+                    { transform: `translateY(${formatTranslateY(fromY)})` },
+                    { transform: `translateY(${toY}px)` },
+                ],
+                { duration, easing: token.easing.ToCSSValue() },
+            ],
+        ],
+    }
+}
+
+/**
+ * The default bottom-sheet close animation.
+ * Uses `MotionScheme` effects fast token (150ms, Expressive or Standard).
+ */
+export const BottomSheetDefaultCloseAnimation = (
+    fromY: number = 0,
+    fromScrim: number = SheetScrimOpacityPeak,
+    motionScheme: MotionScheme = MotionScheme.Expressive,
+): BottomSheetAnimation => {
+    const token = resolveMotionToken(motionScheme)(MotionRole.Effects)(MotionSpeed.Fast)
+    const duration = token.duration.Value
+    return {
+        scrim: [
+            [
+                [
+                    { opacity: fromScrim },
+                    { opacity: 0 },
+                ],
+                { duration, easing: 'linear' },
+            ],
+        ],
+        container: [
+            [
+                [
+                    { transform: `translateY(${fromY}px)` },
+                    { transform: 'translateY(100%)' },
+                ],
+                { duration, easing: token.easing.ToCSSValue() },
+            ],
+        ],
+    }
+}
+
+/**
+ * The detent-change animation. Animates `translateY` from `fromY` to `toY`
+ * using `MotionScheme` spatial fast token whenever `|fromY - toY| > 0.5`.
+ */
+export const BottomSheetDetentChangeAnimation = (
+    fromY: number,
+    toY: number,
+    fromScrim: number = SheetScrimOpacityPeak,
+    motionScheme: MotionScheme = MotionScheme.Expressive,
+): BottomSheetAnimation => {
+    if (Math.abs(fromY - toY) <= 0.5) {
+        return { container: [] }
+    }
+    const token = resolveMotionToken(motionScheme)(MotionRole.Spatial)(MotionSpeed.Fast)
+    const duration = token.duration.Value
+    return {
+        scrim: [
+            [
+                [
+                    { opacity: fromScrim },
+                    { opacity: SheetScrimOpacityPeak },
+                ],
+                { duration, easing: 'linear' },
             ],
         ],
         container: [
@@ -112,7 +127,7 @@ export const BottomSheetDetentChangeAnimation = (
                     { transform: `translateY(${fromY}px)` },
                     { transform: `translateY(${toY}px)` },
                 ],
-                { duration: 350, easing: Easing.Emphasized.ToCSSValue() },
+                { duration, easing: token.easing.ToCSSValue() },
             ],
         ],
     }
@@ -127,26 +142,31 @@ export const BottomSheetDragSnapBackAnimation = (
     fromY: number,
     toY: number = 0,
     fromScrim: number = SheetScrimOpacityPeak,
-): BottomSheetAnimation => ({
-    scrim: [
-        [
+    motionScheme: MotionScheme = MotionScheme.Expressive,
+): BottomSheetAnimation => {
+    const token = resolveMotionToken(motionScheme)(MotionRole.Spatial)(MotionSpeed.Fast)
+    const duration = token.duration.Value
+    return {
+        scrim: [
             [
-                { opacity: fromScrim },
-                { opacity: SheetScrimOpacityPeak },
+                [
+                    { opacity: fromScrim },
+                    { opacity: SheetScrimOpacityPeak },
+                ],
+                { duration, easing: 'linear' },
             ],
-            { duration: 250, easing: 'linear' },
         ],
-    ],
-    container: [
-        [
+        container: [
             [
-                { transform: `translateY(${fromY}px)` },
-                { transform: `translateY(${toY}px)` },
+                [
+                    { transform: `translateY(${fromY}px)` },
+                    { transform: `translateY(${toY}px)` },
+                ],
+                { duration, easing: token.easing.ToCSSValue() },
             ],
-            { duration: 250, easing: Easing.EmphasizedDecelerate.ToCSSValue() },
         ],
-    ],
-})
+    }
+}
 
 /**
  * The drag-commit-close animation. Animates the container from `fromY`
@@ -155,23 +175,28 @@ export const BottomSheetDragSnapBackAnimation = (
 export const BottomSheetDragCommitCloseAnimation = (
     fromY: number,
     fromScrim: number = SheetScrimOpacityPeak,
-): BottomSheetAnimation => ({
-    scrim: [
-        [
+    motionScheme: MotionScheme = MotionScheme.Expressive,
+): BottomSheetAnimation => {
+    const token = resolveMotionToken(motionScheme)(MotionRole.Effects)(MotionSpeed.Default)
+    const duration = token.duration.Value
+    return {
+        scrim: [
             [
-                { opacity: fromScrim },
-                { opacity: 0 },
+                [
+                    { opacity: fromScrim },
+                    { opacity: 0 },
+                ],
+                { duration, easing: 'linear' },
             ],
-            { duration: 200, easing: 'linear' },
         ],
-    ],
-    container: [
-        [
+        container: [
             [
-                { transform: `translateY(${fromY}px)` },
-                { transform: 'translateY(100%)' },
+                [
+                    { transform: `translateY(${fromY}px)` },
+                    { transform: 'translateY(100%)' },
+                ],
+                { duration, easing: token.easing.ToCSSValue() },
             ],
-            { duration: 200, easing: Easing.EmphasizedAccelerate.ToCSSValue() },
         ],
-    ],
-})
+    }
+}

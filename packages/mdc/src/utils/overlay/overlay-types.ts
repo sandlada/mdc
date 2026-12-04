@@ -3,6 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
+import type { MotionScheme } from '../motion'
 import type { OverlayTreeManager } from './overlay-tree'
 
 export const OverlayPlacements = {
@@ -59,6 +60,8 @@ export interface IOverlayControllerOptions {
     getDisableFlip?: () => boolean
     /** Whether open/close WAAPI animations are skipped. */
     getQuick?: () => boolean
+    /** Optional MotionScheme override (`'expressive' | 'standard'`). */
+    getMotionScheme?: () => MotionScheme | undefined
     /** Whether scrolling dismisses the overlay. */
     getCloseOnScroll?: () => boolean
     /** Whether focus returns to the previously focused element on Escape/programmatic close. */

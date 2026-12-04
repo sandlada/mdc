@@ -3,12 +3,17 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { Easing } from '@sandlada/mdk'
+import {
+    isReducedMotion,
+    MotionRole,
+    MotionScheme,
+    MotionSpeed,
+    resolveElementMotionScheme,
+    resolveMotionToken,
+} from '../../motion'
 import type { OverlayPlacements } from '../overlay-types'
 import { getPlacementSlideOffset } from './geometry'
 
-const OpenMotionDurationMs = 180
-const CloseMotionDurationMs = 140
 const SlideDistancePx = 8
 
 export class OverlayMotion {
@@ -24,14 +29,20 @@ export class OverlayMotion {
         surface: HTMLElement | null | undefined,
         mode: 'open' | 'close',
         placement: OverlayPlacements,
+        motionScheme?: MotionScheme,
     ): Promise<void> {
-        if (!surface || surface.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (!surface || isReducedMotion(surface)) {
             return
         }
         this.stop()
         const resolvedPlacement = (surface.dataset['placement'] as OverlayPlacements | undefined) ?? placement
         const { x, y } = getPlacementSlideOffset(SlideDistancePx)(resolvedPlacement)
         const translate = `translate3d(${x}px, ${y}px, 0)`
+
+        const scheme = resolveElementMotionScheme(surface, motionScheme)
+        const token = mode === 'open'
+            ? resolveMotionToken(scheme)(MotionRole.Spatial)(MotionSpeed.Fast)
+            : resolveMotionToken(scheme)(MotionRole.Effects)(MotionSpeed.Fast)
 
         const keyframes: Keyframe[] = mode === 'open'
             ? [
@@ -44,10 +55,8 @@ export class OverlayMotion {
             ]
 
         const animation = surface.animate(keyframes, {
-            duration: mode === 'open' ? OpenMotionDurationMs : CloseMotionDurationMs,
-            easing: mode === 'open'
-                ? Easing.EmphasizedDecelerate.ToCSSValue()
-                : Easing.EmphasizedAccelerate.ToCSSValue(),
+            duration: token.duration.Value,
+            easing: token.easing.ToCSSValue(),
         })
         this.activeAnimation = animation
 

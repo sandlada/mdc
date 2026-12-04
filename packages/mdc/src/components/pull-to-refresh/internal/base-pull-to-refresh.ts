@@ -10,6 +10,14 @@ import { styleMap } from 'lit/directives/style-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
 import { DisabledCursorStyles, mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin'
+import {
+    isReducedMotion,
+    MotionRole,
+    MotionScheme,
+    MotionSpeed,
+    resolveElementMotionScheme,
+    resolveMotionToken,
+} from '../../../utils/motion'
 import '../../loading-indicator/loading-indicator'
 import '../../progress-indicator/progress-indicator'
 import {
@@ -82,6 +90,9 @@ export abstract class BasePullToRefresh extends composeMixin(
     @property({ type: String, attribute: 'refreshing-label' })
     public refreshingLabel = 'Refreshing'
 
+    @property({ type: String, attribute: 'motion-scheme', reflect: true })
+    public motionScheme?: MotionScheme
+
     @state()
     private currentState: PullToRefreshState = PullToRefreshState.Idle
 
@@ -127,6 +138,7 @@ export abstract class BasePullToRefresh extends composeMixin(
 
     protected override willUpdate(changed: PropertyValues): void {
         super.willUpdate(changed)
+        this.syncMotionSchemeTokens()
         if (changed.has('refreshing')) {
             if (this.refreshing) {
                 this.enterRefreshing(false)
@@ -156,7 +168,7 @@ export abstract class BasePullToRefresh extends composeMixin(
                 : 'none',
         }
 
-        const animating = !this.isDragging
+        const animating = !this.isDragging && !isReducedMotion(this)
 
         return html`
             <div
@@ -187,6 +199,23 @@ export abstract class BasePullToRefresh extends composeMixin(
                 <slot></slot>
             </div>
         `
+    }
+
+    private syncMotionSchemeTokens(): void {
+        const scheme = resolveElementMotionScheme(this, this.motionScheme)
+        if (scheme === MotionScheme.Standard && !this.hasAttribute('motion-scheme')) {
+            const settleToken = resolveMotionToken(scheme)(MotionRole.Spatial)(MotionSpeed.Fast)
+            const exitToken = resolveMotionToken(scheme)(MotionRole.Effects)(MotionSpeed.Default)
+            this.style.setProperty('--_settle-duration', settleToken.duration.ToCSSValue())
+            this.style.setProperty('--_settle-easing', settleToken.easing.ToCSSValue())
+            this.style.setProperty('--_exit-duration', exitToken.duration.ToCSSValue())
+            this.style.setProperty('--_exit-easing', exitToken.easing.ToCSSValue())
+        } else if (scheme === MotionScheme.Expressive && !this.hasAttribute('motion-scheme')) {
+            this.style.removeProperty('--_settle-duration')
+            this.style.removeProperty('--_settle-easing')
+            this.style.removeProperty('--_exit-duration')
+            this.style.removeProperty('--_exit-easing')
+        }
     }
 
     private renderIndicator(progress: number): TemplateResult {

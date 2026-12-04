@@ -3,11 +3,18 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { css } from 'lit'
+import { css, unsafeCSS } from 'lit'
+import { MotionRole, MotionScheme, MotionSpeed, resolveMotionToken } from '../../utils/motion'
 import { stringifyTokens } from '../../utils/style'
 import { PullToRefreshDefinition } from './pull-to-refresh.definition'
 
 const Tokens = stringifyTokens('--mdc-pull-to-refresh')(PullToRefreshDefinition)
+const StandardSettleToken = resolveMotionToken(MotionScheme.Standard)(MotionRole.Spatial)(MotionSpeed.Fast)
+const StandardExitToken = resolveMotionToken(MotionScheme.Standard)(MotionRole.Effects)(MotionSpeed.Default)
+const StandardSettleDuration = unsafeCSS(StandardSettleToken.duration.ToCSSValue())
+const StandardSettleEasing = unsafeCSS(StandardSettleToken.easing.ToCSSValue())
+const StandardExitDuration = unsafeCSS(StandardExitToken.duration.ToCSSValue())
+const StandardExitEasing = unsafeCSS(StandardExitToken.easing.ToCSSValue())
 
 const StylePart = css`
     @layer mdc.pull-to-refresh.base {
@@ -22,6 +29,13 @@ const StylePart = css`
 
         :host([hidden]) {
             display: none;
+        }
+
+        :host([motion-scheme='standard']) {
+            --_settle-duration: ${StandardSettleDuration};
+            --_settle-easing: ${StandardSettleEasing};
+            --_exit-duration: ${StandardExitDuration};
+            --_exit-easing: ${StandardExitEasing};
         }
 
         :host([variant='primary']),

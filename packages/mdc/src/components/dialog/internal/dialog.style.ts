@@ -3,8 +3,8 @@
  * Copyright 2025 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { Easing } from '@sandlada/mdk'
 import { css, unsafeCSS } from 'lit'
+import { MotionRole, MotionScheme, MotionSpeed, resolveMotionToken } from '../../../utils/motion'
 import { overrideTokens, stringifyTokens } from '../../../utils/style'
 import type { DividerDefinition } from '../../divider/divider.definition'
 import type { ElevationDefinition } from '../../elevation/elevation.definition'
@@ -13,8 +13,12 @@ import { BasicDialogDefinition, FullscreenDialogDefinition } from '../dialog.def
 const BasicDialogTokenString = stringifyTokens('--mdc-basic-dialog')(BasicDialogDefinition)
 const FullscreenDialogTokenString = stringifyTokens('--mdc-fullscreen-dialog')(FullscreenDialogDefinition)
 
-const EmphasizedEasing = unsafeCSS(Easing.Emphasized.ToCSSValue())
-const EmphasizedAccelerateEasing = unsafeCSS(Easing.EmphasizedAccelerate.ToCSSValue())
+const StandardEnterToken = resolveMotionToken(MotionScheme.Standard)(MotionRole.Spatial)(MotionSpeed.Default)
+const StandardExitToken = resolveMotionToken(MotionScheme.Standard)(MotionRole.Effects)(MotionSpeed.Fast)
+const StandardEnterDuration = unsafeCSS(StandardEnterToken.duration.ToCSSValue())
+const StandardEnterEasing = unsafeCSS(StandardEnterToken.easing.ToCSSValue())
+const StandardExitDuration = unsafeCSS(StandardExitToken.duration.ToCSSValue())
+const StandardExitEasing = unsafeCSS(StandardExitToken.easing.ToCSSValue())
 
 const BasicElevationBridge = overrideTokens<typeof ElevationDefinition>('--mdc-elevation')({
     'enabled-level'       : `var(--_enabled-container-elevation)`,
@@ -44,6 +48,12 @@ export const BasicDialogStyle = css`
         display: contents;
         -webkit-tap-highlight-color: transparent;
     }
+    :host([motion-scheme='standard']) {
+        --_enter-duration: ${StandardEnterDuration};
+        --_enter-easing: ${StandardEnterEasing};
+        --_exit-duration: ${StandardExitDuration};
+        --_exit-easing: ${StandardExitEasing};
+    }
 
     dialog {
         background: transparent;
@@ -66,17 +76,17 @@ export const BasicDialogStyle = css`
         /* Closed state values: the close transition animates towards these. */
         transform: translateY(-50px);
         transition:
-            display 150ms allow-discrete,
-            overlay 150ms allow-discrete,
-            transform 150ms ${EmphasizedAccelerateEasing};
+            display var(--_exit-duration) allow-discrete,
+            overlay var(--_exit-duration) allow-discrete,
+            transform var(--_exit-duration) var(--_exit-easing);
     }
     dialog[open] {
         display: flex;
         transform: translateY(0);
         transition:
-            display 500ms allow-discrete,
-            overlay 500ms allow-discrete,
-            transform 500ms ${EmphasizedEasing};
+            display var(--_enter-duration) allow-discrete,
+            overlay var(--_enter-duration) allow-discrete,
+            transform var(--_enter-duration) var(--_enter-easing);
     }
     ::backdrop {
         background: none;
@@ -100,16 +110,16 @@ export const BasicDialogStyle = css`
         pointer-events: none;
         position: fixed;
         transition:
-            visibility 150ms,
-            opacity 150ms linear;
+            visibility var(--_exit-duration),
+            opacity var(--_exit-duration) linear;
         z-index: 1;
     }
     .scrim:has(+ dialog[open]) {
         visibility: visible;
         opacity: var(--_scrim-opacity);
         transition:
-            visibility 500ms,
-            opacity 500ms linear;
+            visibility var(--_enter-duration),
+            opacity var(--_enter-duration) linear;
     }
 
     h2 {
@@ -208,14 +218,14 @@ export const BasicDialogStyle = css`
         height: 35%;
         opacity: 0;
         transition:
-            height 150ms ${EmphasizedAccelerateEasing},
+            height var(--_exit-duration) var(--_exit-easing),
             opacity 50ms linear 100ms;
     }
     dialog[open] .container::before {
         height: 100%;
         opacity: 1;
         transition:
-            height 500ms ${EmphasizedEasing},
+            height var(--_enter-duration) var(--_enter-easing),
             opacity 50ms linear;
     }
 
@@ -431,6 +441,12 @@ export const FullscreenDialogStyle = css`
         display: contents;
         -webkit-tap-highlight-color: transparent;
     }
+    :host([motion-scheme='standard']) {
+        --_enter-duration: ${StandardEnterDuration};
+        --_enter-easing: ${StandardEnterEasing};
+        --_exit-duration: ${StandardExitDuration};
+        --_exit-easing: ${StandardExitEasing};
+    }
 
     dialog {
         background: transparent;
@@ -452,20 +468,20 @@ export const FullscreenDialogStyle = css`
         opacity: 0;
         transform: translateY(48px);
         transition:
-            display 150ms allow-discrete,
-            overlay 150ms allow-discrete,
-            opacity 150ms linear,
-            transform 150ms ${EmphasizedAccelerateEasing};
+            display var(--_exit-duration) allow-discrete,
+            overlay var(--_exit-duration) allow-discrete,
+            opacity var(--_exit-duration) linear,
+            transform var(--_exit-duration) var(--_exit-easing);
     }
     dialog[open] {
         display: flex;
         opacity: 1;
         transform: translateY(0);
         transition:
-            display 500ms allow-discrete,
-            overlay 500ms allow-discrete,
+            display var(--_enter-duration) allow-discrete,
+            overlay var(--_enter-duration) allow-discrete,
             opacity 250ms linear,
-            transform 500ms ${EmphasizedEasing};
+            transform var(--_enter-duration) var(--_enter-easing);
     }
     ::backdrop {
         background: none;
