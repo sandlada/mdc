@@ -125,6 +125,7 @@ export class MDCToggleIconButton extends composeMixin(
         return html`
             <button
                 class="${classMap(this.getRenderClasses())}"
+                part="container"
                 id="button"
                 role=${this.type}
                 aria-checked=${String(this.checked)}
@@ -150,13 +151,13 @@ export class MDCToggleIconButton extends composeMixin(
 
     protected override renderIcon() {
         return html`
-            <span class="icon default-icon">
+            <span class="icon default-icon" part="icon">
                 <slot @slotchange=${this.handleDefaultIconSlotChange}></slot>
             </span>
-            <span class="icon active-icon">
+            <span class="icon active-icon" part="icon active-icon">
                 <slot @slotchange=${this.handleActiveIconSlotChange} name="active-icon"></slot>
             </span>
-            <span class="icon inactive-icon">
+            <span class="icon inactive-icon" part="icon inactive-icon">
                 <slot @slotchange=${this.handleInactiveIconSlotChange} name="inactive-icon"></slot>
             </span>
         `

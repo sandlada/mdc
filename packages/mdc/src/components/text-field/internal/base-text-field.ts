@@ -423,6 +423,7 @@ export abstract class BaseTextField extends composeMixin(
             <mdc-field
                 class="field"
                 part="field"
+                exportparts="container: field-container, background: field-background, outline: field-outline, indicator: field-indicator, leading-icon, content: field-content, prefix, input: field-input, suffix, trailing-icon, label, supporting-wrapper: field-supporting-wrapper, supporting-text, counter, focus-ring"
                 .variant=${this.variant}
                 .label=${this.label}
                 .supportingText=${this.supportingText}
@@ -453,6 +454,7 @@ export abstract class BaseTextField extends composeMixin(
                         <button
                             type="button"
                             class="clear-button"
+                            part="clear-button"
                             aria-label="Clear text"
                             tabindex="-1"
                             @click=${this.handleClearClick}

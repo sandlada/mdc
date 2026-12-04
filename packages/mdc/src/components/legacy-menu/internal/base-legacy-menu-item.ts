@@ -238,6 +238,7 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
             return html`
                 <a
                     class="${classes}"
+                    part="container"
                     role=${role}
                     href=${this.href || nothing}
                     target=${this.target || nothing}
@@ -262,6 +263,7 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
             return html`
                 <button
                     class="${classes}"
+                    part="container"
                     type="button"
                     role=${role}
                     ?disabled=${this.isDisabled}
@@ -285,6 +287,7 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
         return html`
             <li
                 class="${classes}"
+                part="container"
                 role=${role}
                 tabindex="-1"
                 aria-label=${labelAttr}
@@ -309,22 +312,22 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
     /** The three-part body: leading / content / end. */
     protected renderBody(): TemplateResult {
         return html`
-            <div class="item">
-                <div class="leading">
+            <div class="item" part="body">
+                <div class="leading" part="leading-icon">
                     <slot name="leading" @slotchange=${this.handleLeadingSlotChange}></slot>
                 </div>
-                <div class="content">
-                    <div class="label">
+                <div class="content" part="content">
+                    <div class="label" part="label">
                         <slot>${this.label}</slot>
                     </div>
-                    <div class="supporting">
+                    <div class="supporting" part="supporting-text">
                         <slot name="supporting" @slotchange=${this.handleSupportingSlotChange}></slot>
                     </div>
                 </div>
-                <div class="end">
+                <div class="end" part="trailing-icon">
                     <slot name="trailing" @slotchange=${this.handleTrailingSlotChange}></slot>
-                    ${this.shortcut ? html`<span class="shortcut">${this.shortcut}</span>` : nothing}
-                    ${this.badge !== null && this.badge !== '' ? html`<span class="badge">${this.badge}</span>` : nothing}
+                    ${this.shortcut ? html`<span class="shortcut" part="shortcut">${this.shortcut}</span>` : nothing}
+                    ${this.badge !== null && this.badge !== '' ? html`<span class="badge" part="badge">${this.badge}</span>` : nothing}
                 </div>
             </div>
         `
@@ -332,7 +335,7 @@ export abstract class BaseLegacyMenuItem extends composeMixin(
 
     protected renderTouchTarget(): TemplateResult {
         return html`
-            <span class="touch-target" aria-hidden="true"></span>
+            <span class="touch-target" part="touch-target" aria-hidden="true"></span>
         `
     }
 

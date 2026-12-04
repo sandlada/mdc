@@ -148,16 +148,16 @@ export class MDCCard extends composeMixin(
     }
 
     protected renderBackground(): TemplateResult {
-        return html`<span class="background" aria-hidden="true"></span>`
+        return html`<span class="background" part="background" aria-hidden="true"></span>`
     }
 
     protected renderOutline(): TemplateResult {
-        return html`<span class="outline" aria-hidden="true"></span>`
+        return html`<span class="outline" part="outline" aria-hidden="true"></span>`
     }
 
     protected renderContent(): TemplateResult {
         return html`
-            <div class="content">
+            <div class="content" part="body">
                 <slot></slot>
             </div>
         `
@@ -179,6 +179,7 @@ export class MDCCard extends composeMixin(
             return html`
                 <a
                     class="${classMap(this.getRenderClasses())}"
+                    part="container"
                     href=${this.href}
                     target=${this.target || nothing}
                     aria-label=${ariaLabel || nothing}
@@ -197,6 +198,7 @@ export class MDCCard extends composeMixin(
                 <button
                     type="button"
                     class="${classMap(this.getRenderClasses())}"
+                    part="container"
                     ?disabled=${this.disabled}
                     aria-label=${ariaLabel || nothing}
                     aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
@@ -212,6 +214,7 @@ export class MDCCard extends composeMixin(
         return html`
             <div
                 class="${classMap(this.getRenderClasses())}"
+                part="container"
                 aria-label=${ariaLabel || nothing}
                 aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
             >

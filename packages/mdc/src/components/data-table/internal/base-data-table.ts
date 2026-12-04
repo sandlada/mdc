@@ -298,26 +298,29 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
             <div class=${classMap({
                 'container': true,
                 'is-hoverable': this.hoverable,
-            })}>
-                ${this.variant === 'elevated' ? html`<mdc-elevation></mdc-elevation>` : nothing}
+            })} part="container">
+                ${this.variant === 'elevated' ? html`<mdc-elevation part="elevation" exportparts="surface: elevation-surface"></mdc-elevation>` : nothing}
                 ${showToolbar ? this.renderToolbar(hasSelection) : nothing}
                 <div
                     class="scroll-area"
+                    part="body"
                     style=${styleMap({
                         maxHeight: this.maxHeight || '',
                     })}
                 >
                     ${this.loading
-                        ? html`<mdc-progress-indicator class="loading-bar" variant="linear" indeterminate></mdc-progress-indicator>`
+                        ? html`<mdc-progress-indicator class="loading-bar" part="progress-indicator" exportparts="container: progress-container, track: progress-track, indicator: progress-indicator-bar" variant="linear" indeterminate></mdc-progress-indicator>`
                         : nothing}
-                    <table aria-label=${this.label || nothing}>
-                        <thead>
+                    <table part="table" aria-label=${this.label || nothing}>
+                        <thead part="table-head">
                             <tr>
                                 ${this.expandable ? html`<th class="expand-cell"></th>` : nothing}
                                 ${this.selectionMode === DataTableSelectionMode.Multiple
                                     ? html`
                                         <th class="checkbox-cell">
                                             <mdc-checkbox
+                                                part="checkbox"
+                                                exportparts="container: checkbox-container, input: checkbox-input, outline: checkbox-outline, background: checkbox-background, icon: checkbox-icon, ripple: checkbox-ripple, focus-ring: checkbox-focus-ring"
                                                 aria-label=${this.selectAllLabel}
                                                 .checked=${selectAllState.allSelected}
                                                 .indeterminate=${selectAllState.indeterminate}
@@ -330,7 +333,7 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                                 ${visibleColumns.map((column) => this.renderHeaderCell(column))}
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody part="table-body">
                             ${resolvedRows.length === 0
                                 ? this.renderEmptyRow(visibleColumns.length)
                                 : resolvedRows.map((item) => this.renderBodyRowGroup(item.row, item.key, item.index, item.disabled, visibleColumns))}
@@ -351,20 +354,22 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
             <div class=${classMap({
                 'toolbar': true,
                 'is-selection-active': hasSelection,
-            })}>
-                <div class="toolbar-start">
+            })} part="toolbar">
+                <div class="toolbar-start" part="header">
                     ${hasSelection
-                        ? html`<span class="selection-count">${selectedLabel}</span>`
+                        ? html`<span class="selection-count" part="label">${selectedLabel}</span>`
                         : html`
-                            ${this.title ? html`<h2 class="toolbar-title">${this.title}</h2>` : nothing}
+                            ${this.title ? html`<h2 class="toolbar-title" part="headline">${this.title}</h2>` : nothing}
                             <slot name="header" @slotchange=${this.handleHeaderSlotChange}></slot>
                         `}
                 </div>
-                <div class="toolbar-end">
+                <div class="toolbar-end" part="actions">
                     ${hasSelection
                         ? html`
                             <slot name="selection-actions"></slot>
                             <mdc-icon-button
+                                part="close-button"
+                                exportparts="container: close-button-container"
                                 aria-label=${this.clearSelectionLabel}
                                 @click=${() => this.clearSelection()}
                             >
@@ -408,10 +413,11 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                         <button
                             type="button"
                             class="sort-button"
+                            part="sort-button"
                             @click=${() => this.handleSortClick(column)}
                         >
                             <span>${headerContent}</span>
-                            <mdc-icon class="sort-icon" name="arrow_upward" aria-hidden="true"></mdc-icon>
+                            <mdc-icon class="sort-icon" part="sort-icon" exportparts="container: sort-icon-container" name="arrow_upward" aria-hidden="true"></mdc-icon>
                         </button>
                     `
                     : headerContent}
@@ -451,6 +457,8 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                     ? html`
                         <td class="expand-cell" @click=${(e: Event) => e.stopPropagation()}>
                             <mdc-icon-button
+                                part="expand-button"
+                                exportparts="container: expand-button-container"
                                 class=${classMap({
                                     'expand-button': true,
                                     'is-expanded': expanded,
@@ -469,6 +477,8 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                     ? html`
                         <td class="checkbox-cell" @click=${(e: Event) => e.stopPropagation()}>
                             <mdc-checkbox
+                                part="checkbox"
+                                exportparts="container: checkbox-container, input: checkbox-input, outline: checkbox-outline, background: checkbox-background, icon: checkbox-icon, ripple: checkbox-ripple, focus-ring: checkbox-focus-ring"
                                 aria-label=${this.localeController.format('dataTable', 'selectRow', { key })}
                                 .checked=${selected}
                                 ?disabled=${disabled}
@@ -535,13 +545,15 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
 
     private renderFooter(filteredCount: number): TemplateResult {
         if (!this.paginated) {
-            return html`<div class="footer"><slot name="footer"></slot></div>`
+            return html`<div class="footer" part="footer"><slot name="footer"></slot></div>`
         }
         const total = this.totalItems !== null ? this.totalItems : filteredCount
         return html`
-            <div class="footer">
+            <div class="footer" part="footer">
                 <slot name="footer"></slot>
                 <mdc-pagination
+                    part="pagination"
+                    exportparts="nav: pagination-nav, list: pagination-list, control-button: pagination-control-button, page-button: pagination-page-button, range: pagination-range, page-size: pagination-page-size, select: pagination-select"
                     variant="compact"
                     .locale=${this.locale}
                     .page=${this.page}

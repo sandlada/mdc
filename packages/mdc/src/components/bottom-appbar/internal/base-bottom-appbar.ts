@@ -105,14 +105,15 @@ export abstract class BaseBottomAppBar extends composeMixin(
         return html`
             <div
                 class="${classMap(this.getRenderClasses())}"
+                part="container"
                 role="toolbar"
                 aria-label=${this.label || 'Bottom app bar'}
             >
-                <mdc-elevation aria-hidden="true"></mdc-elevation>
-                <div class="actions">
+                <mdc-elevation part="elevation" exportparts="surface: elevation-surface" aria-hidden="true"></mdc-elevation>
+                <div class="actions" part="actions">
                     <slot @slotchange=${this.handleActionsSlotChange}></slot>
                 </div>
-                <div class="fab">
+                <div class="fab" part="fab">
                     <slot name="fab" @slotchange=${this.handleFabSlotChange}></slot>
                 </div>
             </div>

@@ -91,10 +91,10 @@ export abstract class BaseFabMenuItem extends composeMixin(
             ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
             ${this.disabled ? nothing : this.renderFocusRing()}
             ${this.renderElevation()}
-            <span class="icon" aria-hidden="true">
+            <span class="icon" part="icon" aria-hidden="true">
                 <slot name="icon" @slotchange=${this.handleIconSlotChange}></slot>
             </span>
-            <span class="label">
+            <span class="label" part="label">
                 <slot></slot>
             </span>
         `
@@ -103,6 +103,7 @@ export abstract class BaseFabMenuItem extends composeMixin(
             return html`
                 <a
                     class=${classes}
+                    part="container"
                     role="menuitem"
                     href=${this.href}
                     target=${ifDefined(this.target ?? undefined)}
@@ -117,6 +118,7 @@ export abstract class BaseFabMenuItem extends composeMixin(
         return html`
             <button
                 class=${classes}
+                part="container"
                 type="button"
                 role="menuitem"
                 ?disabled=${this.disabled}

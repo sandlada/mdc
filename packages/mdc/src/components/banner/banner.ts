@@ -213,38 +213,41 @@ export class MDCBanner extends composeMixin(
                 <div class="collapse-inner">
                     <div
                         class=${classMap(this.getRenderClasses())}
+                        part="surface"
                         role=${isError ? 'alert' : 'status'}
                         aria-live=${isError ? 'assertive' : 'polite'}
                     >
-                        <div class="body">
+                        <div class="body" part="body">
                             <span
                                 class=${classMap({
                                     'icon-wrapper'      : true,
                                     'has-icon-container': this.iconContainer,
                                 })}
+                                part="icon"
                                 ?hidden=${!hasIcon}
                                 aria-hidden="true"
                             >
                                 <slot name="icon" @slotchange=${this.handleIconSlotChange}>
-                                    ${this.icon ? html`<mdc-icon>${this.icon}</mdc-icon>` : null}
+                                    ${this.icon ? html`<mdc-icon exportparts="container: icon-container">${this.icon}</mdc-icon>` : null}
                                 </slot>
                             </span>
-                            <div class="text-group">
-                                <div class="headline" ?hidden=${!hasHeadline}>
+                            <div class="text-group" part="content">
+                                <div class="headline" part="headline" ?hidden=${!hasHeadline}>
                                     <slot name="headline" @slotchange=${this.handleHeadlineSlotChange}>
                                         ${this.headline}
                                     </slot>
                                 </div>
-                                <div class="supporting-text">
+                                <div class="supporting-text" part="supporting-text">
                                     <slot>${this.supportingText}</slot>
                                 </div>
                             </div>
                         </div>
-                        <div class="actions" ?hidden=${!hasAnyActions}>
+                        <div class="actions" part="actions" ?hidden=${!hasAnyActions}>
                             <slot name="secondary-action" @slotchange=${this.handleSecondaryActionSlotChange}></slot>
                             <button
                                 type="button"
                                 class="action secondary"
+                                part="secondary-action"
                                 ?hidden=${this.hasSlottedSecondaryAction || !this.secondaryAction}
                                 @click=${this.handleSecondaryActionClick}
                             >${this.secondaryAction}</button>
@@ -252,6 +255,7 @@ export class MDCBanner extends composeMixin(
                             <button
                                 type="button"
                                 class="action primary"
+                                part="primary-action"
                                 ?hidden=${this.hasSlottedPrimaryAction || !this.primaryAction}
                                 @click=${this.handlePrimaryActionClick}
                             >${this.primaryAction}</button>

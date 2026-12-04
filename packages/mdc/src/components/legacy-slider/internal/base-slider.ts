@@ -443,6 +443,7 @@ export class BaseSlider extends composeMixin(
         return html`
             <div
                 class="container ${classMap(containerClasses)}"
+                part="container"
                 style="${styleMap(containerStyles)}"
             >
                 ${when(this.range, () => this.renderInput(inputStartProps))}
@@ -461,7 +462,7 @@ export class BaseSlider extends composeMixin(
 
     protected renderTrack() {
         return html`
-            <div class="track"></div>
+            <div class="track" part="track"></div>
             ${this.ticks ? html`<div class="tickmarks"></div>` : nothing}
         `
     }
@@ -493,15 +494,17 @@ export class BaseSlider extends composeMixin(
             isOverlapping,
         }
         return html`
-            <div class="handle ${classMap(classes)}">
+            <div class="handle ${classMap(classes)}" part="handle">
                 <mdc-focus-ring part="focus-ring" for=${name}></mdc-focus-ring>
                 <mdc-ripple
+                    part="ripple"
+                    exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"
                     for=${name}
                     class=${name}
                     ?disabled=${this.isDisabledOrSoftDisabled}
                 ></mdc-ripple>
-                <div class="handleNub">
-                    <mdc-elevation part="elevation"></mdc-elevation>
+                <div class="handleNub" part="thumb">
+                    <mdc-elevation part="elevation" exportparts="surface: elevation-surface"></mdc-elevation>
                 </div>
                 ${when(this.labeled, () => this.renderLabel(label))}
             </div>
@@ -530,6 +533,7 @@ export class BaseSlider extends composeMixin(
         return html`
             <input
                 type="range"
+                part="input"
                 class="${classMap({start, end: !start})}"
                 @focus=${this.handleFocus}
                 @pointerdown=${this.handleDown}

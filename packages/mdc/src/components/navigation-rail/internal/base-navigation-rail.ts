@@ -304,6 +304,7 @@ export class BaseNavigationRail extends composeMixin(
             <span
                 aria-hidden="true"
                 class="scrim"
+                part="scrim"
                 @click=${this.floatingController.handleScrimClick}
             ></span>
             <dialog
@@ -312,31 +313,32 @@ export class BaseNavigationRail extends composeMixin(
                 aria-label=${this.getAttribute('aria-label') || nothing}
                 aria-modal=${this.isFloating && this.open && !this.noFocusTrap ? 'true' : nothing}
                 class=${classMap(this.getRenderClasses())}
+                part="dialog"
                 .returnValue=${this.returnValue}
                 @cancel=${this.floatingController.handleDialogCancel}
                 @click=${this.floatingController.handleDialogClick}
                 @keydown=${this.floatingController.handleKeydown}
             >
-                <div class="container" @click=${this.floatingController.handleContentClick}>
+                <div class="container" part="container" @click=${this.floatingController.handleContentClick}>
                     <div class="header-section">
-                        <div class="menu">${this.renderMenuSlot()}</div>
-                        <div class="fab">${this.renderFabSlot()}</div>
-                        <div class="header">${this.renderHeaderSlot()}</div>
+                        <div class="menu" part="menu">${this.renderMenuSlot()}</div>
+                        <div class="fab" part="fab">${this.renderFabSlot()}</div>
+                        <div class="header" part="header">${this.renderHeaderSlot()}</div>
                     </div>
                     <div class="scroller-section">
-                        <mdc-divider class="top"></mdc-divider>
-                        <div class="scroller">
+                        <mdc-divider class="top" part="divider"></mdc-divider>
+                        <div class="scroller" part="body">
                             <div class="destination">
                                 <div class="top anchor"></div>
                                 ${this.renderSlot()}
                                 <div class="bottom anchor"></div>
                             </div>
                         </div>
-                        <mdc-divider class="bottom"></mdc-divider>
+                        <mdc-divider class="bottom" part="divider"></mdc-divider>
                     </div>
                     <div class="end-section">
                         <div class="end">${this.renderEndSlot()}</div>
-                        <div class="footer">${this.renderFooterSlot()}</div>
+                        <div class="footer" part="footer">${this.renderFooterSlot()}</div>
                     </div>
                     ${this.renderBackground()}
                 </div>
@@ -346,7 +348,7 @@ export class BaseNavigationRail extends composeMixin(
 
     protected renderBackground(): TemplateResult {
         return html`
-            <div aria-hidden="true" class="background">
+            <div aria-hidden="true" class="background" part="background">
                 ${this.renderElevation()}
             </div>
         `

@@ -151,7 +151,7 @@ export class MDCIcon extends composeMixin(
             : (this.name ? this.name : html`<slot></slot>`)
 
         return html`
-            <span class="icon-container" style="${styleMap(style)}">
+            <span class="icon-container" part="container" style="${styleMap(style)}">
                 ${content}
             </span>
         `

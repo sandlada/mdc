@@ -99,6 +99,7 @@ export abstract class BaseChipSet extends composeMixin(
         return html`
             <div
                 class="container"
+                part="container"
                 role="toolbar"
                 aria-label=${ariaLabel || nothing}
             >

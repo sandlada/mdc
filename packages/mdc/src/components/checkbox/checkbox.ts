@@ -153,13 +153,13 @@ export class MDCCheckbox extends composeMixin(
 
     protected override render(): TemplateResult {
         return html`
-            <div class="${classMap(this.getRenderClasses())}">
+            <div class="${classMap(this.getRenderClasses())}" part="container">
                 ${this.renderInput()}
-                <div class="outline" aria-hidden="true"></div>
-                <div class="background" aria-hidden="true"></div>
+                <div class="outline" part="outline" aria-hidden="true"></div>
+                <div class="background" part="background" aria-hidden="true"></div>
                 ${this.renderFocusRing()}
                 ${this.renderRipple()}
-                <svg class="icon" viewBox="0 0 18 18" aria-hidden="true">
+                <svg class="icon" part="icon" viewBox="0 0 18 18" aria-hidden="true">
                     <rect class="mark short" />
                     <rect class="mark long" />
                 </svg>
@@ -181,6 +181,7 @@ export class MDCCheckbox extends composeMixin(
         return html`
             <input
                 id="input"
+                part="input"
                 class="touch"
                 type="checkbox"
                 .checked=${this.checked}

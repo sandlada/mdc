@@ -136,6 +136,7 @@ export function mixinElevationOptions<T extends MixinBase<LitElement>>(base: T):
                 return html`
                     <mdc-elevation
                         part="elevation"
+                        exportparts="surface: elevation-surface"
                         ignore-global-config
                         .disabled=${disabled}
                     ></mdc-elevation>
@@ -146,12 +147,13 @@ export function mixinElevationOptions<T extends MixinBase<LitElement>>(base: T):
                 return html`
                     <mdc-elevation
                         part="elevation"
+                        exportparts="surface: elevation-surface"
                         .disabled=${disabled}
                     ></mdc-elevation>
                 `
             }
 
-            return html`<mdc-elevation part="elevation"></mdc-elevation>`
+            return html`<mdc-elevation part="elevation" exportparts="surface: elevation-surface"></mdc-elevation>`
         }
 
         protected override updated(_changedProperties: PropertyValues) {

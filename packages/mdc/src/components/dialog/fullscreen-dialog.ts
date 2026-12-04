@@ -54,25 +54,27 @@ export class FullscreenDialog extends BaseDialog {
 
     protected override renderContainer() {
         return html`
-            <div class="header">
-                <mdc-elevation aria-hidden="true"></mdc-elevation>
+            <div class="header" part="header">
+                <mdc-elevation part="elevation" exportparts="surface: elevation-surface" aria-hidden="true"></mdc-elevation>
                 <div class="close-button">
                     <slot name="close">
                         <mdc-icon-button
+                            part="close-button"
+                            exportparts="container: close-button-container, background: close-button-background, ripple: close-button-ripple, focus-ring: close-button-focus-ring"
                             aria-label=${this.closeLabel}
                             @click=${this.handleCloseButtonClick}
                         >
-                            <mdc-icon>close</mdc-icon>
+                            <mdc-icon exportparts="container: close-icon-container">close</mdc-icon>
                         </mdc-icon-button>
                     </slot>
                 </div>
-                <h2 id="headline" class="headline" aria-hidden=${!this.hasHeadline ? 'true' : nothing}>
+                <h2 id="headline" class="headline" part="headline" aria-hidden=${!this.hasHeadline ? 'true' : nothing}>
                     <slot name="headline" @slotchange=${this.handleHeadlineChange}></slot>
                 </h2>
-                <div class="actions">
+                <div class="actions" part="actions">
                     <slot name="actions" @slotchange=${this.handleActionsChange}></slot>
                 </div>
-                <mdc-divider></mdc-divider>
+                <mdc-divider part="divider"></mdc-divider>
             </div>
             ${this.renderContent()}
         `

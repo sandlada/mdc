@@ -443,9 +443,9 @@ export abstract class BasePagination extends composeMixin(
                 aria-disabled=${suppressInteraction ? 'true' : nothing}
                 @click=${onClick}
             >
-                ${suppressInteraction ? nothing : html`<mdc-ripple></mdc-ripple>`}
-                <mdc-focus-ring></mdc-focus-ring>
-                <mdc-icon name=${iconName} aria-hidden="true"></mdc-icon>
+                ${suppressInteraction ? nothing : html`<mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>`}
+                <mdc-focus-ring part="focus-ring"></mdc-focus-ring>
+                <mdc-icon part="icon" exportparts="container: icon-container" name=${iconName} aria-hidden="true"></mdc-icon>
             </button>
         `
     }
@@ -463,9 +463,11 @@ export abstract class BasePagination extends composeMixin(
         const options = this.pageSizeOptions.length > 0 ? this.pageSizeOptions : DefaultPageSizeOptions
         return html`
             <div class="page-size-group" part="page-size">
-                <span class="page-size-label">${this.itemsPerPageLabel}</span>
+                <span class="page-size-label" part="label">${this.itemsPerPageLabel}</span>
                 <mdc-select
                     class="page-size-select"
+                    part="select"
+                    exportparts="field: select-field, trigger: select-trigger, menu: select-menu, listbox: select-listbox, value: select-value, field-container: select-field-container"
                     variant="outlined"
                     .value=${String(this.pageSize)}
                     ?disabled=${this.disabled}
@@ -475,7 +477,7 @@ export abstract class BasePagination extends composeMixin(
                     @change=${this.handlePageSizeChange}
                 >
                     ${options.map((opt) => html`
-                        <mdc-select-option value=${String(opt)} ?selected=${opt === this.pageSize}>
+                        <mdc-select-option part="option" value=${String(opt)} ?selected=${opt === this.pageSize}>
                             ${opt}
                         </mdc-select-option>
                     `)}
@@ -488,8 +490,9 @@ export abstract class BasePagination extends composeMixin(
         if (!this.showQuickJumper || this.variant !== 'standard') return nothing
         return html`
             <label class="jumper-group" part="jumper">
-                <span class="jumper-label">${this.goToLabel}</span>
+                <span class="jumper-label" part="label">${this.goToLabel}</span>
                 <input
+                    part="input"
                     class=${classMap({ 'jumper-input': true, 'soft-disabled': this.softDisabled && !this.disabled })}
                     type="number"
                     min="1"
@@ -532,7 +535,7 @@ export abstract class BasePagination extends composeMixin(
                         return html`
                             <li>
                                 <span class="ellipsis" part="ellipsis" aria-hidden="true">
-                                    <mdc-icon name="more_horiz"></mdc-icon>
+                                    <mdc-icon part="icon" exportparts="container: icon-container" name="more_horiz"></mdc-icon>
                                 </span>
                             </li>
                         `
@@ -549,8 +552,8 @@ export abstract class BasePagination extends composeMixin(
                                 aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
                                 @click=${() => this.goToPage(item.page)}
                             >
-                                ${this.isDisabledOrSoftDisabled ? nothing : html`<mdc-ripple></mdc-ripple>`}
-                                <mdc-focus-ring></mdc-focus-ring>
+                                ${this.isDisabledOrSoftDisabled ? nothing : html`<mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>`}
+                                <mdc-focus-ring part="focus-ring"></mdc-focus-ring>
                                 <span>${this.formatPageText(item.page)}</span>
                             </button>
                         </li>
@@ -630,7 +633,7 @@ export abstract class BasePagination extends composeMixin(
                             aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
                             @click=${() => this.goToPage(dot.page)}
                         >
-                            <mdc-focus-ring></mdc-focus-ring>
+                            <mdc-focus-ring part="focus-ring"></mdc-focus-ring>
                         </button>
                     </li>
                 `)}

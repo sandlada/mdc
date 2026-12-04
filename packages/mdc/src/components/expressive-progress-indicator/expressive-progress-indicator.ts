@@ -90,6 +90,7 @@ export class MDCExpressiveProgressIndicator
         return html`
             <div
                 class="progress ${classMap(this.getRenderClasses())}"
+                part="container"
                 style="--_fraction: ${fraction};"
                 role="progressbar"
                 aria-label="${ariaLabel || nothing}"
@@ -125,9 +126,9 @@ export class MDCExpressiveProgressIndicator
      */
     protected renderLinearDeterminate(): TemplateResult {
         return html`
-            <div class="track" aria-hidden="true"></div>
-            <div class="active-bar" aria-hidden="true"></div>
-            <div class="stop-indicator" aria-hidden="true"></div>
+            <div class="track" part="track" aria-hidden="true"></div>
+            <div class="active-bar" part="indicator" aria-hidden="true"></div>
+            <div class="stop-indicator" part="stop-indicator" aria-hidden="true"></div>
         `
     }
 
@@ -138,11 +139,11 @@ export class MDCExpressiveProgressIndicator
      */
     protected renderLinearIndeterminate(): TemplateResult {
         return html`
-            <div class="track" aria-hidden="true"></div>
-            <div class="bar primary-bar">
+            <div class="track" part="track" aria-hidden="true"></div>
+            <div class="bar primary-bar" part="indicator">
                 <div class="bar-inner"></div>
             </div>
-            <div class="bar secondary-bar">
+            <div class="bar secondary-bar" part="indicator">
                 <div class="bar-inner"></div>
             </div>
         `
@@ -195,6 +196,7 @@ export class MDCExpressiveProgressIndicator
                         ? html`
                             <circle
                                 class="track-circle"
+                                part="track"
                                 pathLength="100"
                                 style=${styleMap({
                                     strokeDasharray: `${trackLenPct} 100`,
@@ -205,6 +207,7 @@ export class MDCExpressiveProgressIndicator
                 }
                 <circle
                     class="active-circle"
+                    part="indicator"
                     pathLength="100"
                     stroke-dashoffset=${activeDashOffset}
                 ></circle>
@@ -219,7 +222,7 @@ export class MDCExpressiveProgressIndicator
      */
     protected renderCircularIndeterminate(): TemplateResult {
         return html`
-            <div class="circular-spinner" aria-hidden="true">
+            <div class="circular-spinner" part="indicator" aria-hidden="true">
                 <svg viewBox="0 0 4800 4800">
                     <circle class="spinner-arc" pathLength="100"></circle>
                 </svg>

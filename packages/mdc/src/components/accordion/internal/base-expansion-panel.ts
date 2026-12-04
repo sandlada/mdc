@@ -173,6 +173,7 @@ export abstract class BaseExpansionPanel extends composeMixin(
                 id=${this.headerId}
                 type="button"
                 class="header"
+                part="header"
                 aria-expanded=${this.expanded ? 'true' : 'false'}
                 aria-controls=${this.bodyId}
                 ?disabled=${this.disabled}
@@ -180,30 +181,30 @@ export abstract class BaseExpansionPanel extends composeMixin(
                 @click=${this.handleHeaderClick}
                 @keydown=${this.handleHeaderKeydown}
             >
-                ${this.isDisabledOrSoftDisabled ? html`<mdc-focus-ring></mdc-focus-ring>` : html`<mdc-ripple></mdc-ripple><mdc-focus-ring></mdc-focus-ring>`}
-                <span class="leading-icon" ?hidden=${!hasIcon} aria-hidden="true">
+                ${this.isDisabledOrSoftDisabled ? html`<mdc-focus-ring part="focus-ring"></mdc-focus-ring>` : html`<mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple><mdc-focus-ring part="focus-ring"></mdc-focus-ring>`}
+                <span class="leading-icon" part="leading-icon" ?hidden=${!hasIcon} aria-hidden="true">
                     <slot name="icon" @slotchange=${this.handleIconSlotChange}>
-                        ${this.icon ? html`<mdc-icon>${this.icon}</mdc-icon>` : nothing}
+                        ${this.icon ? html`<mdc-icon part="icon" exportparts="container: icon-container">${this.icon}</mdc-icon>` : nothing}
                     </slot>
                 </span>
-                <span class="header-text">
-                    <span class="headline" ?hidden=${!hasHeadline}>
+                <span class="header-text" part="content">
+                    <span class="headline" part="headline" ?hidden=${!hasHeadline}>
                         <slot name="headline" @slotchange=${this.handleHeadlineSlotChange}>
                             ${this.headline}
                         </slot>
                     </span>
-                    <span class="supporting-text" ?hidden=${!hasSupportingText}>
+                    <span class="supporting-text" part="supporting-text" ?hidden=${!hasSupportingText}>
                         <slot name="supporting-text" @slotchange=${this.handleSupportingTextSlotChange}>
                             ${this.supportingText}
                         </slot>
                     </span>
                 </span>
-                <span class="trailing" ?hidden=${!this.hasSlottedTrailing} @click=${this.handleTrailingClick}>
+                <span class="trailing" part="trailing" ?hidden=${!this.hasSlottedTrailing} @click=${this.handleTrailingClick}>
                     <slot name="trailing" @slotchange=${this.handleTrailingSlotChange}></slot>
                 </span>
-                <span class="expand-icon" ?hidden=${this.hideIndicator} aria-hidden="true">
+                <span class="expand-icon" part="indicator" ?hidden=${this.hideIndicator} aria-hidden="true">
                     <slot name="expand-icon" @slotchange=${this.handleExpandIconSlotChange}>
-                        <mdc-icon>${this.expandIcon}</mdc-icon>
+                        <mdc-icon part="expand-icon" exportparts="container: expand-icon-container">${this.expandIcon}</mdc-icon>
                     </slot>
                 </span>
             </button>
@@ -213,8 +214,8 @@ export abstract class BaseExpansionPanel extends composeMixin(
             Number.isInteger(this.headingLevel) && this.headingLevel >= 1 && this.headingLevel <= 6
 
         return html`
-            <div class=${classMap(this.getRenderClasses())}>
-                ${showElevation ? html`<mdc-elevation></mdc-elevation>` : nothing}
+            <div class=${classMap(this.getRenderClasses())} part="container">
+                ${showElevation ? html`<mdc-elevation part="elevation" exportparts="surface: elevation-surface"></mdc-elevation>` : nothing}
                 ${validHeadingLevel
                     ? html`<div class="header-heading" role="heading" aria-level=${this.headingLevel}>${headerButton}</div>`
                     : headerButton}
@@ -228,10 +229,10 @@ export abstract class BaseExpansionPanel extends composeMixin(
                     @transitionend=${this.expansionController.handleTransitionEnd}
                 >
                     <div class="collapse-inner">
-                        <div class="body">
+                        <div class="body" part="body">
                             <slot></slot>
                         </div>
-                        <div class="actions" ?hidden=${!this.hasSlottedActions}>
+                        <div class="actions" part="actions" ?hidden=${!this.hasSlottedActions}>
                             <slot name="actions" @slotchange=${this.handleActionsSlotChange}></slot>
                         </div>
                     </div>

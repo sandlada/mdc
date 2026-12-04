@@ -245,17 +245,19 @@ export abstract class BaseFabMenu extends composeMixin(
         return html`
             <div
                 class=${classMap({ 'items': true, 'collapsed': this.itemsCollapsed })}
+                part="menu"
                 role="menu"
                 aria-hidden=${this.isExpanded ? 'false' : 'true'}
                 ?inert=${!this.isExpanded}
             >
                 <slot @slotchange=${this.handleItemsSlotChange}></slot>
             </div>
-            <div class="trigger" @click=${this.handleTriggerSlotClick}>
+            <div class="trigger" part="trigger" @click=${this.handleTriggerSlotClick}>
                 <slot name="trigger" @slotchange=${this.handleTriggerSlotChange}>
                     ${this.hasCustomTrigger ? nothing : html`
                         <button
                             class=${classMap(this.getToggleFabClasses())}
+                            part="control"
                             type="button"
                             ?disabled=${this.disabled}
                             aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
@@ -267,10 +269,10 @@ export abstract class BaseFabMenu extends composeMixin(
                             ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
                             ${this.disabled ? nothing : this.renderFocusRing()}
                             ${this.renderElevation()}
-                            <span class="icon-slot icon-open" aria-hidden="true">
+                            <span class="icon-slot icon-open" part="icon" aria-hidden="true">
                                 <slot name="icon">${DefaultAddIcon}</slot>
                             </span>
-                            <span class="icon-slot icon-close" aria-hidden="true">
+                            <span class="icon-slot icon-close" part="icon close-icon" aria-hidden="true">
                                 <slot name="close-icon">${DefaultCloseIcon}</slot>
                             </span>
                         </button>

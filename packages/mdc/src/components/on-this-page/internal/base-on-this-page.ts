@@ -171,10 +171,11 @@ export abstract class BaseOnThisPage extends composeMixin(
         return html`
             <nav
                 class="${classMap(this.getRenderClasses())}"
+                part="container"
                 role="navigation"
                 aria-label=${this.caption || 'On this page'}
             >
-                <header class="header">
+                <header class="header" part="header">
                     <slot name="caption">
                         ${this.caption ? html`<span class="caption" part="caption">${this.caption}</span>` : nothing}
                     </slot>
@@ -182,12 +183,14 @@ export abstract class BaseOnThisPage extends composeMixin(
                         ${this.headline ? html`<h2 class="headline" part="headline">${this.headline}</h2>` : nothing}
                     </slot>
                 </header>
-                <div class="items" role="list">
+                <div class="items" part="list" role="list">
                     <div class="indicator" aria-hidden="true" part="indicator"></div>
                     <slot @slotchange=${this.handleSlotChange}>
                         ${this.discoveredItems.map(
                             (item, index) => html`
                                 <mdc-on-this-page-item
+                                    part="option"
+                                    exportparts="container: item-container, label: item-label, ripple: item-ripple, focus-ring: item-focus-ring"
                                     href="#${item.id}"
                                     .label=${item.label}
                                     .level=${item.level}

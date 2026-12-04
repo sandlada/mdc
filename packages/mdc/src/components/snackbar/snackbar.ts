@@ -208,6 +208,7 @@ export class MDCSnackbar extends composeMixin(
         return html`
             <div
                 class="${classMap(this.getRenderClasses())}"
+                part="container"
                 role="${isError ? 'alert' : 'status'}"
                 aria-live="${isError ? 'assertive' : 'polite'}"
                 aria-atomic="true"
@@ -216,13 +217,13 @@ export class MDCSnackbar extends composeMixin(
                 @pointerup=${this.handlePointerUp}
                 @pointercancel=${this.handlePointerCancel}
             >
-                <mdc-elevation></mdc-elevation>
-                <span class="background"></span>
-                <span class="body">
+                <mdc-elevation part="elevation" exportparts="surface: elevation-surface"></mdc-elevation>
+                <span class="background" part="background"></span>
+                <span class="body" part="body">
                     ${this.renderIcon()}
                     ${this.renderLabel()}
                 </span>
-                <span class="actions">
+                <span class="actions" part="actions">
                     ${this.renderAction()}
                     ${this.renderCloseIcon()}
                 </span>
@@ -232,7 +233,7 @@ export class MDCSnackbar extends composeMixin(
 
     protected renderIcon(): TemplateResult {
         return html`
-            <span class="icon" aria-hidden="true">
+            <span class="icon" part="icon" aria-hidden="true">
                 <slot name="icon" @slotchange=${this.handleIconSlotChange}></slot>
             </span>
         `
@@ -240,7 +241,7 @@ export class MDCSnackbar extends composeMixin(
 
     protected renderLabel(): TemplateResult {
         return html`
-            <span class="label">
+            <span class="label" part="label">
                 <slot></slot>
             </span>
         `
@@ -251,6 +252,7 @@ export class MDCSnackbar extends composeMixin(
             <button
                 type="button"
                 class="action"
+                part="action-button"
                 @click=${this.handleActionClick}
             >
                 <slot name="action" @slotchange=${this.handleActionSlotChange}></slot>
@@ -263,6 +265,7 @@ export class MDCSnackbar extends composeMixin(
             <button
                 type="button"
                 class="close-icon"
+                part="close-button"
                 aria-label=${this.localeController.message('snackbar', 'close', 'common', 'close')}
                 @click=${this.handleCloseIconClick}
             >

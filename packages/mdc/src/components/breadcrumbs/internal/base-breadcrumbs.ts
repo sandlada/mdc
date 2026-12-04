@@ -186,8 +186,8 @@ export abstract class BaseBreadcrumbs extends composeMixin(
         const usingData = this.items.length > 0
 
         return html`
-            <nav class="nav" aria-label=${this.label}>
-                <ol class="list">
+            <nav class="nav" part="nav" aria-label=${this.label}>
+                <ol class="list" part="list">
                     ${segments.map((segment, segIdx) => {
                         const isLast = segIdx === segments.length - 1
                         const sep = !isLast ? this.renderSeparator() : nothing
@@ -195,7 +195,7 @@ export abstract class BaseBreadcrumbs extends composeMixin(
                         if (segment.type === 'ellipsis') {
                             const hiddenEntries = (segment.collapsedIndices ?? []).map((idx) => entries[idx])
                             return html`
-                                <li class="entry">
+                                <li class="entry" part="item">
                                     ${this.renderEllipsis(hiddenEntries)}
                                 </li>
                                 ${sep}
@@ -204,7 +204,7 @@ export abstract class BaseBreadcrumbs extends composeMixin(
 
                         const entry = entries[segment.index!]
                         return html`
-                            <li class="entry">
+                            <li class="entry" part="item">
                                 ${usingData
                                     ? this.renderDataItem(entry)
                                     : html`<slot name=${`item-${entry.index}`}></slot>`}
@@ -222,7 +222,7 @@ export abstract class BaseBreadcrumbs extends composeMixin(
 
     private renderSeparator(): TemplateResult {
         return html`
-            <li class="separator" aria-hidden="true">
+            <li class="separator" part="divider" aria-hidden="true">
                 <slot name="separator">
                     ${this.renderSeparatorIcon()}
                 </slot>
@@ -232,10 +232,10 @@ export abstract class BaseBreadcrumbs extends composeMixin(
 
     private renderSeparatorIcon(): TemplateResult {
         if (this.separator === BreadcrumbsSeparator.Chevron) {
-            return html`<mdc-icon name="chevron_right"></mdc-icon>`
+            return html`<mdc-icon part="icon" exportparts="container: icon-container" name="chevron_right"></mdc-icon>`
         }
         if (this.separator === BreadcrumbsSeparator.Arrow) {
-            return html`<mdc-icon name="arrow_forward_ios"></mdc-icon>`
+            return html`<mdc-icon part="icon" exportparts="container: icon-container" name="arrow_forward_ios"></mdc-icon>`
         }
         if (this.separator === BreadcrumbsSeparator.Slash) {
             return html`<span>/</span>`
@@ -249,32 +249,35 @@ export abstract class BaseBreadcrumbs extends composeMixin(
                 <button
                     type="button"
                     class="overflow-button"
+                    part="overflow-button"
                     aria-label=${this.expandLabel}
                     @click=${this.handleExpandClick}
                 >
-                    <mdc-ripple></mdc-ripple>
-                    <mdc-focus-ring></mdc-focus-ring>
-                    <mdc-icon name="more_horiz"></mdc-icon>
+                    <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
+                    <mdc-focus-ring part="focus-ring"></mdc-focus-ring>
+                    <mdc-icon part="icon" exportparts="container: icon-container" name="more_horiz"></mdc-icon>
                 </button>
             `
         }
 
         return html`
             <div class="overflow-wrapper">
-                <mdc-menu placement="bottom-start">
+                <mdc-menu part="menu" exportparts="surface: menu-surface, list: menu-list" placement="bottom-start">
                     <button
                         slot="trigger"
                         type="button"
                         class="overflow-button"
+                        part="overflow-button"
                         aria-label=${this.expandLabel}
                         aria-haspopup="menu"
                     >
-                        <mdc-ripple></mdc-ripple>
-                        <mdc-focus-ring></mdc-focus-ring>
-                        <mdc-icon name="more_horiz"></mdc-icon>
+                        <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
+                        <mdc-focus-ring part="focus-ring"></mdc-focus-ring>
+                        <mdc-icon part="icon" exportparts="container: icon-container" name="more_horiz"></mdc-icon>
                     </button>
                     ${hiddenEntries.map((entry) => html`
                         <mdc-menu-item
+                            part="option"
                             type=${entry.href ? 'link' : 'button'}
                             href=${ifDefined(entry.href ?? undefined)}
                             target=${ifDefined(entry.target ?? undefined)}
@@ -299,14 +302,14 @@ export abstract class BaseBreadcrumbs extends composeMixin(
         }
 
         const content = html`
-            ${isInteractive ? html`<mdc-ripple></mdc-ripple><mdc-focus-ring></mdc-focus-ring>` : nothing}
-            ${entry.icon ? html`<mdc-icon name=${entry.icon} aria-hidden="true"></mdc-icon>` : nothing}
-            <span>${entry.label}</span>
+            ${isInteractive ? html`<mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple><mdc-focus-ring part="focus-ring"></mdc-focus-ring>` : nothing}
+            ${entry.icon ? html`<mdc-icon part="icon" exportparts="container: icon-container" name=${entry.icon} aria-hidden="true"></mdc-icon>` : nothing}
+            <span part="label">${entry.label}</span>
         `
 
         if (entry.current) {
             return html`
-                <span class=${classMap(classes)} aria-current="page">
+                <span class=${classMap(classes)} part="control" aria-current="page">
                     ${content}
                 </span>
             `
@@ -316,6 +319,7 @@ export abstract class BaseBreadcrumbs extends composeMixin(
             return html`
                 <a
                     class=${classMap(classes)}
+                    part="control"
                     href=${entry.href}
                     target=${ifDefined(entry.target ?? undefined)}
                     @click=${(e: Event) => this.handleEntrySelect(e, entry)}
@@ -329,6 +333,7 @@ export abstract class BaseBreadcrumbs extends composeMixin(
             <button
                 type="button"
                 class=${classMap(classes)}
+                part="control"
                 ?disabled=${entry.disabled}
                 @click=${(e: Event) => this.handleEntrySelect(e, entry)}
             >

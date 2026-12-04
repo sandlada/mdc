@@ -74,10 +74,10 @@ export abstract class BaseMenuGroup extends composeMixin(
         const showLabel = Boolean(this.label) || this.hasLabelSlot
         return html`
             ${this.renderElevation()}
-            <div class="content">
+            <div class="content" part="container">
                 ${showLabel
                     ? html`
-                        <div class="group-label">
+                        <div class="group-label" part="label">
                             <slot name="label" @slotchange=${this.handleLabelSlotChange}>${this.label ?? nothing}</slot>
                         </div>
                     `

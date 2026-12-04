@@ -119,6 +119,7 @@ export abstract class BaseOnThisPageItem extends composeMixin(
         return html`
             <a
                 class="${classMap(this.getRenderClasses())}"
+                part="container"
                 href=${resolvedHref ?? nothing}
                 role="link"
                 aria-current=${this.active ? 'true' : nothing}

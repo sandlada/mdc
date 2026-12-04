@@ -191,6 +191,7 @@ export abstract class BaseSkeleton extends LitElement implements IMDCSkeleton {
         return html`
             <div
                 id="root"
+                part="container"
                 class=${classMap(this.getRenderClasses())}
                 role=${hasStatusLabel ? 'status' : nothing}
                 aria-busy=${hasStatusLabel ? 'true' : nothing}
@@ -208,6 +209,7 @@ export abstract class BaseSkeleton extends LitElement implements IMDCSkeleton {
         return html`
             <div
                 class="content"
+                part="body"
                 ?inert=${isLoading}
                 aria-hidden=${isLoading ? 'true' : nothing}
             >
@@ -215,6 +217,7 @@ export abstract class BaseSkeleton extends LitElement implements IMDCSkeleton {
             </div>
             <div
                 class="shape overlay"
+                part="surface"
                 style=${styleMap(overlayStyles)}
                 ?hidden=${!isLoading}
                 aria-hidden=${hasStatusLabel ? nothing : 'true'}
@@ -251,7 +254,7 @@ export abstract class BaseSkeleton extends LitElement implements IMDCSkeleton {
                             line: true,
                             'line-last': lineSpecs.length > 1 && spec.isLast && spec.width === null,
                         }
-                        return html`<div class=${classMap(lineClasses)} style=${styleMap(lineStyle)}></div>`
+                        return html`<div class=${classMap(lineClasses)} part="surface" style=${styleMap(lineStyle)}></div>`
                     })}
                 </div>
             `
@@ -263,6 +266,7 @@ export abstract class BaseSkeleton extends LitElement implements IMDCSkeleton {
             </div>
             <div
                 class="shape"
+                part="surface"
                 style=${styleMap(dimStyles)}
                 aria-hidden=${ariaHidden}
             ></div>

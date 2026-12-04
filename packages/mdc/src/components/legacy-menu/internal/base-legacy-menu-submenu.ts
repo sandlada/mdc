@@ -332,6 +332,7 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         return html`
             <div
                 class="${classMap(this.getTriggerClasses())}"
+                part="trigger"
                 role="menuitem"
                 tabindex=${this.disabled ? -1 : this.listTabIndex}
                 aria-haspopup="menu"
@@ -343,11 +344,11 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
                 ${this.renderFocusRing()}
                 ${this.isDisabledOrSoftDisabled ? nothing : this.renderRipple()}
                 <slot name="trigger">
-                    <span class="trigger-leading" ?hidden=${!this.hasLeading}>
+                    <span class="trigger-leading" part="leading-icon" ?hidden=${!this.hasLeading}>
                         <slot name="leading" @slotchange=${this.handleLeadingSlotChange}></slot>
                     </span>
-                    <span class="trigger-label">${this.label}</span>
-                    <span class="trigger-icon" aria-hidden="true">
+                    <span class="trigger-label" part="label">${this.label}</span>
+                    <span class="trigger-icon" part="trailing-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" focusable="false">
                             <path d="M10 17l5-5-5-5v10z"></path>
                         </svg>
@@ -361,15 +362,16 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
             >
                 <div
                     class="${classMap(this.getRenderClasses())}"
+                    part="surface"
                     role="menu"
                     aria-label=${this.label || nothing}
                     aria-hidden=${this.closing ? 'true' : nothing}
                     ?inert=${this.closing}
                     @animationend=${this.handleSurfaceAnimationEnd}
                 >
-                    <mdc-elevation aria-hidden="true"></mdc-elevation>
+                    <mdc-elevation part="elevation" exportparts="surface: elevation-surface" aria-hidden="true"></mdc-elevation>
                     <div class="nested-clip">
-                        <div class="nested-items">
+                        <div class="nested-items" part="list">
                             <div class="nested-padding">
                                 <slot @slotchange=${this.handleNestedSlotChange}></slot>
                                 <slot name="surface"></slot>

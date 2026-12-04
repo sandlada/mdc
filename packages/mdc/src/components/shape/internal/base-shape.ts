@@ -463,7 +463,7 @@ export abstract class BaseShape extends composeMixin(
                 <path class="shape-fill" part="fill" d=${pathData} />
             </svg>
             <div class="clip-layer" part="clip" style=${styleMap(clipStyles)}>
-                ${this.isInteractive && !this.isDisabledOrSoftDisabled ? html`<mdc-ripple></mdc-ripple>` : nothing}
+                ${this.isInteractive && !this.isDisabledOrSoftDisabled ? html`<mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>` : nothing}
                 <div class="content" part="content">
                     <slot></slot>
                 </div>

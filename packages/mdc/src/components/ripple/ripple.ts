@@ -212,10 +212,10 @@ export class MDCRipple extends LitElement implements IMDCRipple {
 
     protected override render() {
         return html`
-            <span aria-hidden="true" aria-disabled=${this.disabled} class="ripple">
-                <span class="hover-state-layer" aria-hidden="true"></span>
-                <span class="focus-state-layer" aria-hidden="true"></span>
-                <span class="press-state-layer" aria-hidden="true"></span>
+            <span aria-hidden="true" aria-disabled=${this.disabled} class="ripple" part="surface">
+                <span class="hover-state-layer" part="hover-state-layer" aria-hidden="true"></span>
+                <span class="focus-state-layer" part="focus-state-layer" aria-hidden="true"></span>
+                <span class="press-state-layer" part="press-state-layer" aria-hidden="true"></span>
             </span>
         `
     }

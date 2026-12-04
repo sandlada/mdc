@@ -75,6 +75,7 @@ export abstract class BaseSkeletonGroup extends LitElement implements IMDCSkelet
         return html`
             <div
                 class=${classMap(this.getRenderClasses())}
+                part="container"
                 role=${this.loading ? 'status' : nothing}
                 aria-busy=${this.loading ? 'true' : nothing}
                 aria-label=${this.loading && this.label.trim().length > 0 ? this.label : nothing}

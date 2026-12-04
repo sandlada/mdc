@@ -566,6 +566,7 @@ export abstract class BaseNavigationDrawer extends composeMixin(
         return html`
             <dialog
                 class=${classMap(this.getRenderClasses())}
+                part="dialog"
                 ?inert=${!this.isEffectiveOpen}
                 aria-label=${this.getAttribute('aria-label') || this.headline || nothing}
                 aria-modal=${this.isModal && this.isEffectiveOpen ? 'true' : nothing}
@@ -577,10 +578,12 @@ export abstract class BaseNavigationDrawer extends composeMixin(
                 <span
                     aria-hidden="true"
                     class="scrim"
+                    part="scrim"
                     @click=${this.handleScrimClick}
                 ></span>
                 <div
                     class="container"
+                    part="container"
                     @click=${this.handleContentClick}
                 >
                     <div
@@ -591,20 +594,20 @@ export abstract class BaseNavigationDrawer extends composeMixin(
                     >
                         <span class="handle-grip"></span>
                     </div>
-                    <div class="header">${this.renderHeaderSlot()}</div>
-                    <div class="headline-section">${this.renderHeadlineSection()}</div>
+                    <div class="header" part="header">${this.renderHeaderSlot()}</div>
+                    <div class="headline-section" part="headline">${this.renderHeadlineSection()}</div>
                     <div class="scroller-section">
-                        <mdc-divider class="top"></mdc-divider>
-                        <div class="scroller">
+                        <mdc-divider class="top" part="divider"></mdc-divider>
+                        <div class="scroller" part="body">
                             <div class="destination">
                                 <div class="top anchor"></div>
                                 ${this.renderSlot()}
                                 <div class="bottom anchor"></div>
                             </div>
                         </div>
-                        <mdc-divider class="bottom"></mdc-divider>
+                        <mdc-divider class="bottom" part="divider"></mdc-divider>
                     </div>
-                    <div class="footer">${this.renderFooterSlot()}</div>
+                    <div class="footer" part="footer">${this.renderFooterSlot()}</div>
                     ${this.renderBackground()}
                 </div>
             </dialog>
@@ -626,7 +629,7 @@ export abstract class BaseNavigationDrawer extends composeMixin(
                 name="headline"
                 @slotchange=${this.handleHeadlineSlotChange}
             >
-                ${this.headline ? html`<mdc-typography variant="title-small" class="headline-text">${this.headline}</mdc-typography>` : nothing}
+                ${this.headline ? html`<mdc-typography variant="title-small" class="headline-text" part="headline-text">${this.headline}</mdc-typography>` : nothing}
             </slot>
         `
     }
@@ -642,7 +645,7 @@ export abstract class BaseNavigationDrawer extends composeMixin(
 
     protected renderBackground(): TemplateResult {
         return html`
-            <div aria-hidden="true" class="background">
+            <div aria-hidden="true" class="background" part="background">
                 ${this.renderElevation()}
             </div>
         `

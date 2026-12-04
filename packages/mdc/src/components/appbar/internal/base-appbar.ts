@@ -641,7 +641,7 @@ export abstract class BaseAppBar extends composeMixin(
 
     protected renderLeading(): TemplateResult {
         return html`
-            <div class="leading-section">
+            <div class="leading-section" part="leading">
                 <slot name="leading" @slotchange=${this.handleLeadingSlotChange}></slot>
             </div>
         `
@@ -649,7 +649,7 @@ export abstract class BaseAppBar extends composeMixin(
 
     protected renderTrailing(): TemplateResult {
         return html`
-            <div class="trailing-section">
+            <div class="trailing-section" part="trailing">
                 <slot name="trailing" @slotchange=${this.handleTrailingSlotChange}>
                     ${this.isFlexible
                         ? nothing
@@ -661,15 +661,15 @@ export abstract class BaseAppBar extends composeMixin(
 
     protected renderTitleContent(): TemplateResult {
         return html`
-            <div class="title-container">
-                <div class="headline">
+            <div class="title-container" part="header">
+                <div class="headline" part="headline">
                     <slot name="headline" @slotchange=${this.handleHeadlineSlotChange}>
                         ${this.headline}
                     </slot>
                 </div>
                 ${this.hasSubtitle || Boolean(this.subtitle)
                     ? html`
-                        <div class="subtitle">
+                        <div class="subtitle" part="supporting-text">
                             <slot name="subtitle" @slotchange=${this.handleSubtitleSlotChange}>
                                 ${this.subtitle}
                             </slot>
@@ -694,13 +694,13 @@ export abstract class BaseAppBar extends composeMixin(
         return html`
             <div class="appbar-row top-row">
                 ${this.renderLeading()}
-                <div class="collapsed-title" aria-hidden=${this.collapsed ? 'false' : 'true'}>
-                    <span class="collapsed-headline">${this.headline}</span>
+                <div class="collapsed-title" part="collapsed-title" aria-hidden=${this.collapsed ? 'false' : 'true'}>
+                    <span class="collapsed-headline" part="collapsed-headline">${this.headline}</span>
                 </div>
                 ${this.renderTrailing()}
             </div>
             <div class="flexible-content-wrapper">
-                <div class="flexible-content">
+                <div class="flexible-content" part="body">
                     ${this.renderTitleContent()}
                     <slot></slot>
                 </div>
@@ -712,10 +712,12 @@ export abstract class BaseAppBar extends composeMixin(
         return html`
             <div class="appbar-row search-row">
                 ${this.renderLeading()}
-                <div class="search-container" @click=${this.handleSearchContainerClick}>
+                <div class="search-container" part="search" @click=${this.handleSearchContainerClick}>
                     <slot name="search" @slotchange=${this.handleSearchSlotChange}>
                         <mdc-search-bar
                             class="default-search-bar"
+                            part="search-bar"
+                            exportparts="container: search-bar-container, background: search-bar-background, leading-icon: search-bar-leading-icon, input: search-bar-input, trailing-icon: search-bar-trailing-icon, avatar: search-bar-avatar, ripple: search-bar-ripple, focus-ring: search-bar-focus-ring"
                             supporting-text=${this.headline || 'Search'}
                             alignment=${this.alignment}
                             hide-avatar
@@ -734,7 +736,7 @@ export abstract class BaseAppBar extends composeMixin(
         const normVariant = this.normalizedVariant
 
         return html`
-            <header class=${classMap(this.getRenderClasses())}>
+            <header class=${classMap(this.getRenderClasses())} part="container">
                 ${this.renderElevation()}
                 ${normVariant === AppBarVariant.Search
                     ? this.renderSearchLayout()

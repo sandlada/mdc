@@ -209,6 +209,7 @@ export abstract class BaseButtonGroup extends composeMixin(
         return html`
             <div
                 class="${classMap(this.getRenderClasses())}"
+                part="container"
                 role="${this.getAriaRole()}"
                 aria-label="${ariaLabel || nothing}"
                 aria-disabled="${this.isDisabledOrSoftDisabled ? 'true' : 'false'}"

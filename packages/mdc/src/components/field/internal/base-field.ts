@@ -205,11 +205,11 @@ export abstract class BaseField extends composeMixin(
                 @click=${this.handleContainerClick}
             >
                 ${this.variant === 'filled' ? html`
-                    <span class="background" aria-hidden="true"></span>
+                    <span class="background" part="background" aria-hidden="true"></span>
                     <span class="state-layer" aria-hidden="true"></span>
-                    <span class="active-indicator" aria-hidden="true"></span>
+                    <span class="active-indicator" part="indicator" aria-hidden="true"></span>
                 ` : html`
-                    <div class="outline" aria-hidden="true">
+                    <div class="outline" part="outline" aria-hidden="true">
                         <div class="outline-start"></div>
                         <div class="outline-notch">
                             <div class="outline-panel-inactive"></div>

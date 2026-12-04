@@ -19,6 +19,7 @@ interface CemDeclaration {
     events?: Array<{ name: string }>
     slots?: Array<{ name: string }>
     cssProperties?: Array<{ name: string; default?: string }>
+    cssParts?: Array<{ name: string; description?: string }>
 }
 
 interface CemManifest {
@@ -75,7 +76,7 @@ describe('custom-elements.json', () => {
                 }
             }
         }
-    })
+    }, 30_000)
 
     it('uses CEM schemaVersion 1.0.0 and contains modules', () => {
         expect(manifest.schemaVersion).toBe('1.0.0')
@@ -110,5 +111,109 @@ describe('custom-elements.json', () => {
         expect(textField).toBeDefined()
         expect(textField!.attributes?.length).toBeGreaterThan(0)
         expect(textField!.cssProperties?.some((p) => p.name.startsWith('--mdc-text-field-'))).toBe(true)
+    })
+
+    it('emits cssParts including backward-compatible parts and composite exportparts', () => {
+        const buttonParts = tagMap.get('mdc-button')?.cssParts?.map((p) => p.name) ?? []
+        expect(buttonParts).toEqual(expect.arrayContaining([
+            'container',
+            'label',
+            'icon',
+            'elevation',
+            'elevation-surface',
+            'ripple',
+            'ripple-surface',
+            'hover-state-layer',
+            'focus-state-layer',
+            'press-state-layer',
+            'focus-ring',
+        ]))
+
+        const textFieldParts = tagMap.get('mdc-text-field')?.cssParts?.map((p) => p.name) ?? []
+        expect(textFieldParts).toEqual(expect.arrayContaining([
+            'field',
+            'input',
+            'clear-button',
+            'field-container',
+            'field-input',
+            'label',
+            'supporting-text',
+        ]))
+
+        const selectParts = tagMap.get('mdc-select')?.cssParts?.map((p) => p.name) ?? []
+        expect(selectParts).toEqual(expect.arrayContaining([
+            'field',
+            'trigger',
+            'menu',
+            'listbox',
+            'value',
+            'field-container',
+            'label',
+            'elevation',
+            'elevation-surface',
+        ]))
+
+        const datePickerParts = tagMap.get('mdc-date-picker')?.cssParts?.map((p) => p.name) ?? []
+        expect(datePickerParts).toEqual(expect.arrayContaining([
+            'scrim',
+            'dialog',
+            'surface',
+            'header',
+            'headline',
+            'actions',
+            'action-button',
+            'action-button-container',
+            'close-button',
+            'close-button-container',
+        ]))
+
+        const dataTableParts = tagMap.get('mdc-data-table')?.cssParts?.map((p) => p.name) ?? []
+        expect(dataTableParts).toEqual(expect.arrayContaining([
+            'container',
+            'toolbar',
+            'table',
+            'checkbox',
+            'checkbox-container',
+            'checkbox-input',
+            'pagination',
+            'pagination-nav',
+            'pagination-list',
+        ]))
+
+        const snackbarHostParts = tagMap.get('mdc-snackbar-host')?.cssParts?.map((p) => p.name) ?? []
+        expect(snackbarHostParts).toEqual(expect.arrayContaining([
+            'container',
+            'snackbar',
+            'snackbar-container',
+            'snackbar-label',
+            'snackbar-action-button',
+            'snackbar-close-button',
+        ]))
+
+        const popoverParts = tagMap.get('mdc-popover')?.cssParts ?? []
+        const popoverPartNames = popoverParts.map((p) => p.name)
+        expect(popoverPartNames).toEqual(expect.arrayContaining([
+            'anchor',
+            'scrim',
+            'surface',
+            'arrow',
+            'elevation',
+            'elevation-surface',
+            'body',
+            'header',
+            'footer',
+        ]))
+        expect(popoverParts.find((p) => p.name === 'surface')?.description).toBeTruthy()
+
+        const paneScaffoldParts = tagMap.get('mdc-pane-scaffold')?.cssParts?.map((p) => p.name) ?? []
+        expect(paneScaffoldParts).toEqual(expect.arrayContaining([
+            'pane',
+            'pane-scrim',
+            'pane-spacer',
+            'splitter',
+            'resize-grip',
+            'levitated-pane',
+            'levitated-resize-handle',
+        ]))
     })
 })

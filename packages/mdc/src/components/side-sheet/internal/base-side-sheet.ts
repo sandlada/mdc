@@ -238,7 +238,7 @@ export abstract class BaseSideSheet extends composeMixin(
             >
                 ${!this.noFocusTrap ? this.renderFocusTrap('first') : nothing}
 
-                <span class="scrim" aria-hidden="true"></span>
+                <span class="scrim" part="scrim" aria-hidden="true"></span>
 
                 <div class="container"
                     part="container">
@@ -252,13 +252,14 @@ export abstract class BaseSideSheet extends composeMixin(
                         <span class="handle-grip"></span>
                     </div>
                     <header class="headline"
-                        part="headline">
+                        part="headline header">
                         ${this.renderHeadlineBackIcon()}
                         <h2 class="headline-label">
                             <slot name="headline"
                                 @slotchange=${(e: Event) => this.updateSlotPresence('hasHeadline', e)}></slot>
                         </h2>
                         <button class="close-icon"
+                            part="close-button"
                             type="button"
                             aria-label="Close"
                             @click=${this.handleCloseIconClick}>
@@ -274,15 +275,16 @@ export abstract class BaseSideSheet extends composeMixin(
                         </button>
                     </header>
 
-                    <mdc-divider></mdc-divider>
+                    <mdc-divider part="divider"></mdc-divider>
 
-                    <div class="content">
+                    <div class="content" part="body">
                         <slot @slotchange=${(e: Event) => this.updateSlotPresence('hasContent', e)}></slot>
                     </div>
 
                     <footer class="actions"
+                        part="actions"
                         ?hidden=${!this.hasActions}>
-                        <mdc-divider></mdc-divider>
+                        <mdc-divider part="divider"></mdc-divider>
                         <div class="actions-row">
                             <slot name="actions"
                                 @slotchange=${(e: Event) => this.updateSlotPresence('hasActions', e)}></slot>
@@ -299,6 +301,7 @@ export abstract class BaseSideSheet extends composeMixin(
         if (this.variant !== 'modal' || !this.showBackButton) return nothing
         return html`
             <button class="headline-icon"
+                part="back-button"
                 type="button"
                 aria-label="Back"
                 @click=${this.handleBackIconClick}>

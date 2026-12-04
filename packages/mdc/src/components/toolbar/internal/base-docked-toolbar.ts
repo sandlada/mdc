@@ -155,18 +155,19 @@ export abstract class BaseDockedToolbar extends composeMixin(
         return html`
             <div
                 class="${classMap(this.getRenderClasses())}"
+                part="container"
                 role="toolbar"
                 aria-orientation="horizontal"
                 aria-label="${ariaLabel || nothing}"
             >
-                <span class="background" aria-hidden="true"></span>
-                <div class="${classMap({ 'section-leading': true, 'has-content': this.hasLeading })}">
+                <span class="background" part="background" aria-hidden="true"></span>
+                <div class="${classMap({ 'section-leading': true, 'has-content': this.hasLeading })}" part="leading">
                     <slot name="leading" @slotchange="${this.handleLeadingSlotChange}"></slot>
                 </div>
-                <div class="section-actions">
+                <div class="section-actions" part="actions">
                     <slot @slotchange="${this.handleDefaultSlotChange}"></slot>
                 </div>
-                <div class="${classMap({ 'section-trailing': true, 'has-content': this.hasTrailing })}">
+                <div class="${classMap({ 'section-trailing': true, 'has-content': this.hasTrailing })}" part="trailing">
                     <slot name="trailing" @slotchange="${this.handleTrailingSlotChange}"></slot>
                 </div>
             </div>

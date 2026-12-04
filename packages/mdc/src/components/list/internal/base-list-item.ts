@@ -345,6 +345,7 @@ export abstract class BaseListItem extends composeMixin(
             rowTemplate = html`
                 <a
                     class="${classes}"
+                    part="container"
                     role=${role}
                     href=${this.href || nothing}
                     target=${this.target || nothing}
@@ -365,6 +366,7 @@ export abstract class BaseListItem extends composeMixin(
             rowTemplate = html`
                 <button
                     class="${classes}"
+                    part="container"
                     type="button"
                     role=${role}
                     ?disabled=${this.isDisabled}
@@ -385,6 +387,7 @@ export abstract class BaseListItem extends composeMixin(
             rowTemplate = html`
                 <li
                     class="${classes}"
+                    part="container"
                     role="listitem"
                     tabindex="-1"
                     aria-label=${ariaLabel || nothing}
@@ -423,25 +426,25 @@ export abstract class BaseListItem extends composeMixin(
     /** Three-part body: leading / content / trailing (trailing-supporting-text + end). */
     protected renderBody(): TemplateResult {
         return html`
-            <div class="item">
-                <div class="leading">
+            <div class="item" part="body">
+                <div class="leading" part="leading-icon">
                     <slot name="control" @slotchange=${this.handleControlSlotChange}></slot>
                     <slot name="start" @slotchange=${this.handleStartSlotChange}></slot>
                 </div>
-                <div class="content">
-                    <div class="overline">
+                <div class="content" part="content">
+                    <div class="overline" part="overline">
                         <slot name="overline" @slotchange=${this.handleOverlineSlotChange}></slot>
                     </div>
-                    <div class="headline">
+                    <div class="headline" part="headline">
                         <slot name="headline" @slotchange=${this.handleHeadlineSlotChange}></slot>
                         <slot @slotchange=${this.handleDefaultSlotChange}></slot>
                     </div>
-                    <div class="supporting-text">
+                    <div class="supporting-text" part="supporting-text">
                         <slot name="supporting-text" @slotchange=${this.handleSupportingTextSlotChange}></slot>
                     </div>
                 </div>
-                <div class="trailing">
-                    <div class="trailing-supporting-text">
+                <div class="trailing" part="trailing-icon">
+                    <div class="trailing-supporting-text" part="trailing-supporting-text">
                         <slot name="trailing-supporting-text" @slotchange=${this.handleTrailingSupportingTextSlotChange}></slot>
                     </div>
                     <div class="end">
@@ -455,7 +458,7 @@ export abstract class BaseListItem extends composeMixin(
 
     protected renderExpandIndicator(): TemplateResult {
         return html`
-            <span class="expand-indicator" aria-hidden="true">
+            <span class="expand-indicator" part="indicator" aria-hidden="true">
                 <svg viewBox="0 0 24 24">
                     <path d="M12 15.375 6 9.375 7.4 7.975 12 12.575 16.6 7.975 18 9.375Z" />
                 </svg>
@@ -471,7 +474,7 @@ export abstract class BaseListItem extends composeMixin(
                 aria-hidden=${!this.expanded ? 'true' : 'false'}
                 @transitionend=${this.expansionController.handleTransitionEnd}
             >
-                <div class="children" role=${this.selectionMode !== 'none' ? 'group' : 'list'}>
+                <div class="children" part="children" role=${this.selectionMode !== 'none' ? 'group' : 'list'}>
                     <slot name="children" @slotchange=${this.expansionController.handleChildrenSlotChange}></slot>
                 </div>
             </div>
@@ -480,7 +483,7 @@ export abstract class BaseListItem extends composeMixin(
 
     protected renderTouchTarget(): TemplateResult {
         return html`
-            <span class="touch-target" aria-hidden="true"></span>
+            <span class="touch-target" part="touch-target" aria-hidden="true"></span>
         `
     }
 
@@ -492,6 +495,7 @@ export abstract class BaseListItem extends composeMixin(
         return html`
             <div
                 class="swipe-actions ${side} ${isPrimaryActive ? 'is-primary-active' : ''}"
+                part="actions"
                 ?inert=${!isOpen || !hasSlot}
                 aria-hidden=${isOpen && hasSlot ? 'false' : 'true'}
                 @click=${(event: Event) => this.swipeController.handleSwipeActionsClick(side, event)}

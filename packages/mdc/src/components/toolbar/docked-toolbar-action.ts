@@ -67,6 +67,7 @@ export class MDCDockedToolbarAction extends composeMixin(
         return html`
             <button
                 id="action-button"
+                part="container"
                 type="button"
                 class="${classMap(this.getRenderClasses())}"
                 ?disabled="${this.disabled}"
@@ -76,13 +77,13 @@ export class MDCDockedToolbarAction extends composeMixin(
                 @click="${this.handleClick}"
                 @keydown="${this.handleKeydown}"
             >
-                <mdc-focus-ring for="action-button"></mdc-focus-ring>
-                <mdc-ripple for="action-button" ?disabled="${this.isDisabledOrSoftDisabled}"></mdc-ripple>
-                <span class="icon">
+                <mdc-focus-ring part="focus-ring" for="action-button"></mdc-focus-ring>
+                <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer" for="action-button" ?disabled="${this.isDisabledOrSoftDisabled}"></mdc-ripple>
+                <span class="icon" part="icon">
                     <slot name="icon"></slot>
                     <slot></slot>
                 </span>
-                <span class="label">${this.label}</span>
+                <span class="label" part="label">${this.label}</span>
             </button>
         `
     }

@@ -244,7 +244,7 @@ export abstract class BaseAvatar extends composeMixin(
         const iconName = this.icon.trim() || 'person'
         return html`
             <slot name="icon" @slotchange=${this.handleIconSlotChange}>
-                <mdc-icon class="fallback-icon" part="icon" name=${iconName} aria-hidden="true"></mdc-icon>
+                <mdc-icon class="fallback-icon" part="icon" exportparts="container: icon-container" name=${iconName} aria-hidden="true"></mdc-icon>
             </slot>
             <slot @slotchange=${this.handleDefaultSlotChange}></slot>
         `

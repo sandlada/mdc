@@ -146,6 +146,7 @@ export class MDCNavigationBar extends BaseNavigationBar implements INavigationBa
         return html`
             <div
                 role="navigation"
+                part="container"
                 aria-label=${this.getAttribute('aria-label') || nothing}
                 class=${classMap(this.getRenderClasses())}
             >
@@ -165,7 +166,7 @@ export class MDCNavigationBar extends BaseNavigationBar implements INavigationBa
 
     protected renderBackground(): TemplateResult {
         return html`
-            <div aria-hidden="true" class="background"></div>
+            <div aria-hidden="true" class="background" part="background"></div>
         `
     }
 

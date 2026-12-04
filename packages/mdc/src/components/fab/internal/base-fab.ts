@@ -120,6 +120,7 @@ export abstract class BaseFab extends composeMixin(
         return html`
             <button
                 class="${classMap(this.getRenderClasses())}"
+                part="container"
                 aria-label=${ariaLabel || nothing}
                 aria-haspopup=${ariaHasPopup! || nothing}
                 aria-expanded=${ariaExpanded! || nothing}
@@ -143,7 +144,7 @@ export abstract class BaseFab extends composeMixin(
     protected renderIcon() {
         const { ariaLabel } = this
         return html`
-            <span class="icon" aria-hidden=${ariaLabel ? 'false' : 'true'}>
+            <span class="icon" part="icon" aria-hidden=${ariaLabel ? 'false' : 'true'}>
                 <slot name="icon" @slotchange=${this.handleIconSlotChange}></slot>
             </span>
         `

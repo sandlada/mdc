@@ -106,6 +106,7 @@ export abstract class BaseSegmentedButtonSet extends composeMixin(
         return html`
             <span
                 class="container"
+                part="container"
                 role="group"
                 aria-label=${ariaLabel || nothing}
             >

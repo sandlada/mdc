@@ -149,24 +149,25 @@ export abstract class BaseSelectOption extends composeMixin(
         return html`
             <div
                 class=${classMap(this.getRenderClasses())}
+                part="container"
                 tabindex="-1"
                 @click=${this.handleClick}
                 @keydown=${this.handleKeydown}
             >
                 ${this.renderRipple()}
                 ${this.renderFocusRing()}
-                <span class="leading ${classMap({ 'has-leading': this.hasLeading })}">
+                <span class="leading ${classMap({ 'has-leading': this.hasLeading })}" part="leading-icon">
                     <slot name="start" @slotchange=${this.handleStartSlotChange}></slot>
                 </span>
-                <span class="label-group">
-                    <span class="headline">
+                <span class="label-group" part="content">
+                    <span class="headline" part="headline">
                         <slot></slot>
                     </span>
-                    <span class="supporting-text ${classMap({ 'has-supporting': showSupporting })}">
+                    <span class="supporting-text ${classMap({ 'has-supporting': showSupporting })}" part="supporting-text">
                         <slot name="supporting-text" @slotchange=${this.handleSupportingSlotChange}>${this.supportingText || nothing}</slot>
                     </span>
                 </span>
-                <span class="trailing ${classMap({ 'has-trailing': showTrailing })}">
+                <span class="trailing ${classMap({ 'has-trailing': showTrailing })}" part="trailing-icon">
                     <slot name="end" @slotchange=${this.handleEndSlotChange}>
                         ${this.selected ? this.renderCheckmark() : nothing}
                     </slot>
@@ -177,7 +178,7 @@ export abstract class BaseSelectOption extends composeMixin(
 
     protected renderCheckmark(): TemplateResult {
         return html`
-            <svg class="check-icon" viewBox="0 -960 960 960" aria-hidden="true">
+            <svg class="check-icon" part="indicator" viewBox="0 -960 960 960" aria-hidden="true">
                 <path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z" />
             </svg>
         `
