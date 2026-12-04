@@ -10,6 +10,7 @@ import { live } from 'lit/directives/live.js'
 import { DisabledCursorStyles, mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin'
 import { redispatchEvent } from '../../../utils/event'
+import { LocaleController } from '../../../utils/i18n'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import '../../icon-button/icon-button'
 import { mixinRippleOptions } from '../../ripple/ripple-options.mixin'
@@ -37,8 +38,26 @@ export abstract class BaseSearchBar extends composeMixin(
     public override get focusRingControl(): HTMLElement | null { return this.inputElement }
     public override get rippleControl(): HTMLElement | null { return this.inputElement }
 
-    @property({ type: String, attribute: 'supporting-text' })
-    public supportingText: string = 'Type here to search'
+    protected readonly localeController = new LocaleController(this)
+
+    private _supportingText?: string
+
+    @property({ type: String })
+    public locale: string = ''
+
+    @property({
+        type: String,
+        attribute: 'supporting-text',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get supportingText(): string {
+        return this._supportingText ?? this.localeController.message('search', 'barSupportingText')
+    }
+    public set supportingText(value: string | undefined) {
+        const old = this._supportingText
+        this._supportingText = value
+        this.requestUpdate('supportingText', old)
+    }
 
     @property({ type: String, reflect: true })
     public alignment: SearchBarAlignment = SearchBarAlignment.Start
@@ -201,7 +220,7 @@ export abstract class BaseSearchBar extends composeMixin(
         return html`
             <mdc-icon-button
                 class="avatar"
-                aria-label="Account"
+                aria-label=${this.localeController.message('search', 'account')}
                 ?disabled=${this.disabled}
                 ?soft-disabled=${this.softDisabled}
                 @click=${this.handleAvatarClick}

@@ -5,6 +5,7 @@
  */
 import { ContextProvider, createContext } from '@lit/context'
 import { isServer } from 'lit'
+import type { IMDCLocaleMessageOverrides } from '../i18n/messages'
 
 export const GlobalMDCMotionSchemes = ['expressive', 'standard'] as const
 
@@ -31,7 +32,7 @@ export interface GlobalMDCContextConfig {
     elevation: Partial<GlobalMDCContextElevationConfig>
     motionScheme: GlobalMDCMotionScheme
     locale: string
-    messages: Partial<Record<string, unknown>>
+    messages: IMDCLocaleMessageOverrides & Partial<Record<string, unknown>>
     defaults: Partial<Record<string, Record<string, unknown>>>
 }
 
@@ -59,9 +60,9 @@ const clonePlainRecord = (record: Record<string, unknown>): Record<string, unkno
 }
 
 const mergeMessagesRecord = (
-    current: Partial<Record<string, unknown>>,
-    incoming?: Partial<Record<string, unknown>>,
-): Partial<Record<string, unknown>> => {
+    current: IMDCLocaleMessageOverrides & Partial<Record<string, unknown>>,
+    incoming?: IMDCLocaleMessageOverrides & Partial<Record<string, unknown>>,
+): IMDCLocaleMessageOverrides & Partial<Record<string, unknown>> => {
     const out = clonePlainRecord(current as Record<string, unknown>)
     if (!incoming || !isPlainObject(incoming)) {
         return out

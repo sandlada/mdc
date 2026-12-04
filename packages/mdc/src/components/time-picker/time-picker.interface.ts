@@ -29,6 +29,7 @@ export interface IMDCTimePickerAttributes extends IMixinElevationAttributes, IMi
     period: DayPeriod
     disabled: boolean
     name: string
+    locale: string
     noFocusTrap: boolean
 }
 

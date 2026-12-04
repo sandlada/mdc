@@ -460,6 +460,11 @@
             "import": "./build/utils/form/index.js",
             "default": "./build/utils/form/index.js"
         },
+        "./utils/i18n": {
+            "types": "./build/utils/i18n/index.d.ts",
+            "import": "./build/utils/i18n/index.js",
+            "default": "./build/utils/i18n/index.js"
+        },
         "./utils/motion": {
             "types": "./build/utils/motion/index.d.ts",
             "import": "./build/utils/motion/index.js",

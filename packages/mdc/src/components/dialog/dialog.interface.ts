@@ -37,6 +37,8 @@ export interface IDialogAttributes {
     dismissOnEscape: boolean
     /** Motion scheme override (`'expressive' | 'standard'`). Inherits context or defaults to `'expressive'`. */
     motionScheme?: MotionScheme
+    /** BCP-47 locale override for localized labels. */
+    locale: string
 }
 
 /**

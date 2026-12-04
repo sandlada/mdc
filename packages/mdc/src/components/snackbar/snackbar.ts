@@ -9,6 +9,7 @@ import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../utils/aria'
 import { composeMixin } from '../../utils/compose-mixin'
 import { mixinContextDefaults } from '../../utils/context-provider'
+import { LocaleController } from '../../utils/i18n'
 import '../elevation/elevation'
 import {
     SnackbarActionEvent,
@@ -103,6 +104,11 @@ export class MDCSnackbar extends composeMixin(
 
     @property({ type: String, reflect: true })
     public variant: SnackbarVariant = SnackbarVariant.InverseSurface
+
+    @property({ type: String })
+    public locale: string = ''
+
+    protected readonly localeController = new LocaleController(this)
 
     @state()
     public hasAction: boolean = false
@@ -257,7 +263,7 @@ export class MDCSnackbar extends composeMixin(
             <button
                 type="button"
                 class="close-icon"
-                aria-label="Close"
+                aria-label=${this.localeController.message('snackbar', 'close', 'common', 'close')}
                 @click=${this.handleCloseIconClick}
             >
                 <slot name="close-icon" @slotchange=${this.handleCloseIconSlotChange}>

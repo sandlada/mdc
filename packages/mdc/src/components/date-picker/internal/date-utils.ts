@@ -5,6 +5,7 @@
  *
  * Pure date math for `mdc-date-picker`. UTC-midnight domain, data-last currying.
  */
+import { formatLocalizedDate, parseLocalizedDate } from '../../../utils/i18n'
 
 export interface IDateParts {
     year: number
@@ -121,32 +122,30 @@ export const parseISODate = (value: string): number => {
 }
 
 /**
- * Formats UTC-midnight millis as zero-padded `MM/DD/YYYY`, the visible
- * MD3E field/headline format (submit values stay ISO via `formatISODate`).
+ * Formats UTC-midnight millis using `Intl.DateTimeFormat` for the given `locale`
+ * (defaults to `'en-US'` zero-padded `MM/DD/YYYY`; submit values stay ISO via `formatISODate`).
  */
-export const formatLocaleDate = (millis: number): string => {
-    const parts = fromUTCMidnight(millis)
-    const m = String(parts.month).padStart(2, '0')
-    const d = String(parts.day).padStart(2, '0')
-    return `${m}/${d}/${parts.year}`
+export const formatLocaleDate = (millis: number, locale = 'en-US'): string => {
+    return formatLocalizedDate(locale)(millis)
 }
 
-export const parseLocaleDate = (value: string): number => {
-    const match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(value.trim())
-    if (!match) throw new Error('Date must be MM/DD/YYYY')
-    const month = Number(match[1])
-    const day = Number(match[2])
-    const year = Number(match[3])
-    return toUTCMidnight({ year, month, day })
+export const parseLocaleDate = (value: string, locale = 'en-US'): number => {
+    return parseLocalizedDate(locale)(value)
 }
 
 /**
- * Accepts MD3E visible `MM/DD/YYYY` first, falls back to ISO `YYYY-MM-DD`
+ * Accepts locale-formatted input first, falling back to ISO `YYYY-MM-DD`
  * so existing programmatic values keep working.
  */
-export const parseDateInput = (value: string): number => {
+export const parseDateInput = (value: string, locale = 'en-US'): number => {
     const trimmed = value.trim()
     if (trimmed === '') throw new Error('Date must not be empty')
-    if (trimmed.includes('/')) return parseLocaleDate(trimmed)
-    return parseISODate(trimmed)
+    try {
+        return parseLocalizedDate(locale)(trimmed)
+    } catch (localeError) {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+            return parseISODate(trimmed)
+        }
+        throw localeError
+    }
 }

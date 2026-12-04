@@ -5,6 +5,7 @@
  *
  * Pure time math for `mdc-time-picker`. Hour always 0..23, minute 0..59.
  */
+import { assertValidLocale, getDayPeriods } from '../../../utils/i18n'
 
 export type DayPeriod = 'am' | 'pm'
 
@@ -110,4 +111,13 @@ export const formatTimeOfDay = (time: ITimeOfDay) => (is24Hour: boolean): string
     assertTimeOfDay(time)
     if (is24Hour) return `${pad2(time.hour)}:${pad2(time.minute)}`
     return `${hourOfPeriod(time.hour)}:${pad2(time.minute)} ${periodOf(time.hour).toUpperCase()}`
+}
+
+export const formatLocalizedTimeOfDay = (locale: string) => (time: ITimeOfDay) => (is24Hour: boolean): string => {
+    assertValidLocale(locale)
+    assertTimeOfDay(time)
+    if (is24Hour) return `${pad2(time.hour)}:${pad2(time.minute)}`
+    const periods = getDayPeriods(locale)
+    const periodLabel = periodOf(time.hour) === 'am' ? periods.am : periods.pm
+    return `${hourOfPeriod(time.hour)}:${pad2(time.minute)} ${periodLabel}`
 }

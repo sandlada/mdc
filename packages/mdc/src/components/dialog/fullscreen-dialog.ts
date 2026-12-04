@@ -5,6 +5,7 @@
  */
 import { html, nothing } from 'lit'
 import { customElement, property } from 'lit/decorators.js'
+import { DefaultMDCLocaleMessages } from '../../utils/i18n'
 import '../icon-button/icon-button'
 import '../icon/icon'
 import { BaseDialog } from './internal/dialog.base'
@@ -34,9 +35,22 @@ declare global {
 export class FullscreenDialog extends BaseDialog {
     static override styles = FullscreenDialogStyle
 
+    private _closeLabel?: string
+
     /** Accessible label for the default leading close icon button. */
-    @property({ type: String, attribute: 'close-label' })
-    public closeLabel: string = 'Close'
+    @property({
+        type: String,
+        attribute: 'close-label',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get closeLabel(): string {
+        return this._closeLabel ?? this.localeController?.message('dialog', 'close', 'common', 'close') ?? DefaultMDCLocaleMessages.dialog.close
+    }
+    public set closeLabel(value: string | undefined) {
+        const old = this._closeLabel
+        this._closeLabel = value
+        this.requestUpdate('closeLabel', old)
+    }
 
     protected override renderContainer() {
         return html`

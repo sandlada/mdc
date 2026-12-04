@@ -38,6 +38,7 @@ export interface IMDCDatePickerAttributes extends IMixinElevationAttributes, IMi
     disabled: boolean
     required: boolean
     name: string
+    locale: string
     firstDayOfWeek: number
     showModeToggle: boolean
     noFocusTrap: boolean

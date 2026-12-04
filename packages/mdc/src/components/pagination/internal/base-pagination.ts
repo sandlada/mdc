@@ -9,6 +9,7 @@ import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
 import { mixinDisabledCursor, mixinElementInternals, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin'
+import { LocaleController } from '../../../utils/i18n'
 import '../../focus-ring/focus-ring'
 import '../../icon/icon'
 import '../../ripple/ripple'
@@ -111,26 +112,116 @@ export abstract class BasePagination extends composeMixin(
     @property({ type: Boolean, reflect: true })
     public override disabled: boolean = false
 
-    @property({ type: String, reflect: true })
-    public label: string = 'Pagination'
+    protected readonly localeController = new LocaleController(this)
 
-    @property({ type: String, attribute: 'prev-label' })
-    public prevLabel: string = 'Previous page'
+    private _label?: string
+    private _prevLabel?: string
+    private _nextLabel?: string
+    private _firstLabel?: string
+    private _lastLabel?: string
+    private _itemsPerPageLabel?: string
+    private _goToLabel?: string
 
-    @property({ type: String, attribute: 'next-label' })
-    public nextLabel: string = 'Next page'
+    @property({ type: String })
+    public locale: string = ''
 
-    @property({ type: String, attribute: 'first-label' })
-    public firstLabel: string = 'First page'
+    @property({
+        type: String,
+        reflect: true,
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get label(): string {
+        return this._label ?? this.localeController.message('pagination', 'label')
+    }
+    public set label(value: string | undefined) {
+        const old = this._label
+        this._label = value
+        this.requestUpdate('label', old)
+    }
 
-    @property({ type: String, attribute: 'last-label' })
-    public lastLabel: string = 'Last page'
+    @property({
+        type: String,
+        attribute: 'prev-label',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get prevLabel(): string {
+        return this._prevLabel ?? this.localeController.message('pagination', 'previousPage')
+    }
+    public set prevLabel(value: string | undefined) {
+        const old = this._prevLabel
+        this._prevLabel = value
+        this.requestUpdate('prevLabel', old)
+    }
 
-    @property({ type: String, attribute: 'items-per-page-label' })
-    public itemsPerPageLabel: string = 'Rows per page:'
+    @property({
+        type: String,
+        attribute: 'next-label',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get nextLabel(): string {
+        return this._nextLabel ?? this.localeController.message('pagination', 'nextPage')
+    }
+    public set nextLabel(value: string | undefined) {
+        const old = this._nextLabel
+        this._nextLabel = value
+        this.requestUpdate('nextLabel', old)
+    }
 
-    @property({ type: String, attribute: 'go-to-label' })
-    public goToLabel: string = 'Go to'
+    @property({
+        type: String,
+        attribute: 'first-label',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get firstLabel(): string {
+        return this._firstLabel ?? this.localeController.message('pagination', 'firstPage')
+    }
+    public set firstLabel(value: string | undefined) {
+        const old = this._firstLabel
+        this._firstLabel = value
+        this.requestUpdate('firstLabel', old)
+    }
+
+    @property({
+        type: String,
+        attribute: 'last-label',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get lastLabel(): string {
+        return this._lastLabel ?? this.localeController.message('pagination', 'lastPage')
+    }
+    public set lastLabel(value: string | undefined) {
+        const old = this._lastLabel
+        this._lastLabel = value
+        this.requestUpdate('lastLabel', old)
+    }
+
+    @property({
+        type: String,
+        attribute: 'items-per-page-label',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get itemsPerPageLabel(): string {
+        return this._itemsPerPageLabel ?? this.localeController.message('pagination', 'itemsPerPage')
+    }
+    public set itemsPerPageLabel(value: string | undefined) {
+        const old = this._itemsPerPageLabel
+        this._itemsPerPageLabel = value
+        this.requestUpdate('itemsPerPageLabel', old)
+    }
+
+    @property({
+        type: String,
+        attribute: 'go-to-label',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get goToLabel(): string {
+        return this._goToLabel ?? this.localeController.message('pagination', 'goTo')
+    }
+    public set goToLabel(value: string | undefined) {
+        const old = this._goToLabel
+        this._goToLabel = value
+        this.requestUpdate('goToLabel', old)
+    }
 
     @property({ attribute: false })
     public rangeFormatter: PaginationRangeFormatter | null = null
@@ -223,7 +314,9 @@ export abstract class BasePagination extends composeMixin(
                     pageSize: this.pageSize,
                 })
             }
-            return total === 0 ? '0 of 0' : `${start}–${end} of ${total}`
+            return total === 0
+                ? this.localeController.message('pagination', 'emptyRange')
+                : this.localeController.format('pagination', 'rangeOf', { start, end, total })
         }
 
         if (this.rangeFormatter) {
@@ -237,14 +330,18 @@ export abstract class BasePagination extends composeMixin(
             })
         }
 
-        return totalPages === 0 ? '0 / 0' : `${current} / ${totalPages}`
+        return totalPages === 0
+            ? this.localeController.format('pagination', 'pageOfTotal', { current: 0, total: 0 })
+            : this.localeController.format('pagination', 'pageOfTotal', { current, total: totalPages })
     }
 
     private formatPageAriaLabel(page: number, selected: boolean, totalPages: number): string {
         if (this.pageAriaLabelFormatter) {
             return this.pageAriaLabelFormatter(page, selected, totalPages)
         }
-        return selected ? `Page ${page}, current page` : `Go to page ${page}`
+        return selected
+            ? this.localeController.format('pagination', 'currentPageLabel', { page })
+            : this.localeController.format('pagination', 'goToPageLabel', { page })
     }
 
     private formatPageText(page: number): string {
@@ -497,7 +594,9 @@ export abstract class BasePagination extends composeMixin(
                 <li>${this.renderControlButton('chevron_left', this.prevLabel, !this.hasPreviousPage, () => this.previous())}</li>
                 <li>
                     <span class="simple-status" part="status" aria-live="polite">
-                        ${total === 0 ? '0 / 0' : `${current} / ${total}`}
+                        ${total === 0
+                            ? this.localeController.format('pagination', 'pageOfTotal', { current: 0, total: 0 })
+                            : this.localeController.format('pagination', 'pageOfTotal', { current, total })}
                     </span>
                 </li>
                 <li>${this.renderControlButton('chevron_right', this.nextLabel, !this.hasNextPage, () => this.next())}</li>

@@ -33,6 +33,8 @@ export interface ISearchAvatarClickDetail {
 export interface IMDCSearchBarAttributes extends IMixinSoftDisabledAttributes, IMixinDisabledCursorAttributes {
     /** Placeholder / supporting text displayed when `value` is empty. */
     supportingText: string
+    /** BCP-47 locale override for localized labels. */
+    locale: string
     /** Text alignment for supporting text and input (`'start'` or `'center'`). */
     alignment: SearchBarAlignment
     /** Hides the default leading search icon when no custom `leading-icon` is slotted. */
@@ -77,6 +79,8 @@ export interface IMDCSearchViewAttributes {
     variant: SearchViewVariant
     /** Placeholder text inside the search view input. */
     supportingText: string
+    /** BCP-47 locale override for localized labels. */
+    locale: string
     /** Current query text. Syncs bidirectionally with a linked `mdc-search-bar`. */
     value: string
     /** ID of an `mdc-search-bar` in the same root node to bind to. */

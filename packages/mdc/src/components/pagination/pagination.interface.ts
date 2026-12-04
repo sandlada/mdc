@@ -107,6 +107,8 @@ export interface IMDCPaginationAttributes
     showQuickJumper: boolean
     /** Disables all pagination controls. */
     disabled: boolean
+    /** BCP-47 locale override for localized labels. */
+    locale: string
     /** Accessible `aria-label` on the `<nav>` landmark. */
     label: string
     /** Accessible label for the previous-page button. */

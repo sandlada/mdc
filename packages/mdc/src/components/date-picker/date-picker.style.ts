@@ -202,8 +202,8 @@ const StylePart = css`
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
-            left: 0;
-            right: 0;
+            inset-inline-start: 0;
+            inset-inline-end: 0;
             max-height: 280px;
             overflow-y: auto;
             padding-block: 8px;
@@ -361,20 +361,22 @@ const StylePart = css`
         }
 
         .day.in-range::before {
-            left: 0;
-            right: 0;
+            inset-inline-start: 0;
+            inset-inline-end: 0;
         }
 
         .day.range-start::before {
-            left: calc(50% - var(--_day-node-size) / 2);
-            right: 0;
-            border-radius: calc(var(--_day-node-size) / 2) 0 0 calc(var(--_day-node-size) / 2);
+            inset-inline-start: calc(50% - var(--_day-node-size) / 2);
+            inset-inline-end: 0;
+            border-start-start-radius: calc(var(--_day-node-size) / 2);
+            border-end-start-radius: calc(var(--_day-node-size) / 2);
         }
 
         .day.range-end::before {
-            left: 0;
-            right: calc(50% - var(--_day-node-size) / 2);
-            border-radius: 0 calc(var(--_day-node-size) / 2) calc(var(--_day-node-size) / 2) 0;
+            inset-inline-start: 0;
+            inset-inline-end: calc(50% - var(--_day-node-size) / 2);
+            border-start-end-radius: calc(var(--_day-node-size) / 2);
+            border-end-end-radius: calc(var(--_day-node-size) / 2);
         }
 
         .day.range-pending::before {
@@ -382,21 +384,21 @@ const StylePart = css`
         }
 
         .day.col-first.in-range:not(.range-start)::before {
-            left: calc(-1 * var(--_container-padding-inline-start));
+            inset-inline-start: calc(-1 * var(--_container-padding-inline-start));
         }
 
         .day.col-last.in-range:not(.range-end)::before {
-            right: calc(-1 * var(--_container-padding-inline-end));
+            inset-inline-end: calc(-1 * var(--_container-padding-inline-end));
         }
 
         /* Endpoint sitting on the container edge: the band full-bleeds to the
            panel edge just like the middle cells. */
         .day.range-end.col-first::before {
-            left: calc(-1 * var(--_container-padding-inline-start));
+            inset-inline-start: calc(-1 * var(--_container-padding-inline-start));
         }
 
         .day.range-start.col-last::before {
-            right: calc(-1 * var(--_container-padding-inline-end));
+            inset-inline-end: calc(-1 * var(--_container-padding-inline-end));
         }
 
         .day.range-start .day-inner,
@@ -545,7 +547,7 @@ const StylePart = css`
             font-family: var(--_input-label-font);
             font-size: var(--_input-label-size);
             font-weight: var(--_input-label-weight);
-            left: 12px;
+            inset-inline-start: 12px;
             letter-spacing: var(--_input-label-tracking);
             line-height: var(--_input-label-leading);
             padding-inline: 4px;
@@ -684,7 +686,7 @@ const StylePart = css`
             color: var(--_enabled-field-label-color);
             font-family: var(--_field-supporting-label-font);
             font-size: var(--_field-supporting-label-size);
-            left: 12px;
+            inset-inline-start: 12px;
             letter-spacing: var(--_field-supporting-label-tracking);
             line-height: var(--_field-supporting-label-leading);
             padding-inline: 4px;

@@ -11,6 +11,7 @@ import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
 import { composeMixin } from '../../../utils/compose-mixin'
 import { mixinContextDefaults } from '../../../utils/context-provider'
+import { LocaleController } from '../../../utils/i18n'
 import { redispatchEvent } from '../../../utils/event'
 import {
     isReducedMotion,
@@ -81,6 +82,11 @@ export abstract class BaseDialog extends composeMixin(mixinContextDefaults, mixi
 
     @property({ type: String, attribute: 'motion-scheme', reflect: true })
     public motionScheme?: MotionScheme
+
+    @property({ type: String })
+    public locale: string = ''
+
+    protected readonly localeController = new LocaleController(this)
 
     @state()
     protected isAtScrollTop = false;

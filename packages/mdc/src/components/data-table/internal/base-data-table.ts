@@ -10,6 +10,7 @@ import { styleMap } from 'lit/directives/style-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
 import { mixinElementInternals } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin'
+import { LocaleController } from '../../../utils/i18n'
 import '../../checkbox/checkbox'
 import type { MDCCheckbox } from '../../checkbox/checkbox'
 import '../../elevation/elevation'
@@ -138,20 +139,62 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
     @property({ type: Boolean, reflect: true })
     public striped: boolean = false
 
+    protected readonly localeController = new LocaleController(this)
+
+    private _emptyText?: string
+    private _selectAllLabel?: string
+    private _clearSelectionLabel?: string
+
+    @property({ type: String })
+    public locale: string = ''
+
     @property({ type: String, reflect: true })
     public override title: string = ''
 
-    @property({ type: String, attribute: 'empty-text' })
-    public emptyText: string = 'No data available'
+    @property({
+        type: String,
+        attribute: 'empty-text',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get emptyText(): string {
+        return this._emptyText ?? this.localeController.message('dataTable', 'emptyText')
+    }
+    public set emptyText(value: string | undefined) {
+        const old = this._emptyText
+        this._emptyText = value
+        this.requestUpdate('emptyText', old)
+    }
 
     @property({ type: String })
     public label: string = ''
 
-    @property({ type: String, attribute: 'select-all-label' })
-    public selectAllLabel: string = 'Select all rows'
+    @property({
+        type: String,
+        attribute: 'select-all-label',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get selectAllLabel(): string {
+        return this._selectAllLabel ?? this.localeController.message('dataTable', 'selectAll')
+    }
+    public set selectAllLabel(value: string | undefined) {
+        const old = this._selectAllLabel
+        this._selectAllLabel = value
+        this.requestUpdate('selectAllLabel', old)
+    }
 
-    @property({ type: String, attribute: 'clear-selection-label' })
-    public clearSelectionLabel: string = 'Clear selection'
+    @property({
+        type: String,
+        attribute: 'clear-selection-label',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get clearSelectionLabel(): string {
+        return this._clearSelectionLabel ?? this.localeController.message('dataTable', 'clearSelection')
+    }
+    public set clearSelectionLabel(value: string | undefined) {
+        const old = this._clearSelectionLabel
+        this._clearSelectionLabel = value
+        this.requestUpdate('clearSelectionLabel', old)
+    }
 
     @property({ attribute: false })
     public selectedCountFormatter: ((count: number) => string) | null = null
@@ -302,7 +345,7 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
     private renderToolbar(hasSelection: boolean): TemplateResult {
         const selectedLabel = this.selectedCountFormatter
             ? this.selectedCountFormatter(this.selectedKeys.length)
-            : `${this.selectedKeys.length} selected`
+            : this.localeController.format('dataTable', 'selectedCount', { count: this.selectedKeys.length })
 
         return html`
             <div class=${classMap({
@@ -412,7 +455,7 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                                     'expand-button': true,
                                     'is-expanded': expanded,
                                 })}
-                                aria-label=${expanded ? `Collapse row ${key}` : `Expand row ${key}`}
+                                aria-label=${this.localeController.format('dataTable', expanded ? 'collapseRow' : 'expandRow', { key })}
                                 aria-expanded=${String(expanded)}
                                 ?disabled=${disabled}
                                 @click=${() => this.toggleRowExpansion(key)}
@@ -426,7 +469,7 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                     ? html`
                         <td class="checkbox-cell" @click=${(e: Event) => e.stopPropagation()}>
                             <mdc-checkbox
-                                aria-label=${`Select row ${key}`}
+                                aria-label=${this.localeController.format('dataTable', 'selectRow', { key })}
                                 .checked=${selected}
                                 ?disabled=${disabled}
                                 @change=${() => this.handleRowCheckboxChange(key, disabled)}
@@ -500,6 +543,7 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                 <slot name="footer"></slot>
                 <mdc-pagination
                     variant="compact"
+                    .locale=${this.locale}
                     .page=${this.page}
                     .pageSize=${this.pageSize}
                     .pageSizeOptions=${this.pageSizeOptions}

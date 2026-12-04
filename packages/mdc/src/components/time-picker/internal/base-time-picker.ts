@@ -10,6 +10,7 @@ import { styleMap } from 'lit/directives/style-map.js'
 import type { PropertyValues } from 'lit'
 import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin'
+import { getDayPeriods, is24HourLocale, LocaleController } from '../../../utils/i18n'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import type { TimePickerOrientation, TimePickerVariant, TimeSelection } from '../time-picker.interface'
 import { angleForHour, angleForMinute, angleFromOffset, assertTimeOfDay, formatTimeOfDay, hourFromAngle, hourOfPeriod, isValidHourInput, isValidMinuteInput, minuteFromAngle, pad2, periodOf, withHourOfPeriod, withPeriod, type DayPeriod } from './time-utils'
@@ -45,14 +46,61 @@ export abstract class BaseTimePicker extends composeMixin(
     @property({ type: Boolean })
     public quick = false
 
+    protected readonly localeController = new LocaleController(this, {
+        onChange: () => {
+            this.syncTexts()
+        },
+    })
+
+    private _headline?: string
+    private _confirmLabel?: string
+    private _dismissLabel?: string
+    private _is24Hour?: boolean
+    private isSyncing24HourAttr = false
+
     @property({ type: String })
-    public headline = 'Select time'
+    public locale = ''
 
-    @property({ type: String, attribute: 'confirm-label' })
-    public confirmLabel = 'OK'
+    @property({
+        type: String,
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get headline(): string {
+        return this._headline ?? this.localeController.message('timePicker', 'headline')
+    }
+    public set headline(value: string | undefined) {
+        const old = this._headline
+        this._headline = value
+        this.requestUpdate('headline', old)
+    }
 
-    @property({ type: String, attribute: 'dismiss-label' })
-    public dismissLabel = 'Cancel'
+    @property({
+        type: String,
+        attribute: 'confirm-label',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get confirmLabel(): string {
+        return this._confirmLabel ?? this.localeController.message('common', 'ok')
+    }
+    public set confirmLabel(value: string | undefined) {
+        const old = this._confirmLabel
+        this._confirmLabel = value
+        this.requestUpdate('confirmLabel', old)
+    }
+
+    @property({
+        type: String,
+        attribute: 'dismiss-label',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get dismissLabel(): string {
+        return this._dismissLabel ?? this.localeController.message('common', 'cancel')
+    }
+    public set dismissLabel(value: string | undefined) {
+        const old = this._dismissLabel
+        this._dismissLabel = value
+        this.requestUpdate('dismissLabel', old)
+    }
 
     @property({ type: Number })
     public hour = 12
@@ -60,8 +108,23 @@ export abstract class BaseTimePicker extends composeMixin(
     @property({ type: Number })
     public minute = 0
 
-    @property({ type: Boolean, reflect: true, attribute: 'is-24-hour' })
-    public is24Hour = false
+    @property({
+        type: Boolean,
+        attribute: 'is-24-hour',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v !== 'false') },
+    })
+    public get is24Hour(): boolean {
+        return this._is24Hour ?? is24HourLocale(this.effectiveLocale)
+    }
+    public set is24Hour(value: boolean | undefined) {
+        const old = this._is24Hour
+        this._is24Hour = value
+        this.requestUpdate('is24Hour', old)
+    }
+
+    protected get effectiveLocale(): string {
+        return this.localeController.locale
+    }
 
     @property({ type: String })
     public selection: TimeSelection = 'hour'
@@ -160,9 +223,32 @@ export abstract class BaseTimePicker extends composeMixin(
         this.syncFormValue()
     }
 
+    public override attributeChangedCallback(name: string, old: string | null, value: string | null): void {
+        if (name === 'is-24-hour' && this.isSyncing24HourAttr) {
+            return
+        }
+        super.attributeChangedCallback(name, old, value)
+    }
+
+    protected override willUpdate(changed: PropertyValues): void {
+        super.willUpdate(changed)
+        if (changed.has('locale') || changed.has('is24Hour')) {
+            this.syncTexts()
+        }
+    }
+
     protected override updated(changed: PropertyValues): void {
         super.updated(changed)
         if (changed.has('hour') || changed.has('minute')) this.syncFormValue()
+        const resolved24Hour = this.is24Hour
+        if (!isServer && this.hasAttribute('is-24-hour') !== resolved24Hour) {
+            this.isSyncing24HourAttr = true
+            try {
+                this.toggleAttribute('is-24-hour', resolved24Hour)
+            } finally {
+                this.isSyncing24HourAttr = false
+            }
+        }
     }
 
     protected getRenderClasses(): Record<string, boolean> {
@@ -358,6 +444,30 @@ export abstract class BaseTimePicker extends composeMixin(
         this.requestUpdate()
     }
 
+    private formatMinuteDialAria(minute: number): string {
+        if (this.localeController.hasOverride('timePicker', 'minuteOptionLabel')) {
+            return this.localeController.format('timePicker', 'minuteOptionLabel', { minute })
+        }
+        return new Intl.NumberFormat(this.effectiveLocale, { style: 'unit', unit: 'minute', unitDisplay: 'long' }).format(minute)
+    }
+
+    private formatHour24DialAria(hour: number): string {
+        if (this.localeController.hasOverride('timePicker', 'hourOptionLabel')) {
+            return this.localeController.format('timePicker', 'hourOptionLabel', { hour })
+        }
+        return new Intl.NumberFormat(this.effectiveLocale, { style: 'unit', unit: 'hour', unitDisplay: 'long' }).format(hour)
+    }
+
+    private formatHour12DialAria(hour: number): string {
+        if (this.localeController.hasOverride('timePicker', 'oclockOptionLabel')) {
+            return this.localeController.format('timePicker', 'oclockOptionLabel', { hour })
+        }
+        if (this.effectiveLocale.toLowerCase().startsWith('en')) {
+            return `${hour} o'clock`
+        }
+        return new Intl.NumberFormat(this.effectiveLocale, { style: 'unit', unit: 'hour', unitDisplay: 'long' }).format(hour)
+    }
+
     protected renderDialLabels(): unknown {
         if (this.selection === 'minute') {
             const labels: number[] = []
@@ -367,7 +477,7 @@ export abstract class BaseTimePicker extends composeMixin(
                 const pos = positionForAngle(angle, Radius)
                 const selected = m === this.pendingMinute
                 return html`
-                    <button class=${classMap({ 'dial-label': true, 'selected': selected })} style=${styleMap({ left: `calc(50% + ${pos.x}px - ${HandleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${HandleSize / 2}px)` })} @click=${() => { this.pendingMinute = m; this.syncTexts(); this.requestUpdate() }} aria-label=${`${m} minutes`} aria-pressed=${selected ? 'true' : 'false'}>
+                    <button class=${classMap({ 'dial-label': true, 'selected': selected })} style=${styleMap({ left: `calc(50% + ${pos.x}px - ${HandleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${HandleSize / 2}px)` })} @click=${() => { this.pendingMinute = m; this.syncTexts(); this.requestUpdate() }} aria-label=${this.formatMinuteDialAria(m)} aria-pressed=${selected ? 'true' : 'false'}>
                         <mdc-ripple></mdc-ripple>
                         ${pad2(m)}
                     </button>
@@ -383,7 +493,7 @@ export abstract class BaseTimePicker extends composeMixin(
                     const pos = positionForAngle(angle, Radius)
                     const selected = h === this.pendingHour
                     return html`
-                        <button class=${classMap({ 'dial-label': true, 'selected': selected })} style=${styleMap({ left: `calc(50% + ${pos.x}px - ${HandleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${HandleSize / 2}px)` })} @click=${() => { this.pendingHour = h; this.period = periodOf(h); this.selection = 'minute'; this.syncTexts(); this.requestUpdate() }} aria-label=${`${h} hours`} aria-pressed=${selected ? 'true' : 'false'}>
+                        <button class=${classMap({ 'dial-label': true, 'selected': selected })} style=${styleMap({ left: `calc(50% + ${pos.x}px - ${HandleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${HandleSize / 2}px)` })} @click=${() => { this.pendingHour = h; this.period = periodOf(h); this.selection = 'minute'; this.syncTexts(); this.requestUpdate() }} aria-label=${this.formatHour24DialAria(h)} aria-pressed=${selected ? 'true' : 'false'}>
                             <mdc-ripple></mdc-ripple>
                             ${h}
                         </button>
@@ -394,7 +504,7 @@ export abstract class BaseTimePicker extends composeMixin(
                     const pos = positionForAngle(angle, Radius * 0.55)
                     const selected = h === this.pendingHour
                     return html`
-                        <button class=${classMap({ 'dial-label': true, 'selected': selected })} style=${styleMap({ left: `calc(50% + ${pos.x}px - ${HandleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${HandleSize / 2}px)` })} @click=${() => { this.pendingHour = h; this.period = periodOf(h); this.selection = 'minute'; this.syncTexts(); this.requestUpdate() }} aria-label=${`${h} hours`} aria-pressed=${selected ? 'true' : 'false'}>
+                        <button class=${classMap({ 'dial-label': true, 'selected': selected })} style=${styleMap({ left: `calc(50% + ${pos.x}px - ${HandleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${HandleSize / 2}px)` })} @click=${() => { this.pendingHour = h; this.period = periodOf(h); this.selection = 'minute'; this.syncTexts(); this.requestUpdate() }} aria-label=${this.formatHour24DialAria(h)} aria-pressed=${selected ? 'true' : 'false'}>
                             <mdc-ripple></mdc-ripple>
                             ${h}
                         </button>
@@ -408,7 +518,7 @@ export abstract class BaseTimePicker extends composeMixin(
             const pos = positionForAngle(angle, Radius)
             const selected = hourOfPeriod(this.pendingHour) === h
             return html`
-                <button class=${classMap({ 'dial-label': true, 'selected': selected })} style=${styleMap({ left: `calc(50% + ${pos.x}px - ${HandleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${HandleSize / 2}px)` })} @click=${() => { this.pendingHour = withHourOfPeriod({ hour: this.pendingHour, minute: this.pendingMinute })(h).hour; this.selection = 'minute'; this.syncTexts(); this.requestUpdate() }} aria-label=${`${h} o'clock`} aria-pressed=${selected ? 'true' : 'false'}>
+                <button class=${classMap({ 'dial-label': true, 'selected': selected })} style=${styleMap({ left: `calc(50% + ${pos.x}px - ${HandleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${HandleSize / 2}px)` })} @click=${() => { this.pendingHour = withHourOfPeriod({ hour: this.pendingHour, minute: this.pendingMinute })(h).hour; this.selection = 'minute'; this.syncTexts(); this.requestUpdate() }} aria-label=${this.formatHour12DialAria(h)} aria-pressed=${selected ? 'true' : 'false'}>
                     <mdc-ripple></mdc-ripple>
                     ${h}
                 </button>
@@ -426,7 +536,7 @@ export abstract class BaseTimePicker extends composeMixin(
         const isInner = this.is24Hour && this.selection === 'hour' && this.pendingHour >= 1 && this.pendingHour <= 12
         const trackLength = isInner ? Radius * 0.55 : Radius
         return html`
-            <div class=${classMap({ 'dial': true, 'dragging': this.dragging })} role="radiogroup" aria-label=${this.selection === 'minute' ? 'Select minutes' : 'Select hours'} tabindex="0"
+            <div class=${classMap({ 'dial': true, 'dragging': this.dragging })} role="radiogroup" aria-label=${this.selection === 'minute' ? this.localeController.message('timePicker', 'selectMinutes') : this.localeController.message('timePicker', 'selectHours')} tabindex="0"
                 @pointerdown=${this.handleDialPointerDown} @pointermove=${this.handleDialPointerMove} @pointerup=${this.handleDialPointerUp} @keydown=${this.handleDialKeydown}>
                 <div class="dial-track" style=${styleMap({ height: `${trackLength}px`, transform: `translateX(-50%) rotate(${hand + 180}deg)` })}>
                     <span class="dial-handle" aria-hidden="true" style=${styleMap({ transform: `translateX(-50%) rotate(${-(hand + 180)}deg)` })}>${this.selection === 'minute' ? minuteLabel : hourLabel}</span>
@@ -457,28 +567,29 @@ export abstract class BaseTimePicker extends composeMixin(
     protected renderSelectors(): unknown {
         const hourLabel = this.is24Hour ? pad2(this.pendingHour) : String(hourOfPeriod(this.pendingHour))
         const minuteLabel = pad2(this.pendingMinute)
+        const periods = getDayPeriods(this.effectiveLocale)
         return html`
             <div class="selectors">
                 <div class="time-selectors">
-                    <button class=${classMap({ 'time-cell': true, 'selected': this.selection === 'hour' })} @click=${() => this.handleSelectionClick('hour')} aria-label="Select hour" aria-pressed=${this.selection === 'hour' ? 'true' : 'false'}>
+                    <button class=${classMap({ 'time-cell': true, 'selected': this.selection === 'hour' })} @click=${() => this.handleSelectionClick('hour')} aria-label=${this.localeController.message('timePicker', 'selectHour')} aria-pressed=${this.selection === 'hour' ? 'true' : 'false'}>
                         <mdc-ripple></mdc-ripple>
                         ${hourLabel}
                     </button>
                     <span class="separator" aria-hidden="true">:</span>
-                    <button class=${classMap({ 'time-cell': true, 'selected': this.selection === 'minute' })} @click=${() => this.handleSelectionClick('minute')} aria-label="Select minute" aria-pressed=${this.selection === 'minute' ? 'true' : 'false'}>
+                    <button class=${classMap({ 'time-cell': true, 'selected': this.selection === 'minute' })} @click=${() => this.handleSelectionClick('minute')} aria-label=${this.localeController.message('timePicker', 'selectMinute')} aria-pressed=${this.selection === 'minute' ? 'true' : 'false'}>
                         <mdc-ripple></mdc-ripple>
                         ${minuteLabel}
                     </button>
                 </div>
                 ${this.is24Hour ? nothing : html`
-                    <div class="period" role="group" aria-label="Select AM or PM">
+                    <div class="period" role="group" aria-label=${this.localeController.message('timePicker', 'selectPeriod')}>
                         <button class=${classMap({ 'period-button': true, 'selected': this.period === 'am' })} @click=${() => this.handlePeriodClick('am')} aria-pressed=${this.period === 'am' ? 'true' : 'false'}>
                             <mdc-ripple></mdc-ripple>
-                            AM
+                            ${periods.am}
                         </button>
                         <button class=${classMap({ 'period-button': true, 'selected': this.period === 'pm' })} @click=${() => this.handlePeriodClick('pm')} aria-pressed=${this.period === 'pm' ? 'true' : 'false'}>
                             <mdc-ripple></mdc-ripple>
-                            PM
+                            ${periods.pm}
                         </button>
                     </div>
                 `}
@@ -487,26 +598,29 @@ export abstract class BaseTimePicker extends composeMixin(
     }
 
     protected renderInputs(): unknown {
+        const periods = getDayPeriods(this.effectiveLocale)
+        const hourLabel = this.localeController.message('timePicker', 'hour')
+        const minuteLabel = this.localeController.message('timePicker', 'minute')
         return html`
             <div class="inputs">
                 <div class="input-field">
-                    <input class="input-cell" .value=${this.hourText} @input=${(e: Event) => { this.hourText = (e.target as HTMLInputElement).value }} inputmode="numeric" aria-label="Hour" />
-                    <span class="input-label">Hour</span>
+                    <input class="input-cell" .value=${this.hourText} @input=${(e: Event) => { this.hourText = (e.target as HTMLInputElement).value }} inputmode="numeric" aria-label=${hourLabel} />
+                    <span class="input-label">${hourLabel}</span>
                 </div>
                 <span class="separator" aria-hidden="true">:</span>
                 <div class="input-field">
-                    <input class="input-cell" .value=${this.minuteText} @input=${(e: Event) => { this.minuteText = (e.target as HTMLInputElement).value }} inputmode="numeric" aria-label="Minute" />
-                    <span class="input-label">Minute</span>
+                    <input class="input-cell" .value=${this.minuteText} @input=${(e: Event) => { this.minuteText = (e.target as HTMLInputElement).value }} inputmode="numeric" aria-label=${minuteLabel} />
+                    <span class="input-label">${minuteLabel}</span>
                 </div>
                 ${this.is24Hour ? nothing : html`
-                    <div class="period" role="group" aria-label="Select AM or PM">
+                    <div class="period" role="group" aria-label=${this.localeController.message('timePicker', 'selectPeriod')}>
                         <button class=${classMap({ 'period-button': true, 'selected': this.period === 'am' })} @click=${() => this.handlePeriodClick('am')} aria-pressed=${this.period === 'am' ? 'true' : 'false'}>
                             <mdc-ripple></mdc-ripple>
-                            AM
+                            ${periods.am}
                         </button>
                         <button class=${classMap({ 'period-button': true, 'selected': this.period === 'pm' })} @click=${() => this.handlePeriodClick('pm')} aria-pressed=${this.period === 'pm' ? 'true' : 'false'}>
                             <mdc-ripple></mdc-ripple>
-                            PM
+                            ${periods.pm}
                         </button>
                     </div>
                 `}
@@ -528,7 +642,7 @@ export abstract class BaseTimePicker extends composeMixin(
                         ${this.variant === 'dial' ? this.renderDial() : nothing}
                     </div>
                     <div class="actions">
-                        <mdc-icon-button class="entry-toggle" variant="filled" @click=${this.handleToggleEntry} aria-label=${this.variant === 'dial' ? 'Switch to text input' : 'Switch to dial'}>
+                        <mdc-icon-button class="entry-toggle" variant="filled" @click=${this.handleToggleEntry} aria-label=${this.variant === 'dial' ? this.localeController.message('timePicker', 'switchToInput') : this.localeController.message('timePicker', 'switchToDial')}>
                             ${this.variant === 'dial' ? html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V6h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4-3c-.83 0-1.5-.67-1.5-1.5S18.67 9 19.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>`}
                         </mdc-icon-button>
                         <span class="actions-spacer"></span>
