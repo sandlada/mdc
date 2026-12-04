@@ -9,6 +9,7 @@ import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
 import { composeMixin } from '../../../utils/compose-mixin'
 import { mixinDelegatesAria } from '../../../utils/aria'
+import { isReducedMotion, MotionScheme, resolveElementMotionScheme } from '../../../utils/motion'
 import {
     mixinSheetDialog,
     readTranslateAxis,
@@ -89,6 +90,9 @@ export abstract class BaseBottomSheet extends composeMixin(
 
     @property({ type: Number, attribute: 'max-height' })
     public maxHeight: number = 0
+
+    @property({ type: String, attribute: 'motion-scheme', reflect: true })
+    public motionScheme?: MotionScheme
 
     @state()
     protected hasHeader: boolean = false
@@ -299,9 +303,10 @@ export abstract class BaseBottomSheet extends composeMixin(
             this.isProgrammaticHide = false
             if (this.session !== currentSession || this.state !== BottomSheetStates.Closed) return
 
+            const scheme = resolveElementMotionScheme(this, this.motionScheme)
             const closeAnim = fromY !== undefined
-                ? BottomSheetDragCommitCloseAnimation(startY, startScrim)
-                : BottomSheetDefaultCloseAnimation(startY, startScrim)
+                ? BottomSheetDragCommitCloseAnimation(startY, startScrim, scheme)
+                : BottomSheetDefaultCloseAnimation(startY, startScrim, scheme)
             await this.animateSheet(closeAnim)
             if (this.session !== currentSession || this.state !== BottomSheetStates.Closed) return
 
@@ -336,11 +341,12 @@ export abstract class BaseBottomSheet extends composeMixin(
             this.disconnectResizeObserver()
         }
 
+        const scheme = resolveElementMotionScheme(this, this.motionScheme)
         const animation = wasClosed
-            ? BottomSheetDefaultOpenAnimation(targetY, '100%', startScrim)
+            ? BottomSheetDefaultOpenAnimation(targetY, '100%', startScrim, scheme)
             : (fromY !== undefined
-                ? BottomSheetDragSnapBackAnimation(startY, targetY, startScrim)
-                : BottomSheetDetentChangeAnimation(startY, targetY, startScrim))
+                ? BottomSheetDragSnapBackAnimation(startY, targetY, startScrim, scheme)
+                : BottomSheetDetentChangeAnimation(startY, targetY, startScrim, scheme))
 
         await this.animateSheet(animation)
         if (this.session !== currentSession || this.state !== target) return
@@ -540,7 +546,7 @@ export abstract class BaseBottomSheet extends composeMixin(
             container: this.containerEl,
             scrim: this.scrimEl,
             isModal: this.variant === 'modal',
-            quick: this.quick,
+            quick: this.quick || isReducedMotion(this),
             animation,
             signal: this.cancelAnimations.signal,
         })

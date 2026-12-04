@@ -3,8 +3,11 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
+import { resolveSpring, springDisplacementAt } from '../../../utils/motion'
 import type { IPaneExpansionFlingInput, IPaneExpansionFlingResult, IPaneExpansionSpring } from '../pane-scaffold.interface'
 import type { PaneFlingDecay } from './pane-fling-decay'
+
+export { springDisplacementAt }
 
 const formatTracks = (tracks: readonly number[]) => tracks.map(track => `${track}px`).join(' ')
 
@@ -30,30 +33,8 @@ export const resolveCustomFlingTrajectory = (release: IPaneExpansionFlingInput, 
 }
 
 export const resolveExpansionSpring = ({ dampingRatio = 0.8, stiffness = 380 }: IPaneExpansionSpring) => {
-    if (![dampingRatio, stiffness].every(value => Number.isFinite(value) && value > 0)) {
-        throw new Error('Pane expansion spring requires positive finite damping and stiffness')
-    }
-    return { dampingRatio, stiffness }
-}
-
-export const springDisplacementAt = (displacement: number, velocity: number, spring: Required<IPaneExpansionSpring>) => {
-    const frequency = Math.sqrt(spring.stiffness)
-    const decay = spring.dampingRatio * frequency
-    const adjustedVelocity = velocity + decay * displacement
-    if (Math.abs(spring.dampingRatio - 1) < 0.0001) {
-        return (seconds: number) => Math.exp(-decay * seconds) * (displacement + adjustedVelocity * seconds)
-    }
-    if (spring.dampingRatio < 1) {
-        const oscillation = Math.sqrt(spring.stiffness - decay ** 2)
-        return (seconds: number) => Math.exp(-decay * seconds) * (
-            displacement * Math.cos(oscillation * seconds) + adjustedVelocity / oscillation * Math.sin(oscillation * seconds)
-        )
-    }
-    const separation = frequency * Math.sqrt(spring.dampingRatio ** 2 - 1)
-    const fast = -decay - separation
-    const slow = spring.stiffness / fast
-    const coefficient = (velocity - fast * displacement) / (slow - fast)
-    return (seconds: number) => coefficient * Math.exp(slow * seconds) + (displacement - coefficient) * Math.exp(fast * seconds)
+    const resolved = resolveSpring({ dampingRatio, stiffness })
+    return { dampingRatio: resolved.dampingRatio, stiffness: resolved.stiffness }
 }
 
 export const expandWithSpring = (velocity: number, spring: Required<IPaneExpansionSpring>) =>

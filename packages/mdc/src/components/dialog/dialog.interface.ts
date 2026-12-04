@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { MotionScheme } from '../../utils/motion'
 
 /**
  * Dialog semantic type.
@@ -34,6 +35,8 @@ export interface IDialogAttributes {
     dismissOnClickOutside: boolean
     /** Whether pressing the Escape key dismisses the dialog. */
     dismissOnEscape: boolean
+    /** Motion scheme override (`'expressive' | 'standard'`). Inherits context or defaults to `'expressive'`. */
+    motionScheme?: MotionScheme
 }
 
 /**

@@ -3,7 +3,13 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { Duration, Easing } from '@sandlada/mdk'
+import {
+    MotionRole,
+    MotionScheme,
+    MotionSpeed,
+    resolveElementMotionScheme,
+    resolveMotionToken,
+} from './motion-scheme'
 
 export interface IPresenceSnapshot {
     opacity  : string
@@ -14,6 +20,7 @@ export interface IScaleFadeTransitionOptions {
     startOpacity?  : number
     startScale?    : number
     exitScale?     : number
+    motionScheme?  : MotionScheme
     onExitComplete?: () => void
 }
 
@@ -122,6 +129,7 @@ export function runScaleFadeTransition(
         startOpacity: customStartOpacity = 0,
         startScale = 0.6,
         exitScale = 0.6,
+        motionScheme,
         onExitComplete,
     } = options
 
@@ -135,6 +143,9 @@ export function runScaleFadeTransition(
         return
     }
 
+    const scheme = resolveElementMotionScheme(el, motionScheme)
+    const tokenResolver = resolveMotionToken(scheme)
+
     cancelTrackedAnimations(tracker, [el])
 
     const parsedOpacity = Number.parseFloat(snapshot.opacity)
@@ -142,6 +153,7 @@ export function runScaleFadeTransition(
     if (!visible) {
         const startOpacity = Number.isFinite(parsedOpacity) ? parsedOpacity : 1
         const startTransform = snapshot.transform || 'scale(1)'
+        const exitToken = tokenResolver(MotionRole.Effects)(MotionSpeed.Fast)
 
         const anim = el.animate(
             [
@@ -149,8 +161,8 @@ export function runScaleFadeTransition(
                 { opacity: 0, transform: `scale(${exitScale})` },
             ],
             {
-                duration: Duration.ExpressiveFastEffects.Value,
-                easing  : Easing.ExpressiveFastEffects.ToCSSValue(),
+                duration: exitToken.duration.Value,
+                easing  : exitToken.easing.ToCSSValue(),
                 fill    : 'forwards',
             },
         )
@@ -184,6 +196,7 @@ export function runScaleFadeTransition(
     const hasRunningTransform = Boolean(snapshot.transform)
     const startOpacity = hasRunningTransform && Number.isFinite(parsedOpacity) ? parsedOpacity : customStartOpacity
     const startTransform = snapshot.transform || `scale(${startScale})`
+    const enterToken = tokenResolver(MotionRole.Spatial)(MotionSpeed.Fast)
 
     const anim = el.animate(
         [
@@ -191,8 +204,8 @@ export function runScaleFadeTransition(
             { opacity: 1, transform: 'scale(1)' },
         ],
         {
-            duration: Duration.ExpressiveFastSpatial.Value,
-            easing  : Easing.ExpressiveFastSpatial.ToCSSValue(),
+            duration: enterToken.duration.Value,
+            easing  : enterToken.easing.ToCSSValue(),
             fill    : 'none',
         },
     )

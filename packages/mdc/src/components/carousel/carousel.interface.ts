@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { MotionScheme } from '../../utils/motion'
 
 /** Visual layout variants of `mdc-carousel`, mirroring Material Design 3 / Jetpack Compose. */
 export const CarouselVariant = {
@@ -59,6 +60,8 @@ export interface IMDCCarouselAttributes {
     minSmallItemWidth: number
     /** Maximum width of `small` items in px (Compose M3 `maxSmallItemWidth`, default 56). */
     maxSmallItemWidth: number
+    /** Motion scheme override (`'expressive' | 'standard'`). Inherits context or defaults to `'expressive'`. */
+    motionScheme?: MotionScheme
 }
 
 /** Custom events emitted by `mdc-carousel`. */

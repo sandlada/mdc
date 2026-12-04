@@ -5,6 +5,7 @@
  */
 import type { LitElement } from 'lit'
 import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
+import type { MotionScheme } from '../../utils/motion'
 
 /**
  * Indicator visual style for `<mdc-pull-to-refresh>`:
@@ -102,6 +103,8 @@ export interface IMDCPullToRefreshAttributes extends IMixinSoftDisabledAttribute
     releaseLabel: string
     /** Accessible live announcement while refreshing. */
     refreshingLabel: string
+    /** Motion scheme override (`'expressive' | 'standard'`). Inherits context or defaults to `'expressive'`. */
+    motionScheme?: MotionScheme
 }
 
 export interface IMDCPullToRefreshEvents {

@@ -10,6 +10,16 @@
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import {
+    estimateSpringDuration,
+    isReducedMotion,
+    MotionRole,
+    MotionScheme,
+    MotionSpeed,
+    resolveElementMotionScheme,
+    resolveMotionSpring,
+    springValueAt,
+} from '../../../utils/motion'
+import {
     CarouselActiveChangeEvent,
     CarouselItemSize,
     CarouselVariant,
@@ -47,6 +57,10 @@ export abstract class BaseCarousel extends LitElement implements IMDCCarousel {
     /** Maximum width of `small` items in px. */
     @property({ type: Number, reflect: true, attribute: 'max-small-item-width' })
     public maxSmallItemWidth = 56
+
+    /** Motion scheme override (`'expressive' | 'standard'`). */
+    @property({ type: String, reflect: true, attribute: 'motion-scheme' })
+    public motionScheme?: MotionScheme
 
     @queryAssignedElements({ selector: ItemSelector, flatten: true })
     private readonly assignedItems!: CarouselItem[]
@@ -138,7 +152,7 @@ export abstract class BaseCarousel extends LitElement implements IMDCCarousel {
     public scrollToItem(index: number): void {
         const item = this.items[index]
         if (!item) return
-        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+        const reducedMotion = isReducedMotion(this)
 
         if (this.variant === CarouselVariant.Uncontained || !this.strategy || this.strategy.step <= 0) {
             this.cancelScrollAnimation()
@@ -157,7 +171,7 @@ export abstract class BaseCarousel extends LitElement implements IMDCCarousel {
             this.applyScrollLayout(targetOffset)
             return
         }
-        this.animateScrollOffsetTo(targetOffset, 380)
+        this.animateScrollOffsetTo(targetOffset)
     }
 
     protected override render(): TemplateResult {
@@ -478,7 +492,7 @@ export abstract class BaseCarousel extends LitElement implements IMDCCarousel {
 
     private startDragFollowLoop(): void {
         if (this.dragFollowRafId !== null) return
-        const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+        const reducedMotion = isReducedMotion(this)
         const followTick = (): void => {
             if (!this.pointerDragging) {
                 this.dragFollowRafId = null
@@ -513,7 +527,7 @@ export abstract class BaseCarousel extends LitElement implements IMDCCarousel {
             this.suppressNextClick = true
             const stale = performance.now() - this.pointerLastTime > 90
             const vx = stale ? 0 : this.pointerVelocityX
-            const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
+            const reducedMotion = isReducedMotion(this)
 
             if (this.variant !== CarouselVariant.Uncontained && this.strategy && this.strategy.step > 0) {
                 const { step } = this.strategy
@@ -537,7 +551,7 @@ export abstract class BaseCarousel extends LitElement implements IMDCCarousel {
                     this.removeAttribute('data-dragging')
                     this.applyScrollLayout(targetOffset)
                 } else {
-                    this.animateScrollOffsetTo(targetOffset, 380, currentOffset)
+                    this.animateScrollOffsetTo(targetOffset, currentOffset)
                 }
             } else if (!reducedMotion && Math.abs(vx) > 0.08) {
                 this.animateMomentumScroll(this.isRtl ? vx : -vx, this.dragCurrentOffset)
@@ -548,7 +562,7 @@ export abstract class BaseCarousel extends LitElement implements IMDCCarousel {
         this.cleanupDragListeners()
     }
 
-    private animateScrollOffsetTo(targetOffset: number, durationMs: number, fromOffset?: number): void {
+    private animateScrollOffsetTo(targetOffset: number, fromOffset?: number): void {
         this.cancelScrollAnimation()
         this.setAttribute('data-dragging', '')
         const startOffset = fromOffset ?? this.getScrollOffset()
@@ -559,22 +573,35 @@ export abstract class BaseCarousel extends LitElement implements IMDCCarousel {
             this.removeAttribute('data-dragging')
             return
         }
+        const scheme = resolveElementMotionScheme(this, this.motionScheme)
+        const spring = resolveMotionSpring(scheme)(MotionRole.Spatial)(MotionSpeed.Default)
+        const durationMs = estimateSpringDuration({
+            ...spring,
+            initialDisplacement: startOffset - targetOffset,
+            displacementThreshold: 0.5,
+        })
+        if (durationMs <= 0) {
+            this.setScrollOffset(targetOffset)
+            this.applyScrollLayout(targetOffset)
+            this.removeAttribute('data-dragging')
+            return
+        }
+        const valueAt = springValueAt(spring)(startOffset, targetOffset)
+        const maxOffset = this.strategy ? this.strategy.maxScroll : Math.max(0, this.scrollWidth - this.clientWidth)
         const startTime = performance.now()
         const tick = (now: number): void => {
-            const t = Math.min(1, (now - startTime) / durationMs)
-            // Material Design 3 emphasized decelerate curve approximation (quartic ease-out)
-            const eased = 1 - Math.pow(1 - t, 4)
-            const current = startOffset + delta * eased
-            this.setScrollOffset(current)
-            this.applyScrollLayout(current)
-            if (t < 1) {
-                this.animRafId = requestAnimationFrame(tick)
-            } else {
+            const elapsedMs = now - startTime
+            if (elapsedMs >= durationMs) {
                 this.animRafId = null
                 this.setScrollOffset(targetOffset)
                 this.applyScrollLayout(targetOffset)
                 this.removeAttribute('data-dragging')
+                return
             }
+            const current = Math.min(maxOffset, Math.max(0, valueAt(elapsedMs / 1000)))
+            this.setScrollOffset(current)
+            this.applyScrollLayout(current)
+            this.animRafId = requestAnimationFrame(tick)
         }
         this.animRafId = requestAnimationFrame(tick)
     }

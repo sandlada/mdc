@@ -5,12 +5,20 @@
  *
  * [Modified by Kai-Orion & Sandlada]
  */
-import { html, LitElement, nothing } from 'lit'
+import { html, LitElement, nothing, type PropertyValues } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
 import { composeMixin } from '../../../utils/compose-mixin'
 import { redispatchEvent } from '../../../utils/event'
+import {
+    isReducedMotion,
+    MotionRole,
+    MotionScheme,
+    MotionSpeed,
+    resolveElementMotionScheme,
+    resolveMotionToken,
+} from '../../../utils/motion'
 import '../../divider/divider'
 import '../../elevation/elevation'
 import type { DialogType, IDialog } from '../dialog.interface'
@@ -69,6 +77,9 @@ export abstract class BaseDialog extends composeMixin(mixinDelegatesAria)(LitEle
 
     @property({ converter: BooleanTrueDefaultConverter, attribute: 'dismiss-on-escape' })
     public dismissOnEscape: boolean = true
+
+    @property({ type: String, attribute: 'motion-scheme', reflect: true })
+    public motionScheme?: MotionScheme
 
     @state()
     protected isAtScrollTop = false;
@@ -413,7 +424,32 @@ export abstract class BaseDialog extends composeMixin(mixinDelegatesAria)(LitEle
      * animates (`quick`, reduced motion, zero durations), this resolves
      * immediately.
      */
+    protected override willUpdate(changedProperties: PropertyValues<this>): void {
+        super.willUpdate(changedProperties)
+        this.syncMotionSchemeTokens()
+    }
+
+    private syncMotionSchemeTokens(): void {
+        const scheme = resolveElementMotionScheme(this, this.motionScheme)
+        if (scheme === MotionScheme.Standard && !this.hasAttribute('motion-scheme')) {
+            const enterToken = resolveMotionToken(scheme)(MotionRole.Spatial)(MotionSpeed.Default)
+            const exitToken = resolveMotionToken(scheme)(MotionRole.Effects)(MotionSpeed.Fast)
+            this.style.setProperty('--_enter-duration', enterToken.duration.ToCSSValue())
+            this.style.setProperty('--_enter-easing', enterToken.easing.ToCSSValue())
+            this.style.setProperty('--_exit-duration', exitToken.duration.ToCSSValue())
+            this.style.setProperty('--_exit-easing', exitToken.easing.ToCSSValue())
+        } else if (scheme === MotionScheme.Expressive && !this.hasAttribute('motion-scheme')) {
+            this.style.removeProperty('--_enter-duration')
+            this.style.removeProperty('--_enter-easing')
+            this.style.removeProperty('--_exit-duration')
+            this.style.removeProperty('--_exit-easing')
+        }
+    }
+
     private async waitForAnimations() {
+        if (this.quick || isReducedMotion(this)) {
+            return
+        }
         const animations = [
             ...(this.dialog?.getAnimations({ subtree: true }) ?? []),
             ...(this.scrim?.getAnimations() ?? []),

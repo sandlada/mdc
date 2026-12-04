@@ -5,7 +5,11 @@
  */
 import { ElevationLevel, Shape, State, Typescale } from '@sandlada/mdk'
 import { Color } from '../../utils/color'
+import { MotionRole, MotionScheme, MotionSpeed, resolveMotionToken } from '../../utils/motion'
 import { createStyleDefinition, expandShape, expandTypescale } from '../../utils/style'
+
+const DefaultEnterToken = resolveMotionToken(MotionScheme.Expressive)(MotionRole.Spatial)(MotionSpeed.Default)
+const DefaultExitToken = resolveMotionToken(MotionScheme.Expressive)(MotionRole.Effects)(MotionSpeed.Fast)
 
 /**
  * Style definition for `mdc-basic-dialog`.
@@ -61,6 +65,12 @@ export const BasicDialogDefinition = createStyleDefinition({
     'pressed-action-label-color'         : Color.Primary,
     'pressed-action-state-layer-color'   : Color.Primary,
     'pressed-action-state-layer-opacity' : State.PressedStateLayerOpacity,
+
+    // Motion
+    'enter-duration'                     : DefaultEnterToken.duration,
+    'enter-easing'                       : DefaultEnterToken.easing,
+    'exit-duration'                      : DefaultExitToken.duration,
+    'exit-easing'                        : DefaultExitToken.easing,
 })
 
 /**
@@ -116,4 +126,10 @@ export const FullscreenDialogDefinition = createStyleDefinition({
     'pressed-header-action-label-color'          : Color.Primary,
     'pressed-header-action-state-layer-color'    : Color.Primary,
     'pressed-header-action-state-layer-opacity'  : State.PressedStateLayerOpacity,
+
+    // Motion
+    'enter-duration'                             : DefaultEnterToken.duration,
+    'enter-easing'                               : DefaultEnterToken.easing,
+    'exit-duration'                              : DefaultExitToken.duration,
+    'exit-easing'                                : DefaultExitToken.easing,
 })

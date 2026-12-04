@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: MIT
  */
 
+import { isReducedMotion } from '../motion'
+
 /**
  * Shared scrim peak opacity per Material Design 3 sheet specification.
  * Mirrors `--_enabled-container-opacity-modal` in sheet definitions.
@@ -69,7 +71,7 @@ const ignoreAbortError = (error: unknown): void => {
 export async function runSheetAnimation(options: IRunSheetAnimationOptions): Promise<void> {
     const { container, scrim, isModal, quick, animation, signal } = options
     if (quick || signal?.aborted) return
-    if (!container || (isModal && !scrim)) return
+    if (!container || (isModal && !scrim) || isReducedMotion(container)) return
 
     const targets: Array<[Element, SheetAnimationArgs[]]> = [
         [container, animation.container ?? []],

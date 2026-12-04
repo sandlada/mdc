@@ -780,9 +780,11 @@ export class PaneExpansionDragController implements ReactiveController {
     }
 
     private renderedExpansionTracks(grid: HTMLElement): number[] {
-        return this.expansionMotion?.animation
-            ? getComputedStyle(grid).gridTemplateColumns.split(' ').map(track => Number.parseFloat(track))
-            : this.expansionTracks(this.widths)
+        if (this.expansionMotion?.animation) {
+            const parsed = getComputedStyle(grid).gridTemplateColumns.split(' ').map(track => Number.parseFloat(track))
+            if (parsed.length >= 3 && parsed.every(Number.isFinite)) return parsed
+        }
+        return this.expansionTracks(this.widths)
     }
 
     private dragStartWidths(grid: HTMLElement): number[] {

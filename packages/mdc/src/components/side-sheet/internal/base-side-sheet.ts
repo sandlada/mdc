@@ -9,6 +9,7 @@ import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
 import { composeMixin } from '../../../utils/compose-mixin'
+import { isReducedMotion, MotionScheme, resolveElementMotionScheme } from '../../../utils/motion'
 import {
     mixinSheetDialog,
     readTranslateAxis,
@@ -112,6 +113,9 @@ export abstract class BaseSideSheet extends composeMixin(
 
     @property({ type: Boolean, attribute: 'show-back-button' })
     public showBackButton: boolean = false
+
+    @property({ type: String, attribute: 'motion-scheme', reflect: true })
+    public motionScheme?: MotionScheme
 
     @state()
     protected hasHeadline: boolean = false
@@ -373,10 +377,11 @@ export abstract class BaseSideSheet extends composeMixin(
         this.open = false
         await this.updateComplete
         if (session !== this.session) return
-        if (!this.quick && container) {
+        if (!this.quick && !isReducedMotion(this) && container) {
+            const scheme = resolveElementMotionScheme(this, this.motionScheme)
             await Promise.all([
                 this.animateSideSheet(
-                    SideSheetCloseAnimation(fromTx, this.closedRestTranslateX()),
+                    SideSheetCloseAnimation(fromTx, this.closedRestTranslateX(), scheme),
                 ),
                 waitForSheetTransitions(this.dialogEl, this.scrimEl),
             ])
@@ -414,7 +419,7 @@ export abstract class BaseSideSheet extends composeMixin(
     public async relocate(position: SideSheetPosition): Promise<void> {
         if (position === this.position) return
         const container = this.containerEl
-        if (!container || !this.isConnected || this.quick) {
+        if (!container || !this.isConnected || this.quick || isReducedMotion(this)) {
             this.position = position
             this.dispatchRelocate(position)
             return
@@ -450,9 +455,10 @@ export abstract class BaseSideSheet extends composeMixin(
 
         this.position = position
         await this.updateComplete
+        const scheme = resolveElementMotionScheme(this, this.motionScheme)
         await this.animateSideSheet(openNow
-            ? SideSheetDragRelocateAnimation(newDx)
-            : SideSheetDragSnapToPeekAnimation(newDx, this.peekRestTranslateX()))
+            ? SideSheetDragRelocateAnimation(newDx, scheme)
+            : SideSheetDragSnapToPeekAnimation(newDx, this.peekRestTranslateX(), scheme))
         this.endDragSettle(container)
         this.dispatchRelocate(position)
     }
@@ -491,6 +497,7 @@ export abstract class BaseSideSheet extends composeMixin(
                 currentDx,
                 this.closedRestTranslateX(),
                 scrimCurrent,
+                resolveElementMotionScheme(this, this.motionScheme),
             ),
         )
         this.endDragSettle(container)
@@ -520,7 +527,11 @@ export abstract class BaseSideSheet extends composeMixin(
         if (this.handleEl) this.handleEl.style.removeProperty('cursor')
         if (this.scrimEl) this.scrimEl.style.removeProperty('opacity')
         await this.animateSideSheet(
-            SideSheetDragSnapBackAnimation(currentDx, scrimCurrent),
+            SideSheetDragSnapBackAnimation(
+                currentDx,
+                scrimCurrent,
+                resolveElementMotionScheme(this, this.motionScheme),
+            ),
         )
         this.endDragSettle(container)
     }
@@ -534,7 +545,11 @@ export abstract class BaseSideSheet extends composeMixin(
         if (container) container.style.removeProperty('cursor')
         if (this.handleEl) this.handleEl.style.removeProperty('cursor')
         await this.animateSideSheet(
-            SideSheetDragSnapToPeekAnimation(currentDx, this.peekRestTranslateX()),
+            SideSheetDragSnapToPeekAnimation(
+                currentDx,
+                this.peekRestTranslateX(),
+                resolveElementMotionScheme(this, this.motionScheme),
+            ),
         )
         this.endDragSettle(container)
     }
@@ -551,7 +566,12 @@ export abstract class BaseSideSheet extends composeMixin(
         this.open = true
         await this.updateComplete
         this.suppressOpenAnimation = false
-        await this.animateSideSheet(SideSheetDragRevealOpenAnimation(currentDx))
+        await this.animateSideSheet(
+            SideSheetDragRevealOpenAnimation(
+                currentDx,
+                resolveElementMotionScheme(this, this.motionScheme),
+            ),
+        )
         this.endDragSettle(container)
         this.dispatchEvent(new Event(
             SideSheetOpenedEvent,
@@ -758,9 +778,10 @@ export abstract class BaseSideSheet extends composeMixin(
         container: HTMLElement | null,
         fromTx: number,
     ): Promise<void> {
-        if (!this.quick && container) {
+        if (!this.quick && !isReducedMotion(this) && container) {
+            const scheme = resolveElementMotionScheme(this, this.motionScheme)
             await Promise.all([
-                this.animateSideSheet(SideSheetOpenAnimation(fromTx)),
+                this.animateSideSheet(SideSheetOpenAnimation(fromTx, scheme)),
                 waitForSheetTransitions(this.dialogEl, this.scrimEl),
             ])
         } else {
@@ -800,7 +821,7 @@ export abstract class BaseSideSheet extends composeMixin(
             container: this.containerEl,
             scrim: this.scrimEl,
             isModal: this.variant === 'modal',
-            quick: this.quick,
+            quick: this.quick || isReducedMotion(this),
             animation,
             signal: this.cancelAnimations.signal,
         })

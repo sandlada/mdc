@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import type { LitElement } from 'lit'
+import type { MotionScheme } from '../../utils/motion'
 
 /**
  * Visual variant of the side sheet. Standard co-exists with main UI;
@@ -150,6 +151,8 @@ export interface ISideSheet extends LitElement {
     maxWidth: number
     /** Skip opening/closing animations. */
     quick: boolean
+    /** Motion scheme override (`'expressive' | 'standard'`). Inherits context or defaults to `'expressive'`. */
+    motionScheme?: MotionScheme
     /** Modal only — drives Esc and outside-tap dismissal. Ignored when `variant='standard'`. */
     cancelable: boolean
     /** Disable focus traps. */

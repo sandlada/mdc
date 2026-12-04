@@ -5,6 +5,7 @@
  */
 import type { VirtualElement } from '@floating-ui/dom'
 import type { ReactiveController, ReactiveControllerHost } from 'lit'
+import { resolveElementMotionScheme } from '../motion'
 import { findNearestAncestorOverlayId, OverlayIdAttribute } from './overlay-boundary'
 import { createVirtualPointElement, listenForOverlayDismissal, OverlayMotion, OverlayPositioning } from './internal'
 import { getOverlayTree, type OverlayTreeManager } from './overlay-tree'
@@ -237,6 +238,7 @@ export class OverlayController implements ReactiveController {
 
     private async animate(mode: 'open' | 'close'): Promise<void> {
         if (this.options.getQuick?.()) return
-        await this.motion.play(this.options.getSurfaceElement(), mode, this.options.getPlacement())
+        const scheme = resolveElementMotionScheme(this.host, this.options.getMotionScheme?.())
+        await this.motion.play(this.options.getSurfaceElement(), mode, this.options.getPlacement(), scheme)
     }
 }
