@@ -3,7 +3,7 @@
 Use `<mdc-pane-scaffold>` on its own or in the content slot of `mdc-scaffold`. It measures its own content box. Below 840px it shows one pane, from 840px it shows up to two, and from 1200px it shows up to three. Set a block size on the scaffold if you want each pane to scroll independently.
 
 ```ts
-import '@sandlada/mdc/components/pane-scaffold/index'
+import '@sandlada/mdc/components/pane-scaffold'
 ```
 
 ```html
@@ -102,7 +102,7 @@ Call `snapToScaffoldValue(target)` to apply the target immediately. Call `animat
 Use `resolvePaneScaffoldScene` with a router's ordered stack when the application owns navigation. Give each pane entry a string route `key` and `pane` metadata with a `pattern`, `sceneKey`, and `role`. The resolver groups compatible entries for the active scene, selects the newest entry for each pane, and computes which stack entries to retain on back. Entry-level `preferredWidth` and `preferredHeight` override sizing for that pane. Set `pane.hasDetailPlaceholder` on a list route to reserve or omit the detail pane when no detail entry exists. The resolver option `hasDetailPlaceholder` supplies the default for list routes without an override. Use `scene.detailPlaceholder` to render placeholder content in the detail slot.
 
 ```ts
-import { resolvePaneScaffoldScene } from '@sandlada/mdc/components/pane-scaffold/index'
+import { resolvePaneScaffoldScene } from '@sandlada/mdc/components/pane-scaffold'
 
 function renderRoutes(entries, width, height) {
     const scene = resolvePaneScaffoldScene({ width, height, hasDetailPlaceholder: true })(entries)

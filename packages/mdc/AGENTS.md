@@ -47,7 +47,7 @@
 - **Barrels**: Export via folder `index.ts`; never import deep internal files externally; no `utils/index.ts` or `components/index.ts` mega-barrels.
 - **Token Naming**: `[state-]?[size-]?[element-][property][-selected|-checked]?` (`enabled-` default state, `container-*`, 4-corner radius, 4-edge logical margin/padding, typescale `font`/`size`/`leading`/`weight`/`tracking`/`opacity`). Definitions use `leading` (never `line-height`); CSS uses `line-height`.
 - **Demos**: Pure HTML fragments, one file per `@property` (`demo/{comp-name}.{prop}.demo.html`).
-- **New Component Checklist**: `interface` -> `internal/base-{name}.ts` -> `{name}.ts` -> `{name}.definition.ts` -> `index.ts` -> `packages/mdc/package.json` `"exports"` (`./components/{name}/index`) -> `dev-app` (`shared/base-imports.ts`, `components/{name}/index.html`) -> `docs` (`src/scripts/base-imports.ts`).
+- **New Component Checklist**: `interface` -> `internal/base-{name}.ts` -> `{name}.ts` -> `{name}.definition.ts` -> `index.ts` -> `packages/mdc/package.json` `"exports"` (`./components/{name}`) -> `dev-app` (`shared/base-imports.ts`, `components/{name}/index.html`) -> `docs` (`src/scripts/base-imports.ts`).
 - **`legacy-*` Components**: `legacy-menu` and `legacy-slider` are official MD3-style components (distinguished from MD3E `menu` and `slider`), NOT fallbacks, legacy aliases, or deprecated shims, and must be preserved.
 
 ---

@@ -7,7 +7,7 @@
 import { LitElement, html, css } from 'lit'
 import { customElement, property, state } from 'lit/decorators.js'
 import { ContextProvider } from '@lit/context'
-import { resolvePaneScaffoldScene } from '@sandlada/mdc/components/pane-scaffold/index'
+import { resolvePaneScaffoldScene } from '@sandlada/mdc/components/pane-scaffold'
 import { getDemo, listDemos, loadDemos } from './demo-loader.js'
 import { Components } from './docs-manifest.js'
 import { DocsPageTitleContext } from './contexts/index.js'

@@ -14,7 +14,7 @@
 - **Use MDC in Vue.** Set `isCustomElement: (tag) => tag.startsWith('mdc-')` in `@vitejs/plugin-vue`'s `template.compilerOptions`.
 - **Use MDC in Angular.** Add `CUSTOM_ELEMENTS_SCHEMA` to the component or NgModule `schemas`.
 - **Use MDC in React.** React 19 supports custom elements natively. React 18 and older: pass booleans/objects as properties via a ref and attach custom events with `addEventListener`.
-- **Package structure.** `@sandlada/mdc` is pure ESM with `preserveModules` (no single bundle). Import per-component entry points from `@sandlada/mdc/components/<name>/index`, and shared utilities from `@sandlada/mdc/utils/<name>`. There is no top-level barrel entry. Styling tokens live in the separate `@sandlada/material-design-css` package.
+- **Package structure.** `@sandlada/mdc` is pure ESM with `preserveModules` (no single bundle). Import per-component entry points from `@sandlada/mdc/components/<name>`, and shared utilities from `@sandlada/mdc/utils/<name>`. There is no top-level barrel entry. Styling tokens live in the separate `@sandlada/material-design-css` package.
 
 ## Docs
 

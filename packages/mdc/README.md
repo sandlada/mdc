@@ -15,7 +15,7 @@ Written by Lit Framework, relying on the cross-framework capabilities of Lit and
 
 - **Material Design 3 & Material Expressive** - tracks the MD3 / MD3E specs and is themed entirely through `--md-sys-*` design tokens.
 - **Framework agnostic** - built with Lit and native Web Components, so the same `<mdc-*>` elements work in React, Vue, Angular, Svelte, Astro, or plain HTML.
-- **Tree-shakable** - every component is its own entry point under `@sandlada/mdc/components/<name>/index`, so you import only the elements you use.
+- **Tree-shakable** - every component is its own entry point under `@sandlada/mdc/components/<name>`, so you import only the elements you use.
 - **Accessible by default** - keyboard navigation, ARIA semantics and focus rings, with `forced-colors`, `prefers-contrast`, `reduced-motion` and `reduced-transparency` support (WCAG 2.2+).
 - **Modern baseline, zero polyfills** - targets Baseline 2026 evergreen browsers with native CSS and no vendor prefixes or legacy fallbacks.
 - **TypeScript ready** - ships `.d.ts` declarations alongside the ESM build.

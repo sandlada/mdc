@@ -38,7 +38,7 @@ turns per seamless loop).
 ```
 
 ```ts
-import { MDCLoadingIndicator } from '@sandlada/mdc/components/loading-indicator/index'
+import { MDCLoadingIndicator } from '@sandlada/mdc/components/loading-indicator'
 
 const indicator = document.createElement('mdc-loading-indicator')
 indicator.indeterminate = true

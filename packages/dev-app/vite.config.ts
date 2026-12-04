@@ -195,10 +195,6 @@ export default defineConfig(({ command }) => ({
     plugins: [mdcDevAppPlugin(DevAppRoot, MdcComponentsRoot)],
     resolve: {
         alias: [
-            { find: '@sandlada/mdc/all', replacement: `${SrcRoot}/all.ts` },
-            { find: '@sandlada/mdc/definitions', replacement: `${SrcRoot}/definitions.ts` },
-            { find: '@sandlada/mdc/utils/context-provider', replacement: `${SrcRoot}/utils/context-provider/index.ts` },
-            { find: '@sandlada/mdc/utils', replacement: `${SrcRoot}/utils.ts` },
             { find: /^@sandlada\/mdc\/(.*)/, replacement: `${SrcRoot}/$1` },
         ],
     },

@@ -33,7 +33,7 @@ Material Design 3 Expressive Shape component and geometry library, ported 1:1 fr
 ```
 
 ```ts
-import { MaterialShapes, Morph, MotionScheme } from '@sandlada/mdc/components/shape/index'
+import { MaterialShapes, Morph, MotionScheme } from '@sandlada/mdc/components/shape'
 
 const morph = new Morph(MaterialShapes.Circle, MaterialShapes.Heart)
 const cubics = morph.asCubics(0.5)

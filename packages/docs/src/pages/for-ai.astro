@@ -149,11 +149,11 @@ const vueUsage = `<template>
 </template>
 
 <script setup lang="ts">
-import '@sandlada/mdc/components/button/index';
+import '@sandlada/mdc/components/button';
 </script>`;
 
 const angularUsage = `import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import '@sandlada/mdc/components/button/index';
+import '@sandlada/mdc/components/button';
 
 @Component({
     selector: 'app-root',
@@ -170,7 +170,7 @@ const angularModule = `import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angula
 })
 export class AppModule {}`;
 
-const react19 = `import '@sandlada/mdc/components/button/index';
+const react19 = `import '@sandlada/mdc/components/button';
 
 export function App() {
     return (
@@ -197,7 +197,7 @@ declare module 'react' {
 }`;
 
 const reactLegacy = `import { useEffect, useRef } from 'react';
-import '@sandlada/mdc/components/switch/index';
+import '@sandlada/mdc/components/switch';
 
 export function Toggle() {
     const ref = useRef<HTMLElement>(null);
@@ -215,9 +215,9 @@ export function Toggle() {
 }`;
 
 const packageImports = `// One entry point per component - import only what you use.
-import '@sandlada/mdc/components/button/index';
-import '@sandlada/mdc/components/icon/index';
-import '@sandlada/mdc/components/text-field/index';
+import '@sandlada/mdc/components/button';
+import '@sandlada/mdc/components/icon';
+import '@sandlada/mdc/components/text-field';
 
 // Shared utilities have their own barrels.
 import { GlobalMDCContextProvider } from '@sandlada/mdc/utils/context-provider';`;
@@ -450,7 +450,7 @@ const componentList =
                 </thead>
                 <tbody>
                     <tr>
-                        <td><code>@sandlada/mdc/components/&lt;name&gt;/index</code></td>
+                        <td><code>@sandlada/mdc/components/&lt;name&gt;</code></td>
                         <td><code>build/components/&lt;name&gt;/index.js</code></td>
                         <td>Registers <code>&lt;mdc-&lt;name&gt;&gt;</code> as a side effect; exports its class and interface. One entry point per component - tree-shakable.</td>
                     </tr>

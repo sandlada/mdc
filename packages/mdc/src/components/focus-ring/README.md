@@ -49,7 +49,7 @@ Use `attach(control)` and `detach()` when you need to control the target imperat
 </style>
 
 <script type="module">
-  import { MDCFocusRing } from '@sandlada/mdc/components/focus-ring/index'
+  import { MDCFocusRing } from '@sandlada/mdc/components/focus-ring'
 
   const ring = document.querySelector('#ring')
   const target = document.querySelector('#target')
@@ -87,4 +87,4 @@ When a global `GlobalMDCContextProvider` is attached, `mdc-focus-ring` reads `Gl
 - `for` is an HTML IDREF, not a CSS selector. Any valid HTML id is accepted, including React `useId()` values such as `:r0:` and ids containing `.` or `#`. Only `""` (detached) and ids containing ASCII whitespace are rejected with an error. A valid id that matches no element yields `control === null`.
 - A `for` target must exist when the ring connects. If the target is rendered later, call `attach()` after inserting it.
 - The ring detects focused descendants, so it can be placed in a focus-within container instead of directly next to the focused element.
-- The component is exported from `@sandlada/mdc/components/focus-ring/index`, so the import shown above is the preferred entry point.
+- The component is exported from `@sandlada/mdc/components/focus-ring`, so the import shown above is the preferred entry point.

@@ -55,9 +55,9 @@ The rail owns the layout of every `<mdc-navigation-tab>` it contains — a
 ## Installation & Import
 
 ```typescript
-import '@sandlada/mdc/components/navigation-rail/index'
-import '@sandlada/mdc/components/navigation-tab/index'
-import '@sandlada/mdc/components/icon/index'
+import '@sandlada/mdc/components/navigation-rail'
+import '@sandlada/mdc/components/navigation-tab'
+import '@sandlada/mdc/components/icon'
 ```
 
 The navigation rail entry registers `<mdc-navigation-rail>` together with

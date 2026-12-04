@@ -65,337 +65,337 @@
         "README.md"
     ],
     "exports": {
-        "./components/accordion/index": {
+        "./components/accordion": {
             "types": "./build/components/accordion/index.d.ts",
             "import": "./build/components/accordion/index.js",
             "default": "./build/components/accordion/index.js"
         },
-        "./components/appbar/index": {
+        "./components/appbar": {
             "types": "./build/components/appbar/index.d.ts",
             "import": "./build/components/appbar/index.js",
             "default": "./build/components/appbar/index.js"
         },
-        "./components/avatar/index": {
+        "./components/avatar": {
             "types": "./build/components/avatar/index.d.ts",
             "import": "./build/components/avatar/index.js",
             "default": "./build/components/avatar/index.js"
         },
-        "./components/backdrop/index": {
+        "./components/backdrop": {
             "types": "./build/components/backdrop/index.d.ts",
             "import": "./build/components/backdrop/index.js",
             "default": "./build/components/backdrop/index.js"
         },
-        "./components/badge/index": {
+        "./components/badge": {
             "types": "./build/components/badge/index.d.ts",
             "import": "./build/components/badge/index.js",
             "default": "./build/components/badge/index.js"
         },
-        "./components/banner/index": {
+        "./components/banner": {
             "types": "./build/components/banner/index.d.ts",
             "import": "./build/components/banner/index.js",
             "default": "./build/components/banner/index.js"
         },
-        "./components/bottom-appbar/index": {
+        "./components/bottom-appbar": {
             "types": "./build/components/bottom-appbar/index.d.ts",
             "import": "./build/components/bottom-appbar/index.js",
             "default": "./build/components/bottom-appbar/index.js"
         },
-        "./components/bottom-sheet/index": {
+        "./components/bottom-sheet": {
             "types": "./build/components/bottom-sheet/index.d.ts",
             "import": "./build/components/bottom-sheet/index.js",
             "default": "./build/components/bottom-sheet/index.js"
         },
-        "./components/breadcrumbs/index": {
+        "./components/breadcrumbs": {
             "types": "./build/components/breadcrumbs/index.d.ts",
             "import": "./build/components/breadcrumbs/index.js",
             "default": "./build/components/breadcrumbs/index.js"
         },
-        "./components/button/index": {
+        "./components/button": {
             "types": "./build/components/button/index.d.ts",
             "import": "./build/components/button/index.js",
             "default": "./build/components/button/index.js"
         },
-        "./components/button-group/index": {
+        "./components/button-group": {
             "types": "./build/components/button-group/index.d.ts",
             "import": "./build/components/button-group/index.js",
             "default": "./build/components/button-group/index.js"
         },
-        "./components/card/index": {
+        "./components/card": {
             "types": "./build/components/card/index.d.ts",
             "import": "./build/components/card/index.js",
             "default": "./build/components/card/index.js"
         },
-        "./components/carousel/index": {
+        "./components/carousel": {
             "types": "./build/components/carousel/index.d.ts",
             "import": "./build/components/carousel/index.js",
             "default": "./build/components/carousel/index.js"
         },
-        "./components/checkbox/index": {
+        "./components/checkbox": {
             "types": "./build/components/checkbox/index.d.ts",
             "import": "./build/components/checkbox/index.js",
             "default": "./build/components/checkbox/index.js"
         },
-        "./components/chip/index": {
+        "./components/chip": {
             "types": "./build/components/chip/index.d.ts",
             "import": "./build/components/chip/index.js",
             "default": "./build/components/chip/index.js"
         },
-        "./components/context-menu/index": {
+        "./components/context-menu": {
             "types": "./build/components/context-menu/index.d.ts",
             "import": "./build/components/context-menu/index.js",
             "default": "./build/components/context-menu/index.js"
         },
-        "./components/data-table/index": {
+        "./components/data-table": {
             "types": "./build/components/data-table/index.d.ts",
             "import": "./build/components/data-table/index.js",
             "default": "./build/components/data-table/index.js"
         },
-        "./components/date-picker/index": {
+        "./components/date-picker": {
             "types": "./build/components/date-picker/index.d.ts",
             "import": "./build/components/date-picker/index.js",
             "default": "./build/components/date-picker/index.js"
         },
-        "./components/dialog/index": {
+        "./components/dialog": {
             "types": "./build/components/dialog/index.d.ts",
             "import": "./build/components/dialog/index.js",
             "default": "./build/components/dialog/index.js"
         },
-        "./components/divider/index": {
+        "./components/divider": {
             "types": "./build/components/divider/index.d.ts",
             "import": "./build/components/divider/index.js",
             "default": "./build/components/divider/index.js"
         },
-        "./components/draggable-modal/index": {
+        "./components/draggable-modal": {
             "types": "./build/components/draggable-modal/index.d.ts",
             "import": "./build/components/draggable-modal/index.js",
             "default": "./build/components/draggable-modal/index.js"
         },
-        "./components/elevation/index": {
+        "./components/elevation": {
             "types": "./build/components/elevation/index.d.ts",
             "import": "./build/components/elevation/index.js",
             "default": "./build/components/elevation/index.js"
         },
-        "./components/empty-state/index": {
+        "./components/empty-state": {
             "types": "./build/components/empty-state/index.d.ts",
             "import": "./build/components/empty-state/index.js",
             "default": "./build/components/empty-state/index.js"
         },
-        "./components/expressive-progress-indicator/index": {
+        "./components/expressive-progress-indicator": {
             "types": "./build/components/expressive-progress-indicator/index.d.ts",
             "import": "./build/components/expressive-progress-indicator/index.js",
             "default": "./build/components/expressive-progress-indicator/index.js"
         },
-        "./components/legacy-slider/index": {
+        "./components/legacy-slider": {
             "types": "./build/components/legacy-slider/index.d.ts",
             "import": "./build/components/legacy-slider/index.js",
             "default": "./build/components/legacy-slider/index.js"
         },
-        "./components/fab/index": {
+        "./components/fab": {
             "types": "./build/components/fab/index.d.ts",
             "import": "./build/components/fab/index.js",
             "default": "./build/components/fab/index.js"
         },
-        "./components/fab-menu/index": {
+        "./components/fab-menu": {
             "types": "./build/components/fab-menu/index.d.ts",
             "import": "./build/components/fab-menu/index.js",
             "default": "./build/components/fab-menu/index.js"
         },
-        "./components/field/index": {
+        "./components/field": {
             "types": "./build/components/field/index.d.ts",
             "import": "./build/components/field/index.js",
             "default": "./build/components/field/index.js"
         },
-        "./components/focus-ring/index": {
+        "./components/focus-ring": {
             "types": "./build/components/focus-ring/index.d.ts",
             "import": "./build/components/focus-ring/index.js",
             "default": "./build/components/focus-ring/index.js"
         },
-        "./components/icon/index": {
+        "./components/icon": {
             "types": "./build/components/icon/index.d.ts",
             "import": "./build/components/icon/index.js",
             "default": "./build/components/icon/index.js"
         },
-        "./components/icon-button/index": {
+        "./components/icon-button": {
             "types": "./build/components/icon-button/index.d.ts",
             "import": "./build/components/icon-button/index.js",
             "default": "./build/components/icon-button/index.js"
         },
-        "./components/legacy-menu/index": {
+        "./components/legacy-menu": {
             "types": "./build/components/legacy-menu/index.d.ts",
             "import": "./build/components/legacy-menu/index.js",
             "default": "./build/components/legacy-menu/index.js"
         },
-        "./components/list/index": {
+        "./components/list": {
             "types": "./build/components/list/index.d.ts",
             "import": "./build/components/list/index.js",
             "default": "./build/components/list/index.js"
         },
-        "./components/loading-indicator/index": {
+        "./components/loading-indicator": {
             "types": "./build/components/loading-indicator/index.d.ts",
             "import": "./build/components/loading-indicator/index.js",
             "default": "./build/components/loading-indicator/index.js"
         },
-        "./components/menu/index": {
+        "./components/menu": {
             "types": "./build/components/menu/index.d.ts",
             "import": "./build/components/menu/index.js",
             "default": "./build/components/menu/index.js"
         },
-        "./components/navigation-bar/index": {
+        "./components/navigation-bar": {
             "types": "./build/components/navigation-bar/index.d.ts",
             "import": "./build/components/navigation-bar/index.js",
             "default": "./build/components/navigation-bar/index.js"
         },
-        "./components/navigation-drawer/index": {
+        "./components/navigation-drawer": {
             "types": "./build/components/navigation-drawer/index.d.ts",
             "import": "./build/components/navigation-drawer/index.js",
             "default": "./build/components/navigation-drawer/index.js"
         },
-        "./components/navigation-rail/index": {
+        "./components/navigation-rail": {
             "types": "./build/components/navigation-rail/index.d.ts",
             "import": "./build/components/navigation-rail/index.js",
             "default": "./build/components/navigation-rail/index.js"
         },
-        "./components/navigation-tab/index": {
+        "./components/navigation-tab": {
             "types": "./build/components/navigation-tab/index.d.ts",
             "import": "./build/components/navigation-tab/index.js",
             "default": "./build/components/navigation-tab/index.js"
         },
-        "./components/on-this-page/index": {
+        "./components/on-this-page": {
             "types": "./build/components/on-this-page/index.d.ts",
             "import": "./build/components/on-this-page/index.js",
             "default": "./build/components/on-this-page/index.js"
         },
-        "./components/pane-scaffold/index": {
+        "./components/pane-scaffold": {
             "types": "./build/components/pane-scaffold/index.d.ts",
             "import": "./build/components/pane-scaffold/index.js",
             "default": "./build/components/pane-scaffold/index.js"
         },
-        "./components/pagination/index": {
+        "./components/pagination": {
             "types": "./build/components/pagination/index.d.ts",
             "import": "./build/components/pagination/index.js",
             "default": "./build/components/pagination/index.js"
         },
-        "./components/popover/index": {
+        "./components/popover": {
             "types": "./build/components/popover/index.d.ts",
             "import": "./build/components/popover/index.js",
             "default": "./build/components/popover/index.js"
         },
-        "./components/popup-controller/index": {
+        "./components/popup-controller": {
             "types": "./build/components/popup-controller/index.d.ts",
             "import": "./build/components/popup-controller/index.js",
             "default": "./build/components/popup-controller/index.js"
         },
-        "./components/progress-indicator/index": {
+        "./components/progress-indicator": {
             "types": "./build/components/progress-indicator/index.d.ts",
             "import": "./build/components/progress-indicator/index.js",
             "default": "./build/components/progress-indicator/index.js"
         },
-        "./components/pull-to-refresh/index": {
+        "./components/pull-to-refresh": {
             "types": "./build/components/pull-to-refresh/index.d.ts",
             "import": "./build/components/pull-to-refresh/index.js",
             "default": "./build/components/pull-to-refresh/index.js"
         },
-        "./components/radio-button/index": {
+        "./components/radio-button": {
             "types": "./build/components/radio-button/index.d.ts",
             "import": "./build/components/radio-button/index.js",
             "default": "./build/components/radio-button/index.js"
         },
-        "./components/ripple/index": {
+        "./components/ripple": {
             "types": "./build/components/ripple/index.d.ts",
             "import": "./build/components/ripple/index.js",
             "default": "./build/components/ripple/index.js"
         },
-        "./components/scaffold/index": {
+        "./components/scaffold": {
             "types": "./build/components/scaffold/index.d.ts",
             "import": "./build/components/scaffold/index.js",
             "default": "./build/components/scaffold/index.js"
         },
-        "./components/search/index": {
+        "./components/search": {
             "types": "./build/components/search/index.d.ts",
             "import": "./build/components/search/index.js",
             "default": "./build/components/search/index.js"
         },
-        "./components/segmented-button/index": {
+        "./components/segmented-button": {
             "types": "./build/components/segmented-button/index.d.ts",
             "import": "./build/components/segmented-button/index.js",
             "default": "./build/components/segmented-button/index.js"
         },
-        "./components/select/index": {
+        "./components/select": {
             "types": "./build/components/select/index.d.ts",
             "import": "./build/components/select/index.js",
             "default": "./build/components/select/index.js"
         },
-        "./components/shape/index": {
+        "./components/shape": {
             "types": "./build/components/shape/index.d.ts",
             "import": "./build/components/shape/index.js",
             "default": "./build/components/shape/index.js"
         },
-        "./components/side-sheet/index": {
+        "./components/side-sheet": {
             "types": "./build/components/side-sheet/index.d.ts",
             "import": "./build/components/side-sheet/index.js",
             "default": "./build/components/side-sheet/index.js"
         },
-        "./components/skeleton/index": {
+        "./components/skeleton": {
             "types": "./build/components/skeleton/index.d.ts",
             "import": "./build/components/skeleton/index.js",
             "default": "./build/components/skeleton/index.js"
         },
-        "./components/slider/index": {
+        "./components/slider": {
             "types": "./build/components/slider/index.d.ts",
             "import": "./build/components/slider/index.js",
             "default": "./build/components/slider/index.js"
         },
-        "./components/snackbar/index": {
+        "./components/snackbar": {
             "types": "./build/components/snackbar/index.d.ts",
             "import": "./build/components/snackbar/index.js",
             "default": "./build/components/snackbar/index.js"
         },
-        "./components/split-button/index": {
+        "./components/split-button": {
             "types": "./build/components/split-button/index.d.ts",
             "import": "./build/components/split-button/index.js",
             "default": "./build/components/split-button/index.js"
         },
-        "./components/switch/index": {
+        "./components/switch": {
             "types": "./build/components/switch/index.d.ts",
             "import": "./build/components/switch/index.js",
             "default": "./build/components/switch/index.js"
         },
-        "./components/tabs/index": {
+        "./components/tabs": {
             "types": "./build/components/tabs/index.d.ts",
             "import": "./build/components/tabs/index.js",
             "default": "./build/components/tabs/index.js"
         },
-        "./components/text-field/index": {
+        "./components/text-field": {
             "types": "./build/components/text-field/index.d.ts",
             "import": "./build/components/text-field/index.js",
             "default": "./build/components/text-field/index.js"
         },
-        "./components/time-picker/index": {
+        "./components/time-picker": {
             "types": "./build/components/time-picker/index.d.ts",
             "import": "./build/components/time-picker/index.js",
             "default": "./build/components/time-picker/index.js"
         },
-        "./components/toolbar/index": {
+        "./components/toolbar": {
             "types": "./build/components/toolbar/index.d.ts",
             "import": "./build/components/toolbar/index.js",
             "default": "./build/components/toolbar/index.js"
         },
-        "./components/tooltip/index": {
+        "./components/tooltip": {
             "types": "./build/components/tooltip/index.d.ts",
             "import": "./build/components/tooltip/index.js",
             "default": "./build/components/tooltip/index.js"
         },
-        "./components/tooltip-box/index": {
+        "./components/tooltip-box": {
             "types": "./build/components/tooltip-box/index.d.ts",
             "import": "./build/components/tooltip-box/index.js",
             "default": "./build/components/tooltip-box/index.js"
         },
-        "./components/typography/index": {
+        "./components/typography": {
             "types": "./build/components/typography/index.d.ts",
             "import": "./build/components/typography/index.js",
             "default": "./build/components/typography/index.js"
         },
-        "./components/wavy-progress-indicator/index": {
+        "./components/wavy-progress-indicator": {
             "types": "./build/components/wavy-progress-indicator/index.d.ts",
             "import": "./build/components/wavy-progress-indicator/index.js",
             "default": "./build/components/wavy-progress-indicator/index.js"

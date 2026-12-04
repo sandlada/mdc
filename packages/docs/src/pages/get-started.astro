@@ -52,12 +52,12 @@ const tokens = `@import '@sandlada/material-design-css/preset.css';
 @import '@sandlada/material-design-css/color/tw.css';`;
 
 const registerOne = `// Importing a component module registers its <mdc-*> element.
-import '@sandlada/mdc/components/button/index';`;
+import '@sandlada/mdc/components/button';`;
 
 const registerSome = `// Import every element you need - each component is its own entry point.
-import '@sandlada/mdc/components/button/index';
-import '@sandlada/mdc/components/icon/index';
-import '@sandlada/mdc/components/text-field/index';`;
+import '@sandlada/mdc/components/button';
+import '@sandlada/mdc/components/icon';
+import '@sandlada/mdc/components/text-field';`;
 
 const usageHtml = `<mdc-button variant="filled"><span>Save</span></mdc-button>
 <mdc-button variant="outlined"><span>Cancel</span></mdc-button>`;
@@ -152,7 +152,7 @@ const demoHtml = `<mdc-button variant="filled"><span>Filled</span></mdc-button>
             <h2>Register the components</h2>
             <p>
                 Importing a component module registers its custom element as a side effect. Each component is its own entry
-                point under <code>@sandlada/mdc/components/&lt;name&gt;/index</code>, so import exactly the elements you use -
+                point under <code>@sandlada/mdc/components/&lt;name&gt;</code>, so import exactly the elements you use -
                 nothing else is pulled into your bundle.
             </p>
             <div class="snippet"><Code code={registerOne} lang="ts" {...codeProps} /></div>

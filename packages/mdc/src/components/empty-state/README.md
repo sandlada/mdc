@@ -3,9 +3,9 @@
 `mdc-empty-state` presents a centered message inside an empty screen or section. The visual order follows the [Android intent resolver](https://android.googlesource.com/platform/frameworks/base/+/82425166a89a2ba15d1af8de4eddb62cbe56009e/core/res/res/layout/resolver_empty_states.xml). A heading alone works for a simple empty list, as in [AndroidX ListFragment](https://developer.android.com/reference/androidx/fragment/app/ListFragment#setEmptyText(java.lang.CharSequence)). Named slots let applications supply their own content, following the [Compose slot API pattern](https://developer.android.com/develop/ui/compose/layouts/basics#slot-based-layouts).
 
 ```js
-import '@sandlada/mdc/components/empty-state/index'
-import '@sandlada/mdc/components/icon/index'
-import '@sandlada/mdc/components/button/index'
+import '@sandlada/mdc/components/empty-state'
+import '@sandlada/mdc/components/icon'
+import '@sandlada/mdc/components/button'
 ```
 
 ```html
