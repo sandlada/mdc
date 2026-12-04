@@ -75,6 +75,14 @@ export abstract class BaseSelectOption extends composeMixin(
     @property({ type: String, reflect: true })
     public variant: SelectMenuColorStyle = SelectMenuColorStyle.Standard
 
+    /** Whether the parent `mdc-select` is in multi-selection mode. */
+    @property({ type: Boolean, reflect: true })
+    public multiple: boolean = false
+
+    /** Whether an enclosing `mdc-select-option-group` disables this option. */
+    @property({ type: Boolean, attribute: 'group-disabled', reflect: true })
+    public groupDisabled: boolean = false
+
     @state()
     protected hasLeading: boolean = false
 
@@ -123,12 +131,16 @@ export abstract class BaseSelectOption extends composeMixin(
         this.syncAriaState()
     }
 
+    protected get isEffectivelyDisabled(): boolean {
+        return this.disabled || this.groupDisabled
+    }
+
     protected override willUpdate(changedProperties: PropertyValues<this>): void {
         super.willUpdate(changedProperties)
         if (!ValidColorStyles.includes(this.variant)) {
             throw new Error(`[mdc-select-option] Unsupported variant "${String(this.variant)}". Supported variants are "standard" | "vibrant".`)
         }
-        if (changedProperties.has('selected') || changedProperties.has('disabled')) {
+        if (changedProperties.has('selected') || changedProperties.has('disabled') || changedProperties.has('groupDisabled')) {
             this.syncAriaState()
         }
     }
@@ -138,13 +150,14 @@ export abstract class BaseSelectOption extends composeMixin(
             'container': true,
             'selected': this.selected,
             'active': this.active,
-            'disabled': this.disabled,
+            'disabled': this.isEffectivelyDisabled,
+            'multiple': this.multiple,
         }
     }
 
     protected override render(): TemplateResult {
         const showSupporting = this.hasSupporting || Boolean(this.supportingText)
-        const showTrailing = this.hasTrailing || this.selected
+        const showTrailing = this.hasTrailing || (!this.multiple && this.selected)
 
         return html`
             <div
@@ -156,6 +169,7 @@ export abstract class BaseSelectOption extends composeMixin(
             >
                 ${this.renderRipple()}
                 ${this.renderFocusRing()}
+                ${this.multiple ? this.renderCheckbox() : nothing}
                 <span class="leading ${classMap({ 'has-leading': this.hasLeading })}" part="leading-icon">
                     <slot name="start" @slotchange=${this.handleStartSlotChange}></slot>
                 </span>
@@ -169,10 +183,24 @@ export abstract class BaseSelectOption extends composeMixin(
                 </span>
                 <span class="trailing ${classMap({ 'has-trailing': showTrailing })}" part="trailing-icon">
                     <slot name="end" @slotchange=${this.handleEndSlotChange}>
-                        ${this.selected ? this.renderCheckmark() : nothing}
+                        ${!this.multiple && this.selected ? this.renderCheckmark() : nothing}
                     </slot>
                 </span>
             </div>
+        `
+    }
+
+    protected renderCheckbox(): TemplateResult {
+        return html`
+            <span class="checkbox ${classMap({ checked: this.selected })}" part="checkbox" aria-hidden="true">
+                ${this.selected
+                    ? html`
+                        <svg class="checkbox-icon" viewBox="0 -960 960 960" aria-hidden="true">
+                            <path d="M382-240 154-468l57-57 171 171 367-367 57 57-424 424Z" />
+                        </svg>
+                    `
+                    : nothing}
+            </span>
         `
     }
 
@@ -186,7 +214,7 @@ export abstract class BaseSelectOption extends composeMixin(
 
     private syncAriaState(): void {
         this[Internals].ariaSelected = this.selected ? 'true' : 'false'
-        this[Internals].ariaDisabled = this.disabled ? 'true' : 'false'
+        this[Internals].ariaDisabled = this.isEffectivelyDisabled ? 'true' : 'false'
     }
 
     private readonly handleStartSlotChange = (): void => {
@@ -202,14 +230,14 @@ export abstract class BaseSelectOption extends composeMixin(
     }
 
     private readonly handleClick = (): void => {
-        if (this.disabled) {
+        if (this.isEffectivelyDisabled) {
             return
         }
         this.requestSelection()
     }
 
     private readonly handleKeydown = (event: KeyboardEvent): void => {
-        if (this.disabled) {
+        if (this.isEffectivelyDisabled) {
             return
         }
         if (event.key === 'Enter' || event.key === ' ') {

@@ -86,8 +86,27 @@ export const BaseTextFieldStyles = css`
         }
 
         :host([disabled-cursor]) .input,
-        :host([disabled-cursor]) .clear-button {
+        :host([disabled-cursor]) .clear-button,
+        :host([disabled-cursor]) .password-toggle {
             cursor: not-allowed;
+        }
+
+        :host([type='textarea'][autosize]) .input,
+        textarea.input.autosize {
+            field-sizing: content;
+            height: auto;
+            overflow-y: auto;
+            resize: none;
+        }
+
+        .password-toggle-wrapper {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .password-toggle {
+            --mdc-icon-button-standard-enabled-icon-color: var(--_enabled-clear-button-color);
         }
 
         :host([align-end]) .input {

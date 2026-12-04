@@ -41,6 +41,8 @@ const SharedSelectTokens = {
     'menu-container-max-height': `320px`,
     'menu-container-min-width': `112px`,
 
+    'chips-gap': `4px`,
+
     'hovered-state-layer-opacity': State.HoveredStateLayerOpacity,
     'focused-state-layer-opacity': State.FocusedStateLayerOpacity,
     'pressed-state-layer-opacity': State.PressedStateLayerOpacity,

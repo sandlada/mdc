@@ -33,6 +33,17 @@ export const SelectMenuColorStyle = {
 export type SelectMenuColorStyle = (typeof SelectMenuColorStyle)[keyof typeof SelectMenuColorStyle]
 
 /**
+ * Display mode for multi-selection trigger content in `mdc-select`.
+ * - `chips`   — renders removable `<mdc-chip>` pills for selected options.
+ * - `summary` — renders comma-separated headline text of selected options.
+ */
+export const SelectDisplayMode = {
+    Chips: 'chips',
+    Summary: 'summary',
+} as const
+export type SelectDisplayMode = (typeof SelectDisplayMode)[keyof typeof SelectDisplayMode]
+
+/**
  * Dispatched (bubbles + composed) when an `mdc-select-option` is activated
  * by click or keyboard selection.
  */
@@ -57,7 +68,22 @@ export interface IMDCSelectOptionAttributes {
     active: boolean
     /** Color style inherited from the parent `mdc-select`. */
     variant: SelectMenuColorStyle
+    /** Whether the parent `mdc-select` is in multi-selection mode. */
+    multiple: boolean
+    /** Whether an enclosing `mdc-select-option-group` disables this option. */
+    groupDisabled: boolean
 }
+
+export interface IMDCSelectOptionGroupAttributes {
+    /** Group header label displayed above the grouped options. */
+    label: string
+    /** Disables all options inside this group. */
+    disabled: boolean
+    /** Color style inherited from the parent `mdc-select`. */
+    variant: SelectMenuColorStyle
+}
+
+export interface IMDCSelectOptionGroup extends LitElement, IMDCSelectOptionGroupAttributes {}
 
 export interface IMDCSelectOptionEvents {
     'request-selection': CustomEvent<{ option: IMDCSelectOption }>
@@ -85,8 +111,22 @@ export interface IMDCSelectAttributes {
     variant: FieldVariant
     /** Current selected value. */
     value: string
+    /** Selected values when `multiple` is enabled. */
+    values: string[]
     /** Zero-based index of the currently selected option, or `-1` when none. */
     selectedIndex: number
+    /** Enables multi-selection mode with option checkboxes and `values` array. */
+    multiple: boolean
+    /** Displays a clear icon button when a value is selected. */
+    clearable: boolean
+    /** Controls whether selecting an option closes the menu in `multiple` mode. */
+    closeOnSelect: boolean
+    /** Trigger display mode when `multiple` is enabled ('chips' | 'summary'). */
+    displayMode: SelectDisplayMode
+    /** Explicit accessible label override for the clear button. */
+    clearLabel: string
+    /** BCP-47 locale override for localized clear/selection labels. */
+    locale: string
     /** Name of the select control for form submission. */
     name: string
     /** Floating label text. */
@@ -132,6 +172,7 @@ export interface IMDCSelectAttributes {
 export interface IMDCSelectEvents {
     'input': Event
     'change': Event
+    'clear': Event
     'opening': CustomEvent<IMDCSelectMenuEventDetail>
     'opened': CustomEvent<IMDCSelectMenuEventDetail>
     'closing': CustomEvent<IMDCSelectMenuEventDetail>
@@ -166,6 +207,8 @@ export interface IMDCSelect extends LitElement, IMDCSelectAttributes, IMixinSoft
     selectIndex(index: number): void
     /** Selects the first option matching the given value. */
     select(value: string): void
+    /** Clears the current selection. */
+    clear(): void
     /** Resets the selection to its initial state. */
     reset(): void
 }

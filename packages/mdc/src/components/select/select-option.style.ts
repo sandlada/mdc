@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { css } from 'lit'
-import { overrideTokens, stringifyTokens } from '../../utils/style'
+import { DensityStyles, denseBlockSize, overrideTokens, stringifyTokens } from '../../utils/style'
 import type { IconDefinition } from '../icon/icon.definition'
 import type { RippleDefinition } from '../ripple/ripple.definition'
 import { StandardSelectOptionDefinition, VibrantSelectOptionDefinition } from './select-option.definition'
@@ -57,7 +57,8 @@ const ComponentPart = css`
             -webkit-tap-highlight-color: transparent;
         }
 
-        :host([disabled]) {
+        :host([disabled]),
+        :host([group-disabled]) {
             pointer-events: none;
         }
 
@@ -66,7 +67,7 @@ const ComponentPart = css`
             display: flex;
             align-items: center;
             width: calc(100% - var(--_enabled-container-inset-inline) * 2);
-            min-height: var(--_enabled-container-height);
+            min-height: ${denseBlockSize('var(--_enabled-container-height)', '32px')};
             margin-block: var(--_enabled-container-inset-block);
             margin-inline: var(--_enabled-container-inset-inline);
             padding-block: var(--_enabled-container-padding-block-start) var(--_enabled-container-padding-block-end);
@@ -240,13 +241,41 @@ const ComponentPart = css`
             height: var(--_enabled-trailing-icon-size);
             fill: currentColor;
         }
+
+        .checkbox {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-sizing: border-box;
+            width: var(--_checkbox-size);
+            height: var(--_checkbox-size);
+            margin-inline-end: var(--_enabled-icon-label-space);
+            border: var(--_checkbox-border-width) solid var(--_checkbox-border-color);
+            border-radius: var(--_checkbox-shape);
+            background-color: transparent;
+            color: var(--_checkbox-selected-icon-color);
+            transition: background-color 150ms cubic-bezier(0.2, 0, 0, 1), border-color 150ms cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        .checkbox.checked {
+            background-color: var(--_checkbox-selected-container-color);
+            border-color: var(--_checkbox-selected-container-color);
+        }
+
+        .checkbox-icon {
+            width: 14px;
+            height: 14px;
+            fill: currentColor;
+        }
     }
 `
 
 const A11yPart = css`
     @layer mdc.select-option.a11y {
         @media (prefers-reduced-motion: reduce) {
-            .container {
+            .container,
+            .checkbox {
                 transition: none;
             }
         }
@@ -290,8 +319,16 @@ const A11yPart = css`
                 color: GrayText;
                 opacity: 1;
             }
+            .container.disabled .checkbox {
+                border-color: GrayText;
+            }
+            .container.selected .checkbox.checked {
+                background-color: HighlightText;
+                border-color: HighlightText;
+                color: Highlight;
+            }
         }
     }
 `
 
-export const SelectOptionStyles = [VariablePart, ComponentPart, A11yPart]
+export const SelectOptionStyles = [DensityStyles, VariablePart, ComponentPart, A11yPart]

@@ -5,8 +5,9 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { html } from 'lit'
+import { GlobalMDCContextProvider } from '../../utils/context-provider'
 import { fixture } from '../../utils/testing/fixture'
 import './text-field'
 import type { MDCTextField } from './text-field'
@@ -168,6 +169,63 @@ describe('mdc-text-field (DOM)', () => {
             const el = await fixture<MDCTextField>(html`<mdc-text-field value="abc" clearable></mdc-text-field>`)
             const clearBtn = el.shadowRoot!.querySelector('.clear-button')!
             expect(clearBtn.getAttribute('aria-label')).toBe('Clear text')
+        })
+    })
+
+    describe('Password toggle & autosize textarea', () => {
+        afterEach(() => {
+            GlobalMDCContextProvider.reset()
+        })
+
+        it('renders accessible password toggle mdc-icon-button with localized aria-label and aria-pressed', async () => {
+            GlobalMDCContextProvider.attach({
+                locale: 'zh-CN',
+                messages: {
+                    textField: {
+                        showPassword: '显示密码',
+                        hidePassword: '隐藏密码',
+                    },
+                },
+            })
+
+            const el = await fixture<MDCTextField>(html`
+                <mdc-text-field label="Password" type="password" toggle-password value="secret"></mdc-text-field>
+            `)
+            const input = el.shadowRoot!.querySelector('input')!
+            const toggle = el.shadowRoot!.querySelector('.password-toggle') as HTMLElement
+
+            expect(input.type).toBe('password')
+            expect(toggle).not.toBeNull()
+            expect(toggle.tagName).toBe('MDC-ICON-BUTTON')
+            expect(toggle.getAttribute('aria-label')).toBe('显示密码')
+            expect(toggle.getAttribute('aria-pressed')).toBe('false')
+
+            toggle.click()
+            await el.updateComplete
+
+            expect(input.type).toBe('text')
+            expect(toggle.getAttribute('aria-label')).toBe('隐藏密码')
+            expect(toggle.getAttribute('aria-pressed')).toBe('true')
+
+            // Switching away from password hides toggle and resets visibility
+            el.type = 'text'
+            await el.updateComplete
+            expect(el.shadowRoot!.querySelector('.password-toggle')).toBeNull()
+        })
+
+        it('applies autosize class and min-rows / max-rows bounds on textarea', async () => {
+            const el = await fixture<MDCTextField>(html`
+                <mdc-text-field label="Bio" type="textarea" autosize min-rows="3" max-rows="7"></mdc-text-field>
+            `)
+            const textarea = el.shadowRoot!.querySelector('textarea')!
+            const field = el.shadowRoot!.querySelector('mdc-field') as MDCField
+
+            expect(textarea.classList.contains('autosize')).toBe(true)
+            expect(Number(textarea.rows)).toBe(3)
+            expect(textarea.style.minHeight).toBe('calc(3 * var(--_input-text-leading))')
+            expect(textarea.style.maxHeight).toBe('calc(7 * var(--_input-text-leading))')
+            expect(field.multiline).toBe(true)
+            expect(field.resizable).toBe(false)
         })
     })
 })

@@ -140,6 +140,11 @@
             "import": "./build/components/chip/index.js",
             "default": "./build/components/chip/index.js"
         },
+        "./components/combobox": {
+            "types": "./build/components/combobox/index.d.ts",
+            "import": "./build/components/combobox/index.js",
+            "default": "./build/components/combobox/index.js"
+        },
         "./components/context-menu": {
             "types": "./build/components/context-menu/index.d.ts",
             "import": "./build/components/context-menu/index.js",

@@ -6,17 +6,27 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit'
 import {
     type IMDCSelectOption,
+    type IMDCSelectOptionGroup,
     type SelectMenuColorStyle,
     SelectOptionRequestSelectionEvent,
 } from '../select.interface'
 
 const SelectFocusKeys = new Set(['Tab', 'Escape'])
 
+const isOptionDisabled = (option: IMDCSelectOption): boolean => {
+    return option.disabled || option.groupDisabled
+}
+
 export interface ISelectOptionsControllerOptions {
     getOptions: () => IMDCSelectOption[]
+    getGroups: () => IMDCSelectOptionGroup[]
     getTriggerElement: () => HTMLElement | null
+    isMultiple: () => boolean
+    getCloseOnSelect: () => boolean
     getValue: () => string
     setValue: (value: string) => void
+    getValues: () => string[]
+    setValues: (values: string[]) => void
     getSelectedIndex: () => number
     setSelectedIndex: (index: number) => void
     setDisplayText: (text: string) => void
@@ -31,8 +41,8 @@ export interface ISelectOptionsControllerOptions {
 
 /**
  * Lit `ReactiveController` managing `mdc-select` option synchronization,
- * active-descendant tracking, keyboard navigation, typeahead search,
- * and option selection events.
+ * single & multiple selection, active-descendant tracking, keyboard navigation,
+ * typeahead search, and option selection events.
  */
 export class SelectOptionsController implements ReactiveController {
     private readonly host: ReactiveControllerHost & HTMLElement
@@ -70,12 +80,31 @@ export class SelectOptionsController implements ReactiveController {
     public readonly handleSlotChange = (): void => {
         const opts = this.options.getOptions()
         this.propagateColorStyleToOptions()
+        this.propagateMultipleToOptions()
         if (this.options.isOpen()) {
             this.setInitialActiveOption()
         }
 
         if (!this.hasInitializedOptions) {
             this.hasInitializedOptions = true
+            if (this.options.isMultiple()) {
+                if (this.options.getValues().length > 0) {
+                    this.syncOptionsFromValues()
+                    return
+                }
+                if (this.options.getValue()) {
+                    this.options.setValues([this.options.getValue()])
+                    this.syncOptionsFromValues()
+                    return
+                }
+                const preselected = opts.filter((option) => option.selected).map((option) => option.value)
+                if (preselected.length > 0) {
+                    this.options.setValues(preselected)
+                    this.syncOptionsFromValues()
+                }
+                return
+            }
+
             if (this.options.getValue()) {
                 this.syncOptionsFromValue()
                 return
@@ -88,6 +117,11 @@ export class SelectOptionsController implements ReactiveController {
             if (preselectedIndex >= 0) {
                 this.applySelection(preselectedIndex, false)
             }
+            return
+        }
+
+        if (this.options.isMultiple()) {
+            this.syncOptionsFromValues()
             return
         }
 
@@ -114,7 +148,36 @@ export class SelectOptionsController implements ReactiveController {
             }
         }
         this.options.setSelectedIndex(matchedIndex)
+        this.options.setValues(matchedIndex >= 0 ? [opts[matchedIndex].value] : [])
         this.options.setDisplayText(matchedIndex >= 0 ? opts[matchedIndex].headlineText : '')
+    }
+
+    public syncOptionsFromValues(): void {
+        const opts = this.options.getOptions()
+        const selectedSet = new Set(this.options.getValues())
+        if (opts.length === 0) {
+            this.options.setDisplayText('')
+            this.options.setSelectedIndex(-1)
+            this.options.setValue(this.options.getValues()[0] ?? '')
+            return
+        }
+        let firstIndex = -1
+        const selectedHeadlines: string[] = []
+        const syncedValues: string[] = []
+        for (let i = 0; i < opts.length; i++) {
+            const isMatch = selectedSet.has(opts[i].value)
+            opts[i].selected = isMatch
+            if (isMatch) {
+                if (firstIndex === -1) {
+                    firstIndex = i
+                }
+                syncedValues.push(opts[i].value)
+                selectedHeadlines.push(opts[i].headlineText)
+            }
+        }
+        this.options.setSelectedIndex(firstIndex)
+        this.options.setValue(syncedValues[0] ?? '')
+        this.options.setDisplayText(selectedHeadlines.join(', '))
     }
 
     public syncOptionsFromIndex(): void {
@@ -130,6 +193,7 @@ export class SelectOptionsController implements ReactiveController {
             }
             this.options.setSelectedIndex(-1)
             this.options.setValue('')
+            this.options.setValues([])
             this.options.setDisplayText('')
             return
         }
@@ -137,10 +201,32 @@ export class SelectOptionsController implements ReactiveController {
             opts[i].selected = i === index
         }
         this.options.setValue(opts[index].value)
+        this.options.setValues([opts[index].value])
         this.options.setDisplayText(opts[index].headlineText)
     }
 
     public applySelection(index: number, dispatchEvents: boolean): void {
+        if (this.options.isMultiple()) {
+            const opts = this.options.getOptions()
+            if (index < 0 || index >= opts.length) {
+                this.clearSelection(dispatchEvents)
+                return
+            }
+            const previousValues = this.options.getValues()
+            opts[index].selected = true
+            const selectedOpts = opts.filter((opt) => opt.selected)
+            const nextValues = selectedOpts.map((opt) => opt.value)
+            const firstIndex = opts.findIndex((opt) => opt.selected)
+            this.options.setValues(nextValues)
+            this.options.setValue(nextValues[0] ?? '')
+            this.options.setSelectedIndex(firstIndex)
+            this.options.setDisplayText(selectedOpts.map((opt) => opt.headlineText).join(', '))
+            const changed = previousValues.length !== nextValues.length
+                || previousValues.some((v, i) => v !== nextValues[i])
+            this.options.onSelectionApplied(changed, dispatchEvents)
+            return
+        }
+
         const opts = this.options.getOptions()
         const previousValue = this.options.getValue()
         const previousIndex = this.options.getSelectedIndex()
@@ -156,15 +242,75 @@ export class SelectOptionsController implements ReactiveController {
             nextValue = opts[index].value
             this.options.setSelectedIndex(index)
             this.options.setValue(nextValue)
+            this.options.setValues([nextValue])
             this.options.setDisplayText(opts[index].headlineText)
         } else {
             this.options.setSelectedIndex(-1)
             this.options.setValue('')
+            this.options.setValues([])
             this.options.setDisplayText('')
         }
 
         const changed = previousValue !== nextValue || previousIndex !== nextIndex
         this.options.onSelectionApplied(changed, dispatchEvents)
+    }
+
+    public toggleSelection(index: number, dispatchEvents: boolean): void {
+        const opts = this.options.getOptions()
+        if (index < 0 || index >= opts.length || isOptionDisabled(opts[index])) {
+            return
+        }
+        const previousValues = this.options.getValues()
+        opts[index].selected = !opts[index].selected
+        const selectedOpts = opts.filter((opt) => opt.selected)
+        const nextValues = selectedOpts.map((opt) => opt.value)
+        const firstIndex = opts.findIndex((opt) => opt.selected)
+
+        this.options.setValues(nextValues)
+        this.options.setValue(nextValues[0] ?? '')
+        this.options.setSelectedIndex(firstIndex)
+        this.options.setDisplayText(selectedOpts.map((opt) => opt.headlineText).join(', '))
+
+        const changed = previousValues.length !== nextValues.length
+            || previousValues.some((v, i) => v !== nextValues[i])
+        this.options.onSelectionApplied(changed, dispatchEvents)
+    }
+
+    public deselectValue(value: string, dispatchEvents: boolean): void {
+        const opts = this.options.getOptions()
+        const previousValues = this.options.getValues()
+        for (const opt of opts) {
+            if (opt.value === value) {
+                opt.selected = false
+            }
+        }
+        const nextValues = previousValues.filter((v) => v !== value)
+        const selectedOpts = opts.filter((opt) => nextValues.includes(opt.value))
+        const firstIndex = opts.findIndex((opt) => opt.selected)
+
+        this.options.setValues(nextValues)
+        this.options.setValue(nextValues[0] ?? '')
+        this.options.setSelectedIndex(firstIndex)
+        this.options.setDisplayText(selectedOpts.map((opt) => opt.headlineText).join(', '))
+
+        const changed = previousValues.length !== nextValues.length
+        this.options.onSelectionApplied(changed, dispatchEvents)
+    }
+
+    public clearSelection(dispatchEvents: boolean): void {
+        const opts = this.options.getOptions()
+        const hadSelection = this.options.getValue().length > 0
+            || this.options.getValues().length > 0
+            || this.options.getSelectedIndex() >= 0
+
+        for (const opt of opts) {
+            opt.selected = false
+        }
+        this.options.setValues([])
+        this.options.setValue('')
+        this.options.setSelectedIndex(-1)
+        this.options.setDisplayText('')
+        this.options.onSelectionApplied(hadSelection, dispatchEvents)
     }
 
     public selectIndex(index: number): void {
@@ -184,18 +330,26 @@ export class SelectOptionsController implements ReactiveController {
 
     public reset(initialValue: string | null): void {
         const opts = this.options.getOptions()
+        if (this.options.isMultiple()) {
+            const initialValues = initialValue ? [initialValue] : []
+            this.options.setValues(initialValues)
+            this.syncOptionsFromValues()
+            return
+        }
         if (initialValue !== null) {
             const idx = opts.findIndex((option) => option.value === initialValue)
             if (idx >= 0) {
                 this.applySelection(idx, false)
             } else {
                 this.options.setValue(initialValue)
+                this.options.setValues(initialValue ? [initialValue] : [])
                 this.options.setSelectedIndex(-1)
                 this.options.setDisplayText('')
                 this.syncOptionsFromValue()
             }
         } else {
             this.options.setValue('')
+            this.options.setValues([])
             this.options.setSelectedIndex(-1)
             this.options.setDisplayText('')
             for (const option of opts) {
@@ -206,8 +360,18 @@ export class SelectOptionsController implements ReactiveController {
 
     public propagateColorStyleToOptions(): void {
         const colorStyle = this.options.getMenuColorStyle()
+        for (const group of this.options.getGroups()) {
+            group.variant = colorStyle
+        }
         for (const option of this.options.getOptions()) {
             option.variant = colorStyle
+        }
+    }
+
+    public propagateMultipleToOptions(): void {
+        const multiple = this.options.isMultiple()
+        for (const option of this.options.getOptions()) {
+            option.multiple = multiple
         }
     }
 
@@ -216,11 +380,11 @@ export class SelectOptionsController implements ReactiveController {
     public setInitialActiveOption(): void {
         const opts = this.options.getOptions()
         const selectedIndex = this.options.getSelectedIndex()
-        if (selectedIndex >= 0 && selectedIndex < opts.length && !opts[selectedIndex].disabled) {
+        if (selectedIndex >= 0 && selectedIndex < opts.length && !isOptionDisabled(opts[selectedIndex])) {
             this.setActiveIndex(selectedIndex)
             return
         }
-        const firstEnabled = opts.findIndex((option) => !option.disabled)
+        const firstEnabled = opts.findIndex((option) => !isOptionDisabled(option))
         this.setActiveIndex(firstEnabled)
     }
 
@@ -294,11 +458,20 @@ export class SelectOptionsController implements ReactiveController {
             case 'Enter':
             case ' ':
                 event.preventDefault()
-                if (this.activeIndexValue >= 0 && !this.options.getOptions()[this.activeIndexValue]?.disabled) {
-                    this.applySelection(this.activeIndexValue, true)
+                if (this.activeIndexValue >= 0) {
+                    const activeOpt = this.options.getOptions()[this.activeIndexValue]
+                    if (activeOpt && !isOptionDisabled(activeOpt)) {
+                        if (this.options.isMultiple()) {
+                            this.toggleSelection(this.activeIndexValue, true)
+                        } else {
+                            this.applySelection(this.activeIndexValue, true)
+                        }
+                    }
                 }
-                this.options.onRequestClose()
-                this.options.getTriggerElement()?.focus()
+                if (!this.options.isMultiple() || this.options.getCloseOnSelect()) {
+                    this.options.onRequestClose()
+                    this.options.getTriggerElement()?.focus()
+                }
                 break
             case 'Escape':
                 event.preventDefault()
@@ -319,7 +492,7 @@ export class SelectOptionsController implements ReactiveController {
     private moveActiveOption(delta: 1 | -1): void {
         const opts = this.options.getOptions()
         const enabledIndices = opts
-            .map((opt, idx) => (opt.disabled ? -1 : idx))
+            .map((opt, idx) => (isOptionDisabled(opt) ? -1 : idx))
             .filter((idx) => idx !== -1)
 
         if (enabledIndices.length === 0) {
@@ -341,7 +514,7 @@ export class SelectOptionsController implements ReactiveController {
     private moveActiveToEdge(edge: 'first' | 'last'): void {
         const opts = this.options.getOptions()
         const enabledIndices = opts
-            .map((opt, idx) => (opt.disabled ? -1 : idx))
+            .map((opt, idx) => (isOptionDisabled(opt) ? -1 : idx))
             .filter((idx) => idx !== -1)
 
         if (enabledIndices.length === 0) {
@@ -367,14 +540,14 @@ export class SelectOptionsController implements ReactiveController {
         for (let offsetIdx = 0; offsetIdx < opts.length; offsetIdx++) {
             const idx = (start + offsetIdx) % opts.length
             const opt = opts[idx]
-            if (opt.disabled) {
+            if (isOptionDisabled(opt)) {
                 continue
             }
             if (opt.headlineText.toLowerCase().startsWith(this.typeaheadBuffer)) {
                 if (this.options.isOpen()) {
                     this.setActiveIndex(idx)
                     this.scrollActiveOptionIntoView()
-                } else {
+                } else if (!this.options.isMultiple()) {
                     this.applySelection(idx, true)
                 }
                 break
@@ -392,15 +565,21 @@ export class SelectOptionsController implements ReactiveController {
 
     private readonly handleOptionRequestSelection = (event: Event): void => {
         const option = (event as CustomEvent<{ option: IMDCSelectOption }>).detail?.option
-        if (!option || option.disabled) {
+        if (!option || isOptionDisabled(option)) {
             return
         }
         event.stopPropagation()
         const index = this.options.getOptions().indexOf(option)
         if (index >= 0) {
-            this.applySelection(index, true)
+            if (this.options.isMultiple()) {
+                this.toggleSelection(index, true)
+            } else {
+                this.applySelection(index, true)
+            }
         }
-        this.options.onRequestClose()
-        this.options.getTriggerElement()?.focus()
+        if (!this.options.isMultiple() || this.options.getCloseOnSelect()) {
+            this.options.onRequestClose()
+            this.options.getTriggerElement()?.focus()
+        }
     }
 }

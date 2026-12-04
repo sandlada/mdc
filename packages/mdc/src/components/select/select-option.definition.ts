@@ -39,6 +39,10 @@ const SharedSelectOptionTokens = {
     'enabled-trailing-icon-size': `20px`,
     'enabled-icon-label-space': `12px`,
 
+    'checkbox-size': `18px`,
+    'checkbox-shape': `2px`,
+    'checkbox-border-width': `2px`,
+
     'enabled-container-color': `transparent`,
     'hovered-container-color': `transparent`,
     'focused-container-color': `transparent`,
@@ -78,6 +82,10 @@ export const StandardSelectOptionDefinition = createStyleDefinition({
     'hovered-state-layer-color-selected': Color.OnSecondaryContainer,
     'focused-state-layer-color-selected': Color.OnSecondaryContainer,
     'pressed-state-layer-color-selected': Color.OnSecondaryContainer,
+
+    'checkbox-border-color': Color.OnSurfaceVariant,
+    'checkbox-selected-container-color': Color.Primary,
+    'checkbox-selected-icon-color': Color.OnPrimary,
 })
 
 export const VibrantSelectOptionDefinition = createStyleDefinition({
@@ -106,6 +114,10 @@ export const VibrantSelectOptionDefinition = createStyleDefinition({
     'hovered-state-layer-color-selected': Color.OnTertiary,
     'focused-state-layer-color-selected': Color.OnTertiary,
     'pressed-state-layer-color-selected': Color.OnTertiary,
+
+    'checkbox-border-color': Color.OnTertiaryContainer,
+    'checkbox-selected-container-color': Color.Tertiary,
+    'checkbox-selected-icon-color': Color.OnTertiary,
 })
 
 export const SelectOptionDefinitions = {

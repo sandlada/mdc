@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { MDCTextField } from './text-field'
+import { TextFieldStyles } from './text-field.style'
 
 describe('MDCTextField', () => {
     it('instantiates with defaults', () => {
@@ -41,6 +42,11 @@ describe('MDCTextField', () => {
         expect(field.autoValidate).toBe(false)
         expect(field.disabled).toBe(false)
         expect(field.name).toBe('')
+        expect(field.togglePassword).toBe(false)
+        expect(field.autosize).toBe(false)
+        expect(field.minRows).toBe(0)
+        expect(field.maxRows).toBe(0)
+        expect(field.locale).toBe('')
     })
 
     it('participates in form association', () => {
@@ -68,5 +74,10 @@ describe('MDCTextField', () => {
         expect(field.required).toBe(true)
         expect(field.clearable).toBe(true)
         expect(field.counter).toBe(true)
+    })
+
+    it('includes field-sizing: content rule in TextFieldStyles for autosize textarea', () => {
+        const css = TextFieldStyles.map((s) => s.cssText).join('\n')
+        expect(css).toContain('field-sizing: content')
     })
 })

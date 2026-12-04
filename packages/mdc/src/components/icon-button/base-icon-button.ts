@@ -138,6 +138,7 @@ export abstract class BaseMDCIconButton extends composeMixin(
         const ariaLabel = this.ariaLabel || this.getAttribute('aria-label')
         const ariaHasPopup = this.ariaHasPopup || this.getAttribute('aria-haspopup')
         const ariaExpanded = this.ariaExpanded || this.getAttribute('aria-expanded')
+        const ariaPressed = this.ariaPressed || this.getAttribute('aria-pressed')
         return html`
             <button
                 class="${classMap(this.getRenderClasses())}"
@@ -148,6 +149,7 @@ export abstract class BaseMDCIconButton extends composeMixin(
                 aria-label=${ariaLabel || nothing}
                 aria-haspopup=${ariaHasPopup! || nothing}
                 aria-expanded=${ariaExpanded! || nothing}
+                aria-pressed=${ariaPressed! || nothing}
                 @focusin=${this.handleVisualFocusIn}
                 @focusout=${this.handleVisualFocusOut}
                 @keydown=${this.handleVisualKeyDown}
