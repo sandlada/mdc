@@ -7,6 +7,7 @@
     "scripts": {
         "build": "pnpm --filter @sandlada/mdc run build",
         "build:cem": "pnpm --filter @sandlada/mdc run build:cem",
+        "build:metadata": "pnpm --filter @sandlada/mdc run build:metadata",
         "build:dts": "pnpm --filter @sandlada/mdc run build:dts",
         "dev": "pnpm --filter @sandlada/dev-app run dev",
         "build:dev": "pnpm --filter @sandlada/dev-app run build",

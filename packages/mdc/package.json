@@ -29,12 +29,18 @@
     },
     "type": "module",
     "customElements": "custom-elements.json",
+    "web-types": "./web-types.json",
+    "customData": [
+        "./vscode.html-custom-data.json",
+        "./vscode.css-custom-data.json"
+    ],
     "scripts": {
         "clean": "node -e \"import('node:fs').then(fs => fs.rmSync('build', { recursive: true, force: true }))\"",
         "build": "pnpm run clean && rolldown -c rolldown.config.js",
         "build:cem": "custom-elements-manifest analyze --config custom-elements-manifest.config.js",
+        "build:metadata": "node scripts/generate-metadata.js",
         "build:dts": "tsc --project tsconfig.build.json --emitDeclarationOnly --outDir build --skipLibCheck",
-        "prepack": "pnpm run build && pnpm run build:dts && pnpm run build:cem",
+        "prepack": "pnpm run build:cem && pnpm run build:metadata && pnpm run build && pnpm run build:dts",
         "test": "vitest run",
         "test:coverage": "vitest run --coverage",
         "test:watch": "vitest"
@@ -60,6 +66,9 @@
     "files": [
         "build/**/*",
         "custom-elements.json",
+        "vscode.html-custom-data.json",
+        "vscode.css-custom-data.json",
+        "web-types.json",
         "LICENSES/**/*",
         "LICENSE",
         "README.md"
@@ -505,8 +514,27 @@
             "import": "./build/utils/trigger/index.js",
             "default": "./build/utils/trigger/index.js"
         },
+        "./types/jsx": {
+            "types": "./build/types/jsx.d.ts",
+            "import": "./build/types/jsx.js",
+            "default": "./build/types/jsx.js"
+        },
+        "./types/vue": {
+            "types": "./build/types/vue.d.ts",
+            "import": "./build/types/vue.js",
+            "default": "./build/types/vue.js"
+        },
         "./custom-elements.json": {
             "default": "./custom-elements.json"
+        },
+        "./vscode.html-custom-data.json": {
+            "default": "./vscode.html-custom-data.json"
+        },
+        "./vscode.css-custom-data.json": {
+            "default": "./vscode.css-custom-data.json"
+        },
+        "./web-types.json": {
+            "default": "./web-types.json"
         }
     }
 }
