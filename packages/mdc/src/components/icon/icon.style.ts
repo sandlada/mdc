@@ -13,8 +13,8 @@ const StylePart = css`
     @layer mdc.icon.component {
         :host {
             font-size: var(--_size);
-            width: var(--_size);
-            height: var(--_size);
+            width: 1em;
+            height: 1em;
             font-family: var(--_font);
         }
     }
@@ -66,6 +66,20 @@ export const Styles = [
             -webkit-font-feature-settings: 'liga';
         }
 
+        :host([auto-mirror]:dir(rtl)) .icon-container {
+            scale: -1 1;
+        }
+
+        .icon-container > svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .icon-container > svg:not([fill]) {
+            fill: currentColor;
+        }
+
         ::slotted(svg) {
             fill: currentColor;
         }
@@ -90,7 +104,8 @@ export const Styles = [
         @media (forced-colors: active) {
             :host,
             ::slotted(*),
-            ::slotted(svg) {
+            ::slotted(svg),
+            .icon-container > svg {
                 color: currentColor;
             }
         }
@@ -108,7 +123,7 @@ export const Styles = [
             }
         }
     }
-    @layer mdc.icon.transparncy {
+    @layer mdc.icon.transparency {
         @media (prefers-reduced-transparency: reduce) {
             :host {
 

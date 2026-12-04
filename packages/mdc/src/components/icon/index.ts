@@ -7,3 +7,8 @@
 export * from './icon'
 export * from './icon.interface'
 export * from './icon.definition'
+export {
+    registerIconLibrary,
+    unregisterIconLibrary,
+    getIconLibrary,
+} from './internal/icon-registry'
