@@ -88,6 +88,14 @@
                     "name": "disable-ripple-press-state-layer"
                 },
                 {
+                    "name": "elevate-on-scroll",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `true`"
+                    },
+                    "valueSet": "v"
+                },
+                {
                     "name": "focus-ring-animation-disabled",
                     "description": {
                         "kind": "markdown",
@@ -142,6 +150,14 @@
                 {
                     "name": "scroll-behavior",
                     "valueSet": "mdc-appbar-scroll-behavior"
+                },
+                {
+                    "name": "scroll-hidden",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
                 },
                 {
                     "name": "scroll-target",
@@ -2158,10 +2174,25 @@
                     }
                 },
                 {
+                    "name": "column-menu",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
                     "name": "empty-text",
                     "description": {
                         "kind": "markdown",
                         "value": "Type: `string`"
+                    }
+                },
+                {
+                    "name": "estimated-row-height",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `48`"
                     }
                 },
                 {
@@ -2241,6 +2272,14 @@
                     }
                 },
                 {
+                    "name": "multi-sort",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
                     "name": "page",
                     "description": {
                         "kind": "markdown",
@@ -2263,6 +2302,14 @@
                 },
                 {
                     "name": "paginated",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "resizable-columns",
                     "description": {
                         "kind": "markdown",
                         "value": "Default: `false`"
@@ -2352,6 +2399,21 @@
                         "value": "Default: `'outlined'`"
                     },
                     "valueSet": "mdc-card-variant"
+                },
+                {
+                    "name": "virtual-overscan",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `DefaultVirtualOverscan`"
+                    }
+                },
+                {
+                    "name": "virtualized",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
                 }
             ],
             "references": [
@@ -2362,7 +2424,7 @@
             ],
             "description": {
                 "kind": "markdown",
-                "value": "Material Design 3 Data Table (`<mdc-data-table>`).\n\nDisplays structured tabular data with sorting, single/multiple row selection,\ncontextual selection bar, loading progress indicator, sticky headers, and\nintegrated `<mdc-pagination variant=\"compact\">` footer.\n\n**Slots**\n- `empty`: Custom empty-state content when `rows` is empty.\n- `footer`: Custom footer content placed before the pagination control.\n- `header`: Custom leading content in the table toolbar when no rows are selected.\n- `header-actions`: Trailing actions in the table toolbar when no rows are selected.\n- `selection-actions`: Contextual actions shown in the selection bar when rows are selected.\n\n**Events**\n- `DataTableRowClickEvent` (`CustomEvent`)\n- `expand-change` (`CustomEvent<IMDCDataTableExpandChangeDetail<T>>`): Cancelable event dispatched when a row is expanded or collapsed.\n- `page-change` (`CustomEvent<IMDCPaginationPageChangeDetail>`): Cancelable event dispatched when pagination page changes.\n- `page-size-change` (`CustomEvent<IMDCPaginationPageSizeChangeDetail>`): Cancelable event dispatched when pagination page size changes.\n- `row-click` (`CustomEvent<IMDCDataTableRowClickDetail<T>>`): Dispatched when a body row is clicked.\n- `selection-change` (`CustomEvent<IMDCDataTableSelectionChangeDetail<T>>`): Cancelable event dispatched when row selection changes.\n- `sort-change` (`CustomEvent<IMDCDataTableSortChangeDetail>`): Cancelable event dispatched when a sortable column header is clicked.\n\n**CSS Shadow Parts**\n- `::part(actions)`\n- `::part(body)`\n- `::part(checkbox)`\n- `::part(checkbox-background)`\n- `::part(checkbox-container)`\n- `::part(checkbox-focus-ring)`\n- `::part(checkbox-icon)`\n- `::part(checkbox-input)`\n- `::part(checkbox-outline)`\n- `::part(checkbox-ripple)`\n- `::part(close-button)`\n- `::part(close-button-container)`\n- `::part(container)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(expand-button)`\n- `::part(expand-button-container)`\n- `::part(footer)`\n- `::part(header)`\n- `::part(headline)`\n- `::part(label)`\n- `::part(pagination)`\n- `::part(pagination-control-button)`\n- `::part(pagination-list)`\n- `::part(pagination-nav)`\n- `::part(pagination-page-button)`\n- `::part(pagination-page-size)`\n- `::part(pagination-range)`\n- `::part(pagination-select)`\n- `::part(progress-container)`\n- `::part(progress-indicator)`\n- `::part(progress-indicator-bar)`\n- `::part(progress-track)`\n- `::part(sort-button)`\n- `::part(sort-icon)`\n- `::part(sort-icon-container)`\n- `::part(table)`\n- `::part(table-body)`\n- `::part(table-head)`\n- `::part(toolbar)`"
+                "value": "Material Design 3 Data Table (`<mdc-data-table>`).\n\nDisplays structured tabular data with sorting, single/multiple row selection,\ncontextual selection bar, loading progress indicator, sticky headers, and\nintegrated `<mdc-pagination variant=\"compact\">` footer.\n\n**Slots**\n- `empty`: Custom empty-state content when `rows` is empty.\n- `footer`: Custom footer content placed before the pagination control.\n- `header`: Custom leading content in the table toolbar when no rows are selected.\n- `header-actions`: Trailing actions in the table toolbar when no rows are selected.\n- `selection-actions`: Contextual actions shown in the selection bar when rows are selected.\n\n**Events**\n- `DataTableRowClickEvent` (`CustomEvent`)\n- `column-resize` (`CustomEvent<IDataTableColumnResizeDetail>`)\n- `column-visibility-change` (`CustomEvent<IDataTableColumnVisibilityChangeDetail>`)\n- `expand-change` (`CustomEvent<IMDCDataTableExpandChangeDetail<T>>`): Cancelable event dispatched when a row is expanded or collapsed.\n- `page-change` (`CustomEvent<IMDCPaginationPageChangeDetail>`): Cancelable event dispatched when pagination page changes.\n- `page-size-change` (`CustomEvent<IMDCPaginationPageSizeChangeDetail>`): Cancelable event dispatched when pagination page size changes.\n- `row-click` (`CustomEvent<IMDCDataTableRowClickDetail<T>>`): Dispatched when a body row is clicked.\n- `selection-change` (`CustomEvent<IMDCDataTableSelectionChangeDetail<T>>`): Cancelable event dispatched when row selection changes.\n- `sort-change` (`CustomEvent<IMDCDataTableSortChangeDetail>`): Cancelable event dispatched when a sortable column header is clicked.\n\n**CSS Shadow Parts**\n- `::part(actions)`\n- `::part(body)`\n- `::part(checkbox)`\n- `::part(checkbox-background)`\n- `::part(checkbox-container)`\n- `::part(checkbox-focus-ring)`\n- `::part(checkbox-icon)`\n- `::part(checkbox-input)`\n- `::part(checkbox-outline)`\n- `::part(checkbox-ripple)`\n- `::part(close-button)`\n- `::part(close-button-container)`\n- `::part(colgroup)`\n- `::part(column-menu)`\n- `::part(column-menu-button)`\n- `::part(column-menu-container)`\n- `::part(column-menu-dialog)`\n- `::part(column-menu-scrim)`\n- `::part(container)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(expand-button)`\n- `::part(expand-button-container)`\n- `::part(footer)`\n- `::part(header)`\n- `::part(headline)`\n- `::part(label)`\n- `::part(pagination)`\n- `::part(pagination-control-button)`\n- `::part(pagination-list)`\n- `::part(pagination-nav)`\n- `::part(pagination-page-button)`\n- `::part(pagination-page-size)`\n- `::part(pagination-range)`\n- `::part(pagination-select)`\n- `::part(progress-container)`\n- `::part(progress-indicator)`\n- `::part(progress-indicator-bar)`\n- `::part(progress-track)`\n- `::part(resize-handle)`\n- `::part(sort-button)`\n- `::part(sort-icon)`\n- `::part(sort-icon-container)`\n- `::part(sort-priority)`\n- `::part(table)`\n- `::part(table-body)`\n- `::part(table-head)`\n- `::part(toolbar)`"
             }
         },
         {
@@ -5328,6 +5390,88 @@
             }
         },
         {
+            "name": "mdc-navigation-suite",
+            "attributes": [
+                {
+                    "name": "active-value",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "breakpoint-source",
+                    "valueSet": "mdc-navigation-suite-breakpoint-source"
+                },
+                {
+                    "name": "drawerVariant",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `'permanent'`"
+                    },
+                    "valueSet": "mdc-navigation-drawer-variant"
+                },
+                {
+                    "name": "effective-navigation-type",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `NavigationSuiteChromeType`"
+                    }
+                },
+                {
+                    "name": "headline",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "items",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `IMDCNavigationSuiteItem[]`\n\nDefault: `[]`"
+                    }
+                },
+                {
+                    "name": "navigation-scope",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `'global'`"
+                    }
+                },
+                {
+                    "name": "navigation-type",
+                    "valueSet": "mdc-navigation-suite-navigation-type"
+                },
+                {
+                    "name": "quick",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "railVariant",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `'collapsed'`"
+                    },
+                    "valueSet": "mdc-navigation-rail-variant"
+                }
+            ],
+            "references": [
+                {
+                    "name": "MDC Documentation",
+                    "url": "https://mdc.sandlada.com"
+                }
+            ],
+            "description": {
+                "kind": "markdown",
+                "value": "**Slots**\n- *(default)*\n\n**Events**\n- `navigation-suite-type-change` (`CustomEvent`)\n\n**CSS Shadow Parts**\n- `::part(bar-background)`\n- `::part(bar-container)`\n- `::part(container)`\n- `::part(rail-section-container)`\n- `::part(tab)`"
+            }
+        },
+        {
             "name": "mdc-navigation-tab",
             "attributes": [
                 {
@@ -5894,7 +6038,7 @@
                 },
                 {
                     "name": "breakpoint-source",
-                    "valueSet": "mdc-pane-scaffold-breakpoint-source"
+                    "valueSet": "mdc-navigation-suite-breakpoint-source"
                 },
                 {
                     "name": "disable-auto-focus",
@@ -6443,7 +6587,7 @@
                 },
                 {
                     "name": "breakpoint-source",
-                    "valueSet": "mdc-pane-scaffold-breakpoint-source"
+                    "valueSet": "mdc-navigation-suite-breakpoint-source"
                 },
                 {
                     "name": "content-padding-mode",
@@ -9559,6 +9703,9 @@
                     "name": "collapse"
                 },
                 {
+                    "name": "enter-always"
+                },
+                {
                     "name": "pinned"
                 }
             ]
@@ -10425,6 +10572,37 @@
             ]
         },
         {
+            "name": "mdc-navigation-suite-breakpoint-source",
+            "values": [
+                {
+                    "name": "container"
+                },
+                {
+                    "name": "viewport"
+                }
+            ]
+        },
+        {
+            "name": "mdc-navigation-suite-navigation-type",
+            "values": [
+                {
+                    "name": "auto"
+                },
+                {
+                    "name": "navigation-bar"
+                },
+                {
+                    "name": "navigation-drawer"
+                },
+                {
+                    "name": "navigation-rail"
+                },
+                {
+                    "name": "none"
+                }
+            ]
+        },
+        {
             "name": "mdc-navigation-tab-variant",
             "values": [
                 {
@@ -10501,17 +10679,6 @@
                 },
                 {
                     "name": "pop-until-scaffold-value-change"
-                }
-            ]
-        },
-        {
-            "name": "mdc-pane-scaffold-breakpoint-source",
-            "values": [
-                {
-                    "name": "container"
-                },
-                {
-                    "name": "viewport"
                 }
             ]
         },

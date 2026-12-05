@@ -287,6 +287,72 @@ const StylePart = css`
             transform: rotate(180deg);
         }
 
+        .sort-priority {
+            min-inline-size: 18px;
+            min-block-size: 18px;
+            display: inline-grid;
+            place-items: center;
+            border-radius: 999px;
+            background-color: var(--_enabled-sort-priority-color);
+            color: var(--_enabled-sort-priority-label-color);
+            font-family: var(--_header-label-font);
+            font-size: var(--_sort-priority-size);
+            line-height: var(--_sort-priority-leading);
+            font-weight: var(--_sort-priority-weight);
+        }
+
+        table.is-resizable {
+            table-layout: fixed;
+        }
+
+        thead th:has(.resize-handle) {
+            padding-inline-end: 18px;
+        }
+
+        .resize-handle {
+            position: absolute;
+            inset-block: 0;
+            inset-inline-end: -4px;
+            inline-size: 16px;
+            min-block-size: 24px;
+            cursor: col-resize;
+            touch-action: pan-y;
+            z-index: 1;
+        }
+
+        .resize-handle::after {
+            content: '';
+            position: absolute;
+            inset-block: 8px;
+            inset-inline: 5px;
+            inline-size: 2px;
+            border-radius: 1px;
+            background-color: var(--_enabled-resize-handle-color);
+            opacity: 0;
+            transition: opacity 150ms cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        .resize-handle:hover::after,
+        .resize-handle:focus-visible::after {
+            opacity: 1;
+        }
+
+        .resize-handle:focus-visible {
+            outline: 2px solid currentColor;
+            outline-offset: -2px;
+        }
+
+        tbody tr.virtual-spacer,
+        tbody tr.virtual-spacer:hover {
+            background-color: transparent;
+        }
+
+        tbody tr.virtual-spacer td {
+            height: auto;
+            padding: 0;
+            border-bottom: none;
+        }
+
         tbody tr {
             position: relative;
             height: ${denseBlockSize('var(--_resolved-row-height)', '28px')};

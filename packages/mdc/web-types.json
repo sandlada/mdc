@@ -202,6 +202,14 @@
                             "name": "disable-ripple-press-state-layer"
                         },
                         {
+                            "name": "elevate-on-scroll",
+                            "default": "true",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
                             "name": "focus-ring-animation-disabled",
                             "default": "false",
                             "value": {
@@ -259,7 +267,15 @@
                             "name": "scroll-behavior",
                             "value": {
                                 "kind": "plain",
-                                "type": "'collapse' | 'pinned'"
+                                "type": "'collapse' | 'enter-always' | 'pinned'"
+                            }
+                        },
+                        {
+                            "name": "scroll-hidden",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
                             }
                         },
                         {
@@ -319,6 +335,11 @@
                             },
                             {
                                 "name": "disableRipplePressStateLayer"
+                            },
+                            {
+                                "name": "elevateOnScroll",
+                                "type": "boolean",
+                                "default": "true"
                             },
                             {
                                 "name": "focusRingAnimationDisabled",
@@ -387,6 +408,11 @@
                             {
                                 "name": "scrollBehavior",
                                 "type": "AppBarScrollBehavior"
+                            },
+                            {
+                                "name": "scrollHidden",
+                                "type": "boolean",
+                                "default": "false"
                             },
                             {
                                 "name": "scrollTarget",
@@ -10638,10 +10664,26 @@
                             }
                         },
                         {
+                            "name": "column-menu",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
                             "name": "empty-text",
                             "value": {
                                 "kind": "plain",
                                 "type": "string"
+                            }
+                        },
+                        {
+                            "name": "estimated-row-height",
+                            "default": "48",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
                             }
                         },
                         {
@@ -10725,6 +10767,14 @@
                             }
                         },
                         {
+                            "name": "multi-sort",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
                             "name": "page",
                             "default": "1",
                             "value": {
@@ -10750,6 +10800,14 @@
                         },
                         {
                             "name": "paginated",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "resizable-columns",
                             "default": "false",
                             "value": {
                                 "kind": "no-value",
@@ -10842,6 +10900,22 @@
                                 "kind": "plain",
                                 "type": "'elevated' | 'filled' | 'outlined'"
                             }
+                        },
+                        {
+                            "name": "virtual-overscan",
+                            "default": "DefaultVirtualOverscan",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
+                            }
+                        },
+                        {
+                            "name": "virtualized",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
                         }
                     ],
                     "js": {
@@ -10851,6 +10925,16 @@
                                 "type": "string"
                             },
                             {
+                                "name": "columnMenu",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "columnWidths",
+                                "type": "Record<string, number>",
+                                "default": "{}"
+                            },
+                            {
                                 "name": "columns",
                                 "type": "IDataTableColumn<T>[]",
                                 "default": "[]"
@@ -10858,6 +10942,11 @@
                             {
                                 "name": "emptyText",
                                 "type": "string"
+                            },
+                            {
+                                "name": "estimatedRowHeight",
+                                "type": "number",
+                                "default": "48"
                             },
                             {
                                 "name": "expandable",
@@ -10878,6 +10967,11 @@
                                 "name": "filterText",
                                 "type": "string",
                                 "default": "''"
+                            },
+                            {
+                                "name": "hiddenColumnKeys",
+                                "type": "string[]",
+                                "default": "[]"
                             },
                             {
                                 "name": "hoverable",
@@ -10925,6 +11019,11 @@
                                 "default": "''"
                             },
                             {
+                                "name": "multiSort",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
                                 "name": "page",
                                 "type": "number",
                                 "default": "1"
@@ -10948,6 +11047,11 @@
                                 "name": "renderExpandedRow",
                                 "type": "((row: T, index: number) => TemplateResult | string | typeof nothing) | null",
                                 "default": "null"
+                            },
+                            {
+                                "name": "resizableColumns",
+                                "type": "boolean",
+                                "default": "false"
                             },
                             {
                                 "name": "rowKey",
@@ -10999,6 +11103,11 @@
                                 "default": "'none'"
                             },
                             {
+                                "name": "sortState",
+                                "type": "IDataTableSortState[]",
+                                "default": "[]"
+                            },
+                            {
                                 "name": "stickyHeader",
                                 "type": "boolean",
                                 "default": "false"
@@ -11022,12 +11131,30 @@
                                 "name": "variant",
                                 "type": "DataTableVariant",
                                 "default": "'outlined'"
+                            },
+                            {
+                                "name": "virtualOverscan",
+                                "type": "number",
+                                "default": "4"
+                            },
+                            {
+                                "name": "virtualized",
+                                "type": "boolean",
+                                "default": "false"
                             }
                         ],
                         "events": [
                             {
                                 "name": "DataTableRowClickEvent",
                                 "type": "CustomEvent"
+                            },
+                            {
+                                "name": "column-resize",
+                                "type": "CustomEvent<IDataTableColumnResizeDetail>"
+                            },
+                            {
+                                "name": "column-visibility-change",
+                                "type": "CustomEvent<IDataTableColumnVisibilityChangeDetail>"
                             },
                             {
                                 "name": "expand-change",
@@ -11122,6 +11249,24 @@
                                 "name": "close-button-container"
                             },
                             {
+                                "name": "colgroup"
+                            },
+                            {
+                                "name": "column-menu"
+                            },
+                            {
+                                "name": "column-menu-button"
+                            },
+                            {
+                                "name": "column-menu-container"
+                            },
+                            {
+                                "name": "column-menu-dialog"
+                            },
+                            {
+                                "name": "column-menu-scrim"
+                            },
+                            {
                                 "name": "container"
                             },
                             {
@@ -11185,6 +11330,9 @@
                                 "name": "progress-track"
                             },
                             {
+                                "name": "resize-handle"
+                            },
+                            {
                                 "name": "sort-button"
                             },
                             {
@@ -11192,6 +11340,9 @@
                             },
                             {
                                 "name": "sort-icon-container"
+                            },
+                            {
+                                "name": "sort-priority"
                             },
                             {
                                 "name": "table"
@@ -11316,6 +11467,10 @@
                                 "default": "var(--md-sys-color-outline-variant, light-dark(#bccabc, #3d4a3f))"
                             },
                             {
+                                "name": "--mdc-data-table-enabled-resize-handle-color",
+                                "default": "var(--md-sys-color-outline, light-dark(#6d7a6e, #879487))"
+                            },
+                            {
                                 "name": "--mdc-data-table-enabled-row-container-color",
                                 "default": "transparent"
                             },
@@ -11342,6 +11497,14 @@
                             {
                                 "name": "--mdc-data-table-enabled-sort-icon-color",
                                 "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                            },
+                            {
+                                "name": "--mdc-data-table-enabled-sort-priority-color",
+                                "default": "var(--md-sys-color-secondary-container, light-dark(#bbecc3, #295436))"
+                            },
+                            {
+                                "name": "--mdc-data-table-enabled-sort-priority-label-color",
+                                "default": "var(--md-sys-color-on-secondary-container, light-dark(#406c4b, #97c7a0))"
                             },
                             {
                                 "name": "--mdc-data-table-enabled-sorted-icon-color",
@@ -11450,6 +11613,26 @@
                             {
                                 "name": "--mdc-data-table-sort-icon-size",
                                 "default": "18px"
+                            },
+                            {
+                                "name": "--mdc-data-table-sort-priority-font",
+                                "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                            },
+                            {
+                                "name": "--mdc-data-table-sort-priority-leading",
+                                "default": "var(--md-sys-typescale-label-small-font-line-height, 16px)"
+                            },
+                            {
+                                "name": "--mdc-data-table-sort-priority-size",
+                                "default": "var(--md-sys-typescale-label-small-font-size, 11px)"
+                            },
+                            {
+                                "name": "--mdc-data-table-sort-priority-tracking",
+                                "default": "var(--md-sys-typescale-label-small-font-tracking, 0.1px)"
+                            },
+                            {
+                                "name": "--mdc-data-table-sort-priority-weight",
+                                "default": "var(--md-ref-typeface-weight-bold, 700)"
                             },
                             {
                                 "name": "--mdc-data-table-toolbar-height",
@@ -25712,6 +25895,188 @@
                             {
                                 "name": "--mdc-navigation-rail-section-header-weight",
                                 "default": "var(--md-ref-typeface-weight-medium, 500)"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "mdc-navigation-suite",
+                    "source": {
+                        "module": "@sandlada/mdc/components/navigation-suite",
+                        "symbol": "MDCNavigationSuite"
+                    },
+                    "attributes": [
+                        {
+                            "name": "active-value",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "breakpoint-source",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'container' | 'viewport'"
+                            }
+                        },
+                        {
+                            "name": "drawerVariant",
+                            "default": "'permanent'",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'modal' | 'permanent' | 'standard'"
+                            }
+                        },
+                        {
+                            "name": "effective-navigation-type",
+                            "value": {
+                                "kind": "plain",
+                                "type": "NavigationSuiteChromeType"
+                            }
+                        },
+                        {
+                            "name": "headline",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "items",
+                            "default": "[]",
+                            "value": {
+                                "kind": "plain",
+                                "type": "IMDCNavigationSuiteItem[]"
+                            }
+                        },
+                        {
+                            "name": "navigation-scope",
+                            "default": "'global'",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "navigation-type",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'auto' | 'navigation-bar' | 'navigation-drawer' | 'navigation-rail' | 'none'"
+                            }
+                        },
+                        {
+                            "name": "quick",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "railVariant",
+                            "default": "'collapsed'",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'collapsed' | 'expanded-docked' | 'expanded-floating' | 'xr'"
+                            }
+                        }
+                    ],
+                    "js": {
+                        "properties": [
+                            {
+                                "name": "activeValue",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "adaptiveInfo",
+                                "type": "IWindowAdaptiveInfo | null",
+                                "default": "null"
+                            },
+                            {
+                                "name": "breakpointSource",
+                                "type": "AdaptiveBreakpointSource"
+                            },
+                            {
+                                "name": "drawerVariant",
+                                "type": "NavigationDrawerVariant",
+                                "default": "'permanent'"
+                            },
+                            {
+                                "name": "effectiveNavigationType",
+                                "type": "NavigationSuiteChromeType"
+                            },
+                            {
+                                "name": "headline",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "items",
+                                "type": "IMDCNavigationSuiteItem[]",
+                                "default": "[]"
+                            },
+                            {
+                                "name": "navigationScope",
+                                "type": "string",
+                                "default": "'global'"
+                            },
+                            {
+                                "name": "navigationType",
+                                "type": "NavigationSuiteNavigationType"
+                            },
+                            {
+                                "name": "quick",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "railVariant",
+                                "type": "NavigationRailVariant",
+                                "default": "'collapsed'"
+                            }
+                        ],
+                        "events": [
+                            {
+                                "name": "navigation-suite-type-change",
+                                "type": "CustomEvent"
+                            }
+                        ]
+                    },
+                    "slots": [
+                        {
+                            "name": ""
+                        }
+                    ],
+                    "css": {
+                        "parts": [
+                            {
+                                "name": "bar-background"
+                            },
+                            {
+                                "name": "bar-container"
+                            },
+                            {
+                                "name": "container"
+                            },
+                            {
+                                "name": "rail-section-container"
+                            },
+                            {
+                                "name": "tab"
+                            }
+                        ],
+                        "properties": [
+                            {
+                                "name": "--mdc-navigation-suite-enabled-transition-duration",
+                                "default": "var(--md-sys-motion-duration-medium2, 300ms)"
+                            },
+                            {
+                                "name": "--mdc-navigation-suite-enabled-transition-easing",
+                                "default": "var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1))"
                             }
                         ]
                     }
@@ -46270,6 +46635,12 @@
                     "name": "badge-label"
                 },
                 {
+                    "name": "bar-background"
+                },
+                {
+                    "name": "bar-container"
+                },
+                {
                     "name": "body"
                 },
                 {
@@ -46346,10 +46717,28 @@
                     "name": "close-icon-container"
                 },
                 {
+                    "name": "colgroup"
+                },
+                {
                     "name": "collapsed-headline"
                 },
                 {
                     "name": "collapsed-title"
+                },
+                {
+                    "name": "column-menu"
+                },
+                {
+                    "name": "column-menu-button"
+                },
+                {
+                    "name": "column-menu-container"
+                },
+                {
+                    "name": "column-menu-dialog"
+                },
+                {
+                    "name": "column-menu-scrim"
                 },
                 {
                     "name": "container",
@@ -46733,10 +47122,16 @@
                     "name": "progress-track"
                 },
                 {
+                    "name": "rail-section-container"
+                },
+                {
                     "name": "range"
                 },
                 {
                     "name": "resize-grip"
+                },
+                {
+                    "name": "resize-handle"
                 },
                 {
                     "name": "ripple"
@@ -46855,6 +47250,9 @@
                 },
                 {
                     "name": "sort-icon-container"
+                },
+                {
+                    "name": "sort-priority"
                 },
                 {
                     "name": "splitter"
@@ -51955,6 +52353,10 @@
                     "default": "var(--md-sys-color-outline-variant, light-dark(#bccabc, #3d4a3f))"
                 },
                 {
+                    "name": "--mdc-data-table-enabled-resize-handle-color",
+                    "default": "var(--md-sys-color-outline, light-dark(#6d7a6e, #879487))"
+                },
+                {
                     "name": "--mdc-data-table-enabled-row-container-color",
                     "default": "transparent"
                 },
@@ -51981,6 +52383,14 @@
                 {
                     "name": "--mdc-data-table-enabled-sort-icon-color",
                     "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                },
+                {
+                    "name": "--mdc-data-table-enabled-sort-priority-color",
+                    "default": "var(--md-sys-color-secondary-container, light-dark(#bbecc3, #295436))"
+                },
+                {
+                    "name": "--mdc-data-table-enabled-sort-priority-label-color",
+                    "default": "var(--md-sys-color-on-secondary-container, light-dark(#406c4b, #97c7a0))"
                 },
                 {
                     "name": "--mdc-data-table-enabled-sorted-icon-color",
@@ -52089,6 +52499,26 @@
                 {
                     "name": "--mdc-data-table-sort-icon-size",
                     "default": "18px"
+                },
+                {
+                    "name": "--mdc-data-table-sort-priority-font",
+                    "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                },
+                {
+                    "name": "--mdc-data-table-sort-priority-leading",
+                    "default": "var(--md-sys-typescale-label-small-font-line-height, 16px)"
+                },
+                {
+                    "name": "--mdc-data-table-sort-priority-size",
+                    "default": "var(--md-sys-typescale-label-small-font-size, 11px)"
+                },
+                {
+                    "name": "--mdc-data-table-sort-priority-tracking",
+                    "default": "var(--md-sys-typescale-label-small-font-tracking, 0.1px)"
+                },
+                {
+                    "name": "--mdc-data-table-sort-priority-weight",
+                    "default": "var(--md-ref-typeface-weight-bold, 700)"
                 },
                 {
                     "name": "--mdc-data-table-toolbar-height",
@@ -58742,6 +59172,14 @@
                 {
                     "name": "--mdc-navigation-rail-xr-menu-and-fab-padding-inline-start",
                     "default": "var(--md-sys-measurement-space0, 0px)"
+                },
+                {
+                    "name": "--mdc-navigation-suite-enabled-transition-duration",
+                    "default": "var(--md-sys-motion-duration-medium2, 300ms)"
+                },
+                {
+                    "name": "--mdc-navigation-suite-enabled-transition-easing",
+                    "default": "var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1))"
                 },
                 {
                     "name": "--mdc-navigation-tab-disabled-badge-color",

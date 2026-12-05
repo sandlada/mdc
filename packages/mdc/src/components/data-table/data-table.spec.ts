@@ -11,6 +11,7 @@ import {
     type IDataTableColumn,
 } from './data-table.interface'
 import {
+    calculateVirtualRange,
     computeSelectAllState,
     filterRows,
     nextSortDirection,
@@ -18,7 +19,9 @@ import {
     resolveColumnAlign,
     resolveRowKey,
     sortRows,
+    sortRowsByState,
     toggleExpandedKey,
+    toggleMultiSortState,
     toggleRowSelection,
     toggleSelectAll,
 } from './internal/data-table-utils'
@@ -127,6 +130,99 @@ describe('data-table pure functions', () => {
 
             expect(toggleSelectAll(['1', '2'], false)(['1', '99'])).toEqual(['1', '99', '2'])
             expect(toggleSelectAll(['1', '2'], true)(['1', '2', '99'])).toEqual(['99'])
+        })
+    })
+
+    describe('multi-column sorting', () => {
+        const multiColumns: IDataTableColumn<{ id: string; calories: number; fat: number }>[] = [
+            { key: 'calories', label: 'Calories', sortable: true },
+            { key: 'fat', label: 'Fat', sortable: true },
+        ]
+        const multiRows = [
+            { id: 'a', calories: 100, fat: 9 },
+            { id: 'b', calories: 100, fat: 3 },
+            { id: 'c', calories: 80, fat: 12 },
+        ]
+
+        it('toggles a column into, through, and out of the multi-sort state', () => {
+            expect(toggleMultiSortState([], 'calories', false)).toEqual([
+                { key: 'calories', direction: DataTableSortDirection.Ascending },
+            ])
+            expect(toggleMultiSortState(
+                [{ key: 'calories', direction: DataTableSortDirection.Ascending }],
+                'fat',
+                true,
+            )).toEqual([
+                { key: 'calories', direction: DataTableSortDirection.Ascending },
+                { key: 'fat', direction: DataTableSortDirection.Ascending },
+            ])
+            expect(toggleMultiSortState(
+                [{ key: 'calories', direction: DataTableSortDirection.Ascending }],
+                'calories',
+                true,
+            )).toEqual([
+                { key: 'calories', direction: DataTableSortDirection.Descending },
+            ])
+            expect(toggleMultiSortState(
+                [{ key: 'calories', direction: DataTableSortDirection.Descending }],
+                'calories',
+                true,
+            )).toEqual([])
+        })
+
+        it('sorts by priority across multiple columns', () => {
+            const result = sortRowsByState([
+                { key: 'calories', direction: DataTableSortDirection.Ascending },
+                { key: 'fat', direction: DataTableSortDirection.Ascending },
+            ], multiColumns)(multiRows)
+
+            expect(result.map((row) => row.id)).toEqual(['c', 'b', 'a'])
+        })
+    })
+
+    describe('calculateVirtualRange', () => {
+        it('returns a clamped overscanned row window', () => {
+            expect(calculateVirtualRange({
+                scrollTop    : 2000,
+                viewportHeight: 320,
+                rowCount     : 100,
+                rowHeight    : 40,
+                overscan     : 4,
+            })).toEqual({ start: 46, end: 62 })
+        })
+
+        it('clamps partial windows at the start and end', () => {
+            expect(calculateVirtualRange({
+                scrollTop    : 0,
+                viewportHeight: 40,
+                rowCount     : 3,
+                rowHeight    : 40,
+                overscan     : 4,
+            })).toEqual({ start: 0, end: 3 })
+            expect(calculateVirtualRange({
+                scrollTop    : 1000,
+                viewportHeight: 40,
+                rowCount     : 3,
+                rowHeight    : 40,
+                overscan     : 4,
+            })).toEqual({ start: 0, end: 3 })
+        })
+
+        it('throws on invalid geometry', () => {
+            expect(() => calculateVirtualRange({
+                scrollTop    : -1,
+                viewportHeight: 320,
+                rowCount     : 10,
+                rowHeight    : 40,
+                overscan     : 4,
+            })).toThrow('Virtual table geometry requires non-negative finite values')
+            expect(() => calculateVirtualRange({
+                scrollTop    : 0,
+                viewportHeight: 320,
+                rowCount     : 10,
+                rowHeight    : 0,
+                overscan     : 4,
+            })).toThrow('Virtual table row height must be a positive finite number')
         })
     })
 

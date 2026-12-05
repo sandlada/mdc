@@ -1,0 +1,26 @@
+<div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+    <span style="font-size: 13px; color: var(--md-sys-color-on-surface-variant, #49454f);">Only the visible window is rendered; spacer rows preserve the full scroll height.</span>
+    <mdc-data-table
+        id="dt-virtualized"
+        title="Large dataset"
+        virtualized
+        estimated-row-height="40"
+        max-height="320px"
+        sticky-header
+    ></mdc-data-table>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const el = root.getElementById?.('dt-virtualized') ?? document.getElementById('dt-virtualized')
+    if (el) {
+        el.columns = [
+            { key: 'name', label: 'Item' },
+            { key: 'value', label: 'Value', numeric: true },
+        ]
+        el.rows = Array.from({ length: 1000 }, (_, index) => ({
+            id: String(index),
+            name: `Item ${index + 1}`,
+            value: index,
+        }))
+    }
+</script>

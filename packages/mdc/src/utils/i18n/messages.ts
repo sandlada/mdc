@@ -69,6 +69,8 @@ export interface IMDCDataTableMessages {
     expandRow: string
     collapseRow: string
     selectRow: string
+    configureColumns: string
+    resizeColumn: string
 }
 
 export interface IMDCSearchMessages {
@@ -189,6 +191,8 @@ export const DefaultMDCLocaleMessages: IMDCLocaleMessages = {
         expandRow: 'Expand row {key}',
         collapseRow: 'Collapse row {key}',
         selectRow: 'Select row {key}',
+        configureColumns: 'Configure columns',
+        resizeColumn: 'Resize {label}',
     },
     search: {
         barSupportingText: 'Type here to search',

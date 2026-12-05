@@ -191,9 +191,9 @@ describe('BaseAppBar', () => {
         expect(scrubAnims[0].currentTime).toBe(1000)
         expect(appbar.style.getPropertyValue('--_expanded-height')).toBe('112px')
         expect(events).toEqual([
-            { scrolled: false, collapsed: false, progress: 0 },
-            { scrolled: true, collapsed: false, progress: 0.5 },
-            { scrolled: true, collapsed: true, progress: 1 },
+            { scrolled: false, collapsed: false, progress: 0, hidden: false, direction: null },
+            { scrolled: true, collapsed: false, progress: 0.5, hidden: false, direction: null },
+            { scrolled: true, collapsed: true, progress: 1, hidden: false, direction: null },
         ])
 
         appbar.destroyScrollTarget()

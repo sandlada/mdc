@@ -1,0 +1,58 @@
+<div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+        <mdc-button
+            variant="outlined"
+            data-width="compact"
+            onclick="const suite = this.getRootNode().querySelector('#adaptive-suite'); suite.adaptiveInfo = suite.__adaptiveInfo(360, 800)"
+        ><span>Compact</span></mdc-button>
+        <mdc-button
+            variant="outlined"
+            data-width="medium"
+            onclick="const suite = this.getRootNode().querySelector('#adaptive-suite'); suite.adaptiveInfo = suite.__adaptiveInfo(1024, 800)"
+        ><span>Medium</span></mdc-button>
+        <mdc-button
+            variant="outlined"
+            data-width="large"
+            onclick="const suite = this.getRootNode().querySelector('#adaptive-suite'); suite.adaptiveInfo = suite.__adaptiveInfo(1440, 800)"
+        ><span>Large</span></mdc-button>
+        <span id="adaptive-suite-status" style="font-size: 13px; color: var(--md-sys-color-on-surface-variant, #49454f);">navigation-bar</span>
+    </div>
+    <mdc-navigation-suite
+        id="adaptive-suite"
+        navigation-scope="adaptive-suite-demo"
+        active-value="/home"
+        headline="Adaptive navigation"
+    ></mdc-navigation-suite>
+</div>
+<script>
+    const adaptiveInfo = (width, height) => ({
+        windowSizeClass: {
+            width,
+            height,
+            widthSizeClass: width < 600 ? 'compact' : width < 840 ? 'medium' : width < 1200 ? 'expanded' : width < 1600 ? 'large' : 'extra-large',
+            heightSizeClass: height < 480 ? 'compact' : height < 900 ? 'medium' : 'expanded',
+        },
+        posture: {
+            isTabletop: false,
+            hingeList: [],
+            verticalHinges: [],
+            horizontalHinges: [],
+        },
+    })
+
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const byId = (id) => root.getElementById?.(id) ?? document.getElementById(id)
+    const suite = byId('adaptive-suite')
+    if (suite) {
+        suite.__adaptiveInfo = adaptiveInfo
+        suite.adaptiveInfo = adaptiveInfo(360, 800)
+        suite.items = [
+            { value: '/home', label: 'Home', icon: 'home' },
+            { value: '/search', label: 'Search', icon: 'search', badge: '3' },
+            { value: '/settings', label: 'Settings', icon: 'settings', badgeDot: true },
+        ]
+        suite.addEventListener('navigation-suite-type-change', (event) => {
+            byId('adaptive-suite-status').textContent = event.detail.navigationType
+        })
+    }
+</script>

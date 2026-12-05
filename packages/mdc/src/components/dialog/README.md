@@ -4,6 +4,8 @@ Material Design 3 `dialog` components (`mdc-basic-dialog` and `mdc-fullscreen-di
 
 ## Usage
 
+For imperative feedback, import `@sandlada/mdc/utils/dialog` and use `alert()`, `confirm()`, or `prompt()` instead of manually mounting a dialog.
+
 ```html
 <mdc-basic-dialog>
     <span slot="headline">Dialog title</span>

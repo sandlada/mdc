@@ -34,10 +34,14 @@ export type AppBarAlignment = (typeof AppBarAlignment)[keyof typeof AppBarAlignm
 
 /** Scroll response behavior for the app bar. */
 export const AppBarScrollBehavior = {
-    Pinned  : 'pinned',
-    Collapse: 'collapse',
+    Pinned     : 'pinned',
+    Collapse   : 'collapse',
+    EnterAlways: 'enter-always',
 } as const
 export type AppBarScrollBehavior = (typeof AppBarScrollBehavior)[keyof typeof AppBarScrollBehavior]
+
+/** Direction of the most recent scroll delta. */
+export type AppBarScrollDirection = 'down' | 'up' | null
 
 export interface IAppBarSearchClickDetail {
     target: HTMLElement | null
@@ -47,6 +51,10 @@ export interface IAppBarScrollStateChangeDetail {
     scrolled: boolean
     collapsed: boolean
     progress: number
+    /** Whether `enter-always` has slid the app bar out of view. */
+    hidden: boolean
+    /** Direction of the scroll delta that produced the current state. */
+    direction: AppBarScrollDirection
 }
 
 /** Input attributes for `mdc-appbar`. */
@@ -65,6 +73,10 @@ export interface IMDCAppBarAttributes {
     scrolled: boolean
     /** Whether a flexible app bar is collapsed into its 64px single-row state. */
     collapsed: boolean
+    /** Whether `enter-always` has slid the app bar out of view. */
+    scrollHidden: boolean
+    /** Whether `scrolled` applies the elevated surface and shadow. Default: `true`. */
+    elevateOnScroll: boolean
     /** Element, `'window'`, or CSS selector whose scroll position drives `scrolled`/`collapsed`. */
     scrollTarget: HTMLElement | Window | string | null
     /** ID of an `mdc-search-view` in the same root node to open when `search` variant is clicked. */

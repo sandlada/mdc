@@ -50,7 +50,7 @@ export const AppBarStyles = css`
             z-index: -1;
         }
 
-        .container.scrolled > mdc-elevation {
+        .container.scrolled.elevated > mdc-elevation {
             ${ScrolledElevationStyles};
         }
     }
@@ -106,12 +106,25 @@ export const AppBarStyles = css`
             border-end-start-radius: var(--_enabled-container-shape-end-start);
             transition:
                 background-color var(--_enabled-transition-duration) var(--_enabled-transition-easing),
-                box-shadow var(--_enabled-transition-duration) var(--_enabled-transition-easing);
+                box-shadow var(--_enabled-transition-duration) var(--_enabled-transition-easing),
+                transform var(--_enabled-transition-duration) var(--_enabled-transition-easing),
+                visibility 0s;
             z-index: 1;
         }
 
         .container.scrolled {
             background-color: var(--_enabled-container-color-scrolled);
+        }
+
+        .container.hidden {
+            transform: translateY(-100%);
+            visibility: hidden;
+            pointer-events: none;
+            transition:
+                background-color var(--_enabled-transition-duration) var(--_enabled-transition-easing),
+                box-shadow var(--_enabled-transition-duration) var(--_enabled-transition-easing),
+                transform var(--_enabled-transition-duration) var(--_enabled-transition-easing),
+                visibility 0s linear var(--_enabled-transition-duration);
         }
 
         .container.collapsible.scrolled {

@@ -13,14 +13,14 @@
             "name": "--md-ref-typeface-font-plain",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-search-text-font`, `--mdc-appbar-enabled-subtitle-font`, `--mdc-avatar-extra-small-label-font`, `--mdc-avatar-group-extra-small-overflow-label-font`, `--mdc-avatar-group-large-overflow-label-font` (+136 more).\n\nDefault: `Roboto`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-badge (+49 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-search-text-font`, `--mdc-appbar-enabled-subtitle-font`, `--mdc-avatar-extra-small-label-font`, `--mdc-avatar-group-extra-small-overflow-label-font`, `--mdc-avatar-group-large-overflow-label-font` (+137 more).\n\nDefault: `Roboto`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-badge (+49 more)"
             }
         },
         {
             "name": "--md-ref-typeface-weight-bold",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-extra-small-label-weight`, `--mdc-avatar-group-extra-small-overflow-label-weight`, `--mdc-avatar-group-small-overflow-label-weight`, `--mdc-badge-label-weight`, `--mdc-breadcrumbs-small-item-label-weight` (+35 more).\n\nDefault: `700`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-badge, mdc-breadcrumb-item (+13 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-extra-small-label-weight`, `--mdc-avatar-group-extra-small-overflow-label-weight`, `--mdc-avatar-group-small-overflow-label-weight`, `--mdc-badge-label-weight`, `--mdc-breadcrumbs-small-item-label-weight` (+36 more).\n\nDefault: `700`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-badge, mdc-breadcrumb-item (+14 more)"
             }
         },
         {
@@ -125,7 +125,7 @@
             "name": "--md-sys-color-on-secondary-container",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-auto-color-1-label`, `--mdc-avatar-enabled-tonal-label-color`, `--mdc-breadcrumbs-enabled-tonal-current-label-color`, `--mdc-button-enabled-filled-tonal-icon-color`, `--mdc-button-enabled-filled-tonal-label-color` (+97 more).\n\nDefault: `light-dark(#406c4b, #97c7a0)`\n\nUsed by: mdc-avatar, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+16 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-auto-color-1-label`, `--mdc-avatar-enabled-tonal-label-color`, `--mdc-breadcrumbs-enabled-tonal-current-label-color`, `--mdc-button-enabled-filled-tonal-icon-color`, `--mdc-button-enabled-filled-tonal-label-color` (+98 more).\n\nDefault: `light-dark(#406c4b, #97c7a0)`\n\nUsed by: mdc-avatar, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+16 more)"
             }
         },
         {
@@ -160,7 +160,7 @@
             "name": "--md-sys-color-outline",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-card-disabled-outline-color`, `--mdc-date-picker-enabled-field-outline-color`, `--mdc-date-picker-enabled-input-outline-color`, `--mdc-focus-ring-color-reduced-contrast`, `--mdc-shape-enabled-outlined-outline-color-surface` (+7 more).\n\nDefault: `light-dark(#6d7a6e, #879487)`\n\nUsed by: mdc-card, mdc-date-picker, mdc-focus-ring, mdc-shape (+2 more)"
+                "value": "Material Design token referenced by `--mdc-card-disabled-outline-color`, `--mdc-data-table-enabled-resize-handle-color`, `--mdc-date-picker-enabled-field-outline-color`, `--mdc-date-picker-enabled-input-outline-color`, `--mdc-focus-ring-color-reduced-contrast` (+8 more).\n\nDefault: `light-dark(#6d7a6e, #879487)`\n\nUsed by: mdc-card, mdc-data-table, mdc-date-picker, mdc-focus-ring (+3 more)"
             }
         },
         {
@@ -202,7 +202,7 @@
             "name": "--md-sys-color-secondary-container",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-auto-color-1-container`, `--mdc-avatar-enabled-tonal-container-color`, `--mdc-breadcrumbs-enabled-tonal-current-container-color`, `--mdc-button-enabled-filled-tonal-container-color`, `--mdc-button-focused-filled-tonal-container-color` (+39 more).\n\nDefault: `light-dark(#bbecc3, #295436)`\n\nUsed by: mdc-avatar, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+17 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-auto-color-1-container`, `--mdc-avatar-enabled-tonal-container-color`, `--mdc-breadcrumbs-enabled-tonal-current-container-color`, `--mdc-button-enabled-filled-tonal-container-color`, `--mdc-button-focused-filled-tonal-container-color` (+40 more).\n\nDefault: `light-dark(#bbecc3, #295436)`\n\nUsed by: mdc-avatar, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+17 more)"
             }
         },
         {
@@ -419,7 +419,7 @@
             "name": "--md-sys-motion-duration-medium2",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-collapse-duration`, `--mdc-bottom-appbar-enabled-transition-duration`.\n\nDefault: `300ms`\n\nUsed by: mdc-appbar, mdc-bottom-appbar"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-collapse-duration`, `--mdc-bottom-appbar-enabled-transition-duration`, `--mdc-navigation-suite-enabled-transition-duration`.\n\nDefault: `300ms`\n\nUsed by: mdc-appbar, mdc-bottom-appbar, mdc-navigation-suite"
             }
         },
         {
@@ -475,7 +475,7 @@
             "name": "--md-sys-motion-easing-standard",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-transition-easing`.\n\nDefault: `cubic-bezier(0.2, 0, 0, 1)`\n\nUsed by: mdc-appbar"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-transition-easing`, `--mdc-navigation-suite-enabled-transition-easing`.\n\nDefault: `cubic-bezier(0.2, 0, 0, 1)`\n\nUsed by: mdc-appbar, mdc-navigation-suite"
             }
         },
         {
@@ -1147,21 +1147,21 @@
             "name": "--md-sys-typescale-label-small-font-line-height",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-extra-small-label-leading`, `--mdc-avatar-group-extra-small-overflow-label-leading`, `--mdc-badge-label-leading`, `--mdc-context-menu-enabled-group-label-leading`, `--mdc-legacy-menu-enabled-group-label-leading` (+11 more).\n\nDefault: `16px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-badge, mdc-context-menu (+7 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-extra-small-label-leading`, `--mdc-avatar-group-extra-small-overflow-label-leading`, `--mdc-badge-label-leading`, `--mdc-context-menu-enabled-group-label-leading`, `--mdc-data-table-sort-priority-leading` (+12 more).\n\nDefault: `16px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-badge, mdc-context-menu (+8 more)"
             }
         },
         {
             "name": "--md-sys-typescale-label-small-font-size",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-extra-small-label-size`, `--mdc-avatar-group-extra-small-overflow-label-size`, `--mdc-badge-label-size`, `--mdc-context-menu-enabled-group-label-size`, `--mdc-legacy-menu-enabled-group-label-size` (+11 more).\n\nDefault: `11px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-badge, mdc-context-menu (+7 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-extra-small-label-size`, `--mdc-avatar-group-extra-small-overflow-label-size`, `--mdc-badge-label-size`, `--mdc-context-menu-enabled-group-label-size`, `--mdc-data-table-sort-priority-size` (+12 more).\n\nDefault: `11px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-badge, mdc-context-menu (+8 more)"
             }
         },
         {
             "name": "--md-sys-typescale-label-small-font-tracking",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-extra-small-label-tracking`, `--mdc-avatar-group-extra-small-overflow-label-tracking`, `--mdc-badge-label-tracking`, `--mdc-context-menu-enabled-group-label-tracking`, `--mdc-legacy-menu-enabled-group-label-tracking` (+11 more).\n\nDefault: `0.1px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-badge, mdc-context-menu (+7 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-extra-small-label-tracking`, `--mdc-avatar-group-extra-small-overflow-label-tracking`, `--mdc-badge-label-tracking`, `--mdc-context-menu-enabled-group-label-tracking`, `--mdc-data-table-sort-priority-tracking` (+12 more).\n\nDefault: `0.1px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-badge, mdc-context-menu (+8 more)"
             }
         },
         {
@@ -9950,6 +9950,13 @@
             }
         },
         {
+            "name": "--mdc-data-table-enabled-resize-handle-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-outline, light-dark(#6d7a6e, #879487))`\n\nUsed by: mdc-data-table"
+            }
+        },
+        {
             "name": "--mdc-data-table-enabled-row-container-color",
             "description": {
                 "kind": "markdown",
@@ -9996,6 +10003,20 @@
             "description": {
                 "kind": "markdown",
                 "value": "Default: `var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))`\n\nUsed by: mdc-data-table"
+            }
+        },
+        {
+            "name": "--mdc-data-table-enabled-sort-priority-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-secondary-container, light-dark(#bbecc3, #295436))`\n\nUsed by: mdc-data-table"
+            }
+        },
+        {
+            "name": "--mdc-data-table-enabled-sort-priority-label-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-on-secondary-container, light-dark(#406c4b, #97c7a0))`\n\nUsed by: mdc-data-table"
             }
         },
         {
@@ -10185,6 +10206,41 @@
             "description": {
                 "kind": "markdown",
                 "value": "Default: `18px`\n\nUsed by: mdc-data-table"
+            }
+        },
+        {
+            "name": "--mdc-data-table-sort-priority-font",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-ref-typeface-font-plain, Roboto)`\n\nUsed by: mdc-data-table"
+            }
+        },
+        {
+            "name": "--mdc-data-table-sort-priority-leading",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-typescale-label-small-font-line-height, 16px)`\n\nUsed by: mdc-data-table"
+            }
+        },
+        {
+            "name": "--mdc-data-table-sort-priority-size",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-typescale-label-small-font-size, 11px)`\n\nUsed by: mdc-data-table"
+            }
+        },
+        {
+            "name": "--mdc-data-table-sort-priority-tracking",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-typescale-label-small-font-tracking, 0.1px)`\n\nUsed by: mdc-data-table"
+            }
+        },
+        {
+            "name": "--mdc-data-table-sort-priority-weight",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-ref-typeface-weight-bold, 700)`\n\nUsed by: mdc-data-table"
             }
         },
         {
@@ -21910,6 +21966,20 @@
             "description": {
                 "kind": "markdown",
                 "value": "Default: `var(--md-sys-measurement-space0, 0px)`\n\nUsed by: mdc-navigation-rail"
+            }
+        },
+        {
+            "name": "--mdc-navigation-suite-enabled-transition-duration",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-motion-duration-medium2, 300ms)`\n\nUsed by: mdc-navigation-suite"
+            }
+        },
+        {
+            "name": "--mdc-navigation-suite-enabled-transition-easing",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1))`\n\nUsed by: mdc-navigation-suite"
             }
         },
         {
@@ -38540,6 +38610,20 @@
             }
         },
         {
+            "name": "::part(bar-background)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `bar-background`.\n\nExposed by: mdc-navigation-suite"
+            }
+        },
+        {
+            "name": "::part(bar-container)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `bar-container`.\n\nExposed by: mdc-navigation-suite"
+            }
+        },
+        {
             "name": "::part(body)",
             "description": {
                 "kind": "markdown",
@@ -38715,6 +38799,13 @@
             }
         },
         {
+            "name": "::part(colgroup)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `colgroup`.\n\nExposed by: mdc-data-table"
+            }
+        },
+        {
             "name": "::part(collapsed-headline)",
             "description": {
                 "kind": "markdown",
@@ -38729,10 +38820,45 @@
             }
         },
         {
+            "name": "::part(column-menu)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `column-menu`.\n\nExposed by: mdc-data-table"
+            }
+        },
+        {
+            "name": "::part(column-menu-button)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `column-menu-button`.\n\nExposed by: mdc-data-table"
+            }
+        },
+        {
+            "name": "::part(column-menu-container)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `column-menu-container`.\n\nExposed by: mdc-data-table"
+            }
+        },
+        {
+            "name": "::part(column-menu-dialog)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `column-menu-dialog`.\n\nExposed by: mdc-data-table"
+            }
+        },
+        {
+            "name": "::part(column-menu-scrim)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `column-menu-scrim`.\n\nExposed by: mdc-data-table"
+            }
+        },
+        {
             "name": "::part(container)",
             "description": {
                 "kind": "markdown",
-                "value": "Root interactive slider container.\n\nExposed by: mdc-appbar, mdc-avatar, mdc-badge, mdc-basic-dialog, mdc-bottom-appbar, mdc-bottom-sheet (+56 more)"
+                "value": "Root interactive slider container.\n\nExposed by: mdc-appbar, mdc-avatar, mdc-badge, mdc-basic-dialog, mdc-bottom-appbar, mdc-bottom-sheet (+57 more)"
             }
         },
         {
@@ -39597,6 +39723,13 @@
             }
         },
         {
+            "name": "::part(rail-section-container)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `rail-section-container`.\n\nExposed by: mdc-navigation-suite"
+            }
+        },
+        {
             "name": "::part(range)",
             "description": {
                 "kind": "markdown",
@@ -39608,6 +39741,13 @@
             "description": {
                 "kind": "markdown",
                 "value": "CSS shadow part `resize-grip`.\n\nExposed by: mdc-pane-scaffold"
+            }
+        },
+        {
+            "name": "::part(resize-handle)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `resize-handle`.\n\nExposed by: mdc-data-table"
             }
         },
         {
@@ -39884,6 +40024,13 @@
             }
         },
         {
+            "name": "::part(sort-priority)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `sort-priority`.\n\nExposed by: mdc-data-table"
+            }
+        },
+        {
             "name": "::part(splitter)",
             "description": {
                 "kind": "markdown",
@@ -39971,7 +40118,7 @@
             "name": "::part(tab)",
             "description": {
                 "kind": "markdown",
-                "value": "— The inner tab container.\n\nExposed by: mdc-tab"
+                "value": "— The inner tab container.\n\nExposed by: mdc-navigation-suite, mdc-tab"
             }
         },
         {

@@ -3,8 +3,8 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { html, LitElement, nothing, type TemplateResult } from 'lit'
-import { property, state } from 'lit/decorators.js'
+import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
+import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
@@ -16,6 +16,8 @@ import type { MDCCheckbox } from '../../checkbox/checkbox'
 import '../../elevation/elevation'
 import '../../icon/icon'
 import '../../icon-button/icon-button'
+import '../../menu/menu'
+import '../../menu/menu-item'
 import '../../pagination/pagination'
 import type {
     IMDCPaginationPageChangeDetail,
@@ -23,6 +25,8 @@ import type {
 } from '../../pagination/pagination.interface'
 import '../../progress-indicator/progress-indicator'
 import {
+    DataTableColumnResizeEvent,
+    DataTableColumnVisibilityChangeEvent,
     DataTableExpandChangeEvent,
     DataTableRowClickEvent,
     DataTableSelectionChangeEvent,
@@ -33,6 +37,9 @@ import {
     type DataTableSize,
     type DataTableVariant,
     type IDataTableColumn,
+    type IDataTableColumnResizeDetail,
+    type IDataTableColumnVisibilityChangeDetail,
+    type IDataTableSortState,
     type IMDCDataTable,
     type IMDCDataTableExpandChangeDetail,
     type IMDCDataTableRowClickDetail,
@@ -41,19 +48,26 @@ import {
 } from '../data-table.interface'
 import { DataTableStyles } from '../data-table.style'
 import {
+    calculateVirtualRange,
+    clampColumnWidth,
     computeSelectAllState,
     filterRows,
     nextSortDirection,
     paginateRows,
     resolveColumnAlign,
     resolveRowKey,
-    sortRows,
+    sortRowsByState,
     toggleExpandedKey,
+    toggleHiddenColumnKey,
+    toggleMultiSortState,
     toggleRowSelection,
     toggleSelectAll,
 } from './data-table-utils'
 
 const DefaultPageSizeOptions = [10, 25, 50, 100]
+const DefaultVirtualViewportHeight = 320
+const DefaultVirtualOverscan = 4
+const ColumnResizeStep = 16
 
 export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowRecord>
     extends composeMixin(mixinDelegatesAria, mixinElementInternals)(LitElement)
@@ -96,6 +110,33 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
 
     @property({ type: Boolean, attribute: 'manual-sort', reflect: true })
     public manualSort: boolean = false
+
+    @property({ type: Boolean, attribute: 'multi-sort', reflect: true })
+    public multiSort: boolean = false
+
+    @property({ attribute: false })
+    public sortState: IDataTableSortState[] = []
+
+    @property({ type: Boolean, attribute: 'column-menu', reflect: true })
+    public columnMenu: boolean = false
+
+    @property({ attribute: false })
+    public hiddenColumnKeys: string[] = []
+
+    @property({ type: Boolean, attribute: 'resizable-columns', reflect: true })
+    public resizableColumns: boolean = false
+
+    @property({ attribute: false })
+    public columnWidths: Record<string, number> = {}
+
+    @property({ type: Boolean, reflect: true })
+    public virtualized: boolean = false
+
+    @property({ type: Number, attribute: 'estimated-row-height', reflect: true })
+    public estimatedRowHeight: number = 48
+
+    @property({ type: Number, attribute: 'virtual-overscan', reflect: true })
+    public virtualOverscan: number = DefaultVirtualOverscan
 
     @property({ type: Boolean, reflect: true })
     public paginated: boolean = false
@@ -226,6 +267,72 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
     @state()
     private hasHeaderActionsSlot: boolean = false
 
+    @state()
+    private virtualScrollTop: number = 0
+
+    @state()
+    private virtualViewportHeight: number = DefaultVirtualViewportHeight
+
+    @query('.scroll-area')
+    private declare readonly scrollAreaElement: HTMLElement | null
+
+    private virtualResizeObserver: ResizeObserver | null = null
+    private activeResizeColumn: IDataTableColumn<T> | null = null
+    private activeResizeStartX: number = 0
+    private activeResizeStartWidth: number = 0
+    private isApplyingSortClick: boolean = false
+
+    public override connectedCallback(): void {
+        super.connectedCallback()
+        if (!isServer) {
+            this.updateVirtualViewport()
+        }
+    }
+
+    public override disconnectedCallback(): void {
+        this.virtualResizeObserver?.disconnect()
+        this.virtualResizeObserver = null
+        super.disconnectedCallback()
+    }
+
+    protected override willUpdate(changedProperties: PropertyValues<this>): void {
+        super.willUpdate(changedProperties)
+        if (!Number.isFinite(this.estimatedRowHeight) || this.estimatedRowHeight <= 0) {
+            throw new Error('estimatedRowHeight must be a positive finite number')
+        }
+        if (!Number.isInteger(this.virtualOverscan) || this.virtualOverscan < 0) {
+            throw new Error('virtualOverscan must be a non-negative integer')
+        }
+        if (this.virtualized && this.expandable) {
+            throw new Error('virtualized data tables do not support expandable detail rows')
+        }
+
+        if (changedProperties.has('sortState')) {
+            if (this.isApplyingSortClick) {
+                this.isApplyingSortClick = false
+            } else {
+                const primarySort = this.sortState[0]
+                this.sortBy = primarySort?.key ?? ''
+                this.sortDirection = primarySort?.direction ?? DataTableSortDirection.None
+            }
+        } else if (
+            !this.isApplyingSortClick &&
+            (changedProperties.has('sortBy') || changedProperties.has('sortDirection'))
+        ) {
+            this.sortState = this.sortBy && this.sortDirection !== DataTableSortDirection.None
+                ? [{ key: this.sortBy, direction: this.sortDirection }]
+                : []
+        }
+    }
+
+    protected override updated(_changedProperties: PropertyValues<this>): void {
+        super.updated(_changedProperties)
+        if (!isServer && this.virtualized) {
+            this.updateVirtualViewport()
+            this.connectVirtualResizeObserver()
+        }
+    }
+
     /**
      * Clears all selected row keys and dispatches a `selection-change` event.
      */
@@ -279,20 +386,34 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
     }
 
     protected override render(): TemplateResult {
-        const visibleColumns = this.columns.filter((col) => !col.hidden)
+        const visibleColumns = this.getVisibleColumns()
         const { displayRows, filteredCount } = this.getProcessedRows()
-        const resolvedRows = displayRows.map((row, index) => ({
+        const virtualRange = this.getVirtualRange(displayRows.length)
+        const allResolvedRows = displayRows.map((row, index) => ({
             row,
             index,
             key: resolveRowKey(this.rowKey, index)(row),
             disabled: Boolean(this.isRowDisabled?.(row, index)),
         }))
-        const selectableVisibleKeys = resolvedRows
+        const resolvedRows = displayRows
+            .slice(virtualRange.start, virtualRange.end)
+            .map((row, index) => ({
+                row,
+                index: virtualRange.start + index,
+                key: resolveRowKey(this.rowKey, virtualRange.start + index)(row),
+                disabled: Boolean(this.isRowDisabled?.(row, virtualRange.start + index)),
+            }))
+        const selectableVisibleKeys = allResolvedRows
             .filter((item) => !item.disabled)
             .map((item) => item.key)
         const selectAllState = computeSelectAllState(selectableVisibleKeys, this.selectedKeys)
         const hasSelection = this.selectionMode !== DataTableSelectionMode.None && this.selectedKeys.length > 0
-        const showToolbar = Boolean(this.title) || this.hasHeaderSlot || this.hasHeaderActionsSlot || hasSelection
+        const showToolbar = Boolean(this.title) ||
+            this.hasHeaderSlot ||
+            this.hasHeaderActionsSlot ||
+            this.columnMenu ||
+            hasSelection
+        const totalColumns = this.getTotalColumnCount(visibleColumns.length)
 
         return html`
             <div class=${classMap({
@@ -304,6 +425,7 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                 <div
                     class="scroll-area"
                     part="body"
+                    @scroll=${this.handleVirtualScroll}
                     style=${styleMap({
                         maxHeight: this.maxHeight || '',
                     })}
@@ -311,7 +433,13 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                     ${this.loading
                         ? html`<mdc-progress-indicator class="loading-bar" part="progress-indicator" exportparts="container: progress-container, track: progress-track, indicator: progress-indicator-bar" variant="linear" indeterminate></mdc-progress-indicator>`
                         : nothing}
-                    <table part="table" aria-label=${this.label || nothing}>
+                    <table
+                        part="table"
+                        class=${classMap({ 'is-resizable': this.resizableColumns })}
+                        aria-label=${this.label || nothing}
+                        aria-rowcount=${this.virtualized ? displayRows.length + 1 : nothing}
+                    >
+                        ${this.renderColGroup(visibleColumns)}
                         <thead part="table-head">
                             <tr>
                                 ${this.expandable ? html`<th class="expand-cell"></th>` : nothing}
@@ -336,13 +464,89 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                         <tbody part="table-body">
                             ${resolvedRows.length === 0
                                 ? this.renderEmptyRow(visibleColumns.length)
-                                : resolvedRows.map((item) => this.renderBodyRowGroup(item.row, item.key, item.index, item.disabled, visibleColumns))}
+                                : html`
+                                    ${this.renderVirtualSpacer(virtualRange.start * this.estimatedRowHeight, totalColumns)}
+                                    ${resolvedRows.map((item) => this.renderBodyRowGroup(item.row, item.key, item.index, item.disabled, visibleColumns))}
+                                    ${this.renderVirtualSpacer((displayRows.length - virtualRange.end) * this.estimatedRowHeight, totalColumns)}
+                                `}
                         </tbody>
                     </table>
                 </div>
                 ${this.renderFooter(filteredCount)}
             </div>
         `
+    }
+
+    private getVisibleColumns(): IDataTableColumn<T>[] {
+        const hiddenKeys = new Set(this.hiddenColumnKeys)
+        return this.columns.filter((column) => !column.hidden && !hiddenKeys.has(column.key))
+    }
+
+    private getTotalColumnCount(visibleColumnCount: number): number {
+        return visibleColumnCount +
+            (this.selectionMode === DataTableSelectionMode.Multiple ? 1 : 0) +
+            (this.expandable ? 1 : 0)
+    }
+
+    private getVirtualRange(rowCount: number): { start: number; end: number } {
+        if (!this.virtualized) {
+            return { start: 0, end: rowCount }
+        }
+        return calculateVirtualRange({
+            scrollTop     : this.virtualScrollTop,
+            viewportHeight: this.virtualViewportHeight,
+            rowCount,
+            rowHeight     : this.estimatedRowHeight,
+            overscan      : this.virtualOverscan,
+        })
+    }
+
+    private renderColGroup(visibleColumns: readonly IDataTableColumn<T>[]): TemplateResult {
+        return html`
+            <colgroup part="colgroup">
+                ${this.expandable ? html`<col class="leading-col">` : nothing}
+                ${this.selectionMode === DataTableSelectionMode.Multiple ? html`<col class="leading-col">` : nothing}
+                ${visibleColumns.map((column) => html`
+                    <col data-key=${column.key} style=${styleMap({ width: this.getColumnWidth(column) })}>
+                `)}
+            </colgroup>
+        `
+    }
+
+    private renderVirtualSpacer(height: number, totalColumns: number): TemplateResult {
+        if (height <= 0) {
+            return html``
+        }
+        return html`
+            <tr class="virtual-spacer" aria-hidden="true">
+                <td colspan=${Math.max(1, totalColumns)} style=${styleMap({ height: `${height}px` })}></td>
+            </tr>
+        `
+    }
+
+    private updateVirtualViewport(): void {
+        const height = this.scrollAreaElement?.clientHeight ?? 0
+        if (height > 0 && height !== this.virtualViewportHeight) {
+            this.virtualViewportHeight = height
+        }
+    }
+
+    private connectVirtualResizeObserver(): void {
+        if (this.virtualResizeObserver || typeof ResizeObserver === 'undefined' || !this.scrollAreaElement) {
+            return
+        }
+        this.virtualResizeObserver = new ResizeObserver(() => this.updateVirtualViewport())
+        this.virtualResizeObserver.observe(this.scrollAreaElement)
+    }
+
+    private handleVirtualScroll = (event: Event): void => {
+        if (!this.virtualized) return
+        const scrollArea = event.currentTarget as HTMLElement
+        this.virtualScrollTop = scrollArea.scrollTop
+        const height = scrollArea.clientHeight
+        if (height > 0) {
+            this.virtualViewportHeight = height
+        }
     }
 
     private renderToolbar(hasSelection: boolean): TemplateResult {
@@ -376,17 +580,51 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                                 <mdc-icon name="close"></mdc-icon>
                             </mdc-icon-button>
                         `
-                        : html`<slot name="header-actions" @slotchange=${this.handleHeaderActionsSlotChange}></slot>`}
+                        : html`
+                            <slot name="header-actions" @slotchange=${this.handleHeaderActionsSlotChange}></slot>
+                            ${this.columnMenu ? this.renderColumnMenu() : nothing}
+                        `}
                 </div>
             </div>
         `
     }
 
+    private renderColumnMenu(): TemplateResult {
+        const hiddenKeys = new Set(this.hiddenColumnKeys)
+        return html`
+            <mdc-menu
+                class="column-menu"
+                part="column-menu"
+                label=${this.localeController.message('dataTable', 'configureColumns')}
+                placement="bottom-end"
+                exportparts="container: column-menu-container, dialog: column-menu-dialog, scrim: column-menu-scrim"
+            >
+                <mdc-icon-button slot="trigger" part="column-menu-button" aria-label=${this.localeController.message('dataTable', 'configureColumns')}>
+                    <mdc-icon name="view_column"></mdc-icon>
+                </mdc-icon-button>
+                ${this.columns.map((column) => html`
+                    <mdc-menu-item
+                        type="button"
+                        checkable
+                        value=${column.key}
+                        .selected=${!column.hidden && !hiddenKeys.has(column.key)}
+                        @item-activated=${() => this.handleColumnVisibilityToggle(column.key)}
+                    >
+                        ${column.label}
+                    </mdc-menu-item>
+                `)}
+            </mdc-menu>
+        `
+    }
+
     private renderHeaderCell(column: IDataTableColumn<T>): TemplateResult {
         const align = resolveColumnAlign(column)
-        const isSorted = this.sortBy === column.key && this.sortDirection !== DataTableSortDirection.None
+        const sortState = this.getEffectiveSortState()
+        const sortIndex = sortState.findIndex((sort) => sort.key === column.key)
+        const activeSort = sortIndex >= 0 ? sortState[sortIndex] : undefined
+        const isSorted = Boolean(activeSort && activeSort.direction !== DataTableSortDirection.None)
         const ariaSort = column.sortable
-            ? (isSorted ? this.sortDirection : DataTableSortDirection.None)
+            ? (sortIndex === 0 && activeSort ? activeSort.direction : DataTableSortDirection.None)
             : nothing
         const headerContent = column.renderHeader ? column.renderHeader(column) : column.label
 
@@ -398,7 +636,7 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                     [`align-${align}`]: true,
                     'is-numeric': Boolean(column.numeric),
                     'is-sorted': isSorted,
-                    [`sort-${this.sortDirection}`]: isSorted,
+                    [`sort-${activeSort?.direction ?? DataTableSortDirection.None}`]: isSorted,
                     'sticky-start': column.sticky === 'start',
                     'sticky-end': column.sticky === 'end',
                 })}
@@ -414,14 +652,43 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                             type="button"
                             class="sort-button"
                             part="sort-button"
-                            @click=${() => this.handleSortClick(column)}
+                            @click=${(event: MouseEvent) => this.handleSortClick(column, event)}
                         >
                             <span>${headerContent}</span>
                             <mdc-icon class="sort-icon" part="sort-icon" exportparts="container: sort-icon-container" name="arrow_upward" aria-hidden="true"></mdc-icon>
+                            ${this.multiSort && isSorted
+                                ? html`<span class="sort-priority" part="sort-priority">${sortIndex + 1}</span>`
+                                : nothing}
                         </button>
                     `
                     : headerContent}
+                ${this.resizableColumns ? this.renderResizeHandle(column) : nothing}
             </th>
+        `
+    }
+
+    private renderResizeHandle(column: IDataTableColumn<T>): TemplateResult {
+        const width = this.getColumnPixelWidth(column)
+        const minWidth = this.parsePixelValue(column.minWidth, 80)
+        const maxWidth = this.parsePixelValue(column.maxWidth, 480)
+
+        return html`
+            <span
+                class="resize-handle"
+                part="resize-handle"
+                role="separator"
+                aria-orientation="vertical"
+                tabindex="0"
+                aria-label=${this.localeController.format('dataTable', 'resizeColumn', { label: column.label })}
+                aria-valuemin=${minWidth}
+                aria-valuemax=${maxWidth}
+                aria-valuenow=${width}
+                @keydown=${(event: KeyboardEvent) => this.handleResizeKeyDown(event, column)}
+                @pointerdown=${(event: PointerEvent) => this.handleResizePointerDown(event, column)}
+                @pointermove=${(event: PointerEvent) => this.handleResizePointerMove(event, column)}
+                @pointerup=${() => this.handleResizePointerEnd()}
+                @pointercancel=${() => this.handleResizePointerEnd()}
+            ></span>
         `
     }
 
@@ -450,6 +717,8 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                 })}
                 tabindex=${canSelectByRow ? '0' : nothing}
                 aria-selected=${this.selectionMode !== DataTableSelectionMode.None ? String(selected) : nothing}
+                aria-rowindex=${this.virtualized ? index + 2 : nothing}
+                style=${styleMap(this.virtualized ? { height: `${this.estimatedRowHeight}px` } : {})}
                 @click=${(e: MouseEvent) => this.handleRowClick(e, row, key, index, disabled)}
                 @keydown=${(e: KeyboardEvent) => this.handleRowKeyDown(e, key, disabled, canSelectByRow)}
             >
@@ -568,12 +837,14 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
     }
 
     private getProcessedRows(): { displayRows: T[]; filteredCount: number } {
+        const visibleColumns = this.getVisibleColumns()
         const filtered = (!this.manualFilter && this.filterText.trim())
-            ? filterRows(this.filterText, this.columns, this.filterFn)(this.rows)
+            ? filterRows(this.filterText, visibleColumns, this.filterFn)(this.rows)
             : this.rows
 
-        const sorted = (!this.manualSort && this.sortBy && this.sortDirection !== DataTableSortDirection.None)
-            ? sortRows(this.sortBy, this.sortDirection, this.columns)(filtered)
+        const sortState = this.getEffectiveSortState()
+        const sorted = !this.manualSort && sortState.length > 0
+            ? sortRowsByState(sortState, this.columns)(filtered)
             : filtered
 
         if (!this.paginated || this.manualPagination) {
@@ -639,28 +910,161 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
         this.hasHeaderActionsSlot = slot.assignedNodes({ flatten: true }).length > 0
     }
 
-    private handleSortClick(column: IDataTableColumn<T>): void {
+    private getEffectiveSortState(): IDataTableSortState[] {
+        if (this.sortState.length > 0) {
+            return this.sortState
+        }
+        if (this.sortBy && this.sortDirection !== DataTableSortDirection.None) {
+            return [{ key: this.sortBy, direction: this.sortDirection }]
+        }
+        return []
+    }
+
+    private handleSortClick(column: IDataTableColumn<T>, event?: MouseEvent): void {
         if (!column.sortable) return
-        const isSameColumn = this.sortBy === column.key
-        const nextDirection = nextSortDirection(this.sortDirection, isSameColumn)
-        const nextBy = nextDirection === DataTableSortDirection.None ? '' : column.key
+
+        const oldSortState = this.getEffectiveSortState()
+        const oldSortBy = this.sortBy
+        const oldSortDirection = this.sortDirection
+        let nextSortState: IDataTableSortState[]
+
+        if (this.multiSort) {
+            nextSortState = toggleMultiSortState(oldSortState, column.key, Boolean(event?.shiftKey))
+        } else {
+            const isSameColumn = this.sortBy === column.key
+            const nextDirection = nextSortDirection(this.sortDirection, isSameColumn)
+            nextSortState = nextDirection === DataTableSortDirection.None
+                ? []
+                : [{ key: column.key, direction: nextDirection }]
+        }
+
+        const primarySort = nextSortState[0]
+        const nextSortBy = primarySort?.key ?? ''
+        const primarySortDirection = primarySort?.direction ?? DataTableSortDirection.None
 
         const detail: IMDCDataTableSortChangeDetail = {
-            sortBy: nextBy,
-            sortDirection: nextDirection,
-            oldSortBy: this.sortBy,
-            oldSortDirection: this.sortDirection,
+            sortBy: nextSortBy,
+            sortDirection: primarySortDirection,
+            oldSortBy,
+            oldSortDirection,
+            sortState: nextSortState,
+            oldSortState,
         }
-        const event = new CustomEvent<IMDCDataTableSortChangeDetail>(DataTableSortChangeEvent, {
+        const sortEvent = new CustomEvent<IMDCDataTableSortChangeDetail>(DataTableSortChangeEvent, {
+            detail,
+            bubbles: true,
+            composed: true,
+            cancelable: true,
+        })
+        if (!this.dispatchEvent(sortEvent)) return
+
+        this.isApplyingSortClick = true
+        this.sortBy = nextSortBy
+        this.sortDirection = primarySortDirection
+        this.sortState = nextSortState
+    }
+
+    private handleColumnVisibilityToggle(key: string): void {
+        const nextHiddenKeys = toggleHiddenColumnKey(key)(this.hiddenColumnKeys)
+        const hiddenSet = new Set(nextHiddenKeys)
+        const visibleColumns = this.columns.filter((column) => !column.hidden && !hiddenSet.has(column.key))
+        if (visibleColumns.length === 0) return
+
+        const detail: IDataTableColumnVisibilityChangeDetail = {
+            hiddenColumnKeys: nextHiddenKeys,
+            visibleColumnKeys: visibleColumns.map((column) => column.key),
+            key,
+            visible: !nextHiddenKeys.includes(key),
+        }
+        const event = new CustomEvent<IDataTableColumnVisibilityChangeDetail>(DataTableColumnVisibilityChangeEvent, {
             detail,
             bubbles: true,
             composed: true,
             cancelable: true,
         })
         if (!this.dispatchEvent(event)) return
+        this.hiddenColumnKeys = nextHiddenKeys
+    }
 
-        this.sortBy = nextBy
-        this.sortDirection = nextDirection
+    private parsePixelValue(value: string | undefined, fallback: number): number {
+        if (!value?.endsWith('px')) {
+            return fallback
+        }
+        const parsed = Number.parseFloat(value.slice(0, -2))
+        return Number.isFinite(parsed) ? parsed : fallback
+    }
+
+    private getColumnWidth(column: IDataTableColumn<T>): string {
+        const resizedWidth = this.columnWidths[column.key]
+        if (Number.isFinite(resizedWidth)) {
+            return `${resizedWidth}px`
+        }
+        return column.width ?? ''
+    }
+
+    private getColumnPixelWidth(column: IDataTableColumn<T>): number {
+        const resizedWidth = this.columnWidths[column.key]
+        if (Number.isFinite(resizedWidth)) {
+            return resizedWidth
+        }
+        return this.parsePixelValue(column.width, 160)
+    }
+
+    private handleResizeKeyDown(event: KeyboardEvent, column: IDataTableColumn<T>): void {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+        event.preventDefault()
+        const direction = event.key === 'ArrowRight' ? 1 : -1
+        const isRtl = typeof getComputedStyle === 'function' &&
+            getComputedStyle(this).direction === 'rtl'
+        const signedStep = isRtl ? -direction * ColumnResizeStep : direction * ColumnResizeStep
+        this.commitColumnResize(column, this.getColumnPixelWidth(column) + signedStep)
+    }
+
+    private handleResizePointerDown(event: PointerEvent, column: IDataTableColumn<T>): void {
+        event.preventDefault()
+        const target = event.currentTarget as HTMLElement
+        target.setPointerCapture(event.pointerId)
+        this.activeResizeColumn = column
+        this.activeResizeStartX = event.clientX
+        this.activeResizeStartWidth = this.getColumnPixelWidth(column)
+    }
+
+    private handleResizePointerMove(event: PointerEvent, column: IDataTableColumn<T>): void {
+        if (this.activeResizeColumn?.key !== column.key) return
+        const isRtl = typeof getComputedStyle === 'function' &&
+            getComputedStyle(this).direction === 'rtl'
+        const delta = isRtl
+            ? this.activeResizeStartX - event.clientX
+            : event.clientX - this.activeResizeStartX
+        this.commitColumnResize(column, this.activeResizeStartWidth + delta)
+    }
+
+    private handleResizePointerEnd(): void {
+        this.activeResizeColumn = null
+        this.activeResizeStartX = 0
+        this.activeResizeStartWidth = 0
+    }
+
+    private commitColumnResize(column: IDataTableColumn<T>, nextWidth: number): void {
+        const oldWidth = this.getColumnPixelWidth(column)
+        const minWidth = this.parsePixelValue(column.minWidth, 80)
+        const maxWidth = this.parsePixelValue(column.maxWidth, 480)
+        const width = clampColumnWidth(nextWidth, minWidth, maxWidth)
+        if (width === oldWidth) return
+
+        const detail: IDataTableColumnResizeDetail = {
+            key: column.key,
+            oldWidth,
+            width,
+        }
+        const event = new CustomEvent<IDataTableColumnResizeDetail>(DataTableColumnResizeEvent, {
+            detail,
+            bubbles: true,
+            composed: true,
+            cancelable: true,
+        })
+        if (!this.dispatchEvent(event)) return
+        this.columnWidths = { ...this.columnWidths, [column.key]: width }
     }
 
     private handleSelectAllChange(

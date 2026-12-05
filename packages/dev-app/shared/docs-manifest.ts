@@ -30,7 +30,7 @@ const Excluded = new Set([...BaseComponentOrder])
 export const RegularComponents: ComponentEntry[] = Components.filter((c) => !Excluded.has(c.name))
 
 const ComponentFamilies = [
-    { Id: 'navigation', Label: 'Navigation', Members: ['navigation-bar', 'navigation-drawer', 'navigation-rail', 'navigation-tab'] },
+    { Id: 'navigation', Label: 'Navigation', Members: ['navigation-bar', 'navigation-drawer', 'navigation-rail', 'navigation-suite', 'navigation-tab'] },
     { Id: 'app-bars', Label: 'App Bars', Members: ['appbar', 'bottom-appbar'] },
     { Id: 'buttons', Label: 'Buttons', Members: ['button', 'button-group', 'icon-button', 'segmented-button', 'split-button'] },
     { Id: 'fabs', Label: 'FABs', Members: ['fab', 'fab-menu'] },

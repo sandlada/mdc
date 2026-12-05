@@ -1,0 +1,20 @@
+<div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+    <span style="font-size: 13px; color: var(--md-sys-color-on-surface-variant, #49454f);">Click a header to reset primary sort; Shift-click another header to add a secondary sort.</span>
+    <mdc-data-table id="dt-multi-sort" title="Inventory" multi-sort></mdc-data-table>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const el = root.getElementById?.('dt-multi-sort') ?? document.getElementById('dt-multi-sort')
+    if (el) {
+        el.columns = [
+            { key: 'name', label: 'Item', sortable: true },
+            { key: 'priority', label: 'Priority', numeric: true, sortable: true },
+            { key: 'stock', label: 'Stock', numeric: true, sortable: true },
+        ]
+        el.rows = [
+            { id: '1', name: 'Bracket', priority: 2, stock: 42 },
+            { id: '2', name: 'Anchor', priority: 2, stock: 18 },
+            { id: '3', name: 'Panel', priority: 1, stock: 77 },
+        ]
+    }
+</script>
