@@ -1,0 +1,25 @@
+<div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+        <mdc-button variant="outlined" onclick="this.getRootNode().querySelector('#type-suite').navigationType = 'navigation-bar'"><span>Bar</span></mdc-button>
+        <mdc-button variant="outlined" onclick="this.getRootNode().querySelector('#type-suite').navigationType = 'navigation-rail'"><span>Rail</span></mdc-button>
+        <mdc-button variant="outlined" onclick="this.getRootNode().querySelector('#type-suite').navigationType = 'navigation-drawer'"><span>Drawer</span></mdc-button>
+        <mdc-button variant="text" onclick="this.getRootNode().querySelector('#type-suite').navigationType = 'none'"><span>None</span></mdc-button>
+    </div>
+    <mdc-navigation-suite
+        id="type-suite"
+        navigation-scope="type-suite-demo"
+        active-value="/home"
+        headline="Forced navigation type"
+        navigation-type="navigation-bar"
+    ></mdc-navigation-suite>
+</div>
+<script>
+    const suite = (document.currentScript?.getRootNode?.() ?? document).querySelector('#type-suite')
+    if (suite) {
+        suite.items = [
+            { value: '/home', label: 'Home', icon: 'home' },
+            { value: '/search', label: 'Search', icon: 'search' },
+            { value: '/settings', label: 'Settings', icon: 'settings' },
+        ]
+    }
+</script>

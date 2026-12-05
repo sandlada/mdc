@@ -274,6 +274,11 @@
             "import": "./build/components/navigation-tab/index.js",
             "default": "./build/components/navigation-tab/index.js"
         },
+        "./components/navigation-suite": {
+            "types": "./build/components/navigation-suite/index.d.ts",
+            "import": "./build/components/navigation-suite/index.js",
+            "default": "./build/components/navigation-suite/index.js"
+        },
         "./components/on-this-page": {
             "types": "./build/components/on-this-page/index.d.ts",
             "import": "./build/components/on-this-page/index.js",
@@ -449,6 +454,11 @@
             "import": "./build/utils/context-provider/index.js",
             "default": "./build/utils/context-provider/index.js"
         },
+        "./utils/dialog": {
+            "types": "./build/utils/dialog/index.d.ts",
+            "import": "./build/utils/dialog/index.js",
+            "default": "./build/utils/dialog/index.js"
+        },
         "./utils/docking": {
             "types": "./build/utils/docking/index.d.ts",
             "import": "./build/utils/docking/index.js",
@@ -503,6 +513,11 @@
             "types": "./build/utils/sheet/index.d.ts",
             "import": "./build/utils/sheet/index.js",
             "default": "./build/utils/sheet/index.js"
+        },
+        "./utils/snackbar": {
+            "types": "./build/utils/snackbar/index.d.ts",
+            "import": "./build/utils/snackbar/index.js",
+            "default": "./build/utils/snackbar/index.js"
         },
         "./utils/string": {
             "types": "./build/utils/string/index.d.ts",

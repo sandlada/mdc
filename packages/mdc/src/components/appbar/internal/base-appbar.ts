@@ -22,6 +22,15 @@ import {
     type IMDCAppBar,
 } from '../appbar.interface'
 
+const BooleanFalseDefaultConverter = {
+    fromAttribute(value: string | null): boolean {
+        return value !== 'false'
+    },
+    toAttribute(value: boolean): string | null {
+        return value ? null : 'false'
+    },
+}
+
 interface IAppBarMotionSnapshot {
     containerHeight: number
     titleRect: DOMRect | null
@@ -67,6 +76,16 @@ export abstract class BaseAppBar extends composeMixin(
 
     @property({ type: Boolean, reflect: true })
     public collapsed: boolean = false
+
+    @property({ type: Boolean, reflect: true, attribute: 'scroll-hidden' })
+    public scrollHidden: boolean = false
+
+    @property({
+        type: Boolean,
+        converter: BooleanFalseDefaultConverter,
+        attribute: 'elevate-on-scroll',
+    })
+    public elevateOnScroll: boolean = true
 
     @property({ attribute: 'scroll-target' })
     public scrollTarget: HTMLElement | Window | string | null = null
@@ -125,6 +144,7 @@ export abstract class BaseAppBar extends composeMixin(
     private scrollScrubAnimations: Animation[] = []
     private isScrollScrubbing: boolean = false
     private lastScrollProgress: number = -1
+    private lastDirectionScrollTop: number = 0
     private cachedCollapseRange: number = 0
 
     public override connectedCallback(): void {
@@ -212,6 +232,8 @@ export abstract class BaseAppBar extends composeMixin(
             [normVariant] : true,
             'centered'    : this.isCentered,
             'scrolled'    : this.scrolled,
+            'elevated'    : this.scrolled && this.elevateOnScroll,
+            'hidden'      : this.scrollHidden,
             'collapsible' : this.isFlexible && this.scrollBehavior === AppBarScrollBehavior.Collapse,
             'collapsed'   : this.isFlexible && this.collapsed,
             'has-leading' : this.hasLeading,
@@ -327,6 +349,16 @@ export abstract class BaseAppBar extends composeMixin(
         return this.normalizedVariant === AppBarVariant.LargeFlexible ? 56 : 48
     }
 
+    private readScrollTop(target: HTMLElement | Window): number {
+        if (typeof window !== 'undefined' && target === window) {
+            return window.scrollY || document.documentElement.scrollTop || 0
+        }
+        if ('scrollTop' in target) {
+            return (target as HTMLElement).scrollTop || 0
+        }
+        return 0
+    }
+
     protected setupScrollTarget(): void {
         let target: HTMLElement | Window | null = null
 
@@ -351,15 +383,21 @@ export abstract class BaseAppBar extends composeMixin(
         if (!target) return
 
         this.currentScrollElement = target
+        this.lastDirectionScrollTop = this.readScrollTop(target)
         this.boundScrollHandler = () => {
-            let scrollTop = 0
-            if (typeof window !== 'undefined' && target === window) {
-                scrollTop = window.scrollY || document.documentElement.scrollTop
-            } else if ('scrollTop' in target) {
-                scrollTop = (target as HTMLElement).scrollTop
-            }
-
+            const scrollTop = this.readScrollTop(target)
             const isCollapsible = this.scrollBehavior === AppBarScrollBehavior.Collapse && this.isFlexible
+            const isEnterAlways = this.scrollBehavior === AppBarScrollBehavior.EnterAlways
+            const scrollDelta = scrollTop - this.lastDirectionScrollTop
+            this.lastDirectionScrollTop = scrollTop
+            const direction = isEnterAlways
+                ? scrollDelta > 4
+                    ? 'down'
+                    : scrollDelta < -4
+                        ? 'up'
+                        : null
+                : null
+
             if (isCollapsible && !this.isReducedMotion()) {
                 this.ensureScrollScrubAnimations()
             }
@@ -373,10 +411,20 @@ export abstract class BaseAppBar extends composeMixin(
 
             const shouldBeScrolled = scrollTop > 0
             const shouldBeCollapsed = isCollapsible && progress >= 1
+            const shouldBeHidden = isEnterAlways
+                ? scrollTop <= 0
+                    ? false
+                    : direction === 'down'
+                        ? true
+                        : direction === 'up'
+                            ? false
+                            : this.scrollHidden
+                : false
 
             const stateChanged =
                 this.scrolled !== shouldBeScrolled ||
                 this.collapsed !== shouldBeCollapsed ||
+                this.scrollHidden !== shouldBeHidden ||
                 Math.abs(progress - this.lastScrollProgress) > 0.001
 
             this.lastScrollProgress = progress
@@ -388,6 +436,9 @@ export abstract class BaseAppBar extends composeMixin(
                 this.isScrollScrubbing = true
                 this.collapsed = shouldBeCollapsed
             }
+            if (this.scrollHidden !== shouldBeHidden) {
+                this.scrollHidden = shouldBeHidden
+            }
             if (stateChanged) {
                 this.dispatchEvent(new CustomEvent<IAppBarScrollStateChangeDetail>('scroll-state-change', {
                     bubbles : true,
@@ -396,6 +447,8 @@ export abstract class BaseAppBar extends composeMixin(
                         scrolled : this.scrolled,
                         collapsed: this.collapsed,
                         progress,
+                        hidden   : this.scrollHidden,
+                        direction,
                     },
                 }))
             }
@@ -406,10 +459,7 @@ export abstract class BaseAppBar extends composeMixin(
             const isCollapsible = this.scrollBehavior === AppBarScrollBehavior.Collapse && this.isFlexible
             if (!isCollapsible) return
 
-            const scrollTop = (typeof window !== 'undefined' && target === window)
-                ? (window.scrollY || document.documentElement.scrollTop)
-                : ('scrollTop' in target ? (target as HTMLElement).scrollTop : 0)
-
+            const scrollTop = this.readScrollTop(target)
             const threshold = this.getCollapseThreshold()
             if (scrollTop > 0 && scrollTop < threshold && typeof target.scrollTo === 'function') {
                 const targetTop = scrollTop >= threshold * 0.5 ? threshold : 0
@@ -736,7 +786,7 @@ export abstract class BaseAppBar extends composeMixin(
         const normVariant = this.normalizedVariant
 
         return html`
-            <header class=${classMap(this.getRenderClasses())} part="container">
+            <header class=${classMap(this.getRenderClasses())} part="container" ?inert=${this.scrollHidden}>
                 ${this.renderElevation()}
                 ${normVariant === AppBarVariant.Search
                     ? this.renderSearchLayout()

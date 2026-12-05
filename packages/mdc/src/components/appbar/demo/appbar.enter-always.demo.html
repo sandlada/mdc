@@ -1,0 +1,49 @@
+<div style="display: flex; flex-direction: column; gap: 24px; width: 100%;">
+    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--md-sys-color-on-surface-variant, #49454f);">
+        <span>Enter Always + linked docked toolbar</span>
+        <span id="enter-always-status">visible · flat</span>
+    </div>
+    <div
+        id="enter-always-scroller"
+        style="position: relative; height: 320px; overflow-y: auto; border: 1px solid var(--md-sys-color-outline-variant, #cac4d0); border-radius: 12px;"
+    >
+        <mdc-appbar
+            id="enter-always-appbar"
+            style="position: sticky; top: 0; z-index: 1;"
+            headline="Enter Always"
+            scroll-behavior="enter-always"
+            scroll-target="#enter-always-scroller"
+        >
+            <mdc-icon-button slot="leading"><mdc-icon>arrow_back</mdc-icon></mdc-icon-button>
+            <mdc-icon-button slot="trailing"><mdc-icon>search</mdc-icon></mdc-icon-button>
+            <mdc-icon-button slot="trailing"><mdc-icon>more_vert</mdc-icon></mdc-icon-button>
+        </mdc-appbar>
+        <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px;">
+            <div style="padding: 12px; border-radius: 8px; background: var(--md-sys-color-surface-container-low, #f7f2fa);">Scroll down — both bars leave immediately.</div>
+            <div style="padding: 12px; border-radius: 8px; background: var(--md-sys-color-surface-container-low, #f7f2fa);">Scroll up — both bars return immediately.</div>
+            <div style="height: 360px; background: linear-gradient(var(--md-sys-color-surface-container, #eee), transparent); border-radius: 8px; padding: 16px;">Scrollable content</div>
+        </div>
+        <mdc-docked-toolbar
+            id="enter-always-toolbar"
+            variant="standard"
+            scroll-behavior="exit-always"
+            scroll-target="#enter-always-scroller"
+            aria-label="Linked scroll toolbar"
+            style="position: sticky; bottom: 0;"
+        >
+            <mdc-icon-button aria-label="Add"><mdc-icon>add</mdc-icon></mdc-icon-button>
+            <mdc-icon-button aria-label="Edit"><mdc-icon>edit</mdc-icon></mdc-icon-button>
+            <mdc-icon-button aria-label="Share"><mdc-icon>share</mdc-icon></mdc-icon-button>
+        </mdc-docked-toolbar>
+    </div>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const byId = (id) => root.getElementById?.(id) ?? document.getElementById(id)
+    const appbar = byId('enter-always-appbar')
+    const status = byId('enter-always-status')
+    appbar?.addEventListener('scroll-state-change', (event) => {
+        const { hidden, direction, scrolled } = event.detail
+        status.textContent = `${hidden ? 'hidden' : 'visible'} · ${direction ?? 'none'} · ${scrolled ? 'elevated' : 'flat'}`
+    })
+</script>

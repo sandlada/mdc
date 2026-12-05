@@ -8,6 +8,7 @@ import {
     DataTableSelectionMode,
     DataTableSortDirection,
     type IDataTableColumn,
+    type IDataTableSortState,
     type DataTableRowRecord,
 } from '../data-table.interface'
 
@@ -105,6 +106,67 @@ export const sortRows =
     }
 
 /**
+ * Computes the next priority-ordered multi-sort state.
+ *
+ * A plain activation resets to one ascending column. A Shift activation adds a
+ * new column or cycles an existing column through ascending → descending → none.
+ */
+export const toggleMultiSortState = (
+    currentState: readonly IDataTableSortState[],
+    key: string,
+    add: boolean,
+): IDataTableSortState[] => {
+    if (!add) {
+        return [{ key, direction: DataTableSortDirection.Ascending }]
+    }
+
+    const existing = currentState.find((sort) => sort.key === key)
+    if (!existing) {
+        return [...currentState, { key, direction: DataTableSortDirection.Ascending }]
+    }
+
+    const direction = nextSortDirection(existing.direction, true)
+    if (direction === DataTableSortDirection.None) {
+        return currentState.filter((sort) => sort.key !== key)
+    }
+    return currentState.map((sort) =>
+        sort.key === key ? { ...sort, direction } : sort,
+    )
+}
+
+/**
+ * Sorts rows by a priority-ordered list of column states without mutating input.
+ */
+export const sortRowsByState =
+    <T extends DataTableRowRecord>(
+        sortState: readonly IDataTableSortState[],
+        columns: readonly IDataTableColumn<T>[],
+    ) =>
+    (rows: readonly T[]): T[] => {
+        const activeSorts = sortState.filter((sort) =>
+            sort.direction !== DataTableSortDirection.None && sort.key.length > 0,
+        )
+        if (activeSorts.length === 0) {
+            return [...rows]
+        }
+
+        return [...rows].sort((a, b) => {
+            for (const sort of activeSorts) {
+                const column = columns.find((col) => col.key === sort.key)
+                if (column?.sortFn) {
+                    const result = column.sortFn(a, b, sort.direction)
+                    if (result !== 0) return result
+                    continue
+                }
+                const factor = sort.direction === DataTableSortDirection.Descending ? -1 : 1
+                const result = compareValues(a[sort.key], b[sort.key]) * factor
+                if (result !== 0) return result
+            }
+            return 0
+        })
+    }
+
+/**
  * Slices rows for a 1-based page and positive pageSize.
  */
 export const paginateRows =
@@ -118,6 +180,77 @@ export const paginateRows =
         }
         const start = (page - 1) * pageSize
         return rows.slice(start, start + pageSize)
+    }
+
+export interface IDataTableVirtualGeometry {
+    scrollTop: number
+    viewportHeight: number
+    rowCount: number
+    rowHeight: number
+    overscan: number
+}
+
+/**
+ * Computes an exclusive-end virtual row window with symmetric overscan.
+ */
+export const calculateVirtualRange = ({
+    scrollTop,
+    viewportHeight,
+    rowCount,
+    rowHeight,
+    overscan,
+}: IDataTableVirtualGeometry): { start: number; end: number } => {
+    const values = [scrollTop, viewportHeight, rowCount, overscan]
+    if (!values.every((value) => Number.isFinite(value) && value >= 0)) {
+        throw new Error('Virtual table geometry requires non-negative finite values')
+    }
+    if (!Number.isFinite(rowHeight) || rowHeight <= 0) {
+        throw new Error('Virtual table row height must be a positive finite number')
+    }
+
+    if (rowCount === 0) {
+        return { start: 0, end: 0 }
+    }
+
+    const firstRow = Math.min(Math.floor(scrollTop / rowHeight), rowCount - 1)
+    const visibleRowCount = Math.ceil(viewportHeight / rowHeight)
+    const start = Math.max(0, firstRow - Math.floor(overscan))
+    const end = Math.min(rowCount, firstRow + visibleRowCount + Math.ceil(overscan))
+    return {
+        start,
+        end: Math.max(start, end),
+    }
+}
+
+/**
+ * Parses a CSS pixel width and clamps it to the supplied bounds.
+ */
+export const clampColumnWidth = (
+    width: number,
+    minWidth = 80,
+    maxWidth = 480,
+): number => {
+    if (!Number.isFinite(width)) {
+        throw new Error('Column width must be a finite number')
+    }
+    if (!Number.isFinite(minWidth) || minWidth <= 0) {
+        throw new Error('Column minimum width must be a positive finite number')
+    }
+    if (!Number.isFinite(maxWidth) || maxWidth < minWidth) {
+        throw new Error('Column maximum width must be at least the minimum width')
+    }
+    return Math.min(maxWidth, Math.max(minWidth, Math.round(width)))
+}
+
+/**
+ * Toggles a column key in the hidden-column state.
+ */
+export const toggleHiddenColumnKey =
+    (key: string) =>
+    (hiddenColumnKeys: readonly string[]): string[] => {
+        return hiddenColumnKeys.includes(key)
+            ? hiddenColumnKeys.filter((hiddenKey) => hiddenKey !== key)
+            : [...hiddenColumnKeys, key]
     }
 
 /**

@@ -1,0 +1,20 @@
+<div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+    <span style="font-size: 13px; color: var(--md-sys-color-on-surface-variant, #49454f);">Drag a column edge, or focus it and press ArrowLeft / ArrowRight.</span>
+    <mdc-data-table id="dt-resizable" title="Nutrition" resizable-columns></mdc-data-table>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const el = root.getElementById?.('dt-resizable') ?? document.getElementById('dt-resizable')
+    if (el) {
+        el.columns = [
+            { key: 'name', label: 'Dessert', width: '180px', minWidth: '120px', maxWidth: '360px' },
+            { key: 'calories', label: 'Calories', numeric: true, width: '140px', minWidth: '96px' },
+            { key: 'fat', label: 'Fat (g)', numeric: true, width: '110px', minWidth: '80px' },
+        ]
+        el.rows = [
+            { id: '1', name: 'Frozen yogurt', calories: 159, fat: 6.0 },
+            { id: '2', name: 'Ice cream sandwich', calories: 237, fat: 9.0 },
+            { id: '3', name: 'Eclair', calories: 262, fat: 16.0 },
+        ]
+    }
+</script>

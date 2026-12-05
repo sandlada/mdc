@@ -26,7 +26,7 @@ interface Dessert {
 const Columns: IDataTableColumn<Dessert>[] = [
     { key: 'name', label: 'Dessert', sortable: true },
     { key: 'calories', label: 'Calories', numeric: true, sortable: true },
-    { key: 'fat', label: 'Fat (g)', numeric: true, format: (v) => Number(v).toFixed(1) },
+    { key: 'fat', label: 'Fat (g)', numeric: true, sortable: true, format: (v) => Number(v).toFixed(1) },
 ]
 
 const Rows: Dessert[] = [
@@ -35,6 +35,19 @@ const Rows: Dessert[] = [
     { id: '3', name: 'Eclair', calories: 262, fat: 16 },
     { id: '4', name: 'Cupcake', calories: 305, fat: 3.7 },
 ]
+
+const ResizableColumns: IDataTableColumn<Dessert>[] = [
+    { key: 'name', label: 'Dessert', width: '120px', minWidth: '80px', maxWidth: '240px' },
+    { key: 'calories', label: 'Calories', numeric: true, width: '140px', minWidth: '96px' },
+    { key: 'fat', label: 'Fat (g)', numeric: true, width: '100px' },
+]
+
+const VirtualRows: Dessert[] = Array.from({ length: 100 }, (_, index) => ({
+    id: String(index),
+    name: `Item ${index}`,
+    calories: index,
+    fat: index % 20,
+}))
 
 describe('mdc-data-table (DOM)', () => {
     it('renders headers, formatted cells, and numeric alignment classes', async () => {
@@ -182,6 +195,168 @@ describe('mdc-data-table (DOM)', () => {
         await el.updateComplete
         expect(el.expandedKeys).toEqual([])
         expect(el.shadowRoot?.querySelector('tr.expanded-row')).toBeNull()
+    })
+
+    it('supports Shift-click multi-column sorting and reports sortState', async () => {
+        const multiRows: Dessert[] = [
+            { id: '1', name: 'A', calories: 200, fat: 9 },
+            { id: '2', name: 'B', calories: 200, fat: 3 },
+            { id: '3', name: 'C', calories: 100, fat: 12 },
+        ]
+        const el = await fixture<MDCDataTable<Dessert>>(html`
+            <mdc-data-table multi-sort .columns=${Columns} .rows=${multiRows}></mdc-data-table>
+        `)
+
+        const caloriesButton = el.shadowRoot?.querySelector('thead th:nth-child(2) .sort-button') as HTMLButtonElement
+        caloriesButton.click()
+        await el.updateComplete
+        expect(el.sortState).toEqual([{ key: 'calories', direction: 'ascending' }])
+
+        const fatButton = el.shadowRoot?.querySelector('thead th:nth-child(3) .sort-button') as HTMLButtonElement
+        const eventPromise = oneEvent<CustomEvent>(el, 'sort-change')
+        fatButton.dispatchEvent(new MouseEvent('click', { bubbles: true, shiftKey: true }))
+        const event = await eventPromise
+        await el.updateComplete
+
+        expect(event.detail.sortState).toEqual([
+            { key: 'calories', direction: 'ascending' },
+            { key: 'fat', direction: 'ascending' },
+        ])
+        const names = Array.from(el.shadowRoot?.querySelectorAll('tbody tr td:first-child') ?? [])
+            .map((cell) => cell.textContent?.trim())
+        expect(names).toEqual(['C', 'B', 'A'])
+    })
+
+    it('renders a column visibility menu and toggles hiddenColumnKeys', async () => {
+        const el = await fixture<MDCDataTable<Dessert>>(html`
+            <mdc-data-table
+                column-menu
+                title="Columns"
+                .columns=${Columns}
+                .rows=${Rows}
+                .hiddenColumnKeys=${['fat']}
+            ></mdc-data-table>
+        `)
+        await el.updateComplete
+
+        expect(el.shadowRoot?.querySelectorAll('thead th')).toHaveLength(2)
+        const menuItem = el.shadowRoot?.querySelector('.column-menu mdc-menu-item[value="fat"]') as HTMLElement
+        expect(menuItem?.hasAttribute('checkable')).toBe(true)
+
+        const eventPromise = oneEvent<CustomEvent>(el, 'column-visibility-change')
+        menuItem.click()
+        const event = await eventPromise
+        await el.updateComplete
+
+        expect(event.detail.hiddenColumnKeys).toEqual([])
+        expect(el.hiddenColumnKeys).toEqual([])
+        expect(el.shadowRoot?.querySelectorAll('thead th')).toHaveLength(3)
+    })
+
+    it('resizes columns with the keyboard and dispatches column-resize', async () => {
+        const el = await fixture<MDCDataTable<Dessert>>(html`
+            <mdc-data-table
+                resizable-columns
+                .columns=${ResizableColumns}
+                .rows=${Rows}
+            ></mdc-data-table>
+        `)
+        await el.updateComplete
+
+        const handle = el.shadowRoot?.querySelector('thead th:nth-child(1) .resize-handle') as HTMLElement
+        const col = el.shadowRoot?.querySelector('col[data-key="name"]') as HTMLElement
+        expect(col.style.width).toBe('120px')
+
+        const eventPromise = oneEvent<CustomEvent>(el, 'column-resize')
+        handle.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'ArrowRight',
+            bubbles: true,
+            cancelable: true,
+        }))
+        const event = await eventPromise
+        await el.updateComplete
+
+        expect(event.detail.width).toBe(136)
+        expect(col.style.width).toBe('136px')
+
+        handle.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'ArrowLeft',
+            bubbles: true,
+            cancelable: true,
+        }))
+        await el.updateComplete
+        expect(col.style.width).toBe('120px')
+    })
+
+    it('keeps primary sort properties synchronized with programmatic sortState', async () => {
+        const multiRows: Dessert[] = [
+            { id: '1', name: 'A', calories: 200, fat: 9 },
+            { id: '2', name: 'B', calories: 200, fat: 3 },
+            { id: '3', name: 'C', calories: 100, fat: 12 },
+        ]
+        const el = await fixture<MDCDataTable<Dessert>>(html`
+            <mdc-data-table .columns=${Columns} .rows=${multiRows}></mdc-data-table>
+        `)
+
+        el.sortState = [
+            { key: 'calories', direction: 'ascending' },
+            { key: 'fat', direction: 'ascending' },
+        ]
+        await el.updateComplete
+
+        expect(el.sortBy).toBe('calories')
+        expect(el.sortDirection).toBe('ascending')
+        const names = Array.from(el.shadowRoot?.querySelectorAll('tbody tr td:first-child') ?? [])
+            .map((cell) => cell.textContent?.trim())
+        expect(names).toEqual(['C', 'B', 'A'])
+    })
+
+    it('rejects virtualization combined with expandable detail rows', async () => {
+        await expect(fixture<MDCDataTable<Dessert>>(html`
+            <mdc-data-table
+                virtualized
+                expandable
+                .columns=${Columns}
+                .rows=${Rows}
+            ></mdc-data-table>
+        `)).rejects.toThrow('virtualized data tables do not support expandable detail rows')
+    })
+
+    it('virtualizes a fixed-height row window during scroll', async () => {
+        const el = await fixture<MDCDataTable<Dessert>>(html`
+            <mdc-data-table
+                virtualized
+                estimated-row-height="40"
+                max-height="320px"
+                .columns=${Columns}
+                .rows=${VirtualRows}
+            ></mdc-data-table>
+        `)
+        await el.updateComplete
+
+        const scrollArea = el.shadowRoot?.querySelector('.scroll-area') as HTMLElement
+        let scrollTop = 0
+        Object.defineProperty(scrollArea, 'scrollTop', {
+            get: () => scrollTop,
+            configurable: true,
+        })
+        Object.defineProperty(scrollArea, 'clientHeight', {
+            get: () => 320,
+            configurable: true,
+        })
+
+        const initialRows = el.shadowRoot?.querySelectorAll('tbody tr:not(.virtual-spacer)')
+        expect(initialRows).toHaveLength(12)
+        expect(el.shadowRoot?.querySelector('table')?.getAttribute('aria-rowcount')).toBe('101')
+
+        scrollTop = 2000
+        scrollArea.dispatchEvent(new Event('scroll'))
+        await el.updateComplete
+
+        const renderedRows = el.shadowRoot?.querySelectorAll('tbody tr:not(.virtual-spacer)')
+        expect(renderedRows).toHaveLength(16)
+        expect(renderedRows?.[0].querySelector('td')?.textContent?.trim()).toBe('Item 46')
+        expect(el.shadowRoot?.querySelectorAll('tr.virtual-spacer')).toHaveLength(2)
     })
 
     it('filters rows by filterText, hides hidden columns, and supports getSelectedRows()', async () => {

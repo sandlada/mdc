@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { isServer } from 'lit'
+import './snackbar-host'
 import type { MDCSnackbarHost } from './snackbar-host'
 import type { SnackbarResult, SnackbarShowOptions } from './snackbar-host.interface'
 
@@ -21,7 +22,7 @@ class _SnackbarService {
             return existing as MDCSnackbarHost
         }
 
-        if (!this.defaultHost) {
+        if (!this.defaultHost || !this.defaultHost.isConnected) {
             this.defaultHost = document.createElement('mdc-snackbar-host')
             document.body.appendChild(this.defaultHost)
         }

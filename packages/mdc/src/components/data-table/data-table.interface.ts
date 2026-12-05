@@ -63,8 +63,37 @@ export const DataTableSortChangeEvent = 'sort-change'
 export const DataTableSelectionChangeEvent = 'selection-change'
 export const DataTableRowClickEvent = 'row-click'
 export const DataTableExpandChangeEvent = 'expand-change'
+export const DataTableColumnVisibilityChangeEvent = 'column-visibility-change'
+export const DataTableColumnResizeEvent = 'column-resize'
 
 export type DataTableRowRecord = Record<string, unknown>
+
+export interface IDataTableSortState {
+    /** Sorted column key. */
+    key: string
+    /** Sort direction for this column. */
+    direction: DataTableSortDirection
+}
+
+export interface IDataTableColumnVisibilityChangeDetail {
+    /** Keys currently hidden from rendering. */
+    hiddenColumnKeys: string[]
+    /** Keys currently visible in header and body order. */
+    visibleColumnKeys: string[]
+    /** The key toggled by the user. */
+    key: string
+    /** Whether the toggled key is now visible. */
+    visible: boolean
+}
+
+export interface IDataTableColumnResizeDetail {
+    /** Resized column key. */
+    key: string
+    /** Previous pixel width. */
+    oldWidth: number
+    /** Next pixel width. */
+    width: number
+}
 
 export interface IDataTableColumn<T extends DataTableRowRecord = DataTableRowRecord> {
     /** Property key in the row object and unique column identifier. */
@@ -104,6 +133,10 @@ export interface IMDCDataTableSortChangeDetail {
     sortDirection: DataTableSortDirection
     oldSortBy: string
     oldSortDirection: DataTableSortDirection
+    /** Priority-ordered multi-sort state. The first entry is primary. */
+    sortState: IDataTableSortState[]
+    /** Previous priority-ordered multi-sort state. */
+    oldSortState: IDataTableSortState[]
 }
 
 export interface IMDCDataTableSelectionChangeDetail<T extends DataTableRowRecord = DataTableRowRecord> {
@@ -150,6 +183,24 @@ export interface IMDCDataTableAttributes<T extends DataTableRowRecord = DataTabl
     sortDirection: DataTableSortDirection
     /** Disables built-in client-side sorting so consumers can handle sorting server-side. */
     manualSort: boolean
+    /** Enables Shift-click multi-column sorting. */
+    multiSort: boolean
+    /** Priority-ordered multi-sort state. The first entry is the primary sort. */
+    sortState: IDataTableSortState[]
+    /** Renders a checkable column visibility menu in the toolbar. */
+    columnMenu: boolean
+    /** Keys hidden by the column visibility menu; `columns[].hidden` remains declarative. */
+    hiddenColumnKeys: string[]
+    /** Enables keyboard and pointer column width resizing. */
+    resizableColumns: boolean
+    /** Current resized pixel widths keyed by column key. */
+    columnWidths: Record<string, number>
+    /** Renders only the visible row window using fixed estimated row heights. */
+    virtualized: boolean
+    /** Estimated row height in CSS pixels used when `virtualized` is true. */
+    estimatedRowHeight: number
+    /** Extra rows rendered above and below the virtual viewport. */
+    virtualOverscan: number
     /** Enables built-in `<mdc-pagination variant="compact">` footer. */
     paginated: boolean
     /** Current 1-based page number when `paginated` is true. */
@@ -205,6 +256,8 @@ export interface IMDCDataTableEvents<T extends DataTableRowRecord = DataTableRow
     'selection-change': CustomEvent<IMDCDataTableSelectionChangeDetail<T>>
     'row-click': CustomEvent<IMDCDataTableRowClickDetail<T>>
     'expand-change': CustomEvent<IMDCDataTableExpandChangeDetail<T>>
+    'column-visibility-change': CustomEvent<IDataTableColumnVisibilityChangeDetail>
+    'column-resize': CustomEvent<IDataTableColumnResizeDetail>
     'page-change': CustomEvent<IMDCPaginationPageChangeDetail>
     'page-size-change': CustomEvent<IMDCPaginationPageSizeChangeDetail>
 }

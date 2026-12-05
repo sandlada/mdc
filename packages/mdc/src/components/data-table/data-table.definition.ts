@@ -36,6 +36,9 @@ export const DataTableDefinition = createStyleDefinition({
     'enabled-header-sorted-label-color' : Color.OnSurface,
     'enabled-sort-icon-color'           : Color.OnSurfaceVariant,
     'enabled-sorted-icon-color'         : Color.OnSurface,
+    'enabled-sort-priority-color'       : Color.SecondaryContainer,
+    'enabled-sort-priority-label-color' : Color.OnSecondaryContainer,
+    'enabled-resize-handle-color'       : Color.Outline,
     'header-height': {
         'small' : `44px`,
         'medium': `56px`,
@@ -69,6 +72,7 @@ export const DataTableDefinition = createStyleDefinition({
     // Typography
     ...expandTypescale('toolbar-title')(Typescale.TitleLarge),
     ...expandTypescale('header-label')(Typescale.LabelLarge),
+    ...expandTypescale('sort-priority')(Typescale.LabelSmall),
     ...expandTypescale('cell-label')(Typescale.BodyMedium),
     ...expandTypescale('empty-label')(Typescale.BodyMedium),
 

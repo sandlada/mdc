@@ -60,6 +60,83 @@ describe('mdc-appbar (DOM)', () => {
         expect(el.shadowRoot!.querySelector('.collapsed-title')?.getAttribute('aria-hidden')).toBe('false')
     })
 
+    it('hides with enter-always on downward scroll and reveals on upward scroll', async () => {
+        let mockScrollTop = 0
+        const scroller = document.createElement('div')
+        Object.defineProperty(scroller, 'scrollTop', {
+            get: () => mockScrollTop,
+            configurable: true,
+        })
+
+        const el = await fixture<MDCAppBar>(html`
+            <mdc-appbar
+                headline="Enter always"
+                scroll-behavior="enter-always"
+                .scrollTarget=${scroller}
+            ></mdc-appbar>
+        `)
+        await el.updateComplete
+        const container = el.shadowRoot!.querySelector('header')!
+
+        mockScrollTop = 20
+        const hiddenEvent = oneEvent<CustomEvent>(el, 'scroll-state-change')
+        scroller.dispatchEvent(new Event('scroll'))
+        await hiddenEvent
+        await el.updateComplete
+
+        expect(el.scrollHidden).toBe(true)
+        expect(container.classList.contains('hidden')).toBe(true)
+        expect(container.hasAttribute('inert')).toBe(true)
+
+        mockScrollTop = 10
+        const visibleEvent = oneEvent<CustomEvent>(el, 'scroll-state-change')
+        scroller.dispatchEvent(new Event('scroll'))
+        const event = await visibleEvent
+        await el.updateComplete
+
+        expect(event.detail.direction).toBe('up')
+        expect(el.scrollHidden).toBe(false)
+        expect(container.classList.contains('hidden')).toBe(false)
+        expect(container.hasAttribute('inert')).toBe(false)
+    })
+
+    it('combines enter-always with elevate-on-scroll and can disable elevation', async () => {
+        let mockScrollTop = 0
+        const scroller = document.createElement('div')
+        Object.defineProperty(scroller, 'scrollTop', {
+            get: () => mockScrollTop,
+            configurable: true,
+        })
+
+        const elevated = await fixture<MDCAppBar>(html`
+            <mdc-appbar
+                headline="Elevated"
+                scroll-behavior="enter-always"
+                .scrollTarget=${scroller}
+            ></mdc-appbar>
+        `)
+        await elevated.updateComplete
+        mockScrollTop = 1
+        scroller.dispatchEvent(new Event('scroll'))
+        await elevated.updateComplete
+        expect(elevated.shadowRoot!.querySelector('header')!.classList.contains('elevated')).toBe(true)
+
+        const flat = await fixture<MDCAppBar>(html`
+            <mdc-appbar
+                headline="Flat"
+                scroll-behavior="enter-always"
+                elevate-on-scroll="false"
+                .scrollTarget=${scroller}
+            ></mdc-appbar>
+        `)
+        await flat.updateComplete
+        mockScrollTop = 2
+        scroller.dispatchEvent(new Event('scroll'))
+        await flat.updateComplete
+        expect(flat.scrolled).toBe(true)
+        expect(flat.shadowRoot!.querySelector('header')!.classList.contains('elevated')).toBe(false)
+    })
+
     it('renders search variant with default search bar and dispatches search-click', async () => {
         const el = await fixture<MDCAppBar>(html`
             <mdc-appbar variant="search" headline="Search mail"></mdc-appbar>

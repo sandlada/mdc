@@ -1,0 +1,19 @@
+<div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+    <span style="font-size: 13px; color: var(--md-sys-color-on-surface-variant, #49454f);">Use the toolbar view-column button to show or hide columns. At least one column always remains visible.</span>
+    <mdc-data-table id="dt-column-menu" title="Nutrition" column-menu></mdc-data-table>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const el = root.getElementById?.('dt-column-menu') ?? document.getElementById('dt-column-menu')
+    if (el) {
+        el.columns = [
+            { key: 'name', label: 'Dessert' },
+            { key: 'calories', label: 'Calories', numeric: true },
+            { key: 'fat', label: 'Fat (g)', numeric: true },
+        ]
+        el.rows = [
+            { id: '1', name: 'Frozen yogurt', calories: 159, fat: 6.0 },
+            { id: '2', name: 'Cupcake', calories: 305, fat: 3.7 },
+        ]
+    }
+</script>

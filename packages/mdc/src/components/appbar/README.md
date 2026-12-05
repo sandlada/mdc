@@ -14,9 +14,11 @@ Material Design 3 and M3 Expressive App Bar component.
   - `start` (default): Leading edge alignment
   - `center`: Centered headline, subtitle, and search placeholder
 - **Scroll Behavior & States**:
-  - `scroll-behavior="pinned"` (default) or `"collapse"` (for `medium-flexible` / `large-flexible`)
-  - `scrolled` & `collapsed` reflected attributes with `scroll-state-change` event
-  - Auto-scroll detection with `scroll-target="window"` or `scroll-target="#container"`
+  - `scroll-behavior="pinned"` (default), `"collapse"` (for `medium-flexible` / `large-flexible`), or `"enter-always"`
+  - `enter-always` hides the app bar when scrolling down and reveals it immediately when scrolling up
+  - `elevate-on-scroll` (default `true`) combines with every scroll behavior; set `elevate-on-scroll="false"` to keep the flat resting surface
+  - `scrolled`, `collapsed`, and `scroll-hidden` reflected attributes with `scroll-state-change` event (`scrolled`, `collapsed`, `progress`, `hidden`, `direction`)
+  - Auto-scroll detection with `scroll-target="window"` or `scroll-target="#container"`; assign the same target to an `mdc-docked-toolbar` or `mdc-floating-toolbar` with `scroll-behavior="exit-always"` for synchronized top and bottom bars
 - **Search Coordination**:
   - `for="<search-view-id>"` automatically opens a linked `<mdc-search-view>` on search box activation (`search-click` event)
 - **Slots**:

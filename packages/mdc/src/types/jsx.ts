@@ -24,7 +24,7 @@ import type { MDCCheckbox } from '../components/checkbox/index.js'
 import type { IMDCChipCloseEventDetail, IMDCChipNavigateEventDetail, IMDCChipSetSelectionEventDetail, IMDCChipToggleEventDetail, MDCChip, MDCChipSet } from '../components/chip/index.js'
 import type { IMDCComboboxMenuEventDetail, IMDCComboboxQueryEventDetail, MDCCombobox } from '../components/combobox/index.js'
 import type { IMDCContextMenuLifecycleDetail, IMDCContextMenuSelectDetail, MDCContextMenu } from '../components/context-menu/index.js'
-import type { IMDCDataTableExpandChangeDetail, IMDCDataTableRowClickDetail, IMDCDataTableSelectionChangeDetail, IMDCDataTableSortChangeDetail, MDCDataTable } from '../components/data-table/index.js'
+import type { IDataTableColumnResizeDetail, IDataTableColumnVisibilityChangeDetail, IMDCDataTableExpandChangeDetail, IMDCDataTableRowClickDetail, IMDCDataTableSelectionChangeDetail, IMDCDataTableSortChangeDetail, MDCDataTable } from '../components/data-table/index.js'
 import type { DatePicker } from '../components/date-picker/index.js'
 import type { BasicDialog, FullscreenDialog } from '../components/dialog/index.js'
 import type { Divider } from '../components/divider/index.js'
@@ -46,6 +46,7 @@ import type { IMDCMenuClosedDetail, IMDCMenuItemActivatedDetail, IMDCMenuOpenedD
 import type { MDCNavigationBar } from '../components/navigation-bar/index.js'
 import type { NavigationDrawer } from '../components/navigation-drawer/index.js'
 import type { MDCNavigationRailSection, MDCNavigationRailSectionHeader, NavigationRail } from '../components/navigation-rail/index.js'
+import type { MDCNavigationSuite } from '../components/navigation-suite/index.js'
 import type { MDCNavigationTab } from '../components/navigation-tab/index.js'
 import type { OnThisPage, OnThisPageItem } from '../components/on-this-page/index.js'
 import type { IMDCPaginationPageChangeDetail, IMDCPaginationPageSizeChangeDetail, MDCPagination } from '../components/pagination/index.js'
@@ -146,6 +147,8 @@ export interface MDCAppBarJSXOwnProps {
     disableRippleFocusStateLayer?: MDCAppBar['disableRippleFocusStateLayer']
     disableRippleHoverStateLayer?: MDCAppBar['disableRippleHoverStateLayer']
     disableRipplePressStateLayer?: MDCAppBar['disableRipplePressStateLayer']
+    'elevate-on-scroll'?: MDCAppBar['elevateOnScroll']
+    elevateOnScroll?: MDCAppBar['elevateOnScroll']
     'focus-ring-animation-disabled'?: MDCAppBar['focusRingAnimationDisabled']
     'focus-ring-disabled'?: MDCAppBar['focusRingDisabled']
     'focus-ring-inward'?: MDCAppBar['focusRingInward']
@@ -163,8 +166,10 @@ export interface MDCAppBarJSXOwnProps {
     ignoreGlobalConfig?: MDCAppBar['ignoreGlobalConfig']
     rippleElement?: MDCAppBar['rippleElement']
     'scroll-behavior'?: MDCAppBar['scrollBehavior']
+    'scroll-hidden'?: MDCAppBar['scrollHidden']
     'scroll-target'?: MDCAppBar['scrollTarget']
     scrollBehavior?: MDCAppBar['scrollBehavior']
+    scrollHidden?: MDCAppBar['scrollHidden']
     scrollTarget?: MDCAppBar['scrollTarget']
     scrolled?: MDCAppBar['scrolled']
     subtitle?: MDCAppBar['subtitle']
@@ -983,14 +988,20 @@ export interface MDCContextMenuJSXOwnProps {
 export interface MDCDataTableJSXOwnProps {
     'clear-selection-label'?: MDCDataTable['clearSelectionLabel']
     clearSelectionLabel?: MDCDataTable['clearSelectionLabel']
+    'column-menu'?: MDCDataTable['columnMenu']
+    columnMenu?: MDCDataTable['columnMenu']
+    columnWidths?: MDCDataTable['columnWidths']
     columns?: MDCDataTable['columns']
     'empty-text'?: MDCDataTable['emptyText']
     emptyText?: MDCDataTable['emptyText']
+    'estimated-row-height'?: MDCDataTable['estimatedRowHeight']
+    estimatedRowHeight?: MDCDataTable['estimatedRowHeight']
     expandable?: MDCDataTable['expandable']
     expandedKeys?: MDCDataTable['expandedKeys']
     'filter-text'?: MDCDataTable['filterText']
     filterFn?: MDCDataTable['filterFn']
     filterText?: MDCDataTable['filterText']
+    hiddenColumnKeys?: MDCDataTable['hiddenColumnKeys']
     hoverable?: MDCDataTable['hoverable']
     isRowDisabled?: MDCDataTable['isRowDisabled']
     label?: MDCDataTable['label']
@@ -1004,6 +1015,8 @@ export interface MDCDataTableJSXOwnProps {
     manualSort?: MDCDataTable['manualSort']
     'max-height'?: MDCDataTable['maxHeight']
     maxHeight?: MDCDataTable['maxHeight']
+    'multi-sort'?: MDCDataTable['multiSort']
+    multiSort?: MDCDataTable['multiSort']
     page?: MDCDataTable['page']
     'page-size'?: MDCDataTable['pageSize']
     'page-size-options'?: MDCDataTable['pageSizeOptions']
@@ -1011,6 +1024,8 @@ export interface MDCDataTableJSXOwnProps {
     pageSizeOptions?: MDCDataTable['pageSizeOptions']
     paginated?: MDCDataTable['paginated']
     renderExpandedRow?: MDCDataTable['renderExpandedRow']
+    'resizable-columns'?: MDCDataTable['resizableColumns']
+    resizableColumns?: MDCDataTable['resizableColumns']
     'row-selectable'?: MDCDataTable['rowSelectable']
     rowKey?: MDCDataTable['rowKey']
     rowSelectable?: MDCDataTable['rowSelectable']
@@ -1026,6 +1041,7 @@ export interface MDCDataTableJSXOwnProps {
     'sort-direction'?: MDCDataTable['sortDirection']
     sortBy?: MDCDataTable['sortBy']
     sortDirection?: MDCDataTable['sortDirection']
+    sortState?: MDCDataTable['sortState']
     'sticky-header'?: MDCDataTable['stickyHeader']
     stickyHeader?: MDCDataTable['stickyHeader']
     striped?: MDCDataTable['striped']
@@ -1033,8 +1049,17 @@ export interface MDCDataTableJSXOwnProps {
     'total-items'?: MDCDataTable['totalItems']
     totalItems?: MDCDataTable['totalItems']
     variant?: MDCDataTable['variant']
+    'virtual-overscan'?: MDCDataTable['virtualOverscan']
+    virtualOverscan?: MDCDataTable['virtualOverscan']
+    virtualized?: MDCDataTable['virtualized']
     'on:DataTableRowClickEvent'?: (event: CustomEvent) => void
     onDataTableRowClickEvent?: (event: CustomEvent) => void
+    'on:column-resize'?: (event: CustomEvent<IDataTableColumnResizeDetail>) => void
+    'onColumn-resize'?: (event: CustomEvent<IDataTableColumnResizeDetail>) => void
+    'oncolumn-resize'?: (event: CustomEvent<IDataTableColumnResizeDetail>) => void
+    'on:column-visibility-change'?: (event: CustomEvent<IDataTableColumnVisibilityChangeDetail>) => void
+    'onColumn-visibility-change'?: (event: CustomEvent<IDataTableColumnVisibilityChangeDetail>) => void
+    'oncolumn-visibility-change'?: (event: CustomEvent<IDataTableColumnVisibilityChangeDetail>) => void
     /** Cancelable event dispatched when a row is expanded or collapsed. */
     'on:expand-change'?: (event: CustomEvent<IMDCDataTableExpandChangeDetail>) => void
     /** Cancelable event dispatched when a row is expanded or collapsed. */
@@ -2385,6 +2410,28 @@ export interface MDCNavigationRailSectionJSXOwnProps {
 export interface MDCNavigationRailSectionHeaderJSXOwnProps {
     /** Fallback header label used when no light-DOM child content is slotted. */
     header?: MDCNavigationRailSectionHeader['header']
+}
+
+export interface MDCNavigationSuiteJSXOwnProps {
+    'active-value'?: MDCNavigationSuite['activeValue']
+    activeValue?: MDCNavigationSuite['activeValue']
+    adaptiveInfo?: MDCNavigationSuite['adaptiveInfo']
+    'breakpoint-source'?: MDCNavigationSuite['breakpointSource']
+    breakpointSource?: MDCNavigationSuite['breakpointSource']
+    drawerVariant?: MDCNavigationSuite['drawerVariant']
+    'effective-navigation-type'?: MDCNavigationSuite['effectiveNavigationType']
+    effectiveNavigationType?: MDCNavigationSuite['effectiveNavigationType']
+    headline?: MDCNavigationSuite['headline']
+    items?: MDCNavigationSuite['items']
+    'navigation-scope'?: MDCNavigationSuite['navigationScope']
+    'navigation-type'?: MDCNavigationSuite['navigationType']
+    navigationScope?: MDCNavigationSuite['navigationScope']
+    navigationType?: MDCNavigationSuite['navigationType']
+    quick?: MDCNavigationSuite['quick']
+    railVariant?: MDCNavigationSuite['railVariant']
+    'on:navigation-suite-type-change'?: (event: CustomEvent) => void
+    'onNavigation-suite-type-change'?: (event: CustomEvent) => void
+    'onnavigation-suite-type-change'?: (event: CustomEvent) => void
 }
 
 export interface MDCNavigationTabJSXOwnProps {
@@ -4158,6 +4205,7 @@ export interface MDCIntrinsicElements {
     'mdc-navigation-rail': MDCJSXElementProps<NavigationRailJSXOwnProps>
     'mdc-navigation-rail-section': MDCJSXElementProps<MDCNavigationRailSectionJSXOwnProps>
     'mdc-navigation-rail-section-header': MDCJSXElementProps<MDCNavigationRailSectionHeaderJSXOwnProps>
+    'mdc-navigation-suite': MDCJSXElementProps<MDCNavigationSuiteJSXOwnProps>
     'mdc-navigation-tab': MDCJSXElementProps<MDCNavigationTabJSXOwnProps>
     'mdc-on-this-page': MDCJSXElementProps<OnThisPageJSXOwnProps>
     'mdc-on-this-page-item': MDCJSXElementProps<OnThisPageItemJSXOwnProps>
