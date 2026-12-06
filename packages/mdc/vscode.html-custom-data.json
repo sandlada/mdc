@@ -148,6 +148,13 @@
                     "name": "ignore-global-config"
                 },
                 {
+                    "name": "locale",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
                     "name": "scroll-behavior",
                     "valueSet": "mdc-appbar-scroll-behavior"
                 },
@@ -2424,7 +2431,7 @@
             ],
             "description": {
                 "kind": "markdown",
-                "value": "Material Design 3 Data Table (`<mdc-data-table>`).\n\nDisplays structured tabular data with sorting, single/multiple row selection,\ncontextual selection bar, loading progress indicator, sticky headers, and\nintegrated `<mdc-pagination variant=\"compact\">` footer.\n\n**Slots**\n- `empty`: Custom empty-state content when `rows` is empty.\n- `footer`: Custom footer content placed before the pagination control.\n- `header`: Custom leading content in the table toolbar when no rows are selected.\n- `header-actions`: Trailing actions in the table toolbar when no rows are selected.\n- `selection-actions`: Contextual actions shown in the selection bar when rows are selected.\n\n**Events**\n- `DataTableRowClickEvent` (`CustomEvent`)\n- `column-resize` (`CustomEvent<IDataTableColumnResizeDetail>`)\n- `column-visibility-change` (`CustomEvent<IDataTableColumnVisibilityChangeDetail>`)\n- `expand-change` (`CustomEvent<IMDCDataTableExpandChangeDetail<T>>`): Cancelable event dispatched when a row is expanded or collapsed.\n- `page-change` (`CustomEvent<IMDCPaginationPageChangeDetail>`): Cancelable event dispatched when pagination page changes.\n- `page-size-change` (`CustomEvent<IMDCPaginationPageSizeChangeDetail>`): Cancelable event dispatched when pagination page size changes.\n- `row-click` (`CustomEvent<IMDCDataTableRowClickDetail<T>>`): Dispatched when a body row is clicked.\n- `selection-change` (`CustomEvent<IMDCDataTableSelectionChangeDetail<T>>`): Cancelable event dispatched when row selection changes.\n- `sort-change` (`CustomEvent<IMDCDataTableSortChangeDetail>`): Cancelable event dispatched when a sortable column header is clicked.\n\n**CSS Shadow Parts**\n- `::part(actions)`\n- `::part(body)`\n- `::part(checkbox)`\n- `::part(checkbox-background)`\n- `::part(checkbox-container)`\n- `::part(checkbox-focus-ring)`\n- `::part(checkbox-icon)`\n- `::part(checkbox-input)`\n- `::part(checkbox-outline)`\n- `::part(checkbox-ripple)`\n- `::part(close-button)`\n- `::part(close-button-container)`\n- `::part(colgroup)`\n- `::part(column-menu)`\n- `::part(column-menu-button)`\n- `::part(column-menu-container)`\n- `::part(column-menu-dialog)`\n- `::part(column-menu-scrim)`\n- `::part(container)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(expand-button)`\n- `::part(expand-button-container)`\n- `::part(footer)`\n- `::part(header)`\n- `::part(headline)`\n- `::part(label)`\n- `::part(pagination)`\n- `::part(pagination-control-button)`\n- `::part(pagination-list)`\n- `::part(pagination-nav)`\n- `::part(pagination-page-button)`\n- `::part(pagination-page-size)`\n- `::part(pagination-range)`\n- `::part(pagination-select)`\n- `::part(progress-container)`\n- `::part(progress-indicator)`\n- `::part(progress-indicator-bar)`\n- `::part(progress-track)`\n- `::part(resize-handle)`\n- `::part(sort-button)`\n- `::part(sort-icon)`\n- `::part(sort-icon-container)`\n- `::part(sort-priority)`\n- `::part(table)`\n- `::part(table-body)`\n- `::part(table-head)`\n- `::part(toolbar)`"
+                "value": "Material Design 3 Data Table (`<mdc-data-table>`).\n\nDisplays structured tabular data with sorting, single/multiple row selection,\ncontextual selection bar, loading progress indicator, sticky headers, and\nintegrated `<mdc-pagination variant=\"compact\">` footer.\n\n**Slots**\n- `empty`: Custom empty-state content when `rows` is empty.\n- `footer`: Custom footer content placed before the pagination control.\n- `header`: Custom leading content in the table toolbar when no rows are selected.\n- `header-actions`: Trailing actions in the table toolbar when no rows are selected.\n- `selection-actions`: Contextual actions shown in the selection bar when rows are selected.\n\n**Events**\n- `DataTableRowClickEvent` (`CustomEvent`)\n- `column-resize` (`CustomEvent<IDataTableColumnResizeDetail>`)\n- `column-visibility-change` (`CustomEvent<IDataTableColumnVisibilityChangeDetail>`)\n- `expand-change` (`CustomEvent<IMDCDataTableExpandChangeDetail<T>>`): Cancelable event dispatched when a row is expanded or collapsed.\n- `page-change` (`CustomEvent<IMDCPaginationPageChangeDetail>`): Cancelable event dispatched when pagination page changes.\n- `page-size-change` (`CustomEvent<IMDCPaginationPageSizeChangeDetail>`): Cancelable event dispatched when pagination page size changes.\n- `row-click` (`CustomEvent<IMDCDataTableRowClickDetail<T>>`): Dispatched when a body row is clicked.\n- `selection-change` (`CustomEvent<IMDCDataTableSelectionChangeDetail<T>>`): Cancelable event dispatched when row selection changes.\n- `sort-change` (`CustomEvent<IMDCDataTableSortChangeDetail>`): Cancelable event dispatched when a sortable column header is clicked.\n\n**CSS Shadow Parts**\n- `::part(actions)`\n- `::part(body)`\n- `::part(checkbox)`\n- `::part(checkbox-background)`\n- `::part(checkbox-container)`\n- `::part(checkbox-focus-ring)`\n- `::part(checkbox-icon)`\n- `::part(checkbox-input)`\n- `::part(checkbox-outline)`\n- `::part(checkbox-ripple)`\n- `::part(close-button)`\n- `::part(close-button-container)`\n- `::part(colgroup)`\n- `::part(column-menu)`\n- `::part(column-menu-button)`\n- `::part(column-menu-list)`\n- `::part(column-menu-surface)`\n- `::part(column-menu-trigger)`\n- `::part(container)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(expand-button)`\n- `::part(expand-button-container)`\n- `::part(footer)`\n- `::part(header)`\n- `::part(headline)`\n- `::part(label)`\n- `::part(pagination)`\n- `::part(pagination-control-button)`\n- `::part(pagination-list)`\n- `::part(pagination-nav)`\n- `::part(pagination-page-button)`\n- `::part(pagination-page-size)`\n- `::part(pagination-range)`\n- `::part(pagination-select)`\n- `::part(progress-container)`\n- `::part(progress-indicator)`\n- `::part(progress-indicator-bar)`\n- `::part(progress-track)`\n- `::part(resize-handle)`\n- `::part(sort-button)`\n- `::part(sort-icon)`\n- `::part(sort-icon-container)`\n- `::part(sort-priority)`\n- `::part(table)`\n- `::part(table-body)`\n- `::part(table-head)`\n- `::part(toolbar)`"
             }
         },
         {
@@ -5404,7 +5411,7 @@
                     "valueSet": "mdc-navigation-suite-breakpoint-source"
                 },
                 {
-                    "name": "drawerVariant",
+                    "name": "drawer-variant",
                     "description": {
                         "kind": "markdown",
                         "value": "Default: `'permanent'`"
@@ -5452,7 +5459,7 @@
                     "valueSet": "v"
                 },
                 {
-                    "name": "railVariant",
+                    "name": "rail-variant",
                     "description": {
                         "kind": "markdown",
                         "value": "Default: `'collapsed'`"
@@ -6624,6 +6631,13 @@
             "name": "mdc-pull-to-refresh",
             "attributes": [
                 {
+                    "name": "complete-label",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`"
+                    }
+                },
+                {
                     "name": "disabled",
                     "description": {
                         "kind": "markdown",
@@ -6658,6 +6672,13 @@
                     }
                 },
                 {
+                    "name": "locale",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
                     "name": "max-pull-distance",
                     "description": {
                         "kind": "markdown",
@@ -6676,7 +6697,7 @@
                     "name": "pull-label",
                     "description": {
                         "kind": "markdown",
-                        "value": "Type: `string`\n\nDefault: `'Pull to refresh'`"
+                        "value": "Type: `string`"
                     }
                 },
                 {
@@ -6691,14 +6712,14 @@
                     "name": "refreshing-label",
                     "description": {
                         "kind": "markdown",
-                        "value": "Type: `string`\n\nDefault: `'Refreshing'`"
+                        "value": "Type: `string`"
                     }
                 },
                 {
                     "name": "release-label",
                     "description": {
                         "kind": "markdown",
-                        "value": "Type: `string`\n\nDefault: `'Release to refresh'`"
+                        "value": "Type: `string`"
                     }
                 },
                 {
@@ -7556,7 +7577,7 @@
             ],
             "description": {
                 "kind": "markdown",
-                "value": "Material Design 3 Select (`mdc-select`).\n\nExposed dropdown menu combining `mdc-field` chrome (`filled` / `outlined`)\nwith a floating `role=\"listbox\"` menu of `<mdc-select-option>` items.\n\n**Slots**\n- *(default)*: The `<mdc-select-option>` children.\n- `leading-icon`: Icon placed before the selected value.\n- `prefix`: Custom prefix element before the selected value.\n- `suffix`: Custom suffix element after the selected value.\n- `supporting-text`: Custom supporting text below the container.\n- `trailing-icon`: Custom icon replacing the default dropdown arrow.\n\n**Events**\n- `change` (`Event`): Dispatched when the user selects a new option.\n- `clear` (`Event`)\n- `closed` (`CustomEvent`): Dispatched after the dropdown closes.\n- `closing` (`CustomEvent<IMDCSelectMenuEventDetail>`): Cancelable event dispatched before the dropdown closes.\n- `input` (`Event`): Dispatched when the user selects a new option.\n- `opened` (`CustomEvent`): Dispatched after the dropdown opens.\n- `opening` (`CustomEvent<IMDCSelectMenuEventDetail>`): Cancelable event dispatched before the dropdown opens.\n- `request-selection` (`CustomEvent<{ option: IMDCSelectOption }>`)\n\n**CSS Shadow Parts**\n- `::part(chips)`\n- `::part(clear-button)`\n- `::part(clear-button-container)`\n- `::part(counter)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(field)`\n- `::part(field-background)`\n- `::part(field-container)`\n- `::part(field-content)`\n- `::part(field-indicator)`\n- `::part(field-input)`\n- `::part(field-outline)`\n- `::part(field-supporting-wrapper)`\n- `::part(focus-ring)`\n- `::part(icon)`\n- `::part(label)`\n- `::part(leading-icon)`\n- `::part(listbox)`\n- `::part(menu)`\n- `::part(prefix)`\n- `::part(suffix)`\n- `::part(supporting-text)`\n- `::part(trailing-icon)`\n- `::part(trigger)`\n- `::part(value)`"
+                "value": "Material Design 3 Select (`mdc-select`).\n\nExposed dropdown menu combining `mdc-field` chrome (`filled` / `outlined`)\nwith a floating `role=\"listbox\"` menu of `<mdc-select-option>` items.\n\n**Slots**\n- *(default)*: The `<mdc-select-option>` children.\n- `leading-icon`: Icon placed before the selected value.\n- `prefix`: Custom prefix element before the selected value.\n- `suffix`: Custom suffix element after the selected value.\n- `supporting-text`: Custom supporting text below the container.\n- `trailing-icon`: Custom icon replacing the default dropdown arrow.\n\n**Events**\n- `change` (`Event`): Dispatched when the user selects a new option.\n- `clear` (`Event`)\n- `closed` (`CustomEvent`): Dispatched after the dropdown closes.\n- `closing` (`CustomEvent<IMDCSelectMenuEventDetail>`): Cancelable event dispatched before the dropdown closes.\n- `input` (`Event`): Dispatched when the user selects a new option.\n- `opened` (`CustomEvent`): Dispatched after the dropdown opens.\n- `opening` (`CustomEvent<IMDCSelectMenuEventDetail>`): Cancelable event dispatched before the dropdown opens.\n- `request-selection` (`CustomEvent<{ option: IMDCSelectOption }>`)\n\n**CSS Shadow Parts**\n- `::part(chip)`\n- `::part(chips)`\n- `::part(clear-button)`\n- `::part(clear-button-container)`\n- `::part(counter)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(field)`\n- `::part(field-background)`\n- `::part(field-container)`\n- `::part(field-content)`\n- `::part(field-indicator)`\n- `::part(field-input)`\n- `::part(field-outline)`\n- `::part(field-supporting-wrapper)`\n- `::part(focus-ring)`\n- `::part(icon)`\n- `::part(label)`\n- `::part(leading-icon)`\n- `::part(listbox)`\n- `::part(menu)`\n- `::part(prefix)`\n- `::part(suffix)`\n- `::part(supporting-text)`\n- `::part(trailing-icon)`\n- `::part(trigger)`\n- `::part(value)`"
             }
         },
         {

@@ -264,6 +264,14 @@
                             "name": "ignore-global-config"
                         },
                         {
+                            "name": "locale",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
                             "name": "scroll-behavior",
                             "value": {
                                 "kind": "plain",
@@ -390,6 +398,11 @@
                             },
                             {
                                 "name": "ignoreGlobalConfig"
+                            },
+                            {
+                                "name": "locale",
+                                "type": "string",
+                                "default": "''"
                             },
                             {
                                 "name": "rippleControl",
@@ -11258,13 +11271,13 @@
                                 "name": "column-menu-button"
                             },
                             {
-                                "name": "column-menu-container"
+                                "name": "column-menu-list"
                             },
                             {
-                                "name": "column-menu-dialog"
+                                "name": "column-menu-surface"
                             },
                             {
-                                "name": "column-menu-scrim"
+                                "name": "column-menu-trigger"
                             },
                             {
                                 "name": "container"
@@ -25922,7 +25935,7 @@
                             }
                         },
                         {
-                            "name": "drawerVariant",
+                            "name": "drawer-variant",
                             "default": "'permanent'",
                             "value": {
                                 "kind": "plain",
@@ -25976,7 +25989,7 @@
                             }
                         },
                         {
-                            "name": "railVariant",
+                            "name": "rail-variant",
                             "default": "'collapsed'",
                             "value": {
                                 "kind": "plain",
@@ -31150,6 +31163,13 @@
                     },
                     "attributes": [
                         {
+                            "name": "complete-label",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
                             "name": "disabled",
                             "default": "false",
                             "value": {
@@ -31189,6 +31209,14 @@
                             }
                         },
                         {
+                            "name": "locale",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
                             "name": "max-pull-distance",
                             "default": "144",
                             "value": {
@@ -31212,7 +31240,6 @@
                         },
                         {
                             "name": "pull-label",
-                            "default": "'Pull to refresh'",
                             "value": {
                                 "kind": "plain",
                                 "type": "string"
@@ -31228,7 +31255,6 @@
                         },
                         {
                             "name": "refreshing-label",
-                            "default": "'Refreshing'",
                             "value": {
                                 "kind": "plain",
                                 "type": "string"
@@ -31236,7 +31262,6 @@
                         },
                         {
                             "name": "release-label",
-                            "default": "'Release to refresh'",
                             "value": {
                                 "kind": "plain",
                                 "type": "string"
@@ -31269,6 +31294,10 @@
                     "js": {
                         "properties": [
                             {
+                                "name": "completeLabel",
+                                "type": "string"
+                            },
+                            {
                                 "name": "disabled",
                                 "type": "boolean",
                                 "default": "false"
@@ -31291,6 +31320,11 @@
                                 "name": "indicatorOffset",
                                 "type": "number",
                                 "default": "16"
+                            },
+                            {
+                                "name": "locale",
+                                "type": "string",
+                                "default": "''"
                             },
                             {
                                 "name": "maxPullDistance",
@@ -31317,8 +31351,7 @@
                             },
                             {
                                 "name": "pullLabel",
-                                "type": "string",
-                                "default": "'Pull to refresh'"
+                                "type": "string"
                             },
                             {
                                 "name": "pullState",
@@ -31332,13 +31365,11 @@
                             },
                             {
                                 "name": "refreshingLabel",
-                                "type": "string",
-                                "default": "'Refreshing'"
+                                "type": "string"
                             },
                             {
                                 "name": "releaseLabel",
-                                "type": "string",
-                                "default": "'Release to refresh'"
+                                "type": "string"
                             },
                             {
                                 "name": "scrollTarget",
@@ -34664,6 +34695,9 @@
                     ],
                     "css": {
                         "parts": [
+                            {
+                                "name": "chip"
+                            },
                             {
                                 "name": "chips"
                             },
@@ -48624,13 +48658,13 @@
                     "name": "column-menu-button"
                 },
                 {
-                    "name": "column-menu-container"
+                    "name": "column-menu-list"
                 },
                 {
-                    "name": "column-menu-dialog"
+                    "name": "column-menu-surface"
                 },
                 {
-                    "name": "column-menu-scrim"
+                    "name": "column-menu-trigger"
                 },
                 {
                     "name": "container",

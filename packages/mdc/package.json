@@ -41,6 +41,7 @@
         "build:metadata": "node scripts/generate-metadata.js",
         "build:dts": "tsc --project tsconfig.build.json --emitDeclarationOnly --outDir build --skipLibCheck",
         "prepack": "pnpm run build:cem && pnpm run build:metadata && pnpm run build && pnpm run build:dts",
+        "check:size": "node scripts/check-size-budget.js",
         "test": "vitest run",
         "test:coverage": "vitest run --coverage",
         "test:watch": "vitest"

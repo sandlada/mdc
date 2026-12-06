@@ -39593,7 +39593,7 @@
             "name": "::part(chip)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `chip`.\n\nExposed by: mdc-combobox"
+                "value": "CSS shadow part `chip`.\n\nExposed by: mdc-combobox, mdc-select"
             }
         },
         {
@@ -39709,24 +39709,24 @@
             }
         },
         {
-            "name": "::part(column-menu-container)",
+            "name": "::part(column-menu-list)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `column-menu-container`.\n\nExposed by: mdc-data-table"
+                "value": "CSS shadow part `column-menu-list`.\n\nExposed by: mdc-data-table"
             }
         },
         {
-            "name": "::part(column-menu-dialog)",
+            "name": "::part(column-menu-surface)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `column-menu-dialog`.\n\nExposed by: mdc-data-table"
+                "value": "CSS shadow part `column-menu-surface`.\n\nExposed by: mdc-data-table"
             }
         },
         {
-            "name": "::part(column-menu-scrim)",
+            "name": "::part(column-menu-trigger)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `column-menu-scrim`.\n\nExposed by: mdc-data-table"
+                "value": "CSS shadow part `column-menu-trigger`.\n\nExposed by: mdc-data-table"
             }
         },
         {

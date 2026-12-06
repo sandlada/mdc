@@ -169,6 +169,7 @@ export interface MDCAppBarJSXOwnProps {
     headline?: MDCAppBar['headline']
     'ignore-global-config'?: MDCAppBar['ignoreGlobalConfig']
     ignoreGlobalConfig?: MDCAppBar['ignoreGlobalConfig']
+    locale?: MDCAppBar['locale']
     rippleElement?: MDCAppBar['rippleElement']
     'scroll-behavior'?: MDCAppBar['scrollBehavior']
     'scroll-hidden'?: MDCAppBar['scrollHidden']
@@ -2423,6 +2424,7 @@ export interface MDCNavigationSuiteJSXOwnProps {
     adaptiveInfo?: MDCNavigationSuite['adaptiveInfo']
     'breakpoint-source'?: MDCNavigationSuite['breakpointSource']
     breakpointSource?: MDCNavigationSuite['breakpointSource']
+    'drawer-variant'?: MDCNavigationSuite['drawerVariant']
     drawerVariant?: MDCNavigationSuite['drawerVariant']
     'effective-navigation-type'?: MDCNavigationSuite['effectiveNavigationType']
     effectiveNavigationType?: MDCNavigationSuite['effectiveNavigationType']
@@ -2433,6 +2435,7 @@ export interface MDCNavigationSuiteJSXOwnProps {
     navigationScope?: MDCNavigationSuite['navigationScope']
     navigationType?: MDCNavigationSuite['navigationType']
     quick?: MDCNavigationSuite['quick']
+    'rail-variant'?: MDCNavigationSuite['railVariant']
     railVariant?: MDCNavigationSuite['railVariant']
     'on:navigation-suite-type-change'?: (event: CustomEvent) => void
     'onNavigation-suite-type-change'?: (event: CustomEvent) => void
@@ -2826,6 +2829,8 @@ export interface MDCProgressIndicatorJSXOwnProps {
 }
 
 export interface MDCPullToRefreshJSXOwnProps {
+    'complete-label'?: MDCPullToRefresh['completeLabel']
+    completeLabel?: MDCPullToRefresh['completeLabel']
     disabled?: MDCPullToRefresh['disabled']
     'drag-multiplier'?: MDCPullToRefresh['dragMultiplier']
     dragMultiplier?: MDCPullToRefresh['dragMultiplier']
@@ -2834,6 +2839,7 @@ export interface MDCPullToRefreshJSXOwnProps {
     indicator?: MDCPullToRefresh['indicator']
     'indicator-offset'?: MDCPullToRefresh['indicatorOffset']
     indicatorOffset?: MDCPullToRefresh['indicatorOffset']
+    locale?: MDCPullToRefresh['locale']
     'max-pull-distance'?: MDCPullToRefresh['maxPullDistance']
     maxPullDistance?: MDCPullToRefresh['maxPullDistance']
     mode?: MDCPullToRefresh['mode']
