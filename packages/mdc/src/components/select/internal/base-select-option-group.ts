@@ -60,6 +60,7 @@ export abstract class BaseSelectOptionGroup extends LitElement implements IMDCSe
         if (!ValidColorStyles.includes(this.variant)) {
             throw new Error(`[mdc-select-option-group] Unsupported variant "${String(this.variant)}". Supported variants are "standard" | "vibrant".`)
         }
+        this.syncChildrenState()
     }
 
     protected override firstUpdated(changedProperties: PropertyValues<this>): void {

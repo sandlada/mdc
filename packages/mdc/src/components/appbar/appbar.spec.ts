@@ -6,6 +6,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { BaseAppBar } from './internal/base-appbar'
 import { MDCAppBar } from './appbar'
+import { AppBarStyles } from './appbar.style'
 import {
     AppBarAlignment,
     AppBarScrollBehavior,
@@ -341,5 +342,11 @@ describe('MDCAppBar', () => {
         expect(appbar.collapsed).toBe(false)
         expect(appbar.scrollTarget).toBe(null)
         expect(appbar.for).toBe('')
+    })
+
+    it('disables transition on .container.hidden under prefers-reduced-motion', () => {
+        const css = AppBarStyles.cssText
+        const reducedBlock = css.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\}\s*\}/)?.[0] ?? ''
+        expect(reducedBlock).toContain('.container.hidden')
     })
 })

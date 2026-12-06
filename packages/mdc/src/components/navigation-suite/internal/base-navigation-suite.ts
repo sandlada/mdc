@@ -107,10 +107,10 @@ export abstract class BaseNavigationSuite extends LitElement implements IMDCNavi
     @property({ type: String, reflect: true, attribute: 'breakpoint-source' })
     public breakpointSource: AdaptiveBreakpointSource = AdaptiveBreakpointSource.Viewport
 
-    @property({ type: String, reflect: true })
+    @property({ type: String, reflect: true, attribute: 'rail-variant' })
     public railVariant: NavigationRailVariant = 'collapsed'
 
-    @property({ type: String, reflect: true })
+    @property({ type: String, reflect: true, attribute: 'drawer-variant' })
     public drawerVariant: NavigationDrawerVariant = 'permanent'
 
     @property({ type: String })
@@ -156,6 +156,10 @@ export abstract class BaseNavigationSuite extends LitElement implements IMDCNavi
             this.adaptiveController.source = this.breakpointSource
         }
 
+        if (changedProperties.has('navigationScope') && this.isConnected && !isServer) {
+            this.syncNavigationSubscription()
+        }
+
         if (changedProperties.has('activeValue')) {
             if (this.isApplyingStoreMutation) {
                 this.isApplyingStoreMutation = false
@@ -177,10 +181,6 @@ export abstract class BaseNavigationSuite extends LitElement implements IMDCNavi
 
     protected override updated(changedProperties: PropertyValues<this>): void {
         super.updated(changedProperties)
-
-        if (changedProperties.has('navigationScope') && this.isConnected && !isServer) {
-            this.syncNavigationSubscription()
-        }
 
         if (changedProperties.has('effectiveNavigationType') || this.pendingTypeChange) {
             this.syncHiddenState()
@@ -258,7 +258,7 @@ export abstract class BaseNavigationSuite extends LitElement implements IMDCNavi
                 exportparts="container: bar-container, background: bar-background"
                 navigation-scope=${this.navigationScope}
                 variant="horizontal"
-                aria-label=${this.getAttribute('aria-label') || nothing}
+                aria-label=${this.ariaLabel || this.getAttribute('aria-label') || nothing}
             >
                 ${this.renderItems()}
             </mdc-navigation-bar>
@@ -273,7 +273,7 @@ export abstract class BaseNavigationSuite extends LitElement implements IMDCNavi
                 navigation-scope=${this.navigationScope}
                 variant=${this.railVariant}
                 ?quick=${this.quick}
-                aria-label=${this.getAttribute('aria-label') || nothing}
+                aria-label=${this.ariaLabel || this.getAttribute('aria-label') || nothing}
             >
                 <mdc-navigation-rail-section exportparts="container: rail-section-container">
                     ${this.renderItems()}
@@ -292,7 +292,7 @@ export abstract class BaseNavigationSuite extends LitElement implements IMDCNavi
                 headline=${this.headline}
                 ?quick=${this.quick}
                 ?open=${this.drawerVariant !== 'modal'}
-                aria-label=${this.getAttribute('aria-label') || nothing}
+                aria-label=${this.ariaLabel || this.getAttribute('aria-label') || nothing}
             >
                 ${this.renderItems()}
             </mdc-navigation-drawer>

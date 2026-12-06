@@ -501,6 +501,13 @@ export abstract class BaseSelect extends composeMixin(
 
         if (changedProperties.has('multiple')) {
             this.optionsController.propagateMultipleToOptions()
+            if (this.hasUpdated) {
+                if (this.multiple) {
+                    this.optionsController.syncOptionsFromValues()
+                } else {
+                    this.optionsController.syncOptionsFromValue()
+                }
+            }
         }
 
         if (this.hasUpdated) {
@@ -638,6 +645,7 @@ export abstract class BaseSelect extends composeMixin(
                             <div class="chips" part="chips">
                                 ${selected.map((option) => html`
                                     <mdc-chip
+                                        part="chip"
                                         variant="input"
                                         remove-only
                                         ?disabled=${this.isDisabledOrSoftDisabled}

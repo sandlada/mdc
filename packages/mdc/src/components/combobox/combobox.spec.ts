@@ -77,5 +77,6 @@ describe('MDCCombobox', () => {
         expect(css).toContain('prefers-reduced-transparency: reduce')
         expect(css).toContain('prefers-contrast: more')
         expect(css).toContain('forced-colors: active')
+        expect(css).toContain('.menu:popover-open')
     })
 })

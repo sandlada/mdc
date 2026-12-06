@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { describe, expect, it } from 'vitest'
+import { DataTableStyles } from './data-table.style'
 import {
     DataTableColumnAlign,
     DataTableSelectionMode,
@@ -168,6 +169,32 @@ describe('data-table pure functions', () => {
                 'calories',
                 true,
             )).toEqual([])
+
+            // Plain click on the sole sorted column cycles ascending -> descending -> none
+            expect(toggleMultiSortState(
+                [{ key: 'calories', direction: DataTableSortDirection.Ascending }],
+                'calories',
+                false,
+            )).toEqual([
+                { key: 'calories', direction: DataTableSortDirection.Descending },
+            ])
+            expect(toggleMultiSortState(
+                [{ key: 'calories', direction: DataTableSortDirection.Descending }],
+                'calories',
+                false,
+            )).toEqual([])
+
+            // Plain click resets when multiple columns are sorted
+            expect(toggleMultiSortState(
+                [
+                    { key: 'calories', direction: DataTableSortDirection.Ascending },
+                    { key: 'fat', direction: DataTableSortDirection.Ascending },
+                ],
+                'calories',
+                false,
+            )).toEqual([
+                { key: 'calories', direction: DataTableSortDirection.Ascending },
+            ])
         })
 
         it('sorts by priority across multiple columns', () => {
@@ -247,6 +274,16 @@ describe('data-table pure functions', () => {
             expect(toggleExpandedKey('1')(['1', '2'])).toEqual(['2'])
             expect(toggleExpandedKey('1', true)(['1'])).toEqual(['1'])
             expect(toggleExpandedKey('1', false)(['1', '2'])).toEqual(['2'])
+        })
+    })
+
+    describe('DataTableStyles regressions', () => {
+        it('positions thead th relatively for resize handles and hides empty footer', () => {
+            const css = DataTableStyles.map((s) => s.cssText).join('\n')
+            expect(css).toContain('thead th {\n            position: relative;')
+            expect(css).toContain('.footer[hidden]')
+            const reducedBlock = css.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\}\s*\}/)?.[0] ?? ''
+            expect(reducedBlock).toContain('.resize-handle::after')
         })
     })
 })

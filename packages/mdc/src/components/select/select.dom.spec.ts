@@ -439,5 +439,22 @@ describe('mdc-select (DOM)', () => {
             await el.updateComplete
             expect(el.value).toBe('lemon')
         })
+
+        it('exposes part="chip" on multi-select chips and re-syncs options when multiple is toggled off', async () => {
+            const el = await fixture<MDCSelect>(html`
+                <mdc-select label="Fruits" multiple quick>
+                    <mdc-select-option value="apple" selected>Apple</mdc-select-option>
+                    <mdc-select-option value="banana" selected>Banana</mdc-select-option>
+                </mdc-select>
+            `)
+            expect(el.shadowRoot!.querySelectorAll('[part="chip"]').length).toBe(2)
+
+            el.multiple = false
+            await el.updateComplete
+            expect(el.selectedOptions.length).toBe(1)
+            expect(el.options[0].selected).toBe(true)
+            expect(el.options[1].selected).toBe(false)
+            expect(el.options[1].multiple).toBe(false)
+        })
     })
 })

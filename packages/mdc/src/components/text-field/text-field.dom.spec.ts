@@ -213,6 +213,24 @@ describe('mdc-text-field (DOM)', () => {
             expect(el.shadowRoot!.querySelector('.password-toggle')).toBeNull()
         })
 
+        it('resets password visibility when reset() is called', async () => {
+            const el = await fixture<MDCTextField>(html`
+                <mdc-text-field label="Password" type="password" toggle-password value="secret"></mdc-text-field>
+            `)
+            const input = el.shadowRoot!.querySelector('input')!
+            const toggle = el.shadowRoot!.querySelector('.password-toggle') as HTMLElement
+
+            toggle.click()
+            await el.updateComplete
+            expect(input.type).toBe('text')
+            expect(toggle.getAttribute('aria-pressed')).toBe('true')
+
+            el.reset()
+            await el.updateComplete
+            expect(input.type).toBe('password')
+            expect(toggle.getAttribute('aria-pressed')).toBe('false')
+        })
+
         it('applies autosize class and min-rows / max-rows bounds on textarea', async () => {
             const el = await fixture<MDCTextField>(html`
                 <mdc-text-field label="Bio" type="textarea" autosize min-rows="3" max-rows="7"></mdc-text-field>

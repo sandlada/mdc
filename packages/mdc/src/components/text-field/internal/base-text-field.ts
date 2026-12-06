@@ -294,6 +294,7 @@ export abstract class BaseTextField extends composeMixin(
     public reset(): void {
         this.value = this.getAttribute('value') ?? ''
         this.nativeError = false
+        this.passwordVisible = false
     }
 
     public get selectionStart(): number | null {

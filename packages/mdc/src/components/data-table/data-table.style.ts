@@ -144,6 +144,7 @@ const StylePart = css`
         }
 
         thead th {
+            position: relative;
             height: ${denseBlockSize('var(--_resolved-header-height)', '32px')};
             padding-inline: var(--_resolved-cell-padding-inline);
             background-color: var(--_enabled-header-container-color);
@@ -454,7 +455,8 @@ const StylePart = css`
             background-color: var(--_enabled-toolbar-color);
         }
 
-        .footer:empty {
+        .footer:empty,
+        .footer[hidden] {
             display: none;
         }
     }
@@ -510,6 +512,7 @@ const StylePart = css`
         @media (prefers-reduced-motion: reduce) {
             .sort-icon,
             .expand-icon,
+            .resize-handle::after,
             tbody tr {
                 transition: none;
             }

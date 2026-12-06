@@ -117,6 +117,10 @@ export const toggleMultiSortState = (
     add: boolean,
 ): IDataTableSortState[] => {
     if (!add) {
+        if (currentState.length === 1 && currentState[0].key === key) {
+            const direction = nextSortDirection(currentState[0].direction, true)
+            return direction === DataTableSortDirection.None ? [] : [{ key, direction }]
+        }
         return [{ key, direction: DataTableSortDirection.Ascending }]
     }
 

@@ -94,6 +94,12 @@ describe('MDCSelect', () => {
             }
         }
     })
+
+    it('disables transition on .menu:popover-open under prefers-reduced-motion', () => {
+        const css = SelectStyles.map((s) => s.cssText).join('\n')
+        const reducedBlock = css.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\}\s*\}/)?.[0] ?? ''
+        expect(reducedBlock).toContain('.menu:popover-open')
+    })
 })
 
 describe('MDCSelectOptionGroup', () => {

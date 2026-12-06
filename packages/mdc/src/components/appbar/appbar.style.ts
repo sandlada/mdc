@@ -422,6 +422,7 @@ export const AppBarStyles = css`
     @layer mdc.appbar.a11y {
         @media (prefers-reduced-motion: reduce) {
             .container,
+            .container.hidden,
             .container.medium-flexible .top-row,
             .container.large-flexible .top-row,
             .collapsed-title,

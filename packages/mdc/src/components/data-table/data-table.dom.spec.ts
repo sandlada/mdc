@@ -380,4 +380,35 @@ describe('mdc-data-table (DOM)', () => {
         expect(renderedRows?.[0].querySelector('td')?.textContent?.trim()).toBe('Cupcake')
         expect(el.getSelectedRows().map((r) => r.name)).toEqual(['Cupcake'])
     })
+
+    it('synchronizes resized th width, omits declaratively hidden columns from column-menu, and hides empty footer', async () => {
+        const cols: IDataTableColumn<Dessert>[] = [
+            ...ResizableColumns,
+            { key: 'id', label: 'Hidden ID', hidden: true },
+        ]
+        const el = await fixture<MDCDataTable<Dessert>>(html`
+            <mdc-data-table
+                column-menu
+                resizable-columns
+                .columns=${cols}
+                .rows=${Rows}
+            ></mdc-data-table>
+        `)
+        await el.updateComplete
+
+        const footer = el.shadowRoot?.querySelector('.footer') as HTMLElement
+        expect(footer.hasAttribute('hidden')).toBe(true)
+
+        const menuItems = Array.from(el.shadowRoot?.querySelectorAll('.column-menu mdc-menu-item') ?? [])
+        expect(menuItems.map((item) => item.getAttribute('value'))).toEqual(['name', 'calories', 'fat'])
+
+        const handle = el.shadowRoot?.querySelector('thead th:nth-child(1) .resize-handle') as HTMLElement
+        handle.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true }))
+        await el.updateComplete
+
+        const th = el.shadowRoot?.querySelector('thead th:nth-child(1)') as HTMLElement
+        const col = el.shadowRoot?.querySelector('col[data-key="name"]') as HTMLElement
+        expect(col.style.width).toBe('136px')
+        expect(th.style.width).toBe('136px')
+    })
 })

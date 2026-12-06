@@ -116,4 +116,30 @@ describe('mdc-navigation-suite (DOM)', () => {
         expect(el.shadowRoot!.querySelector('mdc-navigation-bar, mdc-navigation-rail, mdc-navigation-drawer')).toBeNull()
         expect(el.hasAttribute('hidden')).toBe(true)
     })
+
+    it('binds kebab-case rail-variant and drawer-variant attributes and forwards aria-label', async () => {
+        const el = await fixture<MDCNavigationSuite>(html`
+            <mdc-navigation-suite
+                navigation-scope="suite-attr-scope"
+                navigation-type="navigation-rail"
+                rail-variant="expanded-docked"
+                drawer-variant="standard"
+                aria-label="Workspace navigation"
+                .items=${SuiteItems}
+            ></mdc-navigation-suite>
+        `)
+        await el.updateComplete
+
+        expect(el.railVariant).toBe('expanded-docked')
+        expect(el.drawerVariant).toBe('standard')
+        const rail = el.shadowRoot!.querySelector('mdc-navigation-rail')
+        expect(rail?.getAttribute('variant')).toBe('expanded-docked')
+        expect(rail?.getAttribute('aria-label')).toBe('Workspace navigation')
+
+        el.navigationType = 'navigation-drawer'
+        await el.updateComplete
+        const drawer = el.shadowRoot!.querySelector('mdc-navigation-drawer')
+        expect(drawer?.getAttribute('variant')).toBe('standard')
+        expect(drawer?.getAttribute('aria-label')).toBe('Workspace navigation')
+    })
 })

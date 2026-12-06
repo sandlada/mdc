@@ -180,7 +180,9 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
     @property({ type: Boolean, reflect: true })
     public striped: boolean = false
 
-    protected readonly localeController = new LocaleController(this)
+    protected readonly localeController = new LocaleController(this, {
+        getExplicitLocale: () => this.locale,
+    })
 
     private _emptyText?: string
     private _selectAllLabel?: string
@@ -266,6 +268,9 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
 
     @state()
     private hasHeaderActionsSlot: boolean = false
+
+    @state()
+    private hasFooterSlot: boolean = false
 
     @state()
     private virtualScrollTop: number = 0
@@ -597,17 +602,17 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                 part="column-menu"
                 label=${this.localeController.message('dataTable', 'configureColumns')}
                 placement="bottom-end"
-                exportparts="container: column-menu-container, dialog: column-menu-dialog, scrim: column-menu-scrim"
+                exportparts="trigger: column-menu-trigger, surface: column-menu-surface, list: column-menu-list"
             >
                 <mdc-icon-button slot="trigger" part="column-menu-button" aria-label=${this.localeController.message('dataTable', 'configureColumns')}>
                     <mdc-icon name="view_column"></mdc-icon>
                 </mdc-icon-button>
-                ${this.columns.map((column) => html`
+                ${this.columns.filter((column) => !column.hidden).map((column) => html`
                     <mdc-menu-item
                         type="button"
                         checkable
                         value=${column.key}
-                        .selected=${!column.hidden && !hiddenKeys.has(column.key)}
+                        .selected=${!hiddenKeys.has(column.key)}
                         @item-activated=${() => this.handleColumnVisibilityToggle(column.key)}
                     >
                         ${column.label}
@@ -641,7 +646,7 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                     'sticky-end': column.sticky === 'end',
                 })}
                 style=${styleMap({
-                    width: column.width ?? '',
+                    width: this.getColumnWidth(column),
                     minWidth: column.minWidth ?? '',
                     maxWidth: column.maxWidth ?? '',
                 })}
@@ -789,7 +794,7 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
                     'sticky-end': column.sticky === 'end',
                 })}
                 style=${styleMap({
-                    width: column.width ?? '',
+                    width: this.getColumnWidth(column),
                     minWidth: column.minWidth ?? '',
                     maxWidth: column.maxWidth ?? '',
                 })}
@@ -814,12 +819,12 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
 
     private renderFooter(filteredCount: number): TemplateResult {
         if (!this.paginated) {
-            return html`<div class="footer" part="footer"><slot name="footer"></slot></div>`
+            return html`<div class="footer" part="footer" ?hidden=${!this.hasFooterSlot}><slot name="footer" @slotchange=${this.handleFooterSlotChange}></slot></div>`
         }
         const total = this.totalItems !== null ? this.totalItems : filteredCount
         return html`
             <div class="footer" part="footer">
-                <slot name="footer"></slot>
+                <slot name="footer" @slotchange=${this.handleFooterSlotChange}></slot>
                 <mdc-pagination
                     part="pagination"
                     exportparts="nav: pagination-nav, list: pagination-list, control-button: pagination-control-button, page-button: pagination-page-button, range: pagination-range, page-size: pagination-page-size, select: pagination-select"
@@ -908,6 +913,11 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
     private handleHeaderActionsSlotChange(e: Event): void {
         const slot = e.target as HTMLSlotElement
         this.hasHeaderActionsSlot = slot.assignedNodes({ flatten: true }).length > 0
+    }
+
+    private handleFooterSlotChange(e: Event): void {
+        const slot = e.target as HTMLSlotElement
+        this.hasFooterSlot = slot.assignedNodes({ flatten: true }).length > 0
     }
 
     private getEffectiveSortState(): IDataTableSortState[] {
@@ -1023,10 +1033,19 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
     private handleResizePointerDown(event: PointerEvent, column: IDataTableColumn<T>): void {
         event.preventDefault()
         const target = event.currentTarget as HTMLElement
-        target.setPointerCapture(event.pointerId)
+        try {
+            target.setPointerCapture?.(event.pointerId)
+        } catch {
+            // Synthetic PointerEvents without active pointerId can ignore capture.
+        }
         this.activeResizeColumn = column
         this.activeResizeStartX = event.clientX
-        this.activeResizeStartWidth = this.getColumnPixelWidth(column)
+        const measured = target.closest('th')?.getBoundingClientRect().width ?? 0
+        this.activeResizeStartWidth = Number.isFinite(this.columnWidths[column.key])
+            ? this.columnWidths[column.key]
+            : measured > 0
+                ? Math.round(measured)
+                : this.getColumnPixelWidth(column)
     }
 
     private handleResizePointerMove(event: PointerEvent, column: IDataTableColumn<T>): void {
