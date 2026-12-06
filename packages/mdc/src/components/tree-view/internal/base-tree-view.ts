@@ -7,7 +7,7 @@
  * WAI-ARIA tree view container managing visibility, metadata, selection, and
  * keyboard navigation across nested `<mdc-tree-item>` elements.
  */
-import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, state } from 'lit/decorators.js'
 import { composeMixin } from '../../../utils/compose-mixin'
 import { mixinContextDefaults } from '../../../utils/context-provider'
@@ -92,7 +92,9 @@ export abstract class BaseTreeView extends composeMixin(
         this.addEventListener('tree-item-focus', this.handleItemFocus)
         this.addEventListener('tree-item-slotchange', this.handleItemSlotChange)
         this.addEventListener('keydown', this.handleKeyDown)
-        this.syncTreeItems()
+        if (!isServer) {
+            this.syncTreeItems()
+        }
     }
 
     public override disconnectedCallback(): void {
@@ -110,6 +112,7 @@ export abstract class BaseTreeView extends composeMixin(
         if (!ValidSelectionModes.has(this.selectionMode)) {
             throw new Error(`Unsupported tree selection mode "${String(this.selectionMode)}".`)
         }
+        if (isServer) return
 
         this.syncTreeItems()
         const records = this.getTreeRecords()
@@ -163,6 +166,7 @@ export abstract class BaseTreeView extends composeMixin(
     }
 
     private syncTreeItems(): void {
+        if (isServer) return
         const nextItems = Array.from(this.querySelectorAll<MDCTreeItem>('mdc-tree-item'))
             .filter((item) => item.closest('mdc-tree-view') === this)
         nextItems.forEach((item, index) => {

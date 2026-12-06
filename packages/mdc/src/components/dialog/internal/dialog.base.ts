@@ -5,7 +5,7 @@
  *
  * [Modified by Kai-Orion & Sandlada]
  */
-import { html, LitElement, nothing, type PropertyValues } from 'lit'
+import { html, isServer, LitElement, nothing, type PropertyValues } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
@@ -438,6 +438,7 @@ export abstract class BaseDialog extends composeMixin(mixinContextDefaults, mixi
     }
 
     private syncMotionSchemeTokens(): void {
+        if (isServer) return
         const scheme = resolveElementMotionScheme(this, this.motionScheme)
         if (scheme === MotionScheme.Standard && !this.hasAttribute('motion-scheme')) {
             const enterToken = resolveMotionToken(scheme)(MotionRole.Spatial)(MotionSpeed.Default)

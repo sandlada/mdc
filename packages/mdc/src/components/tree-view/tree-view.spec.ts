@@ -4,6 +4,9 @@
  * SPDX-License-Identifier: MIT
  */
 import { describe, expect, it } from 'vitest'
+import { isServer, type TemplateResult } from 'lit'
+import { MDCTreeItem } from './tree-item'
+import { MDCTreeView } from './tree-view'
 import { TreeItemStyles } from './tree-item.style'
 import { TreeViewStyles } from './tree-view.style'
 import {
@@ -69,6 +72,25 @@ describe('tree view utilities', () => {
             expect(cssText).toContain('prefers-reduced-motion: reduce')
             expect(cssText).toContain('prefers-reduced-transparency: reduce')
             expect(cssText).not.toMatch(/var\(--_[^),]+,/)
+        }
+    })
+
+    it('runs willUpdate and render safely under isServer without querySelector or querySelectorAll', () => {
+        expect(isServer).toBe(true)
+
+        const treeView = new MDCTreeView()
+        const treeItem = new MDCTreeItem()
+        treeItem.label = 'Root'
+        expect(treeItem.hasChildren).toBe(false)
+
+        for (const el of [treeView, treeItem]) {
+            const internal = el as unknown as {
+                willUpdate(changed: Map<PropertyKey, unknown>): void
+                render(): TemplateResult
+            }
+            internal.willUpdate(new Map([['selectionMode', undefined]]))
+            const result = internal.render()
+            expect(Array.from(result.strings).join('')).toContain('<')
         }
     })
 })

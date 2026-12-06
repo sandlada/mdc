@@ -144,7 +144,9 @@ export abstract class BaseButton extends composeMixin(
 
     public override connectedCallback(): void {
         super.connectedCallback()
-        this.syncLabelSlot()
+        if (!isServer) {
+            this.syncLabelSlot()
+        }
     }
 
     public override disconnectedCallback(): void {
@@ -154,7 +156,7 @@ export abstract class BaseButton extends composeMixin(
 
     protected override willUpdate(changedProperties: PropertyValues<this>): void {
         super.willUpdate(changedProperties)
-        if (!this.hasUpdated) {
+        if (!isServer && !this.hasUpdated) {
             // The default slot does not exist until the first render.
             this.updateLabelPresence(Array.from(this.childNodes).filter((node) =>
                 node.nodeType !== Node.ELEMENT_NODE || !(node as Element).getAttribute('slot'),
@@ -276,6 +278,7 @@ export abstract class BaseButton extends composeMixin(
     }
 
     private syncLabelSlot(): void {
+        if (isServer) return
         const slot = this.labelSlot
         if (!slot || !this.isConnected) {
             return

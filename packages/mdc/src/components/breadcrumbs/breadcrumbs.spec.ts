@@ -4,6 +4,9 @@
  * SPDX-License-Identifier: MIT
  */
 import { describe, expect, it } from 'vitest'
+import { isServer, type TemplateResult } from 'lit'
+import { MDCBreadcrumbItem } from './breadcrumb-item'
+import { MDCBreadcrumbs } from './breadcrumbs'
 import { BreadcrumbsDefinition } from './breadcrumbs.definition'
 import { computeBreadcrumbSegments } from './internal/breadcrumbs-collapse'
 
@@ -104,5 +107,25 @@ describe('BreadcrumbsDefinition', () => {
         const keys = Object.keys(BreadcrumbsDefinition)
         expect(keys.some((k) => k.endsWith('line-height'))).toBe(false)
         expect(keys.some((k) => k.endsWith('leading'))).toBe(true)
+    })
+})
+
+describe('MDCBreadcrumbs SSR safety', () => {
+    it('runs willUpdate and render safely under isServer without children', () => {
+        expect(isServer).toBe(true)
+
+        const breadcrumbs = new MDCBreadcrumbs()
+        breadcrumbs.items = [{ label: 'Home', href: '/' }, { label: 'Docs' }]
+        const item = new MDCBreadcrumbItem()
+
+        for (const el of [breadcrumbs, item]) {
+            const internal = el as unknown as {
+                willUpdate(changed: Map<PropertyKey, unknown>): void
+                render(): TemplateResult
+            }
+            internal.willUpdate(new Map([['variant', undefined]]))
+            const result = internal.render()
+            expect(Array.from(result.strings).join('')).toContain('<')
+        }
     })
 })

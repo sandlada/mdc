@@ -3,7 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { ifDefined } from 'lit/directives/if-defined.js'
@@ -131,6 +131,7 @@ export abstract class BaseBreadcrumbs extends composeMixin(
 
     public override connectedCallback(): void {
         super.connectedCallback()
+        if (isServer) return
         this.collectSlottedItems()
         if (typeof MutationObserver !== 'undefined') {
             this.childObserver = new MutationObserver(() => {
@@ -154,7 +155,7 @@ export abstract class BaseBreadcrumbs extends composeMixin(
 
     protected override willUpdate(changed: PropertyValues): void {
         super.willUpdate(changed)
-        if (this.slottedItems.length === 0 && this.children.length > 0) {
+        if (!isServer && this.slottedItems.length === 0 && this.children.length > 0) {
             this.collectSlottedItems()
         }
     }
@@ -347,6 +348,7 @@ export abstract class BaseBreadcrumbs extends composeMixin(
     }
 
     private collectSlottedItems(): void {
+        if (isServer) return
         const items = Array.from(this.children).filter(
             (el): el is IMDCBreadcrumbItem => el.tagName.toLowerCase() === 'mdc-breadcrumb-item'
         )

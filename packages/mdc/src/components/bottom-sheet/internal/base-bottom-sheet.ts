@@ -3,7 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
@@ -530,7 +530,7 @@ export abstract class BaseBottomSheet extends composeMixin(
     }
 
     private syncSlotPresenceFromChildren(): void {
-        if (this.children.length === 0) return
+        if (isServer || this.children.length === 0) return
         const hasHeaderChild = this.querySelector('[slot="header"]') !== null
         const hasBodyChild = Array.from(this.children).some((el) => !el.hasAttribute('slot'))
         if (hasHeaderChild && !this.hasHeader) this.hasHeader = true

@@ -4,6 +4,9 @@
  * SPDX-License-Identifier: MIT
  */
 import { describe, expect, it } from 'vitest'
+import { isServer, type TemplateResult } from 'lit'
+import { MDCStep } from './step'
+import { MDCStepper } from './stepper'
 import { StepperStyles } from './stepper.style'
 import { canActivateStep } from './internal/stepper-utils'
 
@@ -77,5 +80,25 @@ describe('stepper utilities', () => {
         expect(cssText).toContain('prefers-reduced-motion: reduce')
         expect(cssText).toContain('prefers-reduced-transparency: reduce')
         expect(cssText).not.toMatch(/var\(--_[^),]+,/)
+    })
+
+    it('runs willUpdate and render safely under isServer without querySelectorAll', () => {
+        expect(isServer).toBe(true)
+
+        const stepper = new MDCStepper()
+        stepper.activeStepIndex = 2
+        const step = new MDCStep()
+        step.label = 'Account'
+
+        for (const el of [stepper, step]) {
+            const internal = el as unknown as {
+                willUpdate(changed: Map<PropertyKey, unknown>): void
+                render(): TemplateResult
+            }
+            internal.willUpdate(new Map([['activeStepIndex', 0]]))
+            const result = internal.render()
+            expect(result).toBeDefined()
+        }
+        expect(stepper.activeStepIndex).toBe(2)
     })
 })

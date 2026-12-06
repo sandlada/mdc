@@ -3,7 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import type { ReactiveController, ReactiveControllerHost } from 'lit'
+import { isServer, type ReactiveController, type ReactiveControllerHost } from 'lit'
 import {
     AdaptiveBreakpointSource,
     calculateWindowAdaptiveInfo,
@@ -51,7 +51,7 @@ export class PaneViewportController implements ReactiveController {
     /** Current adaptive window info derived from container or viewport bounds. */
     public get adaptiveInfo(): IWindowAdaptiveInfo {
         if (this.host.breakpointSource === AdaptiveBreakpointSource.Viewport) {
-            const view = this.host.ownerDocument.defaultView ?? undefined
+            const view = this.host.ownerDocument?.defaultView ?? undefined
             if (view) return readViewportAdaptiveInfo(view)
             return calculateWindowAdaptiveInfo({ width: this.viewportWidth, height: this.viewportHeight })
         }
@@ -66,7 +66,7 @@ export class PaneViewportController implements ReactiveController {
     /** Options forwarded to {@link resolveDirective}. */
     public get directiveOptions() {
         if (this.host.breakpointSource === AdaptiveBreakpointSource.Viewport) {
-            const view = this.host.ownerDocument.defaultView
+            const view = this.host.ownerDocument?.defaultView
             const breakpointWidth = view && Number.isFinite(view.innerWidth) && view.innerWidth >= 0
                 ? view.innerWidth : this.viewportWidth
             const breakpointHeight = view && Number.isFinite(view.innerHeight) && view.innerHeight >= 0
@@ -86,6 +86,7 @@ export class PaneViewportController implements ReactiveController {
     }
 
     public hostConnected(): void {
+        if (isServer) return
         this.reducedMotion = this.host.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)')
         this.reducedMotion?.addEventListener('change', this.onMotionPreferenceChange)
         this.observer = new ResizeObserver(entries => {
@@ -111,11 +112,12 @@ export class PaneViewportController implements ReactiveController {
 
     /** Synchronizes the window resize listener with `breakpointSource`. */
     public syncViewportObserver(): void {
+        if (isServer) return
         if (this.host.breakpointSource !== AdaptiveBreakpointSource.Viewport) {
             this.disconnectViewportObserver()
             return
         }
-        const view = this.host.ownerDocument.defaultView
+        const view = this.host.ownerDocument?.defaultView
         if (!view) return
         this.viewportWidth = Number.isFinite(view.innerWidth) && view.innerWidth >= 0 ? view.innerWidth : 0
         this.viewportHeight = Number.isFinite(view.innerHeight) && view.innerHeight >= 0 ? view.innerHeight : 0
@@ -127,12 +129,12 @@ export class PaneViewportController implements ReactiveController {
 
     private disconnectViewportObserver(): void {
         if (!this.viewportObserved) return
-        this.host.ownerDocument.defaultView?.removeEventListener('resize', this.onViewportResize)
+        this.host.ownerDocument?.defaultView?.removeEventListener('resize', this.onViewportResize)
         this.viewportObserved = false
     }
 
     private readonly onViewportResize = (): void => {
-        const view = this.host.ownerDocument.defaultView
+        const view = this.host.ownerDocument?.defaultView
         if (!view) return
         const width = Number.isFinite(view.innerWidth) && view.innerWidth >= 0 ? view.innerWidth : 0
         const height = Number.isFinite(view.innerHeight) && view.innerHeight >= 0 ? view.innerHeight : 0

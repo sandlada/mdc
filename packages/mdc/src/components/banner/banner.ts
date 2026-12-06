@@ -3,7 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { html, LitElement, type PropertyValues, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, type PropertyValues, type TemplateResult } from 'lit'
 import { customElement, property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../utils/aria'
@@ -140,6 +140,7 @@ export class MDCBanner extends composeMixin(
     }
 
     protected override willUpdate(changedProperties: PropertyValues<this>): void {
+        if (isServer) return
         if (!this.hasUpdated) {
             this.syncLightDomSlots()
         }
@@ -154,6 +155,7 @@ export class MDCBanner extends composeMixin(
     }
 
     private syncLightDomSlots(): void {
+        if (isServer) return
         this.hasSlottedIcon = this.querySelector('[slot="icon"]') !== null
         this.hasSlottedHeadline = this.querySelector('[slot="headline"]') !== null
         this.hasSlottedPrimaryAction = this.querySelector('[slot="primary-action"]') !== null

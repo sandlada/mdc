@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { describe, it, expect } from 'vitest'
+import { isServer, type TemplateResult } from 'lit'
 import { BasicDialog } from './basic-dialog'
 import { FullscreenDialog } from './fullscreen-dialog'
 import { BasicDialogDefinition, FullscreenDialogDefinition } from './dialog.definition'
@@ -64,5 +65,26 @@ describe('Dialog definitions', () => {
         expect(fullscreenKeys).toContain('supporting-text-label-leading')
         expect(fullscreenKeys).toContain('action-label-leading')
         expect(fullscreenKeys.some((k) => k.endsWith('-line-height'))).toBe(false)
+    })
+})
+
+describe('Dialog SSR safety', () => {
+    it('runs willUpdate and render safely under isServer without style', () => {
+        expect(isServer).toBe(true)
+
+        const basic = new BasicDialog()
+        const fullscreen = new FullscreenDialog()
+
+        for (const el of [basic, fullscreen]) {
+            const internal = el as unknown as {
+                willUpdate(changed: Map<PropertyKey, unknown>): void
+                render(): TemplateResult
+            }
+            internal.willUpdate(new Map([['motionScheme', undefined]]))
+            const result = internal.render() as { strings: readonly string[]; values: unknown[] }
+            expect(result.values).toHaveLength(2)
+            const dialogTemplate = result.values[1] as TemplateResult
+            expect(Array.from(dialogTemplate.strings).join('')).toContain('<dialog')
+        }
     })
 })

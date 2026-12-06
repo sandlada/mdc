@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { describe, it, expect } from 'vitest'
+import { isServer, type TemplateResult } from 'lit'
 import { MDCButton } from './button'
 import { MDCTogglableButton } from './toggle-button'
 
@@ -57,5 +58,23 @@ describe('MDCTogglableButton', () => {
         expect(button.type).toBe('radio')
         button.type = 'checkbox'
         expect(button.type).toBe('checkbox')
+    })
+
+    it('runs willUpdate and render safely under isServer for MDCButton and MDCTogglableButton', () => {
+        expect(isServer).toBe(true)
+
+        const button = new MDCButton()
+        const toggleButton = new MDCTogglableButton()
+        toggleButton.type = 'radio'
+
+        for (const el of [button, toggleButton]) {
+            const internal = el as unknown as {
+                willUpdate(changed: Map<PropertyKey, unknown>): void
+                render(): TemplateResult
+            }
+            internal.willUpdate(new Map([['type', 'checkbox']]))
+            const result = internal.render()
+            expect(Array.from(result.strings).join('')).toContain('<button')
+        }
     })
 })

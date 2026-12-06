@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { ContextConsumer } from '@lit/context'
-import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
@@ -142,11 +142,14 @@ export abstract class BaseSkeleton extends LitElement implements IMDCSkeleton {
 
     public override connectedCallback(): void {
         super.connectedCallback()
-        this.syncSlottedContent()
+        if (!isServer) {
+            this.syncSlottedContent()
+        }
     }
 
     protected override willUpdate(changedProperties: PropertyValues<this>): void {
         super.willUpdate(changedProperties)
+        if (isServer) return
         this.syncSlottedContent()
         this.syncHostClasses()
     }
@@ -292,6 +295,7 @@ export abstract class BaseSkeleton extends LitElement implements IMDCSkeleton {
     }
 
     private syncSlottedContent(): void {
+        if (isServer) return
         const next = hasMeaningfulChildNodes(this)
         if (next !== this._hasSlottedContent) {
             this._hasSlottedContent = next
@@ -299,6 +303,7 @@ export abstract class BaseSkeleton extends LitElement implements IMDCSkeleton {
     }
 
     private syncHostClasses(): void {
+        if (isServer) return
         const hostClasses = this.getHostClasses()
         for (const [name, active] of Object.entries(hostClasses)) {
             this.classList.toggle(name, active)

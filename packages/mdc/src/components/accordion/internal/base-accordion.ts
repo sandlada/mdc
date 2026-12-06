@@ -3,7 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { html, LitElement, type PropertyValues, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, type PropertyValues, type TemplateResult } from 'lit'
 import { property } from 'lit/decorators.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
 import { composeMixin } from '../../../utils/compose-mixin'
@@ -67,10 +67,13 @@ export abstract class BaseAccordion extends composeMixin(
 
     public override connectedCallback(): void {
         super.connectedCallback()
-        this.collectPanels()
+        if (!isServer) {
+            this.collectPanels()
+        }
     }
 
     protected override willUpdate(changedProperties: PropertyValues<this>): void {
+        if (isServer) return
         this.collectPanels()
         if (
             changedProperties.has('variant') ||
@@ -156,6 +159,7 @@ export abstract class BaseAccordion extends composeMixin(
     }
 
     private collectPanels(): void {
+        if (isServer) return
         this.collectedPanels = Array.from(this.children).filter(
             (child): child is IMDCExpansionPanel => child.tagName.toLowerCase() === 'mdc-expansion-panel'
         )
