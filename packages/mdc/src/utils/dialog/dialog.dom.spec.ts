@@ -7,6 +7,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest'
 import type { BasicDialog } from '../../components/dialog/basic-dialog'
+import { GlobalMDCContextProvider } from '../context-provider'
 import { alert, confirm, prompt } from './index'
 
 const Dialogs = () => Array.from(document.querySelectorAll<BasicDialog>('mdc-basic-dialog'))
@@ -41,6 +42,7 @@ afterEach(() => {
     for (const dialog of Dialogs()) {
         dialog.remove()
     }
+    GlobalMDCContextProvider.reset()
     document.body.innerHTML = ''
 })
 
@@ -120,5 +122,54 @@ describe('imperative dialog helpers', () => {
         const nativeDialog = cancelledDialog.shadowRoot?.querySelector('dialog')
         nativeDialog?.dispatchEvent(new Event('cancel', { cancelable: true }))
         await expect(cancelled).resolves.toBeNull()
+    })
+
+    it('restores focus to a shadow-DOM opener and resolves GlobalMDCContextProvider labels', async () => {
+        GlobalMDCContextProvider.attach({
+            locale: 'zh-CN',
+            messages: {
+                common: { ok: '确定', cancel: '取消' },
+            },
+        })
+
+        const host = document.createElement('div')
+        const shadow = host.attachShadow({ mode: 'open' })
+        const shadowBtn = document.createElement('button')
+        shadowBtn.textContent = 'Trigger'
+        shadow.appendChild(shadowBtn)
+        document.body.appendChild(host)
+        shadowBtn.focus()
+
+        const pending = confirm('确认操作？', { quick: true, locale: 'zh-CN' })
+        const dialog = getDialog()
+        await waitForOpen(dialog)
+
+        const buttons = Array.from(dialog.querySelectorAll('mdc-button'))
+        expect(buttons[0]?.textContent).toBe('取消')
+        expect(buttons[1]?.textContent).toBe('确定')
+
+        clickAction(dialog, 'confirm')
+        await expect(pending).resolves.toBe(true)
+        expect(shadow.activeElement).toBe(shadowBtn)
+    })
+
+    it('ignores IME composing Enter and propagates locale to prompt text-field', async () => {
+        const pending = prompt('Input', { quick: true, locale: 'fr-FR' })
+        const dialog = getDialog()
+        await waitForOpen(dialog)
+
+        const field = dialog.querySelector('mdc-text-field')!
+        expect(field.locale).toBe('fr-FR')
+
+        field.dispatchEvent(new KeyboardEvent('keydown', {
+            key: 'Enter',
+            isComposing: true,
+            bubbles: true,
+            composed: true,
+        }))
+        expect(dialog.open).toBe(true)
+
+        clickAction(dialog, 'cancel')
+        await expect(pending).resolves.toBeNull()
     })
 })

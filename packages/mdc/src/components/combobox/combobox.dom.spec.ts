@@ -249,4 +249,78 @@ describe('mdc-combobox (DOM)', () => {
         expect(el.value).toBe('apple')
         expect(el.inputValue).toBe('Apple')
     })
+
+    it('shows localized empty-state when slotted options filter to zero and supports keyboard active highlight on slotted options', async () => {
+        const el = await fixture<MDCCombobox>(html`
+            <mdc-combobox label="Fruit" quick>
+                <mdc-select-option value="apple">Apple</mdc-select-option>
+                <mdc-select-option value="mango">Mango</mdc-select-option>
+            </mdc-combobox>
+        `)
+        const input = el.shadowRoot!.querySelector('input')!
+        const slotted = Array.from(el.querySelectorAll('mdc-select-option')) as MDCSelectOption[]
+
+        input.value = 'zzz'
+        input.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
+        await el.updateComplete
+
+        expect(slotted.every((o) => o.hidden)).toBe(true)
+        expect(el.shadowRoot!.querySelector('.empty-state')?.textContent?.trim()).toBe('No options')
+
+        input.value = ''
+        input.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
+        await el.updateComplete
+        expect(el.shadowRoot!.querySelector('.empty-state')).toBeNull()
+
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+        await el.updateComplete
+        expect(slotted[0].active).toBe(true)
+        expect(input.ariaActiveDescendantElement).toBe(slotted[0])
+
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+        await el.updateComplete
+        expect(slotted[1].active).toBe(true)
+        expect(input.ariaActiveDescendantElement).toBe(slotted[1])
+    })
+
+    it('propagates softDisabled to toggle-button and validates on clear when auto-validate is set', async () => {
+        const el = await fixture<MDCCombobox>(html`
+            <mdc-combobox label="Fruit" value="apple" required clearable auto-validate .options=${SampleOptions} quick></mdc-combobox>
+        `)
+        const checkValiditySpy = vi.spyOn(el, 'checkValidity').mockReturnValue(false)
+        const clearBtn = el.shadowRoot!.querySelector('.clear-button') as HTMLElement
+        clearBtn.click()
+        await el.updateComplete
+        expect(checkValiditySpy).toHaveBeenCalled()
+        expect(el.isInvalid()).toBe(true)
+        expect(el[CreateValidator]().getValidity().validity.valueMissing).toBe(true)
+
+        el.softDisabled = true
+        await el.updateComplete
+        const toggleBtn = el.shadowRoot!.querySelector('.toggle-button') as HTMLElement & { softDisabled: boolean }
+        expect(toggleBtn.softDisabled).toBe(true)
+    })
+
+    it('propagates menuColorStyle to slotted option groups and hides empty groups on filter', async () => {
+        const el = await fixture<MDCCombobox>(html`
+            <mdc-combobox label="Produce" menu-color-style="vibrant" quick>
+                <mdc-select-option-group label="Citrus">
+                    <mdc-select-option value="orange">Orange</mdc-select-option>
+                </mdc-select-option-group>
+                <mdc-select-option-group label="Berries">
+                    <mdc-select-option value="strawberry">Strawberry</mdc-select-option>
+                </mdc-select-option-group>
+            </mdc-combobox>
+        `)
+        const groups = Array.from(el.querySelectorAll('mdc-select-option-group')) as (HTMLElement & { variant: string })[]
+        expect(groups.map((g) => g.variant)).toEqual(['vibrant', 'vibrant'])
+
+        const input = el.shadowRoot!.querySelector('input')!
+        input.value = 'oran'
+        input.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
+        await el.updateComplete
+
+        expect(groups[0].hidden).toBe(false)
+        expect(groups[1].hidden).toBe(true)
+    })
 })

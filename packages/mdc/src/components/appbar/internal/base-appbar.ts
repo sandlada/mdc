@@ -8,6 +8,7 @@ import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinElementInternals } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin'
+import { LocaleController } from '../../../utils/i18n'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../../ripple/ripple-options.mixin'
@@ -92,6 +93,13 @@ export abstract class BaseAppBar extends composeMixin(
 
     @property({ type: String })
     public for: string = ''
+
+    @property({ type: String })
+    public locale: string = ''
+
+    protected readonly localeController = new LocaleController(this, {
+        getExplicitLocale: () => this.locale,
+    })
 
     @state()
     protected hasLeading: boolean = false
@@ -389,14 +397,24 @@ export abstract class BaseAppBar extends composeMixin(
             const isCollapsible = this.scrollBehavior === AppBarScrollBehavior.Collapse && this.isFlexible
             const isEnterAlways = this.scrollBehavior === AppBarScrollBehavior.EnterAlways
             const scrollDelta = scrollTop - this.lastDirectionScrollTop
-            this.lastDirectionScrollTop = scrollTop
-            const direction = isEnterAlways
-                ? scrollDelta > 4
-                    ? 'down'
-                    : scrollDelta < -4
-                        ? 'up'
-                        : null
-                : null
+            let direction: 'down' | 'up' | null = null
+            if (isEnterAlways) {
+                if (scrollDelta > 4) {
+                    direction = 'down'
+                    this.lastDirectionScrollTop = scrollTop
+                } else if (scrollDelta < -4) {
+                    direction = 'up'
+                    this.lastDirectionScrollTop = scrollTop
+                } else if (
+                    scrollTop <= 0
+                    || (this.scrollHidden && scrollDelta > 0)
+                    || (!this.scrollHidden && scrollDelta < 0)
+                ) {
+                    this.lastDirectionScrollTop = scrollTop
+                }
+            } else {
+                this.lastDirectionScrollTop = scrollTop
+            }
 
             if (isCollapsible && !this.isReducedMotion()) {
                 this.ensureScrollScrubAnimations()
@@ -768,7 +786,7 @@ export abstract class BaseAppBar extends composeMixin(
                             class="default-search-bar"
                             part="search-bar"
                             exportparts="container: search-bar-container, background: search-bar-background, leading-icon: search-bar-leading-icon, input: search-bar-input, trailing-icon: search-bar-trailing-icon, avatar: search-bar-avatar, ripple: search-bar-ripple, focus-ring: search-bar-focus-ring"
-                            supporting-text=${this.headline || 'Search'}
+                            supporting-text=${this.headline || this.localeController.message('search', 'viewSupportingText')}
                             alignment=${this.alignment}
                             hide-avatar
                         >

@@ -262,7 +262,8 @@ const A11yPart = css`
             .input::placeholder,
             .toggle-icon,
             .menu,
-            .menu.open {
+            .menu.open,
+            .menu:popover-open {
                 transition: none;
             }
             .loading-spinner {

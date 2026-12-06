@@ -9,7 +9,8 @@ import '../../components/button/button'
 import '../../components/dialog/basic-dialog'
 import '../../components/text-field/text-field'
 import type { BasicDialog } from '../../components/dialog/basic-dialog'
-import { DefaultMDCLocaleMessages } from '../i18n'
+import { GlobalMDCContextProvider } from '../context-provider'
+import { resolveComponentMessage } from '../i18n'
 import type {
     AlertDialogOptions,
     ConfirmDialogOptions,
@@ -31,11 +32,22 @@ const assertBrowser = (): void => {
     }
 }
 
+const getDeepActiveElement = (): HTMLElement | null => {
+    let active: Element | null = document.activeElement
+    while (active?.shadowRoot?.activeElement) {
+        active = active.shadowRoot.activeElement
+    }
+    return active instanceof HTMLElement ? active : null
+}
+
+const resolveCommonLabel = (key: 'ok' | 'cancel', explicit?: string): string => {
+    const messages = GlobalMDCContextProvider.getConfig().messages
+    return resolveComponentMessage('common', key)(messages)(explicit)
+}
+
 const mountDialog = (options: DialogHelperOptions) => {
     assertBrowser()
-    const opener = document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null
+    const opener = getDeepActiveElement()
     const dialog = document.createElement('mdc-basic-dialog') as BasicDialog
     dialog.quick = options.quick ?? false
     dialog.locale = options.locale ?? ''
@@ -104,7 +116,7 @@ export async function alert(message: string, options: AlertDialogOptions = {}): 
     addAction(
         dialog,
         'ok',
-        options.okLabel ?? DefaultMDCLocaleMessages.common.ok,
+        resolveCommonLabel('ok', options.okLabel),
         'filled',
         true,
     )
@@ -128,13 +140,13 @@ export async function confirm(message: string, options: ConfirmDialogOptions = {
     addAction(
         dialog,
         'cancel',
-        options.cancelLabel ?? DefaultMDCLocaleMessages.common.cancel,
+        resolveCommonLabel('cancel', options.cancelLabel),
         'text',
     )
     addAction(
         dialog,
         'confirm',
-        options.confirmLabel ?? DefaultMDCLocaleMessages.common.ok,
+        resolveCommonLabel('ok', options.confirmLabel),
         'filled',
         true,
     )
@@ -159,12 +171,13 @@ export async function prompt(message: string, options: PromptDialogOptions = {})
 
     const field = document.createElement('mdc-text-field')
     field.slot = 'content'
-    field.label = options.label ?? 'Value'
+    field.locale = options.locale ?? ''
+    field.label = options.label ?? ''
     field.value = options.defaultValue ?? ''
     field.placeholder = options.placeholder ?? ''
     field.setAttribute('autofocus', '')
     field.addEventListener('keydown', (event: KeyboardEvent) => {
-        if (event.key !== 'Enter') {
+        if (event.key !== 'Enter' || event.isComposing) {
             return
         }
         event.preventDefault()
@@ -175,13 +188,13 @@ export async function prompt(message: string, options: PromptDialogOptions = {})
     addAction(
         dialog,
         'cancel',
-        options.cancelLabel ?? DefaultMDCLocaleMessages.common.cancel,
+        resolveCommonLabel('cancel', options.cancelLabel),
         'text',
     )
     addAction(
         dialog,
         'confirm',
-        options.confirmLabel ?? DefaultMDCLocaleMessages.common.ok,
+        resolveCommonLabel('ok', options.confirmLabel),
         'filled',
     )
     presentDialog(dialog)

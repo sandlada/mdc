@@ -152,4 +152,38 @@ describe('mdc-appbar (DOM)', () => {
         const evt = await clickPromise
         expect(evt.detail.target).toBe(container)
     })
+
+    it('accumulates small incremental scroll deltas in enter-always mode', async () => {
+        let mockScrollTop = 0
+        const scroller = document.createElement('div')
+        Object.defineProperty(scroller, 'scrollTop', {
+            get: () => mockScrollTop,
+            configurable: true,
+        })
+
+        const el = await fixture<MDCAppBar>(html`
+            <mdc-appbar
+                headline="Smooth scroll"
+                scroll-behavior="enter-always"
+                .scrollTarget=${scroller}
+            ></mdc-appbar>
+        `)
+        await el.updateComplete
+
+        // Small 2px increments should accumulate across events and hide once > 4px
+        for (const top of [2, 4, 6]) {
+            mockScrollTop = top
+            scroller.dispatchEvent(new Event('scroll'))
+        }
+        await el.updateComplete
+        expect(el.scrollHidden).toBe(true)
+
+        // Small 2px upward increments should accumulate and reveal once < -4px
+        for (const top of [10, 8, 6, 4]) {
+            mockScrollTop = top
+            scroller.dispatchEvent(new Event('scroll'))
+        }
+        await el.updateComplete
+        expect(el.scrollHidden).toBe(false)
+    })
 })

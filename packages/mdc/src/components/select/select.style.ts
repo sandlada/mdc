@@ -241,7 +241,8 @@ const A11yPart = css`
         @media (prefers-reduced-motion: reduce) {
             .dropdown-arrow,
             .menu,
-            .menu.open {
+            .menu.open,
+            .menu:popover-open {
                 transition: none;
             }
         }

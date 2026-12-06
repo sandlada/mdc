@@ -37,10 +37,12 @@ import '../../icon-button/icon-button'
 import '../../select/select-option'
 import {
     type IMDCSelectOption,
+    type IMDCSelectOptionGroup,
     SelectMenuColorStyle,
     SelectMenuPlacement,
     SelectOptionRequestSelectionEvent,
 } from '../../select/select.interface'
+import { SelectOptionGroupSlotChangeEvent } from '../../select/internal/base-select-option-group'
 import {
     type FieldVariant,
     type FloatingLabelBehavior,
@@ -235,6 +237,18 @@ export abstract class BaseCombobox extends composeMixin(
         return this.inputElement ?? null
     }
 
+    protected get slottedOptionGroups(): (HTMLElement & IMDCSelectOptionGroup)[] {
+        const direct = Array.from(this.children).filter(
+            (el): el is HTMLElement & IMDCSelectOptionGroup => el.tagName === 'MDC-SELECT-OPTION-GROUP',
+        )
+        if (direct.length > 0) {
+            return direct
+        }
+        return (this.assignedElementsList ?? []).filter(
+            (el): el is HTMLElement & IMDCSelectOptionGroup => el.tagName === 'MDC-SELECT-OPTION-GROUP',
+        )
+    }
+
     protected get slottedOptions(): (HTMLElement & IMDCSelectOption)[] {
         const result: (HTMLElement & IMDCSelectOption)[] = []
         const collectFrom = (parent: ParentNode): void => {
@@ -268,10 +282,12 @@ export abstract class BaseCombobox extends composeMixin(
             this.value = this.getAttribute('value') ?? ''
         }
         this.addEventListener(SelectOptionRequestSelectionEvent, this.handleOptionRequestSelection)
+        this.addEventListener(SelectOptionGroupSlotChangeEvent, this.handleGroupSlotChange)
     }
 
     public override disconnectedCallback(): void {
         this.removeEventListener(SelectOptionRequestSelectionEvent, this.handleOptionRequestSelection)
+        this.removeEventListener(SelectOptionGroupSlotChangeEvent, this.handleGroupSlotChange)
         super.disconnectedCallback()
     }
 
@@ -463,7 +479,7 @@ export abstract class BaseCombobox extends composeMixin(
 
     // ── Lifecycle ───────────────────────────────────────────────────────────
 
-    protected override willUpdate(changedProperties: PropertyValues<this>): void {
+    protected override willUpdate(changedProperties: PropertyValues): void {
         super.willUpdate(changedProperties)
 
         if (!ValidVariants.includes(this.variant)) {
@@ -487,6 +503,23 @@ export abstract class BaseCombobox extends composeMixin(
 
         if (changedProperties.has('values') && this.multiple) {
             this.value = this.values[0] ?? ''
+        } else if (this.multiple && this.value && this.values.length === 0 && !changedProperties.has('values')) {
+            this.values = [this.value]
+        }
+
+        if (
+            !this.hasUpdated
+            || changedProperties.has('menuColorStyle')
+            || changedProperties.has('multiple')
+            || changedProperties.has('value')
+            || changedProperties.has('values')
+            || changedProperties.has('inputValue')
+            || changedProperties.has('isFiltering')
+            || changedProperties.has('manualFilter')
+            || changedProperties.has('open')
+            || changedProperties.has('activeIndex')
+        ) {
+            this.syncSlottedOptions()
         }
 
         if ((changedProperties.has('disabled') || changedProperties.has('softDisabled')) && this.isDisabledOrSoftDisabled && this.open) {
@@ -505,17 +538,6 @@ export abstract class BaseCombobox extends composeMixin(
     protected override updated(changedProperties: PropertyValues): void {
         super.updated(changedProperties)
 
-        if (
-            changedProperties.has('menuColorStyle')
-            || changedProperties.has('multiple')
-            || changedProperties.has('value')
-            || changedProperties.has('values')
-            || changedProperties.has('inputValue')
-            || changedProperties.has('isFiltering')
-            || changedProperties.has('manualFilter')
-        ) {
-            this.syncSlottedOptions()
-        }
         if (changedProperties.has('open')) {
             this.menuController.syncOpenState(this.open)
         }
@@ -552,8 +574,15 @@ export abstract class BaseCombobox extends composeMixin(
     }
 
     protected syncSlottedOptions(): void {
+        const groups = this.slottedOptionGroups
+        for (const group of groups) {
+            group.variant = this.menuColorStyle
+        }
         const slotted = this.slottedOptions
         if (slotted.length === 0) {
+            for (const group of groups) {
+                group.hidden = false
+            }
             return
         }
         const selectedSet = this.multiple
@@ -570,6 +599,13 @@ export abstract class BaseCombobox extends composeMixin(
                 || opt.headlineText.toLowerCase().includes(query)
                 || opt.value.toLowerCase().includes(query)
             opt.hidden = !matches
+        }
+
+        for (const group of groups) {
+            const groupOptions = Array.from(group.children).filter(
+                (el): el is HTMLElement & IMDCSelectOption => el.tagName === 'MDC-SELECT-OPTION',
+            )
+            group.hidden = shouldFilter && groupOptions.length > 0 && groupOptions.every((opt) => opt.hidden)
         }
 
         const visible = slotted.filter((opt) => !opt.hidden)
@@ -817,6 +853,8 @@ export abstract class BaseCombobox extends composeMixin(
                             tabindex="-1"
                             aria-hidden="true"
                             ?disabled=${this.disabled}
+                            .softDisabled=${this.softDisabled}
+                            .disabledCursor=${this.disabledCursor}
                             @click=${this.handleToggleClick}
                         >
                             <mdc-icon class="toggle-icon">arrow_drop_down</mdc-icon>
@@ -881,6 +919,11 @@ export abstract class BaseCombobox extends composeMixin(
     // ── Event Handlers ──────────────────────────────────────────────────────
 
     private readonly handleSlotChange = (): void => {
+        this.syncSlottedOptions()
+        this.requestUpdate()
+    }
+
+    private readonly handleGroupSlotChange = (): void => {
         this.syncSlottedOptions()
         this.requestUpdate()
     }
@@ -1201,6 +1244,9 @@ export abstract class BaseCombobox extends composeMixin(
             return
         }
         this.clear()
+        if (this.autoValidate) {
+            this.nativeError = !this.checkValidity()
+        }
         this.dispatchEvent(new Event('clear', { bubbles: true, composed: true }))
         this.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
         this.dispatchEvent(new Event('change', { bubbles: true, composed: true }))
