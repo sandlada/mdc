@@ -5,6 +5,8 @@
  */
 
 import { marked } from 'marked'
+import { getCemStatus, getCemTags, type CemLoadStatus, type CemTagDoc } from './cem'
+import { buildPlaygroundConfig, type PlaygroundConfig } from './playground-presets'
 
 // Live registries derived from the library source. Vite re-transforms these
 // modules when a matching file is added/removed, so new demos and components
@@ -24,6 +26,10 @@ const DemoModules = import.meta.glob('../../../mdc/src/components/*/demo/*.demo.
 const ComponentDemoRe = /\/components\/([^/]+)\/demo\/([^/]+)$/
 const ComponentReadmeRe = /\/components\/([^/]+)\/README\.md$/
 
+export type { CemLoadStatus, CemTagDoc } from './cem'
+export type { PlaygroundConfig, PlaygroundControl } from './playground-presets'
+export { getCemStatus }
+
 export interface ComponentEntry {
     /** kebab-case folder name, e.g. `button`. */
     name: string
@@ -31,6 +37,12 @@ export interface ComponentEntry {
     label: string
     /** rendered README HTML (empty when the component has no README). */
     readmeHtml: string
+    /** Custom Elements Manifest declarations associated with this component. */
+    tags: CemTagDoc[]
+    /** Primary tag name (e.g. `mdc-button` or `mdc-basic-dialog`). */
+    primaryTag: string
+    /** CEM-derived interactive playground metadata & preset. */
+    playgroundConfig: PlaygroundConfig | null
 }
 
 const DemosByComponent = new Map<string, Record<string, string>>()
@@ -88,11 +100,18 @@ export const BaseComponentOrder = [
 const AllComponents: ComponentEntry[] = [...DemosByComponent.keys()]
     .sort()
     .map((name) => {
+        const label = titleCase(name)
         const markdown = ReadmesByComponent.get(name) ?? ''
+        const tags = getCemTags(name)
+        const primaryTag = tags.find((t) => t.isPrimary)?.tagName ?? tags[0]?.tagName ?? `mdc-${name}`
+        const demoHtmls = Object.values(DemosByComponent.get(name) ?? {})
         return {
             name,
-            label: titleCase(name),
+            label,
             readmeHtml: markdown ? renderMarkdown(markdown) : '',
+            tags,
+            primaryTag,
+            playgroundConfig: buildPlaygroundConfig(name, label, tags, demoHtmls),
         }
     })
 

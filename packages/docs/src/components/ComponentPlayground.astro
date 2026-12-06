@@ -1,0 +1,490 @@
+---
+/**
+ * CEM-driven Interactive Component Playground embedded on `/components/[name]`.
+ * Never imports `@sandlada/mdc` during SSR; client hydration mounts the live
+ * custom element inside an isolated shadow root.
+ */
+import type { CemLoadStatus } from '../lib/cem'
+import type { PlaygroundConfig } from '../lib/playground-presets'
+
+interface Props {
+    config: PlaygroundConfig | null
+    cemStatus: CemLoadStatus
+}
+
+const { config, cemStatus } = Astro.props
+
+const primaryControls = config
+    ? config.controls.filter((c) => !c.isMixin).slice(0, 12)
+    : []
+const extraControls = config
+    ? config.controls.filter((c) => !primaryControls.includes(c))
+    : []
+const safeConfigJson = config
+    ? JSON.stringify(config).replace(/</g, '\\u003c')
+    : ''
+---
+
+<section class="pg" data-component-playground aria-label="Interactive Component Playground">
+    {
+        !config ? (
+            <div class="pg-fallback" role="status">
+                <h2 class="pg-fallback__title">Interactive Playground Unavailable</h2>
+                <p class="pg-fallback__desc">
+                    {cemStatus.error ?? 'Run `pnpm run build:cem` to generate Custom Elements Manifest metadata for live playground controls.'}
+                </p>
+            </div>
+        ) : (
+            <>
+                <script type="application/json" data-pg-config set:html={safeConfigJson} />
+
+                <header class="pg-header">
+                    <div class="pg-header__title-group">
+                        <h2 class="pg-header__title">Interactive Playground</h2>
+                        <code class="pg-header__tag">&lt;{config.tagName}&gt;</code>
+                    </div>
+                    <div class="pg-header__actions">
+                        <span class="pg-event-badge" data-pg-event-log title="Observed component events">
+                            Interact to observe events
+                        </span>
+                        <button type="button" class="pg-btn" data-pg-reset>
+                            Reset
+                        </button>
+                    </div>
+                </header>
+
+                <div class="pg-grid">
+                    <div class="pg-stage-col">
+                        <div class="pg-stage" data-pg-stage />
+
+                        <div class="pg-snippet-card">
+                            <div class="pg-snippet-bar">
+                                <span class="pg-snippet-bar__label">HTML Snippet</span>
+                                <button type="button" class="pg-btn pg-btn--primary" data-pg-copy>
+                                    <span data-pg-copy-label>Copy HTML</span>
+                                </button>
+                            </div>
+                            <pre class="pg-snippet-pre"><code data-pg-snippet /></pre>
+                        </div>
+                    </div>
+
+                    <aside class="pg-controls" aria-label="Component controls">
+                        <div class="pg-group">
+                            <h3 class="pg-group__title">Environment</h3>
+                            <div class="pg-env-grid">
+                                <label class="pg-field">
+                                    <span class="pg-field__label">Density (<code>--md-sys-density-scale</code>)</span>
+                                    <select class="pg-select" data-pg-env="density" aria-label="Density scale">
+                                        <option value="0">0 (Default)</option>
+                                        <option value="-1">-1 (Compact)</option>
+                                        <option value="-2">-2 (Denser)</option>
+                                        <option value="-3">-3 (Densest)</option>
+                                    </select>
+                                </label>
+
+                                <label class="pg-field">
+                                    <span class="pg-field__label">Direction (<code>dir</code>)</span>
+                                    <select class="pg-select" data-pg-env="dir" aria-label="Text direction">
+                                        <option value="ltr">ltr</option>
+                                        <option value="rtl">rtl</option>
+                                    </select>
+                                </label>
+
+                                <label class="pg-field">
+                                    <span class="pg-field__label">Locale (<code>lang</code> / <code>locale</code>)</span>
+                                    <select class="pg-select" data-pg-env="locale" aria-label="Locale">
+                                        <option value="en-US">en-US</option>
+                                        <option value="zh-CN">zh-CN</option>
+                                        <option value="de-DE">de-DE</option>
+                                        <option value="ar-EG">ar-EG</option>
+                                    </select>
+                                </label>
+                            </div>
+                        </div>
+
+                        {primaryControls.length > 0 && (
+                            <div class="pg-group">
+                                <h3 class="pg-group__title">Properties</h3>
+                                <div class="pg-props-list">
+                                    {primaryControls.map((ctrl) =>
+                                        ctrl.kind === 'boolean' ? (
+                                            <label class="pg-toggle" title={ctrl.description}>
+                                                <input
+                                                    type="checkbox"
+                                                    data-pg-control={ctrl.attribute}
+                                                    data-pg-kind="boolean"
+                                                    checked={Boolean(ctrl.initialValue)}
+                                                />
+                                                <span class="pg-toggle__text">
+                                                    <span>{ctrl.label}</span>
+                                                    <code class="pg-attr-hint">{ctrl.attribute}</code>
+                                                </span>
+                                            </label>
+                                        ) : ctrl.kind === 'enum' && ctrl.options ? (
+                                            <label class="pg-field" title={ctrl.description}>
+                                                <span class="pg-field__label">
+                                                    <span>{ctrl.label}</span>
+                                                    <code class="pg-attr-hint">{ctrl.attribute}</code>
+                                                </span>
+                                                <select
+                                                    class="pg-select"
+                                                    data-pg-control={ctrl.attribute}
+                                                    data-pg-kind="enum"
+                                                >
+                                                    {ctrl.options.map((opt) => (
+                                                        <option value={opt} selected={String(ctrl.initialValue) === opt}>
+                                                            {opt}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </label>
+                                        ) : (
+                                            <label class="pg-field" title={ctrl.description}>
+                                                <span class="pg-field__label">
+                                                    <span>{ctrl.label}</span>
+                                                    <code class="pg-attr-hint">{ctrl.attribute}</code>
+                                                </span>
+                                                <input
+                                                    type={ctrl.kind === 'number' ? 'number' : 'text'}
+                                                    class="pg-input"
+                                                    data-pg-control={ctrl.attribute}
+                                                    data-pg-kind={ctrl.kind}
+                                                    value={String(ctrl.initialValue ?? '')}
+                                                />
+                                            </label>
+                                        ),
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
+                        {extraControls.length > 0 && (
+                            <details class="pg-more">
+                                <summary class="pg-more__summary">
+                                    More properties &amp; behaviors ({extraControls.length})
+                                </summary>
+                                <div class="pg-props-list pg-more__body">
+                                    {extraControls.map((ctrl) =>
+                                        ctrl.kind === 'boolean' ? (
+                                            <label class="pg-toggle" title={ctrl.description}>
+                                                <input
+                                                    type="checkbox"
+                                                    data-pg-control={ctrl.attribute}
+                                                    data-pg-kind="boolean"
+                                                    checked={Boolean(ctrl.initialValue)}
+                                                />
+                                                <span class="pg-toggle__text">
+                                                    <span>{ctrl.label}</span>
+                                                    <code class="pg-attr-hint">{ctrl.attribute}</code>
+                                                </span>
+                                            </label>
+                                        ) : ctrl.kind === 'enum' && ctrl.options ? (
+                                            <label class="pg-field" title={ctrl.description}>
+                                                <span class="pg-field__label">
+                                                    <span>{ctrl.label}</span>
+                                                    <code class="pg-attr-hint">{ctrl.attribute}</code>
+                                                </span>
+                                                <select
+                                                    class="pg-select"
+                                                    data-pg-control={ctrl.attribute}
+                                                    data-pg-kind="enum"
+                                                >
+                                                    {ctrl.options.map((opt) => (
+                                                        <option value={opt} selected={String(ctrl.initialValue) === opt}>
+                                                            {opt}
+                                                        </option>
+                                                    ))}
+                                                </select>
+                                            </label>
+                                        ) : (
+                                            <label class="pg-field" title={ctrl.description}>
+                                                <span class="pg-field__label">
+                                                    <span>{ctrl.label}</span>
+                                                    <code class="pg-attr-hint">{ctrl.attribute}</code>
+                                                </span>
+                                                <input
+                                                    type={ctrl.kind === 'number' ? 'number' : 'text'}
+                                                    class="pg-input"
+                                                    data-pg-control={ctrl.attribute}
+                                                    data-pg-kind={ctrl.kind}
+                                                    value={String(ctrl.initialValue ?? '')}
+                                                />
+                                            </label>
+                                        ),
+                                    )}
+                                </div>
+                            </details>
+                        )}
+                    </aside>
+                </div>
+            </>
+        )
+    }
+</section>
+
+<script>
+    import '../scripts/component-playground'
+</script>
+
+<style>
+    @reference "../styles/global.css";
+
+    .pg {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    .pg-fallback {
+        padding: 20px;
+        border-radius: var(--md-sys-shape-corner-value-medium);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-low);
+    }
+
+    .pg-fallback__title {
+        @apply title-medium;
+        margin: 0 0 8px;
+    }
+
+    .pg-fallback__desc {
+        margin: 0;
+        color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .pg-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    .pg-header__title-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .pg-header__title {
+        @apply headline-small;
+        margin: 0;
+    }
+
+    .pg-header__tag {
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+        font-size: 0.8125rem;
+    }
+
+    .pg-header__actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .pg-event-badge {
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-low);
+        color: var(--md-sys-color-on-surface-variant);
+        font-size: 0.75rem;
+    }
+
+    .pg-event-badge[data-active='true'] {
+        background: var(--md-sys-color-tertiary-container);
+        color: var(--md-sys-color-on-tertiary-container);
+        border-color: var(--md-sys-color-tertiary);
+    }
+
+    .pg-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+        gap: 16px;
+        align-items: start;
+    }
+
+    :root[compact] .pg-grid,
+    :root[medium] .pg-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pg-stage-col {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .pg-stage {
+        min-height: 180px;
+        border-radius: var(--md-sys-shape-corner-value-medium);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-lowest);
+        overflow-x: auto;
+    }
+
+    .pg-snippet-card {
+        border-radius: var(--md-sys-shape-corner-value-medium);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-low);
+        overflow: hidden;
+    }
+
+    .pg-snippet-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+
+    .pg-snippet-bar__label {
+        @apply label-medium;
+        color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .pg-snippet-pre {
+        margin: 0;
+        padding: 14px;
+        overflow-x: auto;
+        font-family: var(--global-font);
+        font-size: 0.8125rem;
+        line-height: 1.55;
+        color: var(--md-sys-color-on-surface);
+        background: var(--md-sys-color-surface-container-lowest);
+    }
+
+    .pg-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px;
+        border-radius: var(--md-sys-shape-corner-value-medium);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-low);
+    }
+
+    .pg-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .pg-group__title {
+        @apply label-large;
+        margin: 0;
+        color: var(--md-sys-color-on-surface);
+    }
+
+    .pg-env-grid,
+    .pg-props-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .pg-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .pg-field__label {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 0.75rem;
+        color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .pg-attr-hint {
+        font-size: 0.7rem;
+        opacity: 0.75;
+    }
+
+    .pg-select,
+    .pg-input {
+        width: 100%;
+        min-height: 36px;
+        padding: 6px 10px;
+        border-radius: var(--md-sys-shape-corner-value-extra-small);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-lowest);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--global-font);
+        font-size: 0.8125rem;
+    }
+
+    .pg-select:focus-visible,
+    .pg-input:focus-visible {
+        outline: 2px solid var(--md-sys-color-primary);
+        outline-offset: 1px;
+    }
+
+    .pg-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 0;
+        font-size: 0.8125rem;
+        color: var(--md-sys-color-on-surface);
+        cursor: pointer;
+    }
+
+    .pg-toggle__text {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        flex: 1;
+        gap: 8px;
+    }
+
+    .pg-more {
+        border-top: 1px solid var(--md-sys-color-outline-variant);
+        padding-top: 10px;
+    }
+
+    .pg-more__summary {
+        @apply label-medium;
+        cursor: pointer;
+        color: var(--md-sys-color-primary);
+    }
+
+    .pg-more__body {
+        margin-top: 10px;
+    }
+
+    .pg-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: var(--md-sys-shape-corner-value-extra-small);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-lowest);
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--global-font);
+        font-size: 0.75rem;
+        cursor: pointer;
+    }
+
+    .pg-btn:hover {
+        background: var(--md-sys-color-surface-container-high);
+    }
+
+    .pg-btn--primary {
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+        border-color: var(--md-sys-color-primary);
+    }
+
+    .pg-btn[data-copied='true'] {
+        background: var(--md-sys-color-primary);
+        color: var(--md-sys-color-on-primary);
+    }
+</style>

@@ -1,12 +1,12 @@
 ---
 /**
- * Component page preview. Groups the rendered README and the live demos behind
- * a Material tab bar instead of stacking them. Components that ship no README
- * expose a single `Demo` tab.
+ * Component page preview. Groups the rendered README, live demos, interactive
+ * playground, and CEM-driven API reference behind a Material tab bar.
  *
  * Panel visibility is driven purely in CSS from the `mdc-tabs` reflected
  * `active-tab-index`, so the initial panel is correct before the component
- * upgrades (no flash) and no client script is required.
+ * upgrades (no flash). A lightweight hash listener also lets `#playground` or
+ * `#api` deep-links select the matching tab.
  */
 interface Props {
     /** Whether the component ships a README to expose as the first tab. */
@@ -14,36 +14,74 @@ interface Props {
 }
 
 const { hasReadme } = Astro.props;
+const demoIndex = hasReadme ? 1 : 0;
+const playgroundIndex = hasReadme ? 2 : 1;
+const apiIndex = hasReadme ? 3 : 2;
 ---
 
-<div class="component-tabs" data-has-readme={hasReadme ? 'true' : undefined}>
+<div class="component-tabs" data-component-tabs>
     <mdc-tabs class="docs-tabs" mode="scrollable" variant="secondary" active-tab-index="0" label="Component sections">
         {
             hasReadme && (
-                <mdc-tab id="tab-readme" variant="secondary" aria-controls="panel-readme">
+                <mdc-tab id="tab-readme" variant="secondary" aria-controls="panel-readme" data-tab-key="readme">
                     <mdc-icon slot="icon">description</mdc-icon>
                     <span>README</span>
                 </mdc-tab>
             )
         }
-        <mdc-tab id="tab-demo" variant="secondary" aria-controls="panel-demo">
+        <mdc-tab id="tab-demo" variant="secondary" aria-controls="panel-demo" data-tab-key="demo">
             <mdc-icon slot="icon">widgets</mdc-icon>
             <span>Demo</span>
+        </mdc-tab>
+        <mdc-tab id="tab-playground" variant="secondary" aria-controls="panel-playground" data-tab-key="playground">
+            <mdc-icon slot="icon">tune</mdc-icon>
+            <span>Playground</span>
+        </mdc-tab>
+        <mdc-tab id="tab-api" variant="secondary" aria-controls="panel-api" data-tab-key="api">
+            <mdc-icon slot="icon">code</mdc-icon>
+            <span>API</span>
         </mdc-tab>
     </mdc-tabs>
 
     {
         hasReadme && (
-            <div class="tab-panel" id="panel-readme" role="tabpanel" aria-labelledby="tab-readme">
+            <div class="tab-panel" id="panel-readme" role="tabpanel" aria-labelledby="tab-readme" data-panel-index="0">
                 <slot name="readme" />
             </div>
         )
     }
 
-    <div class="tab-panel" id="panel-demo" role="tabpanel" aria-labelledby="tab-demo">
+    <div class="tab-panel" id="panel-demo" role="tabpanel" aria-labelledby="tab-demo" data-panel-index={String(demoIndex)}>
         <slot name="demo" />
     </div>
+
+    <div class="tab-panel" id="panel-playground" role="tabpanel" aria-labelledby="tab-playground" data-panel-index={String(playgroundIndex)}>
+        <slot name="playground" />
+    </div>
+
+    <div class="tab-panel" id="panel-api" role="tabpanel" aria-labelledby="tab-api" data-panel-index={String(apiIndex)}>
+        <slot name="api" />
+    </div>
 </div>
+
+<script>
+    const syncTabFromHash = () => {
+        const hash = window.location.hash.replace(/^#/, '').toLowerCase();
+        if (!hash) return;
+        const container = document.querySelector<HTMLElement>('[data-component-tabs]');
+        const tabs = container?.querySelector<HTMLElement & { activeTabIndex: number }>('mdc-tabs');
+        if (!tabs) return;
+        const allTabs = Array.from(tabs.querySelectorAll<HTMLElement>('mdc-tab[data-tab-key]'));
+        const idx = allTabs.findIndex((t) => t.dataset.tabKey === hash);
+        if (idx !== -1) {
+            tabs.setAttribute('active-tab-index', String(idx));
+            tabs.activeTabIndex = idx;
+        }
+    };
+
+    document.addEventListener('astro:page-load', syncTabFromHash);
+    window.addEventListener('hashchange', syncTabFromHash);
+</script>
 
 <style>
     .component-tabs {
@@ -124,9 +162,11 @@ const { hasReadme } = Astro.props;
         padding-top: 24px;
     }
 
-    /* README is tab 0 when present — hide whichever panel is not active. */
-    .component-tabs[data-has-readme]:has(mdc-tabs[active-tab-index='0']) #panel-demo,
-    .component-tabs[data-has-readme]:has(mdc-tabs[active-tab-index='1']) #panel-readme {
+    /* Hide whichever panel is not active based on mdc-tabs[active-tab-index]. */
+    .component-tabs:has(mdc-tabs[active-tab-index='0']) .tab-panel:not([data-panel-index='0']),
+    .component-tabs:has(mdc-tabs[active-tab-index='1']) .tab-panel:not([data-panel-index='1']),
+    .component-tabs:has(mdc-tabs[active-tab-index='2']) .tab-panel:not([data-panel-index='2']),
+    .component-tabs:has(mdc-tabs[active-tab-index='3']) .tab-panel:not([data-panel-index='3']) {
         display: none;
     }
 </style>

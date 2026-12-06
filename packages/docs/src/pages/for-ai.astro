@@ -480,6 +480,30 @@ const componentList =
                 </li>
             </ul>
         </section>
+
+        <section id="cem-and-ssr">
+            <h2>8. Custom Elements Manifest, API Docs, and SSR</h2>
+            <p>
+                <code>@sandlada/mdc</code> publishes machine-readable metadata generated from source TypeScript and Lit templates:
+                <code>@sandlada/mdc/custom-elements.json</code> (Custom Elements Manifest), <code>@sandlada/mdc/web-types.json</code>,
+                and VS Code custom data files.
+            </p>
+            <ul>
+                <li>
+                    <strong>Component API &amp; Playground tabs:</strong> Each component page (e.g.
+                    <a href="/components/button/#api"><code>/components/button/#api</code></a> and
+                    <a href="/components/button/#playground"><code>/components/button/#playground</code></a>) parses
+                    <code>custom-elements.json</code> at build time to render searchable properties, attributes, events, slots,
+                    CSS shadow parts, and CSS custom properties alongside an interactive playground.
+                </li>
+                <li>
+                    <strong>Astro / SSR pattern:</strong> This documentation site uses Astro <code>output: 'static'</code> and
+                    never imports <code>@sandlada/mdc/components/*</code> in Astro frontmatter (<code>---</code>). Bare
+                    <code>&lt;mdc-*&gt;</code> tags render in HTML and upgrade client-side via side-effect imports, while live
+                    demos and playgrounds mount inside isolated shadow roots.
+                </li>
+            </ul>
+        </section>
     </div>
 </Docs>
 
