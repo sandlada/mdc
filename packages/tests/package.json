@@ -6,10 +6,15 @@
     "scripts": {
         "test:a11y": "playwright test --project=a11y",
         "test:browser": "playwright test --project=browser",
+        "test:ssr": "node --test ssr/components-ssr.spec.ts && playwright test --config=ssr/playwright.ssr.config.ts",
         "test:e2e": "playwright test"
     },
     "devDependencies": {
         "@axe-core/playwright": "^4.14.0",
-        "@playwright/test": "^1.65.1"
+        "@lit-labs/ssr": "^4.1.0",
+        "@lit-labs/ssr-client": "^1.1.8",
+        "@playwright/test": "^1.65.1",
+        "@sandlada/mdc": "workspace:*",
+        "lit": "^3.3.3"
     }
 }

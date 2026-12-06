@@ -1,0 +1,303 @@
+{
+    "version": 1,
+    "unit": "bytes",
+    "compression": "gzip-level-9",
+    "components": {
+        "accordion": {
+            "maxGzipBytes": 61952,
+            "maxChunks": 83
+        },
+        "appbar": {
+            "maxGzipBytes": 56320,
+            "maxChunks": 67
+        },
+        "avatar": {
+            "maxGzipBytes": 49152,
+            "maxChunks": 71
+        },
+        "backdrop": {
+            "maxGzipBytes": 35840,
+            "maxChunks": 46
+        },
+        "badge": {
+            "maxGzipBytes": 37376,
+            "maxChunks": 56
+        },
+        "banner": {
+            "maxGzipBytes": 26624,
+            "maxChunks": 38
+        },
+        "bottom-appbar": {
+            "maxGzipBytes": 21504,
+            "maxChunks": 35
+        },
+        "bottom-sheet": {
+            "maxGzipBytes": 49664,
+            "maxChunks": 61
+        },
+        "breadcrumbs": {
+            "maxGzipBytes": 86528,
+            "maxChunks": 109
+        },
+        "button": {
+            "maxGzipBytes": 52736,
+            "maxChunks": 76
+        },
+        "button-group": {
+            "maxGzipBytes": 25088,
+            "maxChunks": 37
+        },
+        "card": {
+            "maxGzipBytes": 27648,
+            "maxChunks": 45
+        },
+        "carousel": {
+            "maxGzipBytes": 40448,
+            "maxChunks": 44
+        },
+        "checkbox": {
+            "maxGzipBytes": 33280,
+            "maxChunks": 51
+        },
+        "chip": {
+            "maxGzipBytes": 59392,
+            "maxChunks": 79
+        },
+        "combobox": {
+            "maxGzipBytes": 110080,
+            "maxChunks": 118
+        },
+        "context-menu": {
+            "maxGzipBytes": 68096,
+            "maxChunks": 84
+        },
+        "data-table": {
+            "maxGzipBytes": 172544,
+            "maxChunks": 170
+        },
+        "date-picker": {
+            "maxGzipBytes": 90624,
+            "maxChunks": 103
+        },
+        "dialog": {
+            "maxGzipBytes": 69632,
+            "maxChunks": 89
+        },
+        "divider": {
+            "maxGzipBytes": 11264,
+            "maxChunks": 24
+        },
+        "draggable-modal": {
+            "maxGzipBytes": 3385,
+            "maxChunks": 11
+        },
+        "elevation": {
+            "maxGzipBytes": 17920,
+            "maxChunks": 28
+        },
+        "empty-state": {
+            "maxGzipBytes": 11264,
+            "maxChunks": 24
+        },
+        "expressive-progress-indicator": {
+            "maxGzipBytes": 20992,
+            "maxChunks": 29
+        },
+        "fab": {
+            "maxGzipBytes": 48640,
+            "maxChunks": 69
+        },
+        "fab-menu": {
+            "maxGzipBytes": 52736,
+            "maxChunks": 76
+        },
+        "field": {
+            "maxGzipBytes": 28160,
+            "maxChunks": 41
+        },
+        "focus-ring": {
+            "maxGzipBytes": 20480,
+            "maxChunks": 30
+        },
+        "icon": {
+            "maxGzipBytes": 20480,
+            "maxChunks": 32
+        },
+        "icon-button": {
+            "maxGzipBytes": 38912,
+            "maxChunks": 58
+        },
+        "legacy-menu": {
+            "maxGzipBytes": 41984,
+            "maxChunks": 51
+        },
+        "legacy-slider": {
+            "maxGzipBytes": 28160,
+            "maxChunks": 43
+        },
+        "list": {
+            "maxGzipBytes": 57856,
+            "maxChunks": 67
+        },
+        "loading-indicator": {
+            "maxGzipBytes": 42496,
+            "maxChunks": 43
+        },
+        "menu": {
+            "maxGzipBytes": 71168,
+            "maxChunks": 91
+        },
+        "navigation-bar": {
+            "maxGzipBytes": 25088,
+            "maxChunks": 45
+        },
+        "navigation-drawer": {
+            "maxGzipBytes": 49664,
+            "maxChunks": 66
+        },
+        "navigation-rail": {
+            "maxGzipBytes": 44544,
+            "maxChunks": 68
+        },
+        "navigation-suite": {
+            "maxGzipBytes": 116736,
+            "maxChunks": 136
+        },
+        "navigation-tab": {
+            "maxGzipBytes": 61952,
+            "maxChunks": 75
+        },
+        "number-field": {
+            "maxGzipBytes": 50688,
+            "maxChunks": 64
+        },
+        "on-this-page": {
+            "maxGzipBytes": 27136,
+            "maxChunks": 44
+        },
+        "otp-input": {
+            "maxGzipBytes": 46592,
+            "maxChunks": 61
+        },
+        "pagination": {
+            "maxGzipBytes": 118272,
+            "maxChunks": 126
+        },
+        "pane-scaffold": {
+            "maxGzipBytes": 73216,
+            "maxChunks": 67
+        },
+        "popover": {
+            "maxGzipBytes": 74240,
+            "maxChunks": 96
+        },
+        "popup-controller": {
+            "maxGzipBytes": 3328,
+            "maxChunks": 9
+        },
+        "progress-indicator": {
+            "maxGzipBytes": 19968,
+            "maxChunks": 29
+        },
+        "pull-to-refresh": {
+            "maxGzipBytes": 72704,
+            "maxChunks": 78
+        },
+        "radio-button": {
+            "maxGzipBytes": 25088,
+            "maxChunks": 46
+        },
+        "rating": {
+            "maxGzipBytes": 40960,
+            "maxChunks": 61
+        },
+        "ripple": {
+            "maxGzipBytes": 22016,
+            "maxChunks": 32
+        },
+        "scaffold": {
+            "maxGzipBytes": 27136,
+            "maxChunks": 30
+        },
+        "search": {
+            "maxGzipBytes": 52224,
+            "maxChunks": 67
+        },
+        "segmented-button": {
+            "maxGzipBytes": 25600,
+            "maxChunks": 45
+        },
+        "select": {
+            "maxGzipBytes": 109568,
+            "maxChunks": 120
+        },
+        "shape": {
+            "maxGzipBytes": 65536,
+            "maxChunks": 64
+        },
+        "side-sheet": {
+            "maxGzipBytes": 55296,
+            "maxChunks": 65
+        },
+        "skeleton": {
+            "maxGzipBytes": 16384,
+            "maxChunks": 34
+        },
+        "slider": {
+            "maxGzipBytes": 52736,
+            "maxChunks": 68
+        },
+        "snackbar": {
+            "maxGzipBytes": 38400,
+            "maxChunks": 48
+        },
+        "split-button": {
+            "maxGzipBytes": 22016,
+            "maxChunks": 35
+        },
+        "stepper": {
+            "maxGzipBytes": 35840,
+            "maxChunks": 50
+        },
+        "switch": {
+            "maxGzipBytes": 45568,
+            "maxChunks": 65
+        },
+        "tabs": {
+            "maxGzipBytes": 43520,
+            "maxChunks": 63
+        },
+        "text-field": {
+            "maxGzipBytes": 63488,
+            "maxChunks": 76
+        },
+        "time-picker": {
+            "maxGzipBytes": 85504,
+            "maxChunks": 103
+        },
+        "toolbar": {
+            "maxGzipBytes": 40960,
+            "maxChunks": 66
+        },
+        "tooltip": {
+            "maxGzipBytes": 25600,
+            "maxChunks": 37
+        },
+        "tooltip-box": {
+            "maxGzipBytes": 34816,
+            "maxChunks": 41
+        },
+        "tree-view": {
+            "maxGzipBytes": 38400,
+            "maxChunks": 52
+        },
+        "typography": {
+            "maxGzipBytes": 11776,
+            "maxChunks": 23
+        },
+        "wavy-progress-indicator": {
+            "maxGzipBytes": 24064,
+            "maxChunks": 32
+        }
+    }
+}
