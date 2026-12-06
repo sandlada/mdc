@@ -1,0 +1,835 @@
+---
+/**
+ * CEM-driven API Reference tables for a component (including multi-tag
+ * companions like select/select-option/select-option-group).
+ */
+import type { CemLoadStatus, CemTagDoc } from '../lib/cem'
+
+interface Props {
+    componentName: string
+    tags: CemTagDoc[]
+    cemStatus: CemLoadStatus
+}
+
+const { componentName, tags, cemStatus } = Astro.props
+
+const totalProperties = tags.reduce((sum, tag) => sum + tag.properties.length, 0)
+const totalEvents = tags.reduce((sum, tag) => sum + tag.events.length, 0)
+const totalSlots = tags.reduce((sum, tag) => sum + tag.slots.length, 0)
+const totalParts = tags.reduce((sum, tag) => sum + tag.cssParts.length, 0)
+const totalCssProps = tags.reduce((sum, tag) => sum + tag.cssProperties.length, 0)
+const hasAnyMixin = tags.some((tag) => tag.properties.some((prop) => prop.isMixin))
+const hasOnlyMixins = tags.every((tag) => tag.properties.every((prop) => prop.isMixin))
+
+const categories = [
+    { id: 'all', label: 'All', count: totalProperties + totalEvents + totalSlots + totalParts + totalCssProps },
+    { id: 'properties', label: 'Properties & Attributes', count: totalProperties },
+    { id: 'events', label: 'Events', count: totalEvents },
+    { id: 'slots', label: 'Slots', count: totalSlots },
+    { id: 'parts', label: 'CSS Shadow Parts', count: totalParts },
+    { id: 'css-properties', label: 'CSS Custom Properties', count: totalCssProps },
+]
+---
+
+<section class="api-ref" data-api-reference aria-label="API Reference">
+    {
+        !cemStatus.available ? (
+            <div class="api-fallback" role="status">
+                <h2 class="api-fallback__title">Custom Elements Manifest Not Built</h2>
+                <p class="api-fallback__desc">
+                    {cemStatus.error ?? 'Run `pnpm run build:cem` from the repository root to generate `packages/mdc/custom-elements.json`.'}
+                </p>
+                <div class="api-fallback__cmd">
+                    <code>pnpm run build:cem</code>
+                    <button type="button" class="api-copy-btn" data-copy="pnpm run build:cem" aria-label="Copy build:cem command">
+                        <span data-copy-label>Copy</span>
+                    </button>
+                </div>
+            </div>
+        ) : tags.length === 0 ? (
+            <div class="api-fallback" role="status">
+                <h2 class="api-fallback__title">No CEM Declarations Found</h2>
+                <p class="api-fallback__desc">
+                    No custom element declarations were found under <code>src/components/{componentName}/</code> in{' '}
+                    <code>custom-elements.json</code>. Try re-running <code>pnpm run build:cem</code>.
+                </p>
+            </div>
+        ) : (
+            <>
+                <div class="api-toolbar">
+                    <div class="api-search">
+                        <svg class="api-search__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                            <path
+                                fill="currentColor"
+                                d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14"
+                            />
+                        </svg>
+                        <input
+                            type="search"
+                            class="api-search__input"
+                            data-api-search
+                            placeholder="Filter properties, attributes, events, slots, parts, CSS tokens..."
+                            aria-label="Filter API reference"
+                        />
+                        <button
+                            type="button"
+                            class="api-search__clear"
+                            data-api-search-clear
+                            hidden
+                            aria-label="Clear filter"
+                        >
+                            Clear
+                        </button>
+                    </div>
+
+                    {tags.length > 1 && (
+                        <div class="api-filter-row" role="group" aria-label="Filter by custom element tag">
+                            <span class="api-filter-label">Tags</span>
+                            <button
+                                type="button"
+                                class="api-pill"
+                                data-tag-filter="all"
+                                aria-pressed="true"
+                            >
+                                All ({tags.length})
+                            </button>
+                            {tags.map((tag) => (
+                                <button
+                                    type="button"
+                                    class="api-pill api-pill--mono"
+                                    data-tag-filter={tag.tagName}
+                                    aria-pressed="false"
+                                >
+                                    &lt;{tag.tagName}&gt;
+                                </button>
+                            ))}
+                        </div>
+                    )}
+
+                    <div class="api-filter-row" role="group" aria-label="Filter by API category">
+                        <span class="api-filter-label">Category</span>
+                        {categories.map((cat) => (
+                            <button
+                                type="button"
+                                class="api-pill"
+                                data-category-filter={cat.id}
+                                aria-pressed={cat.id === 'all' ? 'true' : 'false'}
+                                disabled={cat.id !== 'all' && cat.count === 0}
+                            >
+                                <span>{cat.label}</span>
+                                <span class="api-pill__count">{cat.count}</span>
+                            </button>
+                        ))}
+                        {hasAnyMixin && !hasOnlyMixins && (
+                            <label class="api-mixin-toggle">
+                                <input type="checkbox" data-mixin-toggle />
+                                <span>Show inherited ripple / focus-ring / elevation options</span>
+                            </label>
+                        )}
+                    </div>
+                </div>
+
+                <div class="api-empty" data-api-empty hidden role="status">
+                    No API entries match the current filter.
+                </div>
+
+                <div class="api-tags">
+                    {tags.map((tag) => (
+                        <section class="api-tag-section" data-tag-section={tag.tagName} id={`api-${tag.tagName}`}>
+                            <header class="api-tag-header">
+                                <div class="api-tag-header__main">
+                                    <h2 class="api-tag-title">
+                                        <code>&lt;{tag.tagName}&gt;</code>
+                                    </h2>
+                                    <button
+                                        type="button"
+                                        class="api-copy-btn"
+                                        data-copy={`<${tag.tagName}></${tag.tagName}>`}
+                                        title={`Copy <${tag.tagName}></${tag.tagName}>`}
+                                    >
+                                        <span data-copy-label>Copy tag</span>
+                                    </button>
+                                    {tag.isPrimary && <span class="api-badge api-badge--primary">Primary</span>}
+                                    <span class="api-tag-class">{tag.className}</span>
+                                </div>
+                                {(tag.summary || tag.description) && (
+                                    <p class="api-tag-desc">{tag.summary || tag.description}</p>
+                                )}
+                            </header>
+
+                            {tag.properties.length > 0 && (
+                                <div class="api-block" data-api-category="properties">
+                                    <h3 class="api-block__title">
+                                        <span>Properties &amp; Attributes</span>
+                                        <span class="api-block__count" data-category-count>
+                                            {tag.properties.length}
+                                        </span>
+                                    </h3>
+                                    <div class="api-table-wrap">
+                                        <table class="api-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Property</th>
+                                                    <th>Attribute</th>
+                                                    <th>Type</th>
+                                                    <th>Default</th>
+                                                    <th>Description</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {tag.properties.map((prop) => (
+                                                    <tr
+                                                        data-mixin={prop.isMixin && !hasOnlyMixins ? 'true' : 'false'}
+                                                        data-search-text={`${prop.name} ${prop.attribute ?? ''} ${prop.type} ${prop.rawType ?? ''} ${prop.default ?? ''} ${prop.description ?? ''}`.toLowerCase()}
+                                                    >
+                                                        <td>
+                                                            <div class="api-cell-copy">
+                                                                <code class="api-code">{prop.name}</code>
+                                                                <button
+                                                                    type="button"
+                                                                    class="api-copy-icon"
+                                                                    data-copy={prop.name}
+                                                                    aria-label={`Copy property ${prop.name}`}
+                                                                    title={`Copy ${prop.name}`}
+                                                                >
+                                                                    <span data-copy-label>Copy</span>
+                                                                </button>
+                                                                {prop.isMixin && <span class="api-badge">mixin</span>}
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            {prop.attribute ? (
+                                                                <div class="api-cell-copy">
+                                                                    <code class="api-code">{prop.attribute}</code>
+                                                                    <button
+                                                                        type="button"
+                                                                        class="api-copy-icon"
+                                                                        data-copy={prop.attribute}
+                                                                        aria-label={`Copy attribute ${prop.attribute}`}
+                                                                        title={`Copy ${prop.attribute}`}
+                                                                    >
+                                                                        <span data-copy-label>Copy</span>
+                                                                    </button>
+                                                                </div>
+                                                            ) : (
+                                                                <span class="api-muted">—</span>
+                                                            )}
+                                                        </td>
+                                                        <td>
+                                                            <code class="api-type">{prop.type}</code>
+                                                            {prop.rawType && <div class="api-sub">{prop.rawType}</div>}
+                                                        </td>
+                                                        <td>
+                                                            {prop.default !== undefined && prop.default !== '' ? (
+                                                                <code class="api-default">{prop.default}</code>
+                                                            ) : (
+                                                                <span class="api-muted">—</span>
+                                                            )}
+                                                        </td>
+                                                        <td class="api-desc-cell">
+                                                            {prop.description ? prop.description : <span class="api-muted">—</span>}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+
+                            {tag.events.length > 0 && (
+                                <div class="api-block" data-api-category="events">
+                                    <h3 class="api-block__title">
+                                        <span>Events</span>
+                                        <span class="api-block__count" data-category-count>
+                                            {tag.events.length}
+                                        </span>
+                                    </h3>
+                                    <div class="api-table-wrap">
+                                        <table class="api-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Event</th>
+                                                    <th>Type</th>
+                                                    <th>Description</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {tag.events.map((ev) => (
+                                                    <tr
+                                                        data-search-text={`${ev.name} ${ev.type} ${ev.description ?? ''}`.toLowerCase()}
+                                                    >
+                                                        <td>
+                                                            <div class="api-cell-copy">
+                                                                <code class="api-code">{ev.name}</code>
+                                                                <button
+                                                                    type="button"
+                                                                    class="api-copy-icon"
+                                                                    data-copy={ev.name}
+                                                                    aria-label={`Copy event ${ev.name}`}
+                                                                    title={`Copy ${ev.name}`}
+                                                                >
+                                                                    <span data-copy-label>Copy</span>
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <code class="api-type">{ev.type}</code>
+                                                        </td>
+                                                        <td class="api-desc-cell">
+                                                            {ev.description ? ev.description : <span class="api-muted">—</span>}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+
+                            {tag.slots.length > 0 && (
+                                <div class="api-block" data-api-category="slots">
+                                    <h3 class="api-block__title">
+                                        <span>Slots</span>
+                                        <span class="api-block__count" data-category-count>
+                                            {tag.slots.length}
+                                        </span>
+                                    </h3>
+                                    <div class="api-table-wrap">
+                                        <table class="api-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Slot</th>
+                                                    <th>Description</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {tag.slots.map((slot) => (
+                                                    <tr
+                                                        data-search-text={`${slot.name || 'default'} ${slot.description ?? ''}`.toLowerCase()}
+                                                    >
+                                                        <td>
+                                                            {slot.name ? (
+                                                                <div class="api-cell-copy">
+                                                                    <code class="api-code">{slot.name}</code>
+                                                                    <button
+                                                                        type="button"
+                                                                        class="api-copy-icon"
+                                                                        data-copy={`slot="${slot.name}"`}
+                                                                        aria-label={`Copy slot="${slot.name}"`}
+                                                                        title={`Copy slot="${slot.name}"`}
+                                                                    >
+                                                                        <span data-copy-label>Copy</span>
+                                                                    </button>
+                                                                </div>
+                                                            ) : (
+                                                                <span class="api-badge">(default)</span>
+                                                            )}
+                                                        </td>
+                                                        <td class="api-desc-cell">
+                                                            {slot.description ? slot.description : <span class="api-muted">—</span>}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+
+                            {tag.cssParts.length > 0 && (
+                                <div class="api-block" data-api-category="parts">
+                                    <h3 class="api-block__title">
+                                        <span>CSS Shadow Parts</span>
+                                        <span class="api-block__count" data-category-count>
+                                            {tag.cssParts.length}
+                                        </span>
+                                    </h3>
+                                    <div class="api-table-wrap">
+                                        <table class="api-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Part</th>
+                                                    <th>Selector</th>
+                                                    <th>Description</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {tag.cssParts.map((part) => (
+                                                    <tr
+                                                        data-search-text={`${part.name} ::part(${part.name}) ${part.description ?? ''}`.toLowerCase()}
+                                                    >
+                                                        <td>
+                                                            <div class="api-cell-copy">
+                                                                <code class="api-code">{part.name}</code>
+                                                                <button
+                                                                    type="button"
+                                                                    class="api-copy-icon"
+                                                                    data-copy={part.name}
+                                                                    aria-label={`Copy part name ${part.name}`}
+                                                                    title={`Copy ${part.name}`}
+                                                                >
+                                                                    <span data-copy-label>Copy</span>
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <div class="api-cell-copy">
+                                                                <code class="api-type">{`::part(${part.name})`}</code>
+                                                                <button
+                                                                    type="button"
+                                                                    class="api-copy-icon"
+                                                                    data-copy={`${tag.tagName}::part(${part.name})`}
+                                                                    aria-label={`Copy ${tag.tagName}::part(${part.name})`}
+                                                                    title={`Copy ${tag.tagName}::part(${part.name})`}
+                                                                >
+                                                                    <span data-copy-label>Copy</span>
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                        <td class="api-desc-cell">
+                                                            {part.description ? part.description : <span class="api-muted">—</span>}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            )}
+
+                            {tag.cssProperties.length > 0 && (
+                                <div class="api-block" data-api-category="css-properties">
+                                    <h3 class="api-block__title">
+                                        <span>CSS Custom Properties</span>
+                                        <span class="api-block__count" data-category-count>
+                                            {tag.cssProperties.length}
+                                        </span>
+                                    </h3>
+                                    <div class="api-table-wrap">
+                                        <table class="api-table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Property</th>
+                                                    <th>Default</th>
+                                                    <th>Description</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {tag.cssProperties.map((cssProp) => (
+                                                    <tr
+                                                        data-search-text={`${cssProp.name} ${cssProp.default ?? ''} ${cssProp.description ?? ''}`.toLowerCase()}
+                                                    >
+                                                        <td>
+                                                            <div class="api-cell-copy">
+                                                                <code class="api-code">{cssProp.name}</code>
+                                                                <button
+                                                                    type="button"
+                                                                    class="api-copy-icon"
+                                                                    data-copy={cssProp.name}
+                                                                    aria-label={`Copy CSS property ${cssProp.name}`}
+                                                                    title={`Copy ${cssProp.name}`}
+                                                                >
+                                                                    <span data-copy-label>Copy</span>
+                                                                </button>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            {cssProp.default ? (
+                                                                <code class="api-default">{cssProp.default}</code>
+                                                            ) : (
+                                                                <span class="api-muted">—</span>
+                                                            )}
+                                                        </td>
+                                                        <td class="api-desc-cell">
+                                                            {cssProp.description ? cssProp.description : <span class="api-muted">—</span>}
+                                                        </td>
+                                                    </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {tag.cssProperties.length > 25 && (
+                                        <button type="button" class="api-expand-btn" data-expand-css-props>
+                                            Show all {tag.cssProperties.length} CSS custom properties
+                                        </button>
+                                    )}
+                                </div>
+                            )}
+                        </section>
+                    ))}
+                </div>
+            </>
+        )
+    }
+</section>
+
+<script>
+    import '../scripts/api-reference'
+</script>
+
+<style>
+    @reference "../styles/global.css";
+
+    .api-ref {
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+    }
+
+    .api-fallback {
+        padding: 20px;
+        border-radius: var(--md-sys-shape-corner-value-medium);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-low);
+    }
+
+    .api-fallback__title {
+        @apply title-medium;
+        margin: 0 0 8px;
+    }
+
+    .api-fallback__desc {
+        margin: 0 0 12px;
+        color: var(--md-sys-color-on-surface-variant);
+        line-height: 1.6;
+    }
+
+    .api-fallback__cmd {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        border-radius: var(--md-sys-shape-corner-value-small);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-lowest);
+    }
+
+    .api-toolbar {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px;
+        border-radius: var(--md-sys-shape-corner-value-medium);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-low);
+    }
+
+    .api-search {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-inline: 12px;
+        border-radius: var(--md-sys-shape-corner-value-small);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-lowest);
+    }
+
+    .api-search:focus-within {
+        border-color: var(--md-sys-color-primary);
+    }
+
+    .api-search__icon {
+        flex-shrink: 0;
+        color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .api-search__input {
+        width: 100%;
+        min-height: 40px;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: var(--md-sys-color-on-surface);
+        font-family: var(--global-font);
+        font-size: 0.875rem;
+    }
+
+    .api-search__clear {
+        border: none;
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+        border-radius: var(--md-sys-shape-corner-value-extra-small);
+        padding: 4px 10px;
+        font-size: 0.75rem;
+        cursor: pointer;
+    }
+
+    .api-filter-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .api-filter-label {
+        @apply label-small;
+        color: var(--md-sys-color-on-surface-variant);
+        min-width: 64px;
+    }
+
+    .api-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-lowest);
+        color: var(--md-sys-color-on-surface-variant);
+        font-family: var(--global-font);
+        font-size: 0.8125rem;
+        cursor: pointer;
+        transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .api-pill:hover:not(:disabled) {
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+    }
+
+    .api-pill[aria-pressed='true'] {
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+        border-color: var(--md-sys-color-primary);
+    }
+
+    .api-pill:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+    .api-pill--mono {
+        font-size: 0.75rem;
+    }
+
+    .api-pill__count {
+        font-size: 0.75rem;
+        opacity: 0.8;
+    }
+
+    .api-mixin-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-inline-start: auto;
+        font-size: 0.8125rem;
+        color: var(--md-sys-color-on-surface-variant);
+        cursor: pointer;
+    }
+
+    .api-empty {
+        padding: 24px;
+        text-align: center;
+        border-radius: var(--md-sys-shape-corner-value-medium);
+        border: 1px dashed var(--md-sys-color-outline-variant);
+        color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .api-tags {
+        display: flex;
+        flex-direction: column;
+        gap: 36px;
+    }
+
+    .api-tag-section {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .api-tag-header {
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+
+    .api-tag-header__main {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .api-tag-title {
+        @apply headline-small;
+        margin: 0;
+    }
+
+    .api-tag-class {
+        @apply label-medium;
+        color: var(--md-sys-color-on-surface-variant);
+        margin-inline-start: auto;
+    }
+
+    .api-tag-desc {
+        margin: 8px 0 0;
+        color: var(--md-sys-color-on-surface-variant);
+        line-height: 1.6;
+        max-width: 78ch;
+    }
+
+    .api-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .api-badge--primary {
+        background: var(--md-sys-color-secondary-container);
+        color: var(--md-sys-color-on-secondary-container);
+    }
+
+    .api-block {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .api-block__title {
+        @apply title-medium;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .api-block__count {
+        font-size: 0.75rem;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .api-table-wrap {
+        overflow-x: auto;
+        border-radius: var(--md-sys-shape-corner-value-medium);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-lowest);
+    }
+
+    .api-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.8125rem;
+    }
+
+    .api-table th,
+    .api-table td {
+        padding: 10px 12px;
+        text-align: start;
+        vertical-align: top;
+        border-bottom: 1px solid var(--md-sys-color-outline-variant);
+    }
+
+    .api-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .api-table th {
+        @apply label-medium;
+        background: var(--md-sys-color-surface-container-low);
+        color: var(--md-sys-color-on-surface);
+        white-space: nowrap;
+    }
+
+    .api-cell-copy {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .api-code {
+        font-weight: 600;
+        color: var(--md-sys-color-primary);
+        word-break: break-word;
+    }
+
+    .api-type {
+        color: var(--md-sys-color-tertiary);
+        word-break: break-word;
+    }
+
+    .api-default {
+        color: var(--md-sys-color-on-surface);
+        word-break: break-word;
+    }
+
+    .api-sub {
+        margin-top: 4px;
+        font-size: 0.75rem;
+        color: var(--md-sys-color-on-surface-variant);
+    }
+
+    .api-desc-cell {
+        min-width: 180px;
+        color: var(--md-sys-color-on-surface-variant);
+        line-height: 1.5;
+    }
+
+    .api-muted {
+        color: var(--md-sys-color-outline);
+    }
+
+    .api-copy-btn,
+    .api-copy-icon {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 8px;
+        border-radius: var(--md-sys-shape-corner-value-extra-small);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-low);
+        color: var(--md-sys-color-on-surface-variant);
+        font-family: var(--global-font);
+        font-size: 0.75rem;
+        cursor: pointer;
+        transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+
+    .api-copy-icon {
+        opacity: 0.75;
+    }
+
+    .api-table tr:hover .api-copy-icon,
+    .api-copy-icon:focus-visible,
+    .api-copy-btn:hover {
+        opacity: 1;
+        background: var(--md-sys-color-surface-container-high);
+        color: var(--md-sys-color-on-surface);
+    }
+
+    .api-copy-btn[data-copied='true'],
+    .api-copy-icon[data-copied='true'] {
+        opacity: 1;
+        background: var(--md-sys-color-primary-container);
+        color: var(--md-sys-color-on-primary-container);
+        border-color: var(--md-sys-color-primary);
+    }
+
+    .api-expand-btn {
+        align-self: flex-start;
+        padding: 8px 14px;
+        border-radius: var(--md-sys-shape-corner-value-small);
+        border: 1px solid var(--md-sys-color-outline-variant);
+        background: var(--md-sys-color-surface-container-low);
+        color: var(--md-sys-color-primary);
+        font-family: var(--global-font);
+        font-size: 0.8125rem;
+        cursor: pointer;
+    }
+
+    .api-expand-btn:hover {
+        background: var(--md-sys-color-surface-container-high);
+    }
+
+    [hidden] {
+        display: none !important;
+    }
+</style>

@@ -203,6 +203,23 @@ const demoHtml = `<mdc-button variant="filled"><span>Filled</span></mdc-button>
             </p>
         </section>
 
+        <section id="ssr">
+            <h2>SSR &amp; Hydration Status</h2>
+            <p>
+                <code>@sandlada/mdc</code> components include <code>isServer</code> guards so modules can load safely in server
+                environments without touching browser-only globals during module evaluation. In static-site and SSR frameworks such
+                as Astro (<code>output: 'static'</code>), keep component imports on the client: render bare
+                <code>&lt;mdc-*&gt;</code> tags in your templates and register elements in a client-side module so they upgrade
+                without executing Lit during Astro frontmatter evaluation.
+            </p>
+            <p>
+                Every component page on this site also embeds a CEM-driven <strong>Interactive Playground</strong>
+                (<code>#playground</code>) for testing variants, <code>--md-sys-density-scale</code>, <code>dir</code>, and
+                <code>locale</code>, plus a searchable <strong>API Reference</strong> (<code>#api</code>) generated from
+                <code>custom-elements.json</code>.
+            </p>
+        </section>
+
         <section>
             <h2>Next steps</h2>
             <ul class="next-steps">
