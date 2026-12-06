@@ -28,6 +28,11 @@ export interface IMDCDatePickerMessages {
     switchToInput: string
     switchToCalendar: string
     requiredError: string
+    displayedMonth: string
+    selectedDate: string
+    rangeStartSelected: string
+    rangeSelected: string
+    selectionCleared: string
 }
 
 export interface IMDCTimePickerMessages {
@@ -71,6 +76,12 @@ export interface IMDCDataTableMessages {
     selectRow: string
     configureColumns: string
     resizeColumn: string
+    sortAscending: string
+    sortDescending: string
+    sortCleared: string
+    filterResults: string
+    noResults: string
+    pageChanged: string
 }
 
 export interface IMDCSearchMessages {
@@ -92,6 +103,9 @@ export interface IMDCSnackbarMessages {
 export interface IMDCSelectMessages {
     clear: string
     selectedCount: string
+    selectedOption: string
+    selectionCleared: string
+    noOptions: string
 }
 
 export interface IMDCTextFieldMessages {
@@ -105,6 +119,11 @@ export interface IMDCComboboxMessages {
     noOptions: string
     loading: string
     removeItem: string
+    resultsCount: string
+    selectedOption: string
+    selectedCount: string
+    removedItem: string
+    selectionCleared: string
 }
 
 export interface IMDCNumberFieldMessages {
@@ -129,6 +148,13 @@ export interface IMDCTreeViewMessages {
     collapseItem: string
 }
 
+export interface IMDCPullToRefreshMessages {
+    pull: string
+    release: string
+    refreshing: string
+    complete: string
+}
+
 export interface IMDCLocaleMessages {
     common: IMDCCommonMessages
     datePicker: IMDCDatePickerMessages
@@ -146,6 +172,7 @@ export interface IMDCLocaleMessages {
     rating: IMDCRatingMessages
     stepper: IMDCStepperMessages
     treeView: IMDCTreeViewMessages
+    pullToRefresh: IMDCPullToRefreshMessages
 }
 
 export type IMDCLocaleSection = keyof IMDCLocaleMessages
@@ -180,6 +207,11 @@ export const DefaultMDCLocaleMessages: IMDCLocaleMessages = {
         switchToInput: 'Switch to input',
         switchToCalendar: 'Switch to calendar',
         requiredError: 'Please select a date',
+        displayedMonth: '{month}',
+        selectedDate: 'Selected {date}',
+        rangeStartSelected: 'Start date {date}',
+        rangeSelected: 'Selected range {start} to {end}',
+        selectionCleared: 'Selection cleared',
     },
     timePicker: {
         headline: 'Select time',
@@ -220,6 +252,12 @@ export const DefaultMDCLocaleMessages: IMDCLocaleMessages = {
         selectRow: 'Select row {key}',
         configureColumns: 'Configure columns',
         resizeColumn: 'Resize {label}',
+        sortAscending: 'Sorted by {label} ascending',
+        sortDescending: 'Sorted by {label} descending',
+        sortCleared: 'Sorting cleared',
+        filterResults: '{count} results',
+        noResults: 'No matching results',
+        pageChanged: 'Page {page} of {total}',
     },
     search: {
         barSupportingText: 'Type here to search',
@@ -237,6 +275,9 @@ export const DefaultMDCLocaleMessages: IMDCLocaleMessages = {
     select: {
         clear: 'Clear selection',
         selectedCount: '{count} selected',
+        selectedOption: '{label} selected',
+        selectionCleared: 'Selection cleared',
+        noOptions: 'No matching options',
     },
     textField: {
         clear: 'Clear text',
@@ -248,6 +289,11 @@ export const DefaultMDCLocaleMessages: IMDCLocaleMessages = {
         noOptions: 'No options',
         loading: 'Loading...',
         removeItem: 'Remove {label}',
+        resultsCount: '{count} results available',
+        selectedOption: '{label} selected',
+        selectedCount: '{count} selected',
+        removedItem: '{label} removed',
+        selectionCleared: 'Selection cleared',
     },
     numberField: {
         increase: 'Increase value',
@@ -265,6 +311,12 @@ export const DefaultMDCLocaleMessages: IMDCLocaleMessages = {
     treeView: {
         expandItem: 'Expand {label}',
         collapseItem: 'Collapse {label}',
+    },
+    pullToRefresh: {
+        pull: 'Pull to refresh',
+        release: 'Release to refresh',
+        refreshing: 'Refreshing',
+        complete: 'Refresh complete',
     },
 }
 

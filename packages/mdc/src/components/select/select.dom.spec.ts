@@ -12,6 +12,7 @@ vi.mock('lit', async (importOriginal) => ({
     isServer: false,
 }))
 
+import { destroyLiveAnnouncer } from '../../utils/aria'
 import { CreateValidator } from '../../utils/behaviors'
 import { GlobalMDCContextProvider } from '../../utils/context-provider'
 import { GetFormValue } from '../../utils/form'
@@ -24,6 +25,11 @@ import type { MDCSelectOption } from './select-option'
 import type { MDCSelectOptionGroup } from './select-option-group'
 
 describe('mdc-select (DOM)', () => {
+    afterEach(() => {
+        GlobalMDCContextProvider.reset()
+        destroyLiveAnnouncer()
+    })
+
     it('initializes selection from pre-selected option', async () => {
         const el = await fixture<MDCSelect>(html`
             <mdc-select label="Fruit">
@@ -455,6 +461,52 @@ describe('mdc-select (DOM)', () => {
             expect(el.options[0].selected).toBe(true)
             expect(el.options[1].selected).toBe(false)
             expect(el.options[1].multiple).toBe(false)
+        })
+
+        it('announces selection updates, clear, and zero typeahead matches without announcing Arrow navigation', async () => {
+            GlobalMDCContextProvider.attach({
+                messages: {
+                    select: {
+                        selectedOption: 'Chosen: {label}',
+                        selectedCount: '{count} items chosen',
+                        selectionCleared: 'Select cleared',
+                        noOptions: 'No match found',
+                    },
+                },
+            })
+
+            const el = await fixture<MDCSelect>(html`
+                <mdc-select label="Fruit" clearable quick>
+                    <mdc-select-option value="apple">Apple</mdc-select-option>
+                    <mdc-select-option value="banana">Banana</mdc-select-option>
+                </mdc-select>
+            `)
+            const getLiveText = () => document.body.querySelector('[aria-live="polite"]')?.textContent ?? ''
+
+            await el.show()
+            const trigger = el.shadowRoot!.querySelector('.field-trigger') as HTMLElement
+
+            // ArrowDown moves active option (handled natively via role="option") -> no live announcer spam
+            trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+            await el.updateComplete
+            expect(getLiveText()).toBe('')
+
+            // Typeahead miss announces 0 matches
+            trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', bubbles: true }))
+            await el.updateComplete
+            expect(getLiveText()).toBe('No match found')
+
+            // Selecting an option announces selection
+            ;(el.options[0].shadowRoot!.querySelector('.container') as HTMLElement).click()
+            el.blur()
+            await el.updateComplete
+            expect(getLiveText()).toBe('Chosen: Apple')
+
+            // Clearing announces cleared
+            const clearBtn = el.shadowRoot!.querySelector('.clear-button') as HTMLElement
+            clearBtn.click()
+            await el.updateComplete
+            expect(getLiveText()).toBe('Select cleared')
         })
     })
 })

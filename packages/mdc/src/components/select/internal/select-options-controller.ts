@@ -35,6 +35,13 @@ export interface ISelectOptionsControllerOptions {
     isOpen: () => boolean
     isDisabled: () => boolean
     onSelectionApplied: (changed: boolean, dispatchEvents: boolean) => void
+    onSelectionAnnounce?: (info: {
+        multiple: boolean
+        selectedCount: number
+        selectedLabel: string
+        cleared: boolean
+    }) => void
+    onTypeaheadNoMatch?: () => void
     onRequestShow: () => void
     onRequestClose: () => void
 }
@@ -224,6 +231,14 @@ export class SelectOptionsController implements ReactiveController {
             const changed = previousValues.length !== nextValues.length
                 || previousValues.some((v, i) => v !== nextValues[i])
             this.options.onSelectionApplied(changed, dispatchEvents)
+            if (dispatchEvents && changed) {
+                this.options.onSelectionAnnounce?.({
+                    multiple: true,
+                    selectedCount: nextValues.length,
+                    selectedLabel: selectedOpts[0]?.headlineText ?? '',
+                    cleared: nextValues.length === 0,
+                })
+            }
             return
         }
 
@@ -253,6 +268,14 @@ export class SelectOptionsController implements ReactiveController {
 
         const changed = previousValue !== nextValue || previousIndex !== nextIndex
         this.options.onSelectionApplied(changed, dispatchEvents)
+        if (dispatchEvents && changed) {
+            this.options.onSelectionAnnounce?.({
+                multiple: false,
+                selectedCount: nextIndex >= 0 ? 1 : 0,
+                selectedLabel: nextIndex >= 0 ? opts[nextIndex].headlineText : '',
+                cleared: nextIndex < 0,
+            })
+        }
     }
 
     public toggleSelection(index: number, dispatchEvents: boolean): void {
@@ -274,6 +297,14 @@ export class SelectOptionsController implements ReactiveController {
         const changed = previousValues.length !== nextValues.length
             || previousValues.some((v, i) => v !== nextValues[i])
         this.options.onSelectionApplied(changed, dispatchEvents)
+        if (dispatchEvents && changed) {
+            this.options.onSelectionAnnounce?.({
+                multiple: true,
+                selectedCount: nextValues.length,
+                selectedLabel: opts[index].headlineText,
+                cleared: nextValues.length === 0,
+            })
+        }
     }
 
     public deselectValue(value: string, dispatchEvents: boolean): void {
@@ -295,6 +326,14 @@ export class SelectOptionsController implements ReactiveController {
 
         const changed = previousValues.length !== nextValues.length
         this.options.onSelectionApplied(changed, dispatchEvents)
+        if (dispatchEvents && changed) {
+            this.options.onSelectionAnnounce?.({
+                multiple: this.options.isMultiple(),
+                selectedCount: nextValues.length,
+                selectedLabel: '',
+                cleared: nextValues.length === 0,
+            })
+        }
     }
 
     public clearSelection(dispatchEvents: boolean): void {
@@ -311,6 +350,14 @@ export class SelectOptionsController implements ReactiveController {
         this.options.setSelectedIndex(-1)
         this.options.setDisplayText('')
         this.options.onSelectionApplied(hadSelection, dispatchEvents)
+        if (dispatchEvents && hadSelection) {
+            this.options.onSelectionAnnounce?.({
+                multiple: this.options.isMultiple(),
+                selectedCount: 0,
+                selectedLabel: '',
+                cleared: true,
+            })
+        }
     }
 
     public selectIndex(index: number): void {
@@ -537,6 +584,7 @@ export class SelectOptionsController implements ReactiveController {
 
         const opts = this.options.getOptions()
         const start = this.activeIndexValue >= 0 ? this.activeIndexValue : 0
+        let matched = false
         for (let offsetIdx = 0; offsetIdx < opts.length; offsetIdx++) {
             const idx = (start + offsetIdx) % opts.length
             const opt = opts[idx]
@@ -544,6 +592,7 @@ export class SelectOptionsController implements ReactiveController {
                 continue
             }
             if (opt.headlineText.toLowerCase().startsWith(this.typeaheadBuffer)) {
+                matched = true
                 if (this.options.isOpen()) {
                     this.setActiveIndex(idx)
                     this.scrollActiveOptionIntoView()
@@ -552,6 +601,9 @@ export class SelectOptionsController implements ReactiveController {
                 }
                 break
             }
+        }
+        if (!matched) {
+            this.options.onTypeaheadNoMatch?.()
         }
     }
 

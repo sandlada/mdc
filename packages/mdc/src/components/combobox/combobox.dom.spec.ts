@@ -12,6 +12,7 @@ vi.mock('lit', async (importOriginal) => ({
     isServer: false,
 }))
 
+import { destroyLiveAnnouncer } from '../../utils/aria'
 import { CreateValidator } from '../../utils/behaviors'
 import { GlobalMDCContextProvider } from '../../utils/context-provider'
 import { GetFormValue } from '../../utils/form'
@@ -31,6 +32,7 @@ const SampleOptions = [
 describe('mdc-combobox (DOM)', () => {
     afterEach(() => {
         GlobalMDCContextProvider.reset()
+        destroyLiveAnnouncer()
     })
 
     it('filters data-driven options client-side and selects via click', async () => {
@@ -322,5 +324,54 @@ describe('mdc-combobox (DOM)', () => {
 
         expect(groups[0].hidden).toBe(false)
         expect(groups[1].hidden).toBe(true)
+    })
+
+    it('announces filtered option match counts (including 0) and selection updates via LiveAnnouncer', async () => {
+        GlobalMDCContextProvider.attach({
+            messages: {
+                combobox: {
+                    resultsCount: '{count} matches',
+                    noOptions: 'Zero matches',
+                    selectedOption: 'Selected: {label}',
+                    selectionCleared: 'Cleared input',
+                },
+            },
+        })
+
+        const el = await fixture<MDCCombobox>(html`
+            <mdc-combobox label="Fruit" clearable .options=${SampleOptions} quick></mdc-combobox>
+        `)
+        const input = el.shadowRoot!.querySelector('input')!
+        const getLiveText = () => document.body.querySelector('[aria-live="polite"]')?.textContent ?? ''
+
+        input.value = 'ap'
+        input.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
+        await el.updateComplete
+        expect(getLiveText()).toBe('2 matches')
+
+        input.value = 'zzz'
+        input.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
+        await el.updateComplete
+        expect(getLiveText()).toBe('Zero matches')
+
+        input.value = 'ap'
+        input.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
+        await el.updateComplete
+        expect(getLiveText()).toBe('2 matches')
+
+        // ArrowDown navigation should not overwrite announcement with option label
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+        await el.updateComplete
+        expect(getLiveText()).toBe('2 matches')
+
+        // Enter commits active option and announces selection
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+        await el.updateComplete
+        expect(getLiveText()).toBe('Selected: Apple')
+
+        // Clear button announces cleared
+        ;(el.shadowRoot!.querySelector('.clear-button') as HTMLElement).click()
+        await el.updateComplete
+        expect(getLiveText()).toBe('Cleared input')
     })
 })

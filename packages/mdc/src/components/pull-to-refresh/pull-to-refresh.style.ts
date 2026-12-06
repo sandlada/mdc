@@ -112,18 +112,6 @@ const StylePart = css`
         .content.animating {
             transition: transform var(--_settle-duration) var(--_settle-easing);
         }
-
-        .sr-status {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
-            border: 0;
-        }
     }
 
     @layer mdc.pull-to-refresh.a11y {

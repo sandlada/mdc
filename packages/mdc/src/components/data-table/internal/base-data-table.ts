@@ -7,7 +7,7 @@ import { html, isServer, LitElement, nothing, type PropertyValues, type Template
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
-import { mixinDelegatesAria } from '../../../utils/aria'
+import { announce, mixinDelegatesAria } from '../../../utils/aria'
 import { mixinElementInternals } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin'
 import { LocaleController } from '../../../utils/i18n'
@@ -286,6 +286,10 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
     private activeResizeStartX: number = 0
     private activeResizeStartWidth: number = 0
     private isApplyingSortClick: boolean = false
+    private hasCompletedFirstUpdate: boolean = false
+    private lastAnnouncedSortSignature: string = ''
+    private lastAnnouncedFilterText: string = ''
+    private lastAnnouncedPage: number = 1
 
     public override connectedCallback(): void {
         super.connectedCallback()
@@ -330,11 +334,45 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
         }
     }
 
-    protected override updated(_changedProperties: PropertyValues<this>): void {
-        super.updated(_changedProperties)
+    protected override firstUpdated(changedProperties: PropertyValues<this>): void {
+        super.firstUpdated(changedProperties)
+        this.hasCompletedFirstUpdate = true
+        this.lastAnnouncedSortSignature = JSON.stringify(this.getEffectiveSortState())
+        this.lastAnnouncedFilterText = this.filterText
+        this.lastAnnouncedPage = this.page
+    }
+
+    protected override updated(changedProperties: PropertyValues<this>): void {
+        super.updated(changedProperties)
         if (!isServer && this.virtualized) {
             this.updateVirtualViewport()
             this.connectVirtualResizeObserver()
+        }
+        if (!this.hasCompletedFirstUpdate) {
+            return
+        }
+
+        const sortState = this.getEffectiveSortState()
+        const sortSignature = JSON.stringify(sortState)
+        if (sortSignature !== this.lastAnnouncedSortSignature) {
+            this.lastAnnouncedSortSignature = sortSignature
+            const primarySort = sortState[0]
+            const column = primarySort ? this.columns.find((col) => col.key === primarySort.key) : undefined
+            this.announceSortChange(column, sortState)
+        }
+
+        const filterChanged = changedProperties.has('filterText') && this.filterText !== this.lastAnnouncedFilterText
+        const filteredRowsChanged = changedProperties.has('rows') && this.filterText.trim().length > 0
+        if (filterChanged || filteredRowsChanged) {
+            this.lastAnnouncedFilterText = this.filterText
+            const { filteredCount } = this.getProcessedRows()
+            this.announceFilterCount(filteredCount)
+        }
+
+        if (this.paginated && changedProperties.has('page') && this.page !== this.lastAnnouncedPage) {
+            this.lastAnnouncedPage = this.page
+            const { filteredCount } = this.getProcessedRows()
+            this.announcePageChange(filteredCount)
         }
     }
 
@@ -972,6 +1010,58 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
         this.sortBy = nextSortBy
         this.sortDirection = primarySortDirection
         this.sortState = nextSortState
+        this.lastAnnouncedSortSignature = JSON.stringify(nextSortState)
+        this.announceSortChange(column, nextSortState)
+    }
+
+    private announceSortChange(
+        column: IDataTableColumn<T> | undefined,
+        sortState: readonly IDataTableSortState[],
+    ): void {
+        const targetSort = column
+            ? sortState.find((entry) => entry.key === column.key)
+            : sortState[0]
+        if (targetSort && column) {
+            if (targetSort.direction === DataTableSortDirection.Ascending) {
+                announce(this.localeController.format('dataTable', 'sortAscending', { label: column.label }))
+                return
+            }
+            if (targetSort.direction === DataTableSortDirection.Descending) {
+                announce(this.localeController.format('dataTable', 'sortDescending', { label: column.label }))
+                return
+            }
+        }
+        if (sortState.length === 0) {
+            announce(this.localeController.message('dataTable', 'sortCleared'))
+            return
+        }
+        const primary = sortState[0]
+        const primaryColumn = primary ? this.columns.find((col) => col.key === primary.key) : undefined
+        if (primary && primaryColumn) {
+            const key = primary.direction === DataTableSortDirection.Descending ? 'sortDescending' : 'sortAscending'
+            announce(this.localeController.format('dataTable', key, { label: primaryColumn.label }))
+        } else {
+            announce(this.localeController.message('dataTable', 'sortCleared'))
+        }
+    }
+
+    private announceFilterCount(filteredCount: number): void {
+        if (filteredCount === 0) {
+            announce(this.localeController.message('dataTable', 'noResults'))
+            return
+        }
+        announce(this.localeController.format('dataTable', 'filterResults', { count: filteredCount }))
+    }
+
+    private announcePageChange(filteredCount: number): void {
+        const total = this.totalItems !== null ? this.totalItems : filteredCount
+        const safePageSize = Math.max(1, Math.floor(this.pageSize) || 10)
+        const totalPages = Math.max(1, Math.ceil(total / safePageSize))
+        const clampedPage = Math.min(Math.max(1, Math.floor(this.page) || 1), totalPages)
+        announce(this.localeController.format('dataTable', 'pageChanged', {
+            page: clampedPage,
+            total: totalPages,
+        }))
     }
 
     private handleColumnVisibilityToggle(key: string): void {

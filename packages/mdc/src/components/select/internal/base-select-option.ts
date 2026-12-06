@@ -3,7 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
@@ -118,6 +118,9 @@ export abstract class BaseSelectOption extends composeMixin(
     public get headlineText(): string {
         if (this.displayText) {
             return this.displayText
+        }
+        if (isServer || !this.childNodes) {
+            return ''
         }
         const nodes = Array.from(this.childNodes).filter(
             (node) => node.nodeType === Node.TEXT_NODE || (node.nodeType === Node.ELEMENT_NODE && !(node as Element).hasAttribute('slot')),

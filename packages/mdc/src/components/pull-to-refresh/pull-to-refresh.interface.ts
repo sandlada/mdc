@@ -103,6 +103,10 @@ export interface IMDCPullToRefreshAttributes extends IMixinSoftDisabledAttribute
     releaseLabel: string
     /** Accessible live announcement while refreshing. */
     refreshingLabel: string
+    /** Accessible live announcement when refresh completes. */
+    completeLabel: string
+    /** BCP-47 locale override for localized status announcements. */
+    locale: string
     /** Motion scheme override (`'expressive' | 'standard'`). Inherits context or defaults to `'expressive'`. */
     motionScheme?: MotionScheme
 }

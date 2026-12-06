@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { describe, expect, it } from 'vitest'
+import { MDCPullToRefresh } from './pull-to-refresh'
 import { PullToRefreshState } from './pull-to-refresh.interface'
 import {
     applyPullResistance,
@@ -52,5 +53,18 @@ describe('pull-physics pure functions', () => {
         expect(computeIndicatorScale(0.5, PullToRefreshState.Pulling)).toBe(0.5)
         expect(computeIndicatorScale(1, PullToRefreshState.Ready)).toBe(1)
         expect(computeIndicatorScale(0.2, PullToRefreshState.Refreshing)).toBe(1)
+    })
+})
+
+describe('MDCPullToRefresh SSR safety (Node / isServer)', () => {
+    it('safely executes willUpdate and render without style', () => {
+        const ptr = new MDCPullToRefresh() as unknown as {
+            style: undefined
+            willUpdate(p: Map<string, unknown>): void
+            render(): unknown
+        }
+        Object.defineProperty(ptr, 'style', { value: undefined, configurable: true })
+        expect(() => ptr.willUpdate(new Map())).not.toThrow()
+        expect(() => ptr.render()).not.toThrow()
     })
 })

@@ -3,7 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, queryAssignedElements, state } from 'lit/decorators.js'
 import {
     SelectMenuColorStyle,
@@ -44,6 +44,9 @@ export abstract class BaseSelectOptionGroup extends LitElement implements IMDCSe
     private readonly assignedChildren!: HTMLElement[]
 
     private getChildOptions(): (HTMLElement & IMDCSelectOption)[] {
+        if (isServer || !this.children) {
+            return []
+        }
         const direct = Array.from(this.children).filter(
             (el): el is HTMLElement & IMDCSelectOption => el.tagName === 'MDC-SELECT-OPTION',
         )

@@ -5,11 +5,15 @@
  * SPDX-License-Identifier: MIT
  */
 import { afterEach, describe, expect, it } from 'vitest'
+import { destroyLiveAnnouncer } from '../../utils/aria'
+import { GlobalMDCContextProvider } from '../../utils/context-provider'
 import './pull-to-refresh'
 import type { MDCPullToRefresh } from './pull-to-refresh'
 
 describe('mdc-pull-to-refresh (DOM)', () => {
     afterEach(() => {
+        GlobalMDCContextProvider.reset()
+        destroyLiveAnnouncer()
         document.body.innerHTML = ''
     })
 
@@ -207,5 +211,43 @@ describe('mdc-pull-to-refresh (DOM)', () => {
 
         expect(getComputedStyle(el).pointerEvents).toBe('auto')
         expect(getComputedStyle(el).cursor).toBe('not-allowed')
+    })
+
+    it('announces refreshing start and completion transitions via LiveAnnouncer with LocaleController support', async () => {
+        GlobalMDCContextProvider.attach({
+            locale: 'zh-CN',
+            messages: {
+                pullToRefresh: {
+                    release: '松开立即刷新',
+                    refreshing: '正在刷新',
+                    complete: '刷新完成',
+                },
+            },
+        })
+
+        document.body.innerHTML = `<mdc-pull-to-refresh threshold="60" drag-multiplier="0.5"></mdc-pull-to-refresh>`
+        const el = document.querySelector('mdc-pull-to-refresh') as MDCPullToRefresh
+        await el.updateComplete
+
+        const getLiveText = () => document.body.querySelector('[aria-live="polite"]')?.textContent ?? ''
+
+        el.triggerRefresh()
+        await el.updateComplete
+        expect(getLiveText()).toBe('正在刷新')
+
+        el.complete()
+        await el.updateComplete
+        expect(getLiveText()).toBe('刷新完成')
+
+        // Explicit label props override GlobalMDCContext.messages
+        el.refreshingLabel = 'Loading feed'
+        el.completeLabel = 'Feed updated'
+        el.triggerRefresh()
+        await el.updateComplete
+        expect(getLiveText()).toBe('Loading feed')
+
+        el.complete()
+        await el.updateComplete
+        expect(getLiveText()).toBe('Feed updated')
     })
 })

@@ -8,6 +8,7 @@ import type { PropertyValues } from 'lit'
 import { html, isServer, LitElement, nothing } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
+import { announce } from '../../../utils/aria'
 import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin'
 import {
@@ -206,6 +207,7 @@ export abstract class BaseDatePicker extends composeMixin(
     private dockedPositionCleanup?: () => void
 
     private formInternals: ElementInternals | null = null
+    private hasCompletedFirstUpdate = false
 
     protected ensureFormInternals(): ElementInternals | null {
         if (isServer) return null
@@ -283,9 +285,18 @@ export abstract class BaseDatePicker extends composeMixin(
         }
     }
 
+    protected override firstUpdated(changed: PropertyValues): void {
+        super.firstUpdated(changed)
+        this.hasCompletedFirstUpdate = true
+    }
+
     protected override updated(changed: PropertyValues): void {
         super.updated(changed)
         if (changed.has('value') || changed.has('rangeStart') || changed.has('rangeEnd') || changed.has('required')) this.syncFormValue()
+        if (this.hasCompletedFirstUpdate && this.open && changed.has('pendingMonth') && changed.get('pendingMonth') !== this.pendingMonth) {
+            const month = this.longMonthName(this.pendingMonth)
+            announce(this.localeController.format('datePicker', 'displayedMonth', { month }))
+        }
     }
 
     protected getRenderClasses(): Record<string, boolean> {
@@ -382,7 +393,10 @@ export abstract class BaseDatePicker extends composeMixin(
 
     public async confirm(): Promise<void> {
         if (this.isDisabledOrSoftDisabled) throw new Error('Date picker is disabled')
-        if (this.displayMode === 'input') this.commitInputText()
+        if (this.displayMode === 'input') {
+            this.commitInputText()
+            this.announcePendingSelection()
+        }
         if (this.selection === 'range') {
             if (this.required && (this.pendingStart === null || this.pendingEnd === null)) throw new Error('Range start and end are required')
             this.rangeStart = this.pendingStart
@@ -452,11 +466,13 @@ export abstract class BaseDatePicker extends composeMixin(
             } else {
                 this.pendingEnd = millis
             }
+            this.announcePendingSelection()
             this.requestUpdate()
             return
         }
         this.pendingValue = millis
         this.dispatchEvent(new CustomEvent('date-change', { detail: { value: millis }, bubbles: true, composed: true }))
+        this.announcePendingSelection()
         this.requestUpdate()
     }
 
@@ -508,7 +524,44 @@ export abstract class BaseDatePicker extends composeMixin(
             this.dispatchEvent(new CustomEvent('date-change', { detail: { value: null }, bubbles: true, composed: true }))
         }
         this.syncInputText()
+        announce(this.localeController.message('datePicker', 'selectionCleared'))
         this.requestUpdate()
+    }
+
+    private formatAnnouncementDate(millis: number): string {
+        return new Intl.DateTimeFormat(this.effectiveLocale, {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            timeZone: 'UTC',
+        }).format(new Date(millis))
+    }
+
+    private announcePendingSelection(): void {
+        if (this.selection === 'range') {
+            if (this.pendingStart !== null && this.pendingEnd !== null) {
+                announce(this.localeController.format('datePicker', 'rangeSelected', {
+                    start: this.formatAnnouncementDate(this.pendingStart),
+                    end: this.formatAnnouncementDate(this.pendingEnd),
+                }))
+                return
+            }
+            if (this.pendingStart !== null) {
+                announce(this.localeController.format('datePicker', 'rangeStartSelected', {
+                    date: this.formatAnnouncementDate(this.pendingStart),
+                }))
+                return
+            }
+            announce(this.localeController.message('datePicker', 'selectionCleared'))
+            return
+        }
+        if (this.pendingValue !== null) {
+            announce(this.localeController.format('datePicker', 'selectedDate', {
+                date: this.formatAnnouncementDate(this.pendingValue),
+            }))
+            return
+        }
+        announce(this.localeController.message('datePicker', 'selectionCleared'))
     }
 
     protected handleDockedMonthClick(month: number): void {

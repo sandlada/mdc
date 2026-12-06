@@ -135,3 +135,38 @@ describe('MDCSelectOption', () => {
         expect(() => (option as unknown as { willUpdate(p: Map<string, unknown>): void }).willUpdate(new Map())).toThrow()
     })
 })
+
+describe('SSR safety (Node / isServer)', () => {
+    it('safely executes willUpdate and render without children or childNodes', () => {
+        const select = new MDCSelect() as unknown as {
+            children: undefined
+            willUpdate(p: Map<string, unknown>): void
+            render(): unknown
+            selectedOptions: unknown[]
+        }
+        Object.defineProperty(select, 'children', { value: undefined, configurable: true })
+        expect(() => select.willUpdate(new Map())).not.toThrow()
+        expect(() => select.selectedOptions).not.toThrow()
+        expect(() => select.render()).not.toThrow()
+
+        const group = new MDCSelectOptionGroup() as unknown as {
+            children: undefined
+            willUpdate(p: Map<string, unknown>): void
+            render(): unknown
+        }
+        Object.defineProperty(group, 'children', { value: undefined, configurable: true })
+        expect(() => group.willUpdate(new Map())).not.toThrow()
+        expect(() => group.render()).not.toThrow()
+
+        const option = new MDCSelectOption() as unknown as {
+            childNodes: undefined
+            headlineText: string
+            willUpdate(p: Map<string, unknown>): void
+            render(): unknown
+        }
+        Object.defineProperty(option, 'childNodes', { value: undefined, configurable: true })
+        expect(() => option.willUpdate(new Map())).not.toThrow()
+        expect(option.headlineText).toBe('')
+        expect(() => option.render()).not.toThrow()
+    })
+})

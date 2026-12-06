@@ -3,13 +3,14 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { html, LitElement, type PropertyValues, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { styleMap } from 'lit/directives/style-map.js'
-import { mixinDelegatesAria } from '../../../utils/aria'
+import { announce, mixinDelegatesAria } from '../../../utils/aria'
 import { DisabledCursorStyles, mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin'
+import { LocaleController } from '../../../utils/i18n'
 import {
     isReducedMotion,
     MotionRole,
@@ -81,14 +82,73 @@ export abstract class BasePullToRefresh extends composeMixin(
     @property({ attribute: 'scroll-target' })
     public scrollTarget: string | HTMLElement | null = null
 
-    @property({ type: String, attribute: 'pull-label' })
-    public pullLabel = 'Pull to refresh'
+    protected readonly localeController = new LocaleController(this, {
+        getExplicitLocale: () => this.locale,
+    })
 
-    @property({ type: String, attribute: 'release-label' })
-    public releaseLabel = 'Release to refresh'
+    private _pullLabel?: string
+    private _releaseLabel?: string
+    private _refreshingLabel?: string
+    private _completeLabel?: string
 
-    @property({ type: String, attribute: 'refreshing-label' })
-    public refreshingLabel = 'Refreshing'
+    @property({ type: String })
+    public locale = ''
+
+    @property({
+        type: String,
+        attribute: 'pull-label',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get pullLabel(): string {
+        return this._pullLabel ?? this.localeController.message('pullToRefresh', 'pull')
+    }
+    public set pullLabel(value: string | undefined) {
+        const old = this._pullLabel
+        this._pullLabel = value
+        this.requestUpdate('pullLabel', old)
+    }
+
+    @property({
+        type: String,
+        attribute: 'release-label',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get releaseLabel(): string {
+        return this._releaseLabel ?? this.localeController.message('pullToRefresh', 'release')
+    }
+    public set releaseLabel(value: string | undefined) {
+        const old = this._releaseLabel
+        this._releaseLabel = value
+        this.requestUpdate('releaseLabel', old)
+    }
+
+    @property({
+        type: String,
+        attribute: 'refreshing-label',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get refreshingLabel(): string {
+        return this._refreshingLabel ?? this.localeController.message('pullToRefresh', 'refreshing')
+    }
+    public set refreshingLabel(value: string | undefined) {
+        const old = this._refreshingLabel
+        this._refreshingLabel = value
+        this.requestUpdate('refreshingLabel', old)
+    }
+
+    @property({
+        type: String,
+        attribute: 'complete-label',
+        converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
+    })
+    public get completeLabel(): string {
+        return this._completeLabel ?? this.localeController.message('pullToRefresh', 'complete')
+    }
+    public set completeLabel(value: string | undefined) {
+        const old = this._completeLabel
+        this._completeLabel = value
+        this.requestUpdate('completeLabel', old)
+    }
 
     @property({ type: String, attribute: 'motion-scheme', reflect: true })
     public motionScheme?: MotionScheme
@@ -184,10 +244,6 @@ export abstract class BasePullToRefresh extends composeMixin(
                 </div>
             </div>
 
-            <div class="sr-status" role="status" aria-live="polite">
-                ${this.getStatusAnnouncement()}
-            </div>
-
             <div
                 class=${classMap({ content: true, animating })}
                 part="body"
@@ -204,6 +260,9 @@ export abstract class BasePullToRefresh extends composeMixin(
     }
 
     private syncMotionSchemeTokens(): void {
+        if (isServer || !this.style) {
+            return
+        }
         const scheme = resolveElementMotionScheme(this, this.motionScheme)
         if (scheme === MotionScheme.Standard && !this.hasAttribute('motion-scheme')) {
             const settleToken = resolveMotionToken(scheme)(MotionRole.Spatial)(MotionSpeed.Fast)
@@ -247,19 +306,6 @@ export abstract class BasePullToRefresh extends composeMixin(
                 .progress=${progress}
             ></mdc-loading-indicator>
         `
-    }
-
-    private getStatusAnnouncement(): string {
-        switch (this.currentState) {
-            case PullToRefreshState.Pulling:
-                return this.pullLabel
-            case PullToRefreshState.Ready:
-                return this.releaseLabel
-            case PullToRefreshState.Refreshing:
-                return this.refreshingLabel
-            default:
-                return ''
-        }
     }
 
     private isAtScrollTop(): boolean {
@@ -426,6 +472,14 @@ export abstract class BasePullToRefresh extends composeMixin(
         }
 
         if (stateChanged) {
+            if (nextState === PullToRefreshState.Ready) {
+                announce(this.releaseLabel)
+            } else if (nextState === PullToRefreshState.Refreshing) {
+                announce(this.refreshingLabel)
+            } else if (previousState === PullToRefreshState.Refreshing && nextState === PullToRefreshState.Idle) {
+                announce(this.completeLabel)
+            }
+
             this.dispatchEvent(new CustomEvent<IMDCPullToRefreshStateChangeDetail>(PullToRefreshStateChangeEvent, {
                 bubbles: true,
                 composed: true,

@@ -4,10 +4,10 @@
  * SPDX-License-Identifier: MIT
  */
 import type { Middleware } from '@floating-ui/dom'
-import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import { mixinDelegatesAria } from '../../../utils/aria'
+import { announce, mixinDelegatesAria } from '../../../utils/aria'
 import {
     CreateValidator,
     GetValidityAnchor,
@@ -216,6 +216,8 @@ export abstract class BaseCombobox extends composeMixin(
     private readonly assignedElementsList!: HTMLElement[]
 
     private initialValue: string | null = null
+    private hasCompletedFirstUpdate: boolean = false
+    private pendingSlottedFilterAnnouncement: boolean = false
 
     protected readonly localeController = new LocaleController(this, {
         getExplicitLocale: () => this.locale,
@@ -238,6 +240,9 @@ export abstract class BaseCombobox extends composeMixin(
     }
 
     protected get slottedOptionGroups(): (HTMLElement & IMDCSelectOptionGroup)[] {
+        if (isServer || !this.children) {
+            return []
+        }
         const direct = Array.from(this.children).filter(
             (el): el is HTMLElement & IMDCSelectOptionGroup => el.tagName === 'MDC-SELECT-OPTION-GROUP',
         )
@@ -250,6 +255,9 @@ export abstract class BaseCombobox extends composeMixin(
     }
 
     protected get slottedOptions(): (HTMLElement & IMDCSelectOption)[] {
+        if (isServer || !this.children) {
+            return []
+        }
         const result: (HTMLElement & IMDCSelectOption)[] = []
         const collectFrom = (parent: ParentNode): void => {
             for (const child of Array.from(parent.children)) {
@@ -529,6 +537,7 @@ export abstract class BaseCombobox extends composeMixin(
 
     protected override firstUpdated(changedProperties: PropertyValues<this>): void {
         super.firstUpdated(changedProperties)
+        this.hasCompletedFirstUpdate = true
         if (!this.multiple && this.value && !this.inputValue) {
             this.inputValue = this.getLabelForValue(this.value)
         }
@@ -543,6 +552,22 @@ export abstract class BaseCombobox extends composeMixin(
         }
         if (changedProperties.has('activeIndex') || changedProperties.has('open') || changedProperties.has('options')) {
             this.syncActiveDescendant()
+        }
+
+        const shouldAnnounceFilter = this.hasCompletedFirstUpdate
+            && this.open
+            && this.isFiltering
+            && !this.loading
+            && (
+                changedProperties.has('inputValue')
+                || changedProperties.has('isFiltering')
+                || changedProperties.has('options')
+                || (changedProperties.has('loading') && !this.loading)
+                || this.pendingSlottedFilterAnnouncement
+            )
+        this.pendingSlottedFilterAnnouncement = false
+        if (shouldAnnounceFilter) {
+            this.announceFilteredCount()
         }
     }
 
@@ -920,11 +945,17 @@ export abstract class BaseCombobox extends composeMixin(
 
     private readonly handleSlotChange = (): void => {
         this.syncSlottedOptions()
+        if (this.open && this.isFiltering && !this.loading) {
+            this.pendingSlottedFilterAnnouncement = true
+        }
         this.requestUpdate()
     }
 
     private readonly handleGroupSlotChange = (): void => {
         this.syncSlottedOptions()
+        if (this.open && this.isFiltering && !this.loading) {
+            this.pendingSlottedFilterAnnouncement = true
+        }
         this.requestUpdate()
     }
 
@@ -1127,6 +1158,17 @@ export abstract class BaseCombobox extends composeMixin(
         visible[this.activeIndex]?.element?.scrollIntoView?.({ block: 'nearest' })
     }
 
+    private announceFilteredCount(): void {
+        const filteredData = this.getFilteredDataOptions()
+        const visibleSlotted = this.slottedOptions.filter((opt) => !opt.hidden)
+        const visibleCount = this.useDataOptions ? filteredData.length : visibleSlotted.length
+        if (visibleCount === 0) {
+            announce(this.getResolvedNoOptionsText())
+            return
+        }
+        announce(this.localeController.format('combobox', 'resultsCount', { count: visibleCount }))
+    }
+
     private commitOptionSelection(value: string, label: string): void {
         if (this.multiple) {
             const exists = this.values.includes(value)
@@ -1140,6 +1182,11 @@ export abstract class BaseCombobox extends composeMixin(
             if (this.closeOnSelect) {
                 void this.close()
             }
+            if (this.values.length === 0) {
+                announce(this.localeController.message('combobox', 'selectionCleared'))
+            } else {
+                announce(this.localeController.format('combobox', 'selectedCount', { count: this.values.length }))
+            }
         } else {
             this.value = value
             this.values = value ? [value] : []
@@ -1147,6 +1194,7 @@ export abstract class BaseCombobox extends composeMixin(
             this.isFiltering = false
             this.activeIndex = -1
             void this.close()
+            announce(this.localeController.format('combobox', 'selectedOption', { label }))
         }
 
         if (this.autoValidate) {
@@ -1173,11 +1221,15 @@ export abstract class BaseCombobox extends composeMixin(
             if (this.closeOnSelect) {
                 void this.close()
             }
+            announce(this.localeController.format('combobox', 'selectedCount', { count: this.values.length }))
         } else {
             this.value = this.inputValue
             this.values = this.value ? [this.value] : []
             this.isFiltering = false
             void this.close()
+            if (this.value) {
+                announce(this.localeController.format('combobox', 'selectedOption', { label: this.value }))
+            }
         }
 
         if (this.autoValidate) {
@@ -1191,11 +1243,13 @@ export abstract class BaseCombobox extends composeMixin(
         if (index < 0 || index >= this.values.length) {
             return
         }
+        const removedLabel = this.getLabelForValue(this.values[index])
         this.values = this.values.filter((_, i) => i !== index)
         this.value = this.values[0] ?? ''
         if (this.autoValidate) {
             this.nativeError = !this.checkValidity()
         }
+        announce(this.localeController.format('combobox', 'removedItem', { label: removedLabel }))
         this.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
         this.dispatchEvent(new Event('change', { bubbles: true, composed: true }))
     }
@@ -1244,6 +1298,7 @@ export abstract class BaseCombobox extends composeMixin(
             return
         }
         this.clear()
+        announce(this.localeController.message('combobox', 'selectionCleared'))
         if (this.autoValidate) {
             this.nativeError = !this.checkValidity()
         }

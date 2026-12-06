@@ -198,7 +198,24 @@ describe('i18n Intl helpers (node)', () => {
                 'rating',
                 'stepper',
                 'treeView',
+                'pullToRefresh',
             ])
+        })
+
+        it('provides live announcement message templates with placeholder formatting', () => {
+            expect(formatMessage(DefaultMDCLocaleMessages.dataTable.sortAscending)({ label: 'Calories' })).toBe('Sorted by Calories ascending')
+            expect(formatMessage(DefaultMDCLocaleMessages.dataTable.filterResults)({ count: 3 })).toBe('3 results')
+            expect(formatMessage(DefaultMDCLocaleMessages.dataTable.pageChanged)({ page: 2, total: 5 })).toBe('Page 2 of 5')
+            expect(formatMessage(DefaultMDCLocaleMessages.datePicker.selectedDate)({ date: 'August 17, 2025' })).toBe('Selected August 17, 2025')
+            expect(formatMessage(DefaultMDCLocaleMessages.datePicker.rangeSelected)({ start: 'Aug 10', end: 'Aug 15' })).toBe('Selected range Aug 10 to Aug 15')
+            expect(formatMessage(DefaultMDCLocaleMessages.combobox.resultsCount)({ count: 4 })).toBe('4 results available')
+            expect(formatMessage(DefaultMDCLocaleMessages.select.selectedOption)({ label: 'Apple' })).toBe('Apple selected')
+            expect(DefaultMDCLocaleMessages.pullToRefresh).toEqual({
+                pull: 'Pull to refresh',
+                release: 'Release to refresh',
+                refreshing: 'Refreshing',
+                complete: 'Refresh complete',
+            })
         })
 
         it('resolves explicit prop > GlobalMDCContext.messages override > fallback section > default', () => {

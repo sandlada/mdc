@@ -4,10 +4,10 @@
  * SPDX-License-Identifier: MIT
  */
 import type { Middleware } from '@floating-ui/dom'
-import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
-import { mixinDelegatesAria } from '../../../utils/aria'
+import { announce, mixinDelegatesAria } from '../../../utils/aria'
 import {
     CreateValidator,
     GetValidityAnchor,
@@ -243,6 +243,22 @@ export abstract class BaseSelect extends composeMixin(
                 this.dispatchEvent(new Event('change', { bubbles: true, composed: true }))
             }
         },
+        onSelectionAnnounce: ({ multiple, selectedCount, selectedLabel, cleared }) => {
+            if (cleared) {
+                announce(this.localeController.message('select', 'selectionCleared'))
+                return
+            }
+            if (multiple) {
+                announce(this.localeController.format('select', 'selectedCount', { count: selectedCount }))
+                return
+            }
+            if (selectedLabel) {
+                announce(this.localeController.format('select', 'selectedOption', { label: selectedLabel }))
+            }
+        },
+        onTypeaheadNoMatch: () => {
+            announce(this.localeController.message('select', 'noOptions'))
+        },
         onRequestShow: () => {
             void this.show()
         },
@@ -260,6 +276,9 @@ export abstract class BaseSelect extends composeMixin(
     }
 
     protected get optionGroups(): IMDCSelectOptionGroup[] {
+        if (isServer || !this.children) {
+            return []
+        }
         const direct = Array.from(this.children).filter(
             (el): el is HTMLElement & IMDCSelectOptionGroup => el.tagName === 'MDC-SELECT-OPTION-GROUP',
         )
@@ -272,6 +291,9 @@ export abstract class BaseSelect extends composeMixin(
     }
 
     public get options(): IMDCSelectOption[] {
+        if (isServer || !this.children) {
+            return []
+        }
         const result: IMDCSelectOption[] = []
         const collectFrom = (parent: ParentNode): void => {
             for (const child of Array.from(parent.children)) {

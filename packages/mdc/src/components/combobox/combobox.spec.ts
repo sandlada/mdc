@@ -79,4 +79,15 @@ describe('MDCCombobox', () => {
         expect(css).toContain('forced-colors: active')
         expect(css).toContain('.menu:popover-open')
     })
+
+    it('safely executes willUpdate and render under SSR without children', () => {
+        const cb = new MDCCombobox() as unknown as {
+            children: undefined
+            willUpdate(p: Map<string, unknown>): void
+            render(): unknown
+        }
+        Object.defineProperty(cb, 'children', { value: undefined, configurable: true })
+        expect(() => cb.willUpdate(new Map())).not.toThrow()
+        expect(() => cb.render()).not.toThrow()
+    })
 })

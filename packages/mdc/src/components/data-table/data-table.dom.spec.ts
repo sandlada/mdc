@@ -5,7 +5,9 @@
  * SPDX-License-Identifier: MIT
  */
 import { html } from 'lit'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
+import { destroyLiveAnnouncer } from '../../utils/aria'
+import { GlobalMDCContextProvider } from '../../utils/context-provider'
 import { fixture, oneEvent } from '../../utils/testing/fixture'
 import './index'
 import type { MDCDataTable } from './data-table'
@@ -50,6 +52,11 @@ const VirtualRows: Dessert[] = Array.from({ length: 100 }, (_, index) => ({
 }))
 
 describe('mdc-data-table (DOM)', () => {
+    afterEach(() => {
+        GlobalMDCContextProvider.reset()
+        destroyLiveAnnouncer()
+    })
+
     it('renders headers, formatted cells, and numeric alignment classes', async () => {
         const el = await fixture<MDCDataTable<Dessert>>(html`
             <mdc-data-table title="Nutrition" .columns=${Columns} .rows=${Rows}></mdc-data-table>
@@ -410,5 +417,57 @@ describe('mdc-data-table (DOM)', () => {
         const col = el.shadowRoot?.querySelector('col[data-key="name"]') as HTMLElement
         expect(col.style.width).toBe('136px')
         expect(th.style.width).toBe('136px')
+    })
+
+    it('announces sort changes, filter result counts, and page changes via LiveAnnouncer with i18n overrides', async () => {
+        GlobalMDCContextProvider.attach({
+            locale: 'zh-CN',
+            messages: {
+                dataTable: {
+                    sortAscending: '按 {label} 升序排列',
+                    sortDescending: '按 {label} 降序排列',
+                    sortCleared: '已清除排序',
+                    filterResults: '共 {count} 条结果',
+                    noResults: '无匹配结果',
+                    pageChanged: '第 {page} 页，共 {total} 页',
+                },
+            },
+        })
+
+        const el = await fixture<MDCDataTable<Dessert>>(html`
+            <mdc-data-table paginated page-size="2" .columns=${Columns} .rows=${Rows}></mdc-data-table>
+        `)
+        await el.updateComplete
+
+        const getLiveText = () => document.body.querySelector('[aria-live="polite"]')?.textContent ?? ''
+
+        const sortBtn = el.shadowRoot!.querySelector('thead th:nth-child(1) .sort-button') as HTMLButtonElement
+        sortBtn.click()
+        await el.updateComplete
+        expect(getLiveText()).toBe('按 Dessert 升序排列')
+
+        sortBtn.click()
+        await el.updateComplete
+        expect(getLiveText()).toBe('按 Dessert 降序排列')
+
+        sortBtn.click()
+        await el.updateComplete
+        expect(getLiveText()).toBe('已清除排序')
+
+        el.filterText = 'ice'
+        await el.updateComplete
+        expect(getLiveText()).toBe('共 1 条结果')
+
+        el.filterText = 'nonexistent'
+        await el.updateComplete
+        expect(getLiveText()).toBe('无匹配结果')
+
+        el.filterText = ''
+        await el.updateComplete
+        expect(getLiveText()).toBe('共 4 条结果')
+
+        el.page = 2
+        await el.updateComplete
+        expect(getLiveText()).toBe('第 2 页，共 2 页')
     })
 })
