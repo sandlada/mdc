@@ -4,7 +4,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { html, LitElement, nothing, type PropertyValues } from 'lit'
+import { html, isServer, LitElement, nothing, type PropertyValues } from 'lit'
 import { property } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { repeat } from 'lit/directives/repeat.js'
@@ -326,6 +326,7 @@ export abstract class BasePaneScaffold extends LitElement implements
 
     /** @internal */
     public get direction(): number {
+        if (isServer) return 1
         return getComputedStyle(this).direction === 'rtl' ? -1 : 1
     }
 
@@ -558,7 +559,7 @@ export abstract class BasePaneScaffold extends LitElement implements
         const layout = { expanded: this.visible, reflowed: this.reflowed, levitated: this.levitated }
         const currentBounds = hasMargins ? this.paneRectangles(layout, false, widths) : undefined
         const rtlBounds = hasMargins && this.partitions ? this.paneRectangles(layout, true, widths) : undefined
-        const rtl = this.motionController.panePresenceMotions.size > 0 && (this.partitions ? this.matches(':dir(rtl)') : this.direction < 0)
+        const rtl = !isServer && this.motionController.panePresenceMotions.size > 0 && (this.partitions ? this.matches(':dir(rtl)') : this.direction < 0)
         const presenceOffset = this.motionController.presenceOrigin && this.motionController.panePresenceMotions.size
             ? panePresenceOffset(
                 this.width, rtl, resolvePaneOrder(this.pattern, this.layoutDirective?.paneOrder),
@@ -691,7 +692,7 @@ export abstract class BasePaneScaffold extends LitElement implements
     }
 
     private previewRectangles(target: PanePreviewTarget, layout: PaneLayout): Map<PaneScaffoldRole, PaneRectangle> {
-        const rtl = this.partitions ? this.matches(':dir(rtl)') : this.direction < 0
+        const rtl = isServer ? false : (this.partitions ? this.matches(':dir(rtl)') : this.direction < 0)
         const prior = 'index' in target && target.index === this.scene?.previousSceneIndex ? this.scene?.previousDirective : undefined
         const directive = prior
             ? resolveDirective(this.width, this.viewportController.height, this.viewportController.directiveOptions)(prior)

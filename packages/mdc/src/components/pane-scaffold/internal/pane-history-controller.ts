@@ -3,7 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import type { ReactiveController, ReactiveControllerHost } from 'lit'
+import { isServer, type ReactiveController, type ReactiveControllerHost } from 'lit'
 import {
     PaneScaffoldBackNavigationBehavior,
     PaneScaffoldPattern,
@@ -300,6 +300,7 @@ export class PaneHistoryController implements ReactiveController {
 
     /** Returns direct child elements assigned to `role`. */
     public assignedPane(role: PaneScaffoldRole): Element[] {
+        if (isServer) return []
         return [...this.host.children].filter(child => child.slot === role)
     }
 
@@ -323,6 +324,7 @@ export class PaneHistoryController implements ReactiveController {
 
     /** Returns the role of the currently focused pane, if any. */
     public focusedPane(): PaneScaffoldRole | undefined {
+        if (isServer) return undefined
         const active = (this.host.getRootNode() as Document | ShadowRoot).activeElement
         const wrapper = this.focusedShadowElement?.closest('.pane')
         return Roles.find(role => wrapper?.id === `pane-${role}`
@@ -331,6 +333,7 @@ export class PaneHistoryController implements ReactiveController {
 
     /** Returns the active element inside the shadow root when the host holds focus. */
     public get focusedShadowElement(): Element | null | undefined {
+        if (isServer) return undefined
         if ((this.host.getRootNode() as Document | ShadowRoot).activeElement === this.host) {
             return this.host.shadowRoot?.activeElement
         }
@@ -338,7 +341,7 @@ export class PaneHistoryController implements ReactiveController {
 
     /** Remembers the currently focused element on the active history entry. */
     public readonly rememberFocus = (): void => {
-        if (this.controlledValue) return
+        if (isServer || this.controlledValue) return
         if (this.focusedPane() !== this.currentDestination.pane) return
         const active = (this.host.getRootNode() as Document | ShadowRoot).activeElement
         this.history.at(-1)!.focus = (active === this.host ? this.host.shadowRoot?.activeElement : active) as HTMLElement
@@ -368,6 +371,7 @@ export class PaneHistoryController implements ReactiveController {
 
     /** Captures focus before DOM reordering when the visible layout changes. */
     public captureFocusBeforeReorder(nextPanes: readonly PaneScaffoldRole[]): void {
+        if (isServer) return
         const focused = (this.host.getRootNode() as Document | ShadowRoot).activeElement
         const active = this.focusedShadowElement ?? focused
         const pane = this.focusedPane()
@@ -382,6 +386,7 @@ export class PaneHistoryController implements ReactiveController {
         unavailable: boolean,
         partitions: unknown,
     ): void {
+        if (isServer) return
         const focusedPane = this.focusedPane()
         const focusedSplitter = this.focusedShadowElement?.getAttribute('aria-controls')
         const focusedSplitterRemains = this.host.resizable && !unavailable && !partitions && !levitated?.strategy.scrim

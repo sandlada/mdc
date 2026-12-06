@@ -4,7 +4,10 @@
  * SPDX-License-Identifier: MIT
  */
 import fc from 'fast-check'
+import { isServer, type TemplateResult } from 'lit'
 import { describe, expect, it } from 'vitest'
+import { MDCSkeleton } from './skeleton'
+import { MDCSkeletonGroup } from './skeleton-group'
 import {
     assertValidLineCount,
     computeSkeletonLines,
@@ -94,5 +97,26 @@ describe('Skeleton definitions', () => {
         expect(SkeletonDefinition.flatTokenKeys).toContain('circular-size')
         expect(SkeletonDefinition.flatTokenKeys).toContain('rounded-container-shape-start-start')
         expect(SkeletonGroupDefinition.flatTokenKeys).toContain('gap')
+    })
+})
+
+describe('Skeleton SSR safety', () => {
+    it('runs willUpdate and render safely under isServer without childNodes or classList', () => {
+        expect(isServer).toBe(true)
+
+        const skeleton = new MDCSkeleton()
+        skeleton.lines = 2
+        const group = new MDCSkeletonGroup()
+        group.loading = true
+
+        for (const el of [skeleton, group]) {
+            const internal = el as unknown as {
+                willUpdate(changed: Map<PropertyKey, unknown>): void
+                render(): TemplateResult
+            }
+            internal.willUpdate(new Map([['loading', undefined]]))
+            const result = internal.render()
+            expect(Array.from(result.strings).join('')).toContain('<div')
+        }
     })
 })

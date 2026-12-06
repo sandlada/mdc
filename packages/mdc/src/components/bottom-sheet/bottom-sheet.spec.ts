@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { describe, it, expect } from 'vitest'
+import { isServer, type TemplateResult } from 'lit'
 import { BottomSheet } from './bottom-sheet'
 
 describe('BottomSheet', () => {
@@ -38,5 +39,19 @@ describe('BottomSheet', () => {
         expect(sheet.draggable).toBe(false)
         expect(sheet.hideDragHandle).toBe(true)
         expect(sheet.maxHeight).toBe(400)
+    })
+
+    it('runs willUpdate and render safely under isServer without children or querySelector', () => {
+        expect(isServer).toBe(true)
+
+        const sheet = new BottomSheet()
+        sheet.open = true
+        const internal = sheet as unknown as {
+            willUpdate(changed: Map<PropertyKey, unknown>): void
+            render(): TemplateResult
+        }
+        internal.willUpdate(new Map([['open', false]]))
+        const result = internal.render()
+        expect(Array.from(result.strings).join('')).toContain('<dialog')
     })
 })

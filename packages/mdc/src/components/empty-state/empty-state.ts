@@ -4,7 +4,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { html, LitElement, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, type TemplateResult } from 'lit'
 import { customElement } from 'lit/decorators.js'
 import type { IMDCEmptyState } from './empty-state.interface'
 import { EmptyStateStyles } from './empty-state.style'
@@ -29,7 +29,9 @@ export class MDCEmptyState extends LitElement implements IMDCEmptyState {
     public static override styles = EmptyStateStyles
 
     protected override render(): TemplateResult {
-        const occupiedSlots = new Set(Array.from(this.children, (child) => child.slot))
+        const occupiedSlots = isServer
+            ? new Set<string>()
+            : new Set(Array.from(this.children, (child) => child.slot))
 
         return html`
             <slot name="illustration" ?hidden=${!occupiedSlots.has('illustration')} @slotchange=${this.handleSlotChange}></slot>

@@ -7,7 +7,7 @@
  * Material Design 3 stepper with horizontal and vertical flows, linear
  * navigation guards, and declarative `<mdc-step>` definitions.
  */
-import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { composeMixin } from '../../../utils/compose-mixin'
@@ -62,7 +62,9 @@ export abstract class BaseStepper extends composeMixin(
     public override connectedCallback(): void {
         super.connectedCallback()
         this.addEventListener('mdc-step-update', this.handleStepUpdate)
-        this.syncStepElements()
+        if (!isServer) {
+            this.syncStepElements()
+        }
     }
 
     public override disconnectedCallback(): void {
@@ -78,6 +80,7 @@ export abstract class BaseStepper extends composeMixin(
         if (!Number.isInteger(this.activeStepIndex) || this.activeStepIndex < 0) {
             throw new Error('activeStepIndex must be a non-negative integer')
         }
+        if (isServer) return
 
         this.syncStepElements()
         if (this.stepElements.length === 0) {
@@ -185,6 +188,7 @@ export abstract class BaseStepper extends composeMixin(
     }
 
     private syncStepElements(): void {
+        if (isServer) return
         const nextSteps = Array.from(this.querySelectorAll<MDCStep>('mdc-step'))
             .filter((step) => step.closest('mdc-stepper') === this)
         const same = nextSteps.length === this.stepElements.length &&

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { describe, expect, it } from 'vitest'
+import { isServer, type TemplateResult } from 'lit'
 import { MDCAccordion } from './accordion'
 import {
     AccordionDefinition,
@@ -70,6 +71,24 @@ describe('MDCAccordion & MDCExpansionPanel unit tests', () => {
             expect(def['headline-leading']).toBeDefined()
             expect(def['body-leading']).toBeDefined()
             expect((def['header-min-height'] as Record<string, string>)['medium']).toBe('56px')
+        }
+    })
+
+    it('runs willUpdate and render safely under isServer without DOM APIs', () => {
+        expect(isServer).toBe(true)
+
+        const accordion = new MDCAccordion()
+        const panel = new MDCExpansionPanel()
+        panel.headline = 'Details'
+
+        for (const el of [accordion, panel]) {
+            const internal = el as unknown as {
+                willUpdate(changed: Map<PropertyKey, unknown>): void
+                render(): TemplateResult
+            }
+            internal.willUpdate(new Map([['variant', undefined], ['mode', undefined]]))
+            const result = internal.render()
+            expect(Array.from(result.strings).join('')).toContain('<')
         }
     })
 })

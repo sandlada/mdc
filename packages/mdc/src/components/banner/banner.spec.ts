@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 import { describe, expect, it } from 'vitest'
+import { isServer, type TemplateResult } from 'lit'
 import { MDCBanner } from './banner'
 import {
     BannerDefinition,
@@ -61,6 +62,21 @@ describe('MDCBanner', () => {
         expect(banner.noDivider).toBe(true)
         expect(banner.dismissOnAction).toBe(true)
         expect(banner.quick).toBe(true)
+    })
+
+    it('runs willUpdate and render safely under isServer without querySelector', () => {
+        expect(isServer).toBe(true)
+
+        const banner = new MDCBanner()
+        banner.headline = 'Notice'
+        banner.supportingText = 'Saved offline.'
+        const internal = banner as unknown as {
+            willUpdate(changed: Map<PropertyKey, unknown>): void
+            render(): TemplateResult
+        }
+        internal.willUpdate(new Map([['open', undefined]]))
+        const result = internal.render()
+        expect(Array.from(result.strings).join('')).toContain('collapse')
     })
 })
 

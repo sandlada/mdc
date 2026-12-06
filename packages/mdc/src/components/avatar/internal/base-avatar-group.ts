@@ -91,6 +91,7 @@ export abstract class BaseAvatarGroup extends composeMixin(
 
     protected override willUpdate(changedProperties: PropertyValues<this>): void {
         super.willUpdate(changedProperties)
+        if (isServer) return
         if (
             changedProperties.has('size') ||
             changedProperties.has('shape') ||
@@ -102,6 +103,7 @@ export abstract class BaseAvatarGroup extends composeMixin(
     }
 
     public getAvatars(): IMDCAvatar[] {
+        if (isServer) return []
         const directChildren = Array.from(this.children).filter(
             (el): el is IMDCAvatar => el.tagName.toLowerCase() === 'mdc-avatar' && !el.hasAttribute('slot')
         )

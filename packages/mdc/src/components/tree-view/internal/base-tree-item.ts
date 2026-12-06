@@ -6,7 +6,7 @@
  * @fileoverview
  * Internal base for a WAI-ARIA tree item with nested child projection.
  */
-import { html, LitElement, nothing, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, nothing, type TemplateResult } from 'lit'
 import { property, query, queryAssignedNodes, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { composeMixin } from '../../../utils/compose-mixin'
@@ -70,6 +70,7 @@ export abstract class BaseTreeItem extends composeMixin(
     protected readonly rowElement!: HTMLDivElement | null
 
     public get hasChildren(): boolean {
+        if (isServer) return false
         return this.querySelector('mdc-tree-item') !== null
     }
 

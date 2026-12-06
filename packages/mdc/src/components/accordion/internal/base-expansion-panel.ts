@@ -3,7 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
@@ -120,7 +120,7 @@ export abstract class BaseExpansionPanel extends composeMixin(
     })
 
     protected override willUpdate(_changedProperties: PropertyValues<this>): void {
-        if (!this.hasUpdated) {
+        if (!isServer && !this.hasUpdated) {
             this.syncLightDomSlots()
         }
     }
@@ -242,6 +242,7 @@ export abstract class BaseExpansionPanel extends composeMixin(
     }
 
     private syncLightDomSlots(): void {
+        if (isServer) return
         this.hasSlottedIcon = this.querySelector('[slot="icon"]') !== null
         this.hasSlottedHeadline = this.querySelector('[slot="headline"]') !== null
         this.hasSlottedSupportingText = this.querySelector('[slot="supporting-text"]') !== null

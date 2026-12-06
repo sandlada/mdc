@@ -4,7 +4,10 @@
  * SPDX-License-Identifier: MIT
  */
 import fc from 'fast-check'
+import { isServer, type TemplateResult } from 'lit'
 import { describe, expect, it } from 'vitest'
+import { MDCAvatar } from './avatar'
+import { MDCAvatarGroup } from './avatar-group'
 import { AvatarAutoColorPaletteCount } from './avatar.definition'
 import { extractAvatarInitials, resolveAvatarPaletteIndex } from './internal/avatar-initials'
 
@@ -72,5 +75,26 @@ describe('resolveAvatarPaletteIndex', () => {
     it('throws on invalid paletteCount', () => {
         expect(() => resolveAvatarPaletteIndex(0)('a')).toThrow()
         expect(() => resolveAvatarPaletteIndex(-2)('a')).toThrow()
+    })
+})
+
+describe('MDCAvatarGroup SSR safety', () => {
+    it('runs willUpdate and render safely under isServer without children', () => {
+        expect(isServer).toBe(true)
+
+        const group = new MDCAvatarGroup()
+        const avatar = new MDCAvatar()
+        group.max = 3
+
+        for (const el of [group, avatar]) {
+            const internal = el as unknown as {
+                willUpdate(changed: Map<PropertyKey, unknown>): void
+                render(): TemplateResult
+            }
+            internal.willUpdate(new Map([['size', undefined], ['shape', undefined], ['max', undefined]]))
+            const result = internal.render()
+            expect(Array.from(result.strings).join('')).toContain('<')
+        }
+        expect(group.getAvatars()).toEqual([])
     })
 })
