@@ -1,0 +1,15 @@
+<div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+    <mdc-number-field id="number-field-buttons-start" label="Buttons start" buttons-alignment="start" value="1"></mdc-number-field>
+    <mdc-number-field id="number-field-buttons-end" label="Buttons end" buttons-alignment="end" value="1"></mdc-number-field>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const byId = (id) => root.getElementById?.(id) ?? document.getElementById(id)
+    for (const el of [byId('number-field-buttons-start'), byId('number-field-buttons-end')]) {
+        if (el) {
+            el.min = 0
+            el.max = 10
+            el.step = 0.25
+        }
+    }
+</script>

@@ -1,0 +1,13 @@
+<div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+    <span style="font-size: 13px; color: var(--md-sys-color-on-surface-variant, #49454f);">Masked cells use one native password input.</span>
+    <mdc-otp-input id="otp-masked" label="Masked PIN" masked length="6" value="123"></mdc-otp-input>
+    <mdc-otp-input id="otp-unmasked" label="Visible code" length="6" value="123"></mdc-otp-input>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const byId = (id) => root.getElementById?.(id) ?? document.getElementById(id)
+    for (const id of ['otp-masked', 'otp-unmasked']) {
+        const el = byId(id)
+        if (el) el.numeric = true
+    }
+</script>

@@ -1,0 +1,26 @@
+<div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+    <span style="font-size: 13px; color: var(--md-sys-color-on-surface-variant, #49454f);">The first expansion is intercepted to simulate loading children.</span>
+    <mdc-tree-view id="tree-lazy">
+        <mdc-tree-item id="lazy-root" value="documents" label="Documents">
+            <mdc-tree-item value="loaded" label="Loaded child"></mdc-tree-item>
+        </mdc-tree-item>
+    </mdc-tree-view>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const byId = (id) => root.getElementById?.(id) ?? document.getElementById(id)
+    const lazyRoot = byId('lazy-root')
+    if (lazyRoot) {
+        let hasLoaded = false
+        lazyRoot.addEventListener('tree-item-expand', (event) => {
+            if (hasLoaded) return
+            event.preventDefault()
+            lazyRoot.loading = true
+            setTimeout(() => {
+                hasLoaded = true
+                lazyRoot.loading = false
+                lazyRoot.expanded = true
+            }, 800)
+        })
+    }
+</script>

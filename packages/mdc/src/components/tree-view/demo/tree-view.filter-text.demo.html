@@ -1,0 +1,25 @@
+<div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+    <span style="font-size: 13px; color: var(--md-sys-color-on-surface-variant, #49454f);">Type below to filter matching items, ancestors, and descendants.</span>
+    <input
+        id="tree-filter-input"
+        placeholder="Filter tree"
+        style="min-height: 40px; padding-inline: 12px; border-radius: 8px; border: 1px solid var(--md-sys-color-outline-variant, #cac4d0);"
+    >
+    <mdc-tree-view id="tree-filtered">
+        <mdc-tree-item value="inbox" label="Inbox" expanded>
+            <mdc-tree-item value="invoice" label="Invoice"></mdc-tree-item>
+            <mdc-tree-item value="receipt" label="Receipt"></mdc-tree-item>
+        </mdc-tree-item>
+        <mdc-tree-item value="sent" label="Sent"></mdc-tree-item>
+    </mdc-tree-view>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const input = root.getElementById?.('tree-filter-input') ?? document.getElementById('tree-filter-input')
+    const tree = root.getElementById?.('tree-filtered') ?? document.getElementById('tree-filtered')
+    if (input && tree) {
+        input.addEventListener('input', () => {
+            tree.filterText = input.value
+        })
+    }
+</script>

@@ -27,7 +27,7 @@ test('opens the current group and keeps keyboard toggles independent', async ({ 
     await expect(navigation).toHaveAttribute('aria-expanded', 'false')
     await expect(rail).toBeHidden()
     await page.keyboard.press('Tab')
-    await expect(sidebar.getByRole('link', { name: 'On This Page', exact: true })).toBeFocused()
+    await expect(sidebar.getByRole('link', { name: 'Number Field', exact: true })).toBeFocused()
 
     await sidebar.getByRole('link', { name: 'Accordion', exact: true }).click()
     await expect(page).toHaveURL(/\/components\/accordion\/$/)

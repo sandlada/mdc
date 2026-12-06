@@ -1,0 +1,12 @@
+<div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+    <mdc-rating id="rating-readonly" label="Read-only rating" value="4.5" readonly allow-half></mdc-rating>
+    <mdc-rating id="rating-disabled" label="Disabled rating" value="2" disabled></mdc-rating>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const byId = (id) => root.getElementById?.(id) ?? document.getElementById(id)
+    for (const id of ['rating-readonly', 'rating-disabled']) {
+        const el = byId(id)
+        if (el) el.max = 5
+    }
+</script>

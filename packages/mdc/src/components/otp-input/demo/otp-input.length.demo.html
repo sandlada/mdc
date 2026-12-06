@@ -1,0 +1,13 @@
+<div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+    <mdc-otp-input id="otp-length-4" label="4-digit PIN" length="4"></mdc-otp-input>
+    <mdc-otp-input id="otp-length-6" label="6-digit code" length="6"></mdc-otp-input>
+    <mdc-otp-input id="otp-length-8" label="8-digit backup code" length="8"></mdc-otp-input>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const byId = (id) => root.getElementById?.(id) ?? document.getElementById(id)
+    for (const id of ['otp-length-4', 'otp-length-6', 'otp-length-8']) {
+        const el = byId(id)
+        if (el) el.numeric = true
+    }
+</script>

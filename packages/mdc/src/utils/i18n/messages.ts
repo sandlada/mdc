@@ -107,6 +107,28 @@ export interface IMDCComboboxMessages {
     removeItem: string
 }
 
+export interface IMDCNumberFieldMessages {
+    increase: string
+    decrease: string
+}
+
+export interface IMDCOtpInputMessages {
+    instruction: string
+}
+
+export interface IMDCRatingMessages {
+    valueText: string
+}
+
+export interface IMDCStepperMessages {
+    optional: string
+}
+
+export interface IMDCTreeViewMessages {
+    expandItem: string
+    collapseItem: string
+}
+
 export interface IMDCLocaleMessages {
     common: IMDCCommonMessages
     datePicker: IMDCDatePickerMessages
@@ -119,6 +141,11 @@ export interface IMDCLocaleMessages {
     select: IMDCSelectMessages
     textField: IMDCTextFieldMessages
     combobox: IMDCComboboxMessages
+    numberField: IMDCNumberFieldMessages
+    otpInput: IMDCOtpInputMessages
+    rating: IMDCRatingMessages
+    stepper: IMDCStepperMessages
+    treeView: IMDCTreeViewMessages
 }
 
 export type IMDCLocaleSection = keyof IMDCLocaleMessages
@@ -221,6 +248,23 @@ export const DefaultMDCLocaleMessages: IMDCLocaleMessages = {
         noOptions: 'No options',
         loading: 'Loading...',
         removeItem: 'Remove {label}',
+    },
+    numberField: {
+        increase: 'Increase value',
+        decrease: 'Decrease value',
+    },
+    otpInput: {
+        instruction: 'Enter {count} characters',
+    },
+    rating: {
+        valueText: '{value} of {max} stars',
+    },
+    stepper: {
+        optional: 'Optional',
+    },
+    treeView: {
+        expandItem: 'Expand {label}',
+        collapseItem: 'Collapse {label}',
     },
 }
 

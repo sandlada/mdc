@@ -1,0 +1,12 @@
+<div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+    <mdc-stepper id="stepper-states" active-step-index="1">
+        <mdc-step label="Cart" completed></mdc-step>
+        <div slot="step-content-0">Completed step content.</div>
+        <mdc-step label="Shipping" error></mdc-step>
+        <div slot="step-content-1">Fix the shipping error before continuing.</div>
+        <mdc-step label="Payment" optional></mdc-step>
+        <div slot="step-content-2">Optional payment content.</div>
+        <mdc-step label="Review" disabled></mdc-step>
+        <div slot="step-content-3">Disabled step content.</div>
+    </mdc-stepper>
+</div>

@@ -1,0 +1,16 @@
+<div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+    <mdc-number-field id="number-field-filled" label="Filled quantity" value="1234.5"></mdc-number-field>
+    <mdc-number-field id="number-field-outlined" variant="outlined" label="Outlined quantity" value="1234.5"></mdc-number-field>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const byId = (id) => root.getElementById?.(id) ?? document.getElementById(id)
+    for (const el of [byId('number-field-filled'), byId('number-field-outlined')]) {
+        if (el) {
+            el.min = 0
+            el.max = 10000
+            el.step = 0.25
+            el.precision = 2
+        }
+    }
+</script>

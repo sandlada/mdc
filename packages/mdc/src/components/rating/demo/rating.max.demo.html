@@ -1,0 +1,12 @@
+<div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+    <mdc-rating id="rating-max-5" label="5-star scale" value="3"></mdc-rating>
+    <mdc-rating id="rating-max-10" label="10-star scale" value="7"></mdc-rating>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const byId = (id) => root.getElementById?.(id) ?? document.getElementById(id)
+    const five = byId('rating-max-5')
+    const ten = byId('rating-max-10')
+    if (five) five.max = 5
+    if (ten) ten.max = 10
+</script>
