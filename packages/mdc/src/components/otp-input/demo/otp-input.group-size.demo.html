@@ -1,0 +1,12 @@
+<div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+    <mdc-otp-input id="otp-group-2" label="PIN" length="6" group-size="2"></mdc-otp-input>
+    <mdc-otp-input id="otp-group-3" label="Verification code" length="6" group-size="3"></mdc-otp-input>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const byId = (id) => root.getElementById?.(id) ?? document.getElementById(id)
+    for (const id of ['otp-group-2', 'otp-group-3']) {
+        const el = byId(id)
+        if (el) el.numeric = true
+    }
+</script>

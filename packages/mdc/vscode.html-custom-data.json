@@ -5619,6 +5619,171 @@
             }
         },
         {
+            "name": "mdc-number-field",
+            "attributes": [
+                {
+                    "name": "buttons-alignment",
+                    "valueSet": "mdc-floating-toolbar-fab-position"
+                },
+                {
+                    "name": "decrease-label",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "error",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "error-text",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "grouping",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `true`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "increase-label",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "label",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "locale",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "max",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number | null`\n\nDefault: `null`"
+                    }
+                },
+                {
+                    "name": "min",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number | null`\n\nDefault: `null`"
+                    }
+                },
+                {
+                    "name": "no-asterisk",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "placeholder",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "precision",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `2`"
+                    }
+                },
+                {
+                    "name": "prefix-text",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "readonly",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "required",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "step",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `1`"
+                    }
+                },
+                {
+                    "name": "suffix-text",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "supporting-text",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "value",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "variant",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `'filled'`"
+                    },
+                    "valueSet": "mdc-combobox-variant"
+                }
+            ],
+            "references": [
+                {
+                    "name": "MDC Documentation",
+                    "url": "https://mdc.sandlada.com"
+                }
+            ],
+            "description": {
+                "kind": "markdown",
+                "value": "**Slots**\n- `leading-icon`\n- `prefix`\n- `suffix`\n- `supporting-text`\n- `trailing-icon`\n\n**Events**\n- `change` (`Event`)\n- `input` (`Event`)\n\n**CSS Shadow Parts**\n- `::part(decrease-button)`\n- `::part(field)`\n- `::part(field-background)`\n- `::part(field-container)`\n- `::part(field-content)`\n- `::part(field-indicator)`\n- `::part(field-input)`\n- `::part(field-outline)`\n- `::part(field-supporting-wrapper)`\n- `::part(focus-ring)`\n- `::part(increase-button)`\n- `::part(input)`\n- `::part(label)`\n- `::part(leading-icon)`\n- `::part(prefix)`\n- `::part(stepper-buttons)`\n- `::part(suffix)`\n- `::part(supporting-text)`\n- `::part(trailing-icon)`"
+            }
+        },
+        {
             "name": "mdc-on-this-page",
             "attributes": [
                 {
@@ -5820,6 +5985,125 @@
             "description": {
                 "kind": "markdown",
                 "value": "**Slots**\n- *(default)*\n\n**CSS Shadow Parts**\n- `::part(container)`\n- `::part(focus-ring)`\n- `::part(focus-state-layer)`\n- `::part(hover-state-layer)`\n- `::part(label)`: The label text container.\n- `::part(press-state-layer)`\n- `::part(ripple)`\n- `::part(ripple-surface)`"
+            }
+        },
+        {
+            "name": "mdc-otp-input",
+            "attributes": [
+                {
+                    "name": "autocomplete",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `'one-time-code'`"
+                    }
+                },
+                {
+                    "name": "error",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "error-text",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "group-size",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `0`"
+                    }
+                },
+                {
+                    "name": "label",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "length",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `6`"
+                    }
+                },
+                {
+                    "name": "locale",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "masked",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "numeric",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `true`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "readonly",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "required",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "supporting-text",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "value",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "variant",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `'filled'`"
+                    },
+                    "valueSet": "mdc-combobox-variant"
+                }
+            ],
+            "references": [
+                {
+                    "name": "MDC Documentation",
+                    "url": "https://mdc.sandlada.com"
+                }
+            ],
+            "description": {
+                "kind": "markdown",
+                "value": "**Slots**\n- `supporting-text`\n\n**Events**\n- `change` (`Event`)\n- `input` (`Event`)\n\n**CSS Shadow Parts**\n- `::part(cell)`\n- `::part(cells)`\n- `::part(container)`\n- `::part(field)`\n- `::part(field-background)`\n- `::part(field-container)`\n- `::part(field-content)`\n- `::part(field-indicator)`\n- `::part(field-outline)`\n- `::part(field-supporting-wrapper)`\n- `::part(focus-ring)`\n- `::part(input)`\n- `::part(label)`\n- `::part(supporting-text)`"
             }
         },
         {
@@ -6534,6 +6818,88 @@
             "description": {
                 "kind": "markdown",
                 "value": "**CSS Shadow Parts**\n- `::part(container)`\n- `::part(focus-ring)`\n- `::part(focus-state-layer)`\n- `::part(hover-state-layer)`\n- `::part(icon)`\n- `::part(press-state-layer)`\n- `::part(ripple)`\n- `::part(ripple-surface)`\n- `::part(touch-target)`"
+            }
+        },
+        {
+            "name": "mdc-rating",
+            "attributes": [
+                {
+                    "name": "allow-half",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "clearable",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "label",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "locale",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "max",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `5`"
+                    }
+                },
+                {
+                    "name": "readonly",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "required",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "value",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `0`"
+                    }
+                },
+                {
+                    "name": "value-text",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                }
+            ],
+            "references": [
+                {
+                    "name": "MDC Documentation",
+                    "url": "https://mdc.sandlada.com"
+                }
+            ],
+            "description": {
+                "kind": "markdown",
+                "value": "**Events**\n- `change` (`Event`)\n- `input` (`Event`)\n\n**CSS Shadow Parts**\n- `::part(container)`\n- `::part(label)`\n- `::part(star)`\n- `::part(star-fill-icon-container)`\n- `::part(star-icon-container)`"
             }
         },
         {
@@ -8271,6 +8637,94 @@
             }
         },
         {
+            "name": "mdc-step",
+            "attributes": [
+                {
+                    "name": "completed",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "disabled",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "error",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "label",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "optional",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                }
+            ],
+            "references": [
+                {
+                    "name": "MDC Documentation",
+                    "url": "https://mdc.sandlada.com"
+                }
+            ],
+            "description": {
+                "kind": "markdown",
+                "value": "**Events**\n- `mdc-step-update` (`Event`)\n- `step-change` (`CustomEvent<IMDCStepperStepChangeDetail>`)"
+            }
+        },
+        {
+            "name": "mdc-stepper",
+            "attributes": [
+                {
+                    "name": "active-step-index",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `0`"
+                    }
+                },
+                {
+                    "name": "linear",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "orientation",
+                    "valueSet": "mdc-button-group-orientation"
+                }
+            ],
+            "references": [
+                {
+                    "name": "MDC Documentation",
+                    "url": "https://mdc.sandlada.com"
+                }
+            ],
+            "description": {
+                "kind": "markdown",
+                "value": "**Slots**\n- *(default)*\n\n**Events**\n- `step-change` (`CustomEvent<IMDCStepperStepChangeDetail>`)\n\n**CSS Shadow Parts**\n- `::part(container)`\n- `::part(content)`\n- `::part(header)`\n- `::part(indicator)`\n- `::part(indicator-icon-container)`\n- `::part(label)`\n- `::part(optional)`\n- `::part(step)`\n- `::part(steps)`"
+            }
+        },
+        {
             "name": "mdc-switch",
             "attributes": [
                 {
@@ -9471,6 +9925,146 @@
             "description": {
                 "kind": "markdown",
                 "value": "**Slots**\n- *(default)*: The anchor content (e.g., a button or icon-button).\n- `tooltip`: The mdc-tooltip element to display.\n\n**Events**\n- `name` (`CustomEvent`)\n- `tooltip-box-hidden`: Dispatched when the tooltip is fully hidden.\n- `tooltip-box-hiding`: Dispatched when the tooltip starts hiding.\n- `tooltip-box-showing`: Dispatched when the tooltip starts showing.\n- `tooltip-box-shown`: Dispatched when the tooltip is fully visible.\n\n**CSS Shadow Parts**\n- `::part(anchor)`: The wrapper around the anchor content."
+            }
+        },
+        {
+            "name": "mdc-tree-item",
+            "attributes": [
+                {
+                    "name": "active",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "disabled",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "expanded",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "label",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "level",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `1`"
+                    }
+                },
+                {
+                    "name": "loading",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "pos-in-set",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `1`"
+                    }
+                },
+                {
+                    "name": "selectable",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "selected",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "set-size",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `1`"
+                    }
+                },
+                {
+                    "name": "value",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                }
+            ],
+            "references": [
+                {
+                    "name": "MDC Documentation",
+                    "url": "https://mdc.sandlada.com"
+                }
+            ],
+            "description": {
+                "kind": "markdown",
+                "value": "**Slots**\n- *(default)*\n- `leading`\n- `trailing`\n\n**Events**\n- `tree-item-expand` (`CustomEvent<{ key: string; expanded: boolean }>`)\n- `tree-item-expanded` (`CustomEvent`)\n- `tree-item-focus` (`CustomEvent`)\n- `tree-item-select` (`CustomEvent`)\n\n**CSS Shadow Parts**\n- `::part(children)`\n- `::part(expand-icon)`\n- `::part(label)`\n- `::part(row)`\n- `::part(spacer)`"
+            }
+        },
+        {
+            "name": "mdc-tree-view",
+            "attributes": [
+                {
+                    "name": "disabled",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "filter-text",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "selection-mode",
+                    "valueSet": "mdc-button-group-selection-mode"
+                },
+                {
+                    "name": "selection-required",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                }
+            ],
+            "references": [
+                {
+                    "name": "MDC Documentation",
+                    "url": "https://mdc.sandlada.com"
+                }
+            ],
+            "description": {
+                "kind": "markdown",
+                "value": "**Slots**\n- *(default)*\n\n**Events**\n- `tree-item-expand` (`CustomEvent<{ key: string; expanded: boolean }>`)\n- `tree-item-expanded` (`CustomEvent<{ key: string; expanded: boolean }>`)\n- `tree-item-focus` (`CustomEvent<{ key: string }>`)\n- `tree-item-select` (`CustomEvent<{ key: string }>`)\n\n**CSS Shadow Parts**\n- `::part(tree)`"
             }
         },
         {

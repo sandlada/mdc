@@ -1,0 +1,17 @@
+<div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+    <span style="font-size: 13px; color: var(--md-sys-color-on-surface-variant, #49454f);">Complete the required Shipping step before Payment becomes available.</span>
+    <mdc-stepper id="stepper-linear" linear active-step-index="0">
+        <mdc-step label="Cart" completed></mdc-step>
+        <div slot="step-content-0">Your cart is ready.</div>
+        <mdc-step label="Shipping"></mdc-step>
+        <div slot="step-content-1">Choose a shipping address.</div>
+        <mdc-step label="Payment"></mdc-step>
+        <div slot="step-content-2">Payment is blocked until Shipping is complete.</div>
+    </mdc-stepper>
+    <div style="display: flex; gap: 8px;">
+        <mdc-button
+            variant="outlined"
+            onclick="const el = this.getRootNode().querySelector('#stepper-linear'); el.querySelector('mdc-step[label=Shipping]').completed = true"
+        ><span>Complete Shipping</span></mdc-button>
+    </div>
+</div>

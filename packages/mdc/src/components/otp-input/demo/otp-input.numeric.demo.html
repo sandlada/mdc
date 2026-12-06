@@ -1,0 +1,15 @@
+<div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+    <mdc-otp-input id="otp-numeric" label="Numeric SMS code" numeric length="6"></mdc-otp-input>
+    <mdc-otp-input id="otp-alphanumeric" label="Alphanumeric code" length="8"></mdc-otp-input>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const byId = (id) => root.getElementById?.(id) ?? document.getElementById(id)
+    const numeric = byId('otp-numeric')
+    const alphanumeric = byId('otp-alphanumeric')
+    if (numeric) numeric.autocomplete = 'one-time-code'
+    if (alphanumeric) {
+        alphanumeric.numeric = false
+        alphanumeric.autocomplete = 'off'
+    }
+</script>

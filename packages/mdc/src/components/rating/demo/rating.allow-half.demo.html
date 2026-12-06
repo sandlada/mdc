@@ -1,0 +1,15 @@
+<div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
+    <mdc-rating id="rating-half" label="Half-star rating" allow-half value="3.5"></mdc-rating>
+    <mdc-rating id="rating-whole" label="Whole-star rating" value="3.5"></mdc-rating>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const byId = (id) => root.getElementById?.(id) ?? document.getElementById(id)
+    for (const id of ['rating-half', 'rating-whole']) {
+        const el = byId(id)
+        if (el) {
+            el.max = 5
+            el.clearable = true
+        }
+    }
+</script>

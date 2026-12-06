@@ -1,0 +1,13 @@
+<div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+    <span style="font-size: 13px; color: var(--md-sys-color-on-surface-variant, #49454f);">Blur each field to see locale grouping; submitted values stay raw.</span>
+    <mdc-number-field id="number-field-grouping" label="Grouped quantity" value="1234.5"></mdc-number-field>
+    <mdc-number-field id="number-field-no-grouping" label="Ungrouped quantity" value="1234.5"></mdc-number-field>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const byId = (id) => root.getElementById?.(id) ?? document.getElementById(id)
+    const grouped = byId('number-field-grouping')
+    const ungrouped = byId('number-field-no-grouping')
+    if (grouped) grouped.grouping = true
+    if (ungrouped) ungrouped.grouping = false
+</script>

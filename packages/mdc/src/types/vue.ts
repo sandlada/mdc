@@ -48,7 +48,9 @@ import type { NavigationDrawer } from '../components/navigation-drawer/index.js'
 import type { MDCNavigationRailSection, MDCNavigationRailSectionHeader, NavigationRail } from '../components/navigation-rail/index.js'
 import type { MDCNavigationSuite } from '../components/navigation-suite/index.js'
 import type { MDCNavigationTab } from '../components/navigation-tab/index.js'
+import type { MDCNumberField } from '../components/number-field/index.js'
 import type { OnThisPage, OnThisPageItem } from '../components/on-this-page/index.js'
+import type { MDCOtpInput } from '../components/otp-input/index.js'
 import type { IMDCPaginationPageChangeDetail, IMDCPaginationPageSizeChangeDetail, MDCPagination } from '../components/pagination/index.js'
 import type { IPaneScaffoldBackPreview, IPaneScaffoldChangeDetail, IPaneSceneEntry, MDCPaneScaffold, PaneScaffoldRole } from '../components/pane-scaffold/index.js'
 import type { IMDCPopoverLifecycleDetail, MDCPopover } from '../components/popover/index.js'
@@ -56,6 +58,7 @@ import type { MDCPopupController } from '../components/popup-controller/index.js
 import type { MDCProgressIndicator } from '../components/progress-indicator/index.js'
 import type { IMDCPullToRefreshEventDetail, IMDCPullToRefreshProgressDetail, IMDCPullToRefreshStateChangeDetail, MDCPullToRefresh } from '../components/pull-to-refresh/index.js'
 import type { RadioButton } from '../components/radio-button/index.js'
+import type { MDCRating } from '../components/rating/index.js'
 import type { MDCRipple } from '../components/ripple/index.js'
 import type { MDCScaffold } from '../components/scaffold/index.js'
 import type { ISearchAvatarClickDetail, ISearchValueEventDetail, MDCSearchBar, MDCSearchView } from '../components/search/index.js'
@@ -67,6 +70,7 @@ import type { IMDCSkeletonGroupLoadedEventDetail, IMDCSkeletonLoadedEventDetail,
 import type { MDCSlider } from '../components/slider/index.js'
 import type { MDCSnackbar, MDCSnackbarHost } from '../components/snackbar/index.js'
 import type { SplitButton } from '../components/split-button/index.js'
+import type { IMDCStepperStepChangeDetail, MDCStep, MDCStepper } from '../components/stepper/index.js'
 import type { MDCSwitch } from '../components/switch/index.js'
 import type { Tab, Tabs } from '../components/tabs/index.js'
 import type { MDCTextField } from '../components/text-field/index.js'
@@ -74,6 +78,7 @@ import type { TimePicker } from '../components/time-picker/index.js'
 import type { MDCDockedToolbar, MDCDockedToolbarAction, MDCFloatingToolbar } from '../components/toolbar/index.js'
 import type { MDCTooltipBox } from '../components/tooltip-box/index.js'
 import type { MDCTooltip } from '../components/tooltip/index.js'
+import type { MDCTreeItem, MDCTreeView } from '../components/tree-view/index.js'
 import type { MDCTypography } from '../components/typography/index.js'
 import type { MDCWavyProgressIndicator } from '../components/wavy-progress-indicator/index.js'
 
@@ -2198,6 +2203,46 @@ export interface MDCNavigationTabVueOwnProps {
     variant?: MDCNavigationTab['variant']
 }
 
+export interface MDCNumberFieldVueOwnProps {
+    'buttons-alignment'?: MDCNumberField['buttonsAlignment']
+    buttonsAlignment?: MDCNumberField['buttonsAlignment']
+    'decrease-label'?: MDCNumberField['decreaseLabel']
+    decreaseLabel?: MDCNumberField['decreaseLabel']
+    disabled?: MDCNumberField['disabled']
+    error?: MDCNumberField['error']
+    'error-text'?: MDCNumberField['errorText']
+    errorText?: MDCNumberField['errorText']
+    grouping?: MDCNumberField['grouping']
+    'increase-label'?: MDCNumberField['increaseLabel']
+    increaseLabel?: MDCNumberField['increaseLabel']
+    label?: MDCNumberField['label']
+    locale?: MDCNumberField['locale']
+    max?: MDCNumberField['max']
+    min?: MDCNumberField['min']
+    name?: MDCNumberField['name']
+    'no-asterisk'?: MDCNumberField['noAsterisk']
+    noAsterisk?: MDCNumberField['noAsterisk']
+    placeholder?: MDCNumberField['placeholder']
+    precision?: MDCNumberField['precision']
+    'prefix-text'?: MDCNumberField['prefixText']
+    prefixText?: MDCNumberField['prefixText']
+    readOnly?: MDCNumberField['readOnly']
+    readonly?: MDCNumberField['readOnly']
+    required?: MDCNumberField['required']
+    step?: MDCNumberField['step']
+    'suffix-text'?: MDCNumberField['suffixText']
+    suffixText?: MDCNumberField['suffixText']
+    'supporting-text'?: MDCNumberField['supportingText']
+    supportingText?: MDCNumberField['supportingText']
+    value?: MDCNumberField['value']
+    valueAsNumber?: MDCNumberField['valueAsNumber']
+    variant?: MDCNumberField['variant']
+    onChange?: (event: Event) => void
+    onchange?: (event: Event) => void
+    onInput?: (event: Event) => void
+    oninput?: (event: Event) => void
+}
+
 export interface OnThisPageVueOwnProps {
     /** Active item href anchor. */
     'active-href'?: OnThisPage['activeHref']
@@ -2279,6 +2324,33 @@ export interface OnThisPageItemVueOwnProps {
     softDisabled?: OnThisPageItem['softDisabled']
     /** Optional anchor target or section ID without leading `#`. */
     target?: OnThisPageItem['target']
+}
+
+export interface MDCOtpInputVueOwnProps {
+    autocomplete?: MDCOtpInput['autocomplete']
+    disabled?: MDCOtpInput['disabled']
+    error?: MDCOtpInput['error']
+    'error-text'?: MDCOtpInput['errorText']
+    errorText?: MDCOtpInput['errorText']
+    'group-size'?: MDCOtpInput['groupSize']
+    groupSize?: MDCOtpInput['groupSize']
+    label?: MDCOtpInput['label']
+    length?: MDCOtpInput['length']
+    locale?: MDCOtpInput['locale']
+    masked?: MDCOtpInput['masked']
+    name?: MDCOtpInput['name']
+    numeric?: MDCOtpInput['numeric']
+    readOnly?: MDCOtpInput['readOnly']
+    readonly?: MDCOtpInput['readOnly']
+    required?: MDCOtpInput['required']
+    'supporting-text'?: MDCOtpInput['supportingText']
+    supportingText?: MDCOtpInput['supportingText']
+    value?: MDCOtpInput['value']
+    variant?: MDCOtpInput['variant']
+    onChange?: (event: Event) => void
+    onchange?: (event: Event) => void
+    onInput?: (event: Event) => void
+    oninput?: (event: Event) => void
 }
 
 export interface MDCPaginationVueOwnProps {
@@ -2518,6 +2590,27 @@ export interface RadioButtonVueOwnProps {
     rippleElement?: RadioButton['rippleElement']
     softDisabled?: RadioButton['softDisabled']
     value?: RadioButton['value']
+}
+
+export interface MDCRatingVueOwnProps {
+    'allow-half'?: MDCRating['allowHalf']
+    allowHalf?: MDCRating['allowHalf']
+    clearable?: MDCRating['clearable']
+    disabled?: MDCRating['disabled']
+    label?: MDCRating['label']
+    locale?: MDCRating['locale']
+    max?: MDCRating['max']
+    name?: MDCRating['name']
+    readOnly?: MDCRating['readOnly']
+    readonly?: MDCRating['readOnly']
+    required?: MDCRating['required']
+    value?: MDCRating['value']
+    'value-text'?: MDCRating['valueText']
+    valueText?: MDCRating['valueText']
+    onChange?: (event: Event) => void
+    onchange?: (event: Event) => void
+    onInput?: (event: Event) => void
+    oninput?: (event: Event) => void
 }
 
 export interface MDCRippleVueOwnProps {
@@ -3254,6 +3347,27 @@ export interface SplitButtonVueOwnProps {
     'ontrailing-button-interaction'?: (event: Event) => void
 }
 
+export interface MDCStepVueOwnProps {
+    completed?: MDCStep['completed']
+    disabled?: MDCStep['disabled']
+    error?: MDCStep['error']
+    label?: MDCStep['label']
+    optional?: MDCStep['optional']
+    'onMdc-step-update'?: (event: Event) => void
+    'onmdc-step-update'?: (event: Event) => void
+    'onStep-change'?: (event: CustomEvent<IMDCStepperStepChangeDetail>) => void
+    'onstep-change'?: (event: CustomEvent<IMDCStepperStepChangeDetail>) => void
+}
+
+export interface MDCStepperVueOwnProps {
+    'active-step-index'?: MDCStepper['activeStepIndex']
+    activeStepIndex?: MDCStepper['activeStepIndex']
+    linear?: MDCStepper['linear']
+    orientation?: MDCStepper['orientation']
+    'onStep-change'?: (event: CustomEvent<IMDCStepperStepChangeDetail>) => void
+    'onstep-change'?: (event: CustomEvent<IMDCStepperStepChangeDetail>) => void
+}
+
 export interface MDCSwitchVueOwnProps {
     'disable-ripple'?: MDCSwitch['disableRipple']
     'disable-ripple-focus-state-layer'?: MDCSwitch['disableRippleFocusStateLayer']
@@ -3649,6 +3763,50 @@ export interface MDCTooltipBoxVueOwnProps {
     'ontooltip-box-shown'?: (event: Event) => void
 }
 
+export interface MDCTreeItemVueOwnProps {
+    active?: MDCTreeItem['active']
+    disabled?: MDCTreeItem['disabled']
+    expanded?: MDCTreeItem['expanded']
+    label?: MDCTreeItem['label']
+    level?: MDCTreeItem['level']
+    loading?: MDCTreeItem['loading']
+    'pos-in-set'?: MDCTreeItem['posInSet']
+    posInSet?: MDCTreeItem['posInSet']
+    selectable?: MDCTreeItem['selectable']
+    selected?: MDCTreeItem['selected']
+    'set-size'?: MDCTreeItem['setSize']
+    setSize?: MDCTreeItem['setSize']
+    value?: MDCTreeItem['value']
+    'onTree-item-expand'?: (event: CustomEvent<{ key: string; expanded: boolean }>) => void
+    'ontree-item-expand'?: (event: CustomEvent<{ key: string; expanded: boolean }>) => void
+    'onTree-item-expanded'?: (event: CustomEvent) => void
+    'ontree-item-expanded'?: (event: CustomEvent) => void
+    'onTree-item-focus'?: (event: CustomEvent) => void
+    'ontree-item-focus'?: (event: CustomEvent) => void
+    'onTree-item-select'?: (event: CustomEvent) => void
+    'ontree-item-select'?: (event: CustomEvent) => void
+}
+
+export interface MDCTreeViewVueOwnProps {
+    disabled?: MDCTreeView['disabled']
+    'filter-text'?: MDCTreeView['filterText']
+    filterFn?: MDCTreeView['filterFn']
+    filterText?: MDCTreeView['filterText']
+    selectedKeys?: MDCTreeView['selectedKeys']
+    'selection-mode'?: MDCTreeView['selectionMode']
+    'selection-required'?: MDCTreeView['selectionRequired']
+    selectionMode?: MDCTreeView['selectionMode']
+    selectionRequired?: MDCTreeView['selectionRequired']
+    'onTree-item-expand'?: (event: CustomEvent<{ key: string; expanded: boolean }>) => void
+    'ontree-item-expand'?: (event: CustomEvent<{ key: string; expanded: boolean }>) => void
+    'onTree-item-expanded'?: (event: CustomEvent<{ key: string; expanded: boolean }>) => void
+    'ontree-item-expanded'?: (event: CustomEvent<{ key: string; expanded: boolean }>) => void
+    'onTree-item-focus'?: (event: CustomEvent<{ key: string }>) => void
+    'ontree-item-focus'?: (event: CustomEvent<{ key: string }>) => void
+    'onTree-item-select'?: (event: CustomEvent<{ key: string }>) => void
+    'ontree-item-select'?: (event: CustomEvent<{ key: string }>) => void
+}
+
 export interface MDCTypographyVueOwnProps {
     emphasized?: MDCTypography['emphasized']
     variant?: MDCTypography['variant']
@@ -3742,8 +3900,10 @@ export interface MDCVueGlobalComponents {
     'mdc-navigation-rail-section-header': MDCVueComponent<MDCNavigationRailSectionHeaderVueOwnProps>
     'mdc-navigation-suite': MDCVueComponent<MDCNavigationSuiteVueOwnProps>
     'mdc-navigation-tab': MDCVueComponent<MDCNavigationTabVueOwnProps>
+    'mdc-number-field': MDCVueComponent<MDCNumberFieldVueOwnProps>
     'mdc-on-this-page': MDCVueComponent<OnThisPageVueOwnProps>
     'mdc-on-this-page-item': MDCVueComponent<OnThisPageItemVueOwnProps>
+    'mdc-otp-input': MDCVueComponent<MDCOtpInputVueOwnProps>
     'mdc-pagination': MDCVueComponent<MDCPaginationVueOwnProps>
     'mdc-pane-scaffold': MDCVueComponent<MDCPaneScaffoldVueOwnProps>
     'mdc-popover': MDCVueComponent<MDCPopoverVueOwnProps>
@@ -3751,6 +3911,7 @@ export interface MDCVueGlobalComponents {
     'mdc-progress-indicator': MDCVueComponent<MDCProgressIndicatorVueOwnProps>
     'mdc-pull-to-refresh': MDCVueComponent<MDCPullToRefreshVueOwnProps>
     'mdc-radio-button': MDCVueComponent<RadioButtonVueOwnProps>
+    'mdc-rating': MDCVueComponent<MDCRatingVueOwnProps>
     'mdc-ripple': MDCVueComponent<MDCRippleVueOwnProps>
     'mdc-scaffold': MDCVueComponent<MDCScaffoldVueOwnProps>
     'mdc-search-bar': MDCVueComponent<MDCSearchBarVueOwnProps>
@@ -3768,6 +3929,8 @@ export interface MDCVueGlobalComponents {
     'mdc-snackbar': MDCVueComponent<MDCSnackbarVueOwnProps>
     'mdc-snackbar-host': MDCVueComponent<MDCSnackbarHostVueOwnProps>
     'mdc-split-button': MDCVueComponent<SplitButtonVueOwnProps>
+    'mdc-step': MDCVueComponent<MDCStepVueOwnProps>
+    'mdc-stepper': MDCVueComponent<MDCStepperVueOwnProps>
     'mdc-switch': MDCVueComponent<MDCSwitchVueOwnProps>
     'mdc-tab': MDCVueComponent<TabVueOwnProps>
     'mdc-tabs': MDCVueComponent<TabsVueOwnProps>
@@ -3777,6 +3940,8 @@ export interface MDCVueGlobalComponents {
     'mdc-toggle-icon-button': MDCVueComponent<MDCToggleIconButtonVueOwnProps>
     'mdc-tooltip': MDCVueComponent<MDCTooltipVueOwnProps>
     'mdc-tooltip-box': MDCVueComponent<MDCTooltipBoxVueOwnProps>
+    'mdc-tree-item': MDCVueComponent<MDCTreeItemVueOwnProps>
+    'mdc-tree-view': MDCVueComponent<MDCTreeViewVueOwnProps>
     'mdc-typography': MDCVueComponent<MDCTypographyVueOwnProps>
     'mdc-wavy-progress-indicator': MDCVueComponent<MDCWavyProgressIndicatorVueOwnProps>
 }

@@ -1,0 +1,19 @@
+<div style="display: flex; flex-direction: column; gap: 24px; width: 100%;">
+    <mdc-stepper id="stepper-horizontal" orientation="horizontal" active-step-index="0">
+        <mdc-step label="Cart" completed></mdc-step>
+        <div slot="step-content-0">Review the items in your cart.</div>
+        <mdc-step label="Shipping"></mdc-step>
+        <div slot="step-content-1">Choose a shipping address.</div>
+        <mdc-step label="Payment" optional></mdc-step>
+        <div slot="step-content-2">Select a payment method.</div>
+    </mdc-stepper>
+
+    <mdc-stepper id="stepper-vertical" orientation="vertical" active-step-index="0">
+        <mdc-step label="Account" completed></mdc-step>
+        <div slot="step-content-0">Create your account.</div>
+        <mdc-step label="Profile"></mdc-step>
+        <div slot="step-content-1">Add your profile details.</div>
+        <mdc-step label="Confirm" optional></mdc-step>
+        <div slot="step-content-2">Confirm and continue.</div>
+    </mdc-stepper>
+</div>

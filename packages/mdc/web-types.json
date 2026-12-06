@@ -27742,6 +27742,528 @@
                     }
                 },
                 {
+                    "name": "mdc-number-field",
+                    "source": {
+                        "module": "@sandlada/mdc/components/number-field",
+                        "symbol": "MDCNumberField"
+                    },
+                    "attributes": [
+                        {
+                            "name": "buttons-alignment",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'end' | 'start'"
+                            }
+                        },
+                        {
+                            "name": "decrease-label",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "error",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "error-text",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "grouping",
+                            "default": "true",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "increase-label",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "label",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "locale",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "max",
+                            "default": "null",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number | null"
+                            }
+                        },
+                        {
+                            "name": "min",
+                            "default": "null",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number | null"
+                            }
+                        },
+                        {
+                            "name": "no-asterisk",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "placeholder",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "precision",
+                            "default": "2",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
+                            }
+                        },
+                        {
+                            "name": "prefix-text",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "readonly",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "required",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "step",
+                            "default": "1",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
+                            }
+                        },
+                        {
+                            "name": "suffix-text",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "supporting-text",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "value",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "variant",
+                            "default": "'filled'",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'filled' | 'outlined'"
+                            }
+                        }
+                    ],
+                    "js": {
+                        "properties": [
+                            {
+                                "name": "buttonsAlignment",
+                                "type": "NumberFieldButtonsAlignment"
+                            },
+                            {
+                                "name": "decreaseLabel",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "disabled",
+                                "type": "boolean"
+                            },
+                            {
+                                "name": "error",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "errorText",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "grouping",
+                                "type": "boolean",
+                                "default": "true"
+                            },
+                            {
+                                "name": "increaseLabel",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "label",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "locale",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "max",
+                                "type": "number | null",
+                                "default": "null"
+                            },
+                            {
+                                "name": "min",
+                                "type": "number | null",
+                                "default": "null"
+                            },
+                            {
+                                "name": "name",
+                                "type": "string"
+                            },
+                            {
+                                "name": "noAsterisk",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "placeholder",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "precision",
+                                "type": "number",
+                                "default": "2"
+                            },
+                            {
+                                "name": "prefixText",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "readOnly",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "required",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "step",
+                                "type": "number",
+                                "default": "1"
+                            },
+                            {
+                                "name": "suffixText",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "supportingText",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "value",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "valueAsNumber",
+                                "type": "number"
+                            },
+                            {
+                                "name": "variant",
+                                "type": "FieldVariant",
+                                "default": "'filled'"
+                            }
+                        ],
+                        "events": [
+                            {
+                                "name": "change",
+                                "type": "Event"
+                            },
+                            {
+                                "name": "input",
+                                "type": "Event"
+                            }
+                        ]
+                    },
+                    "slots": [
+                        {
+                            "name": "leading-icon"
+                        },
+                        {
+                            "name": "prefix"
+                        },
+                        {
+                            "name": "suffix"
+                        },
+                        {
+                            "name": "supporting-text"
+                        },
+                        {
+                            "name": "trailing-icon"
+                        }
+                    ],
+                    "css": {
+                        "parts": [
+                            {
+                                "name": "decrease-button"
+                            },
+                            {
+                                "name": "field"
+                            },
+                            {
+                                "name": "field-background"
+                            },
+                            {
+                                "name": "field-container"
+                            },
+                            {
+                                "name": "field-content"
+                            },
+                            {
+                                "name": "field-indicator"
+                            },
+                            {
+                                "name": "field-input"
+                            },
+                            {
+                                "name": "field-outline"
+                            },
+                            {
+                                "name": "field-supporting-wrapper"
+                            },
+                            {
+                                "name": "focus-ring"
+                            },
+                            {
+                                "name": "increase-button"
+                            },
+                            {
+                                "name": "input"
+                            },
+                            {
+                                "name": "label"
+                            },
+                            {
+                                "name": "leading-icon"
+                            },
+                            {
+                                "name": "prefix"
+                            },
+                            {
+                                "name": "stepper-buttons"
+                            },
+                            {
+                                "name": "suffix"
+                            },
+                            {
+                                "name": "supporting-text"
+                            },
+                            {
+                                "name": "trailing-icon"
+                            }
+                        ],
+                        "properties": [
+                            {
+                                "name": "--mdc-number-field-caret-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-number-field-disabled-input-text-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-number-field-disabled-input-text-opacity",
+                                "default": "0.38"
+                            },
+                            {
+                                "name": "--mdc-number-field-disabled-placeholder-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-number-field-disabled-placeholder-opacity",
+                                "default": "0.38"
+                            },
+                            {
+                                "name": "--mdc-number-field-enabled-input-text-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-number-field-enabled-placeholder-color",
+                                "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                            },
+                            {
+                                "name": "--mdc-number-field-enabled-stepper-button-color",
+                                "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                            },
+                            {
+                                "name": "--mdc-number-field-enabled-stepper-button-shape-end-end",
+                                "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                            },
+                            {
+                                "name": "--mdc-number-field-enabled-stepper-button-shape-end-start",
+                                "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                            },
+                            {
+                                "name": "--mdc-number-field-enabled-stepper-button-shape-start-end",
+                                "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                            },
+                            {
+                                "name": "--mdc-number-field-enabled-stepper-button-shape-start-start",
+                                "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                            },
+                            {
+                                "name": "--mdc-number-field-enabled-stepper-button-size",
+                                "default": "40px"
+                            },
+                            {
+                                "name": "--mdc-number-field-enabled-stepper-gap",
+                                "default": "0px"
+                            },
+                            {
+                                "name": "--mdc-number-field-enabled-stepper-symbol-size",
+                                "default": "18px"
+                            },
+                            {
+                                "name": "--mdc-number-field-hovered-stepper-state-layer-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-number-field-hovered-stepper-state-layer-opacity",
+                                "default": "var(--md-sys-state-hovered-state-layer-opacity, 0.08)"
+                            },
+                            {
+                                "name": "--mdc-number-field-input-text-font",
+                                "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                            },
+                            {
+                                "name": "--mdc-number-field-input-text-leading",
+                                "default": "var(--md-sys-typescale-body-large-font-line-height, 24px)"
+                            },
+                            {
+                                "name": "--mdc-number-field-input-text-size",
+                                "default": "var(--md-sys-typescale-body-large-font-size, 16px)"
+                            },
+                            {
+                                "name": "--mdc-number-field-input-text-tracking",
+                                "default": "var(--md-sys-typescale-body-large-font-tracking, 0px)"
+                            },
+                            {
+                                "name": "--mdc-number-field-input-text-weight",
+                                "default": "var(--md-ref-typeface-weight-regular, 400)"
+                            },
+                            {
+                                "name": "--mdc-number-field-invalid-caret-color",
+                                "default": "var(--md-sys-color-error, light-dark(#ba1a1a, #ffb4ab))"
+                            },
+                            {
+                                "name": "--mdc-number-field-pressed-stepper-state-layer-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-number-field-pressed-stepper-state-layer-opacity",
+                                "default": "var(--md-sys-state-pressed-state-layer-opacity, 0.1)"
+                            },
+                            {
+                                "name": "--mdc-number-field-selection-background-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-number-field-selection-color",
+                                "default": "var(--md-sys-color-on-primary, light-dark(#ffffff, #00391a))"
+                            },
+                            {
+                                "name": "--mdc-number-field-stepper-symbol-font",
+                                "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                            },
+                            {
+                                "name": "--mdc-number-field-stepper-symbol-leading",
+                                "default": "var(--md-sys-typescale-label-large-font-line-height, 20px)"
+                            },
+                            {
+                                "name": "--mdc-number-field-stepper-symbol-size",
+                                "default": "var(--md-sys-typescale-label-large-font-size, 14px)"
+                            },
+                            {
+                                "name": "--mdc-number-field-stepper-symbol-tracking",
+                                "default": "var(--md-sys-typescale-label-large-font-tracking, 0px)"
+                            },
+                            {
+                                "name": "--mdc-number-field-stepper-symbol-weight",
+                                "default": "var(--md-ref-typeface-weight-medium, 500)"
+                            },
+                            {
+                                "name": "--mdc-number-field-stepper-transition-duration",
+                                "default": "150ms"
+                            },
+                            {
+                                "name": "--mdc-number-field-stepper-transition-easing",
+                                "default": "var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1))"
+                            }
+                        ]
+                    }
+                },
+                {
                     "name": "mdc-on-this-page",
                     "source": {
                         "module": "@sandlada/mdc/components/on-this-page",
@@ -28477,6 +28999,397 @@
                             {
                                 "name": "--mdc-on-this-page-item-pressed-state-layer-opacity",
                                 "default": "var(--md-sys-state-pressed-state-layer-opacity, 0.1)"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "mdc-otp-input",
+                    "source": {
+                        "module": "@sandlada/mdc/components/otp-input",
+                        "symbol": "MDCOtpInput"
+                    },
+                    "attributes": [
+                        {
+                            "name": "autocomplete",
+                            "default": "'one-time-code'",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "error",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "error-text",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "group-size",
+                            "default": "0",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
+                            }
+                        },
+                        {
+                            "name": "label",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "length",
+                            "default": "6",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
+                            }
+                        },
+                        {
+                            "name": "locale",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "masked",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "numeric",
+                            "default": "true",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "readonly",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "required",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "supporting-text",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "value",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "variant",
+                            "default": "'filled'",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'filled' | 'outlined'"
+                            }
+                        }
+                    ],
+                    "js": {
+                        "properties": [
+                            {
+                                "name": "autocomplete",
+                                "type": "string",
+                                "default": "'one-time-code'"
+                            },
+                            {
+                                "name": "disabled",
+                                "type": "boolean"
+                            },
+                            {
+                                "name": "error",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "errorText",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "groupSize",
+                                "type": "number",
+                                "default": "0"
+                            },
+                            {
+                                "name": "isComplete",
+                                "type": "boolean",
+                                "read-only": true
+                            },
+                            {
+                                "name": "label",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "length",
+                                "type": "number",
+                                "default": "6"
+                            },
+                            {
+                                "name": "locale",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "masked",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "name",
+                                "type": "string"
+                            },
+                            {
+                                "name": "numeric",
+                                "type": "boolean",
+                                "default": "true"
+                            },
+                            {
+                                "name": "readOnly",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "required",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "supportingText",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "value",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "variant",
+                                "type": "FieldVariant",
+                                "default": "'filled'"
+                            }
+                        ],
+                        "events": [
+                            {
+                                "name": "change",
+                                "type": "Event"
+                            },
+                            {
+                                "name": "input",
+                                "type": "Event"
+                            }
+                        ]
+                    },
+                    "slots": [
+                        {
+                            "name": "supporting-text"
+                        }
+                    ],
+                    "css": {
+                        "parts": [
+                            {
+                                "name": "cell"
+                            },
+                            {
+                                "name": "cells"
+                            },
+                            {
+                                "name": "container"
+                            },
+                            {
+                                "name": "field"
+                            },
+                            {
+                                "name": "field-background"
+                            },
+                            {
+                                "name": "field-container"
+                            },
+                            {
+                                "name": "field-content"
+                            },
+                            {
+                                "name": "field-indicator"
+                            },
+                            {
+                                "name": "field-outline"
+                            },
+                            {
+                                "name": "field-supporting-wrapper"
+                            },
+                            {
+                                "name": "focus-ring"
+                            },
+                            {
+                                "name": "input"
+                            },
+                            {
+                                "name": "label"
+                            },
+                            {
+                                "name": "supporting-text"
+                            }
+                        ],
+                        "properties": [
+                            {
+                                "name": "--mdc-otp-input-active-cell-color",
+                                "default": "var(--md-sys-color-primary-container, light-dark(#58d584, #58d584))"
+                            },
+                            {
+                                "name": "--mdc-otp-input-active-cell-outline-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-otp-input-active-cell-symbol-color",
+                                "default": "var(--md-sys-color-on-primary-container, light-dark(#00592c, #00592c))"
+                            },
+                            {
+                                "name": "--mdc-otp-input-caret-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-otp-input-caret-height",
+                                "default": "22px"
+                            },
+                            {
+                                "name": "--mdc-otp-input-caret-width",
+                                "default": "2px"
+                            },
+                            {
+                                "name": "--mdc-otp-input-cell-gap",
+                                "default": "8px"
+                            },
+                            {
+                                "name": "--mdc-otp-input-cell-group-gap",
+                                "default": "16px"
+                            },
+                            {
+                                "name": "--mdc-otp-input-cell-shape-end-end",
+                                "default": "var(--md-sys-shape-corner-small, 8px)"
+                            },
+                            {
+                                "name": "--mdc-otp-input-cell-shape-end-start",
+                                "default": "var(--md-sys-shape-corner-small, 8px)"
+                            },
+                            {
+                                "name": "--mdc-otp-input-cell-shape-start-end",
+                                "default": "var(--md-sys-shape-corner-small, 8px)"
+                            },
+                            {
+                                "name": "--mdc-otp-input-cell-shape-start-start",
+                                "default": "var(--md-sys-shape-corner-small, 8px)"
+                            },
+                            {
+                                "name": "--mdc-otp-input-cell-size",
+                                "default": "48px"
+                            },
+                            {
+                                "name": "--mdc-otp-input-cell-symbol-font",
+                                "default": "var(--md-ref-typeface-font-brand, Roboto)"
+                            },
+                            {
+                                "name": "--mdc-otp-input-cell-symbol-leading",
+                                "default": "var(--md-sys-typescale-title-large-font-line-height, 28px)"
+                            },
+                            {
+                                "name": "--mdc-otp-input-cell-symbol-size",
+                                "default": "var(--md-sys-typescale-title-large-font-size, 22px)"
+                            },
+                            {
+                                "name": "--mdc-otp-input-cell-symbol-tracking",
+                                "default": "var(--md-sys-typescale-title-large-font-tracking, 0px)"
+                            },
+                            {
+                                "name": "--mdc-otp-input-cell-symbol-weight",
+                                "default": "var(--md-ref-typeface-weight-regular, 400)"
+                            },
+                            {
+                                "name": "--mdc-otp-input-cell-transition-duration",
+                                "default": "150ms"
+                            },
+                            {
+                                "name": "--mdc-otp-input-cell-transition-easing",
+                                "default": "var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1))"
+                            },
+                            {
+                                "name": "--mdc-otp-input-disabled-cell-color",
+                                "default": "var(--md-sys-color-surface-container-highest, light-dark(#dde4db, #303630))"
+                            },
+                            {
+                                "name": "--mdc-otp-input-disabled-cell-outline-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-otp-input-disabled-content-opacity",
+                                "default": "0.38"
+                            },
+                            {
+                                "name": "--mdc-otp-input-enabled-cell-color",
+                                "default": "var(--md-sys-color-surface-container-highest, light-dark(#dde4db, #303630))"
+                            },
+                            {
+                                "name": "--mdc-otp-input-enabled-cell-outline-color",
+                                "default": "var(--md-sys-color-outline, light-dark(#6d7a6e, #879487))"
+                            },
+                            {
+                                "name": "--mdc-otp-input-enabled-cell-symbol-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-otp-input-focused-cell-color",
+                                "default": "var(--md-sys-color-surface-container-highest, light-dark(#dde4db, #303630))"
+                            },
+                            {
+                                "name": "--mdc-otp-input-focused-cell-outline-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-otp-input-hovered-cell-state-layer-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-otp-input-hovered-cell-state-layer-opacity",
+                                "default": "var(--md-sys-state-hovered-state-layer-opacity, 0.08)"
                             }
                         ]
                     }
@@ -30902,6 +31815,239 @@
                             {
                                 "name": "--mdc-radio-button-state-layer-size",
                                 "default": "40px"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "mdc-rating",
+                    "source": {
+                        "module": "@sandlada/mdc/components/rating",
+                        "symbol": "MDCRating"
+                    },
+                    "attributes": [
+                        {
+                            "name": "allow-half",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "clearable",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "label",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "locale",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "max",
+                            "default": "5",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
+                            }
+                        },
+                        {
+                            "name": "readonly",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "required",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "value",
+                            "default": "0",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
+                            }
+                        },
+                        {
+                            "name": "value-text",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        }
+                    ],
+                    "js": {
+                        "properties": [
+                            {
+                                "name": "allowHalf",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "clearable",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "disabled",
+                                "type": "boolean"
+                            },
+                            {
+                                "name": "label",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "locale",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "max",
+                                "type": "number",
+                                "default": "5"
+                            },
+                            {
+                                "name": "name",
+                                "type": "string"
+                            },
+                            {
+                                "name": "readOnly",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "required",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "value",
+                                "type": "number",
+                                "default": "0"
+                            },
+                            {
+                                "name": "valueText",
+                                "type": "string",
+                                "default": "''"
+                            }
+                        ],
+                        "events": [
+                            {
+                                "name": "change",
+                                "type": "Event"
+                            },
+                            {
+                                "name": "input",
+                                "type": "Event"
+                            }
+                        ]
+                    },
+                    "css": {
+                        "parts": [
+                            {
+                                "name": "container"
+                            },
+                            {
+                                "name": "label"
+                            },
+                            {
+                                "name": "star"
+                            },
+                            {
+                                "name": "star-fill-icon-container"
+                            },
+                            {
+                                "name": "star-icon-container"
+                            }
+                        ],
+                        "properties": [
+                            {
+                                "name": "--mdc-rating-active-star-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-rating-container-min-block-size",
+                                "default": "48px"
+                            },
+                            {
+                                "name": "--mdc-rating-disabled-content-opacity",
+                                "default": "0.38"
+                            },
+                            {
+                                "name": "--mdc-rating-enabled-star-color",
+                                "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                            },
+                            {
+                                "name": "--mdc-rating-focus-outline-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-rating-focus-outline-shape-end-end",
+                                "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                            },
+                            {
+                                "name": "--mdc-rating-focus-outline-shape-end-start",
+                                "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                            },
+                            {
+                                "name": "--mdc-rating-focus-outline-shape-start-end",
+                                "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                            },
+                            {
+                                "name": "--mdc-rating-focus-outline-shape-start-start",
+                                "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                            },
+                            {
+                                "name": "--mdc-rating-label-font",
+                                "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                            },
+                            {
+                                "name": "--mdc-rating-label-leading",
+                                "default": "var(--md-sys-typescale-body-medium-font-line-height, 20px)"
+                            },
+                            {
+                                "name": "--mdc-rating-label-size",
+                                "default": "var(--md-sys-typescale-body-medium-font-size, 14px)"
+                            },
+                            {
+                                "name": "--mdc-rating-label-tracking",
+                                "default": "var(--md-sys-typescale-body-medium-font-tracking, 0px)"
+                            },
+                            {
+                                "name": "--mdc-rating-label-weight",
+                                "default": "var(--md-ref-typeface-weight-regular, 400)"
+                            },
+                            {
+                                "name": "--mdc-rating-star-gap",
+                                "default": "4px"
+                            },
+                            {
+                                "name": "--mdc-rating-star-size",
+                                "default": "24px"
                             }
                         ]
                     }
@@ -39124,6 +40270,305 @@
                     }
                 },
                 {
+                    "name": "mdc-step",
+                    "source": {
+                        "module": "@sandlada/mdc/components/stepper",
+                        "symbol": "MDCStep"
+                    },
+                    "attributes": [
+                        {
+                            "name": "completed",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "disabled",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "error",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "label",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "optional",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        }
+                    ],
+                    "js": {
+                        "properties": [
+                            {
+                                "name": "completed",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "disabled",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "error",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "label",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "optional",
+                                "type": "boolean",
+                                "default": "false"
+                            }
+                        ],
+                        "events": [
+                            {
+                                "name": "mdc-step-update",
+                                "type": "Event"
+                            },
+                            {
+                                "name": "step-change",
+                                "type": "CustomEvent<IMDCStepperStepChangeDetail>"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "mdc-stepper",
+                    "source": {
+                        "module": "@sandlada/mdc/components/stepper",
+                        "symbol": "MDCStepper"
+                    },
+                    "attributes": [
+                        {
+                            "name": "active-step-index",
+                            "default": "0",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
+                            }
+                        },
+                        {
+                            "name": "linear",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "orientation",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'horizontal' | 'vertical'"
+                            }
+                        }
+                    ],
+                    "js": {
+                        "properties": [
+                            {
+                                "name": "activeStepIndex",
+                                "type": "number",
+                                "default": "0"
+                            },
+                            {
+                                "name": "linear",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "orientation",
+                                "type": "StepperOrientation"
+                            },
+                            {
+                                "name": "stepCount",
+                                "type": "number",
+                                "read-only": true
+                            }
+                        ],
+                        "events": [
+                            {
+                                "name": "step-change",
+                                "type": "CustomEvent<IMDCStepperStepChangeDetail>"
+                            }
+                        ]
+                    },
+                    "slots": [
+                        {
+                            "name": ""
+                        }
+                    ],
+                    "css": {
+                        "parts": [
+                            {
+                                "name": "container"
+                            },
+                            {
+                                "name": "content"
+                            },
+                            {
+                                "name": "header"
+                            },
+                            {
+                                "name": "indicator"
+                            },
+                            {
+                                "name": "indicator-icon-container"
+                            },
+                            {
+                                "name": "label"
+                            },
+                            {
+                                "name": "optional"
+                            },
+                            {
+                                "name": "step"
+                            },
+                            {
+                                "name": "steps"
+                            }
+                        ],
+                        "properties": [
+                            {
+                                "name": "--mdc-stepper-active-header-label-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-stepper-active-indicator-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-stepper-completed-indicator-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-stepper-connector-color",
+                                "default": "var(--md-sys-color-outline-variant, light-dark(#bccabc, #3d4a3f))"
+                            },
+                            {
+                                "name": "--mdc-stepper-connector-size",
+                                "default": "2px"
+                            },
+                            {
+                                "name": "--mdc-stepper-content-padding-block",
+                                "default": "16px"
+                            },
+                            {
+                                "name": "--mdc-stepper-content-padding-inline-start",
+                                "default": "40px"
+                            },
+                            {
+                                "name": "--mdc-stepper-disabled-content-opacity",
+                                "default": "0.38"
+                            },
+                            {
+                                "name": "--mdc-stepper-enabled-header-label-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-stepper-enabled-indicator-color",
+                                "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                            },
+                            {
+                                "name": "--mdc-stepper-error-indicator-color",
+                                "default": "var(--md-sys-color-error, light-dark(#ba1a1a, #ffb4ab))"
+                            },
+                            {
+                                "name": "--mdc-stepper-header-label-font",
+                                "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                            },
+                            {
+                                "name": "--mdc-stepper-header-label-leading",
+                                "default": "var(--md-sys-typescale-title-small-font-line-height, 20px)"
+                            },
+                            {
+                                "name": "--mdc-stepper-header-label-size",
+                                "default": "var(--md-sys-typescale-title-small-font-size, 14px)"
+                            },
+                            {
+                                "name": "--mdc-stepper-header-label-tracking",
+                                "default": "var(--md-sys-typescale-title-small-font-tracking, 0px)"
+                            },
+                            {
+                                "name": "--mdc-stepper-header-label-weight",
+                                "default": "var(--md-ref-typeface-weight-medium, 500)"
+                            },
+                            {
+                                "name": "--mdc-stepper-header-min-block-size",
+                                "default": "48px"
+                            },
+                            {
+                                "name": "--mdc-stepper-indicator-gap",
+                                "default": "8px"
+                            },
+                            {
+                                "name": "--mdc-stepper-indicator-shape-end-end",
+                                "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                            },
+                            {
+                                "name": "--mdc-stepper-indicator-shape-end-start",
+                                "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                            },
+                            {
+                                "name": "--mdc-stepper-indicator-shape-start-end",
+                                "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                            },
+                            {
+                                "name": "--mdc-stepper-indicator-shape-start-start",
+                                "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                            },
+                            {
+                                "name": "--mdc-stepper-indicator-size",
+                                "default": "24px"
+                            },
+                            {
+                                "name": "--mdc-stepper-optional-label-font",
+                                "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                            },
+                            {
+                                "name": "--mdc-stepper-optional-label-leading",
+                                "default": "var(--md-sys-typescale-label-medium-font-line-height, 16px)"
+                            },
+                            {
+                                "name": "--mdc-stepper-optional-label-size",
+                                "default": "var(--md-sys-typescale-label-medium-font-size, 12px)"
+                            },
+                            {
+                                "name": "--mdc-stepper-optional-label-tracking",
+                                "default": "var(--md-sys-typescale-label-medium-font-tracking, 0.1px)"
+                            },
+                            {
+                                "name": "--mdc-stepper-optional-label-weight",
+                                "default": "var(--md-ref-typeface-weight-bold, 700)"
+                            }
+                        ]
+                    }
+                },
+                {
                     "name": "mdc-switch",
                     "description": "Classes:",
                     "source": {
@@ -45575,6 +47020,447 @@
                     }
                 },
                 {
+                    "name": "mdc-tree-item",
+                    "source": {
+                        "module": "@sandlada/mdc/components/tree-view",
+                        "symbol": "MDCTreeItem"
+                    },
+                    "attributes": [
+                        {
+                            "name": "active",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "disabled",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "expanded",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "label",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "level",
+                            "default": "1",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
+                            }
+                        },
+                        {
+                            "name": "loading",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "pos-in-set",
+                            "default": "1",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
+                            }
+                        },
+                        {
+                            "name": "selectable",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "selected",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "set-size",
+                            "default": "1",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
+                            }
+                        },
+                        {
+                            "name": "value",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        }
+                    ],
+                    "js": {
+                        "properties": [
+                            {
+                                "name": "active",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "disabled",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "expanded",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "hasChildren",
+                                "type": "boolean",
+                                "read-only": true
+                            },
+                            {
+                                "name": "label",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "level",
+                                "type": "number",
+                                "default": "1"
+                            },
+                            {
+                                "name": "loading",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "posInSet",
+                                "type": "number",
+                                "default": "1"
+                            },
+                            {
+                                "name": "selectable",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "selected",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "setSize",
+                                "type": "number",
+                                "default": "1"
+                            },
+                            {
+                                "name": "value",
+                                "type": "string",
+                                "default": "''"
+                            }
+                        ],
+                        "events": [
+                            {
+                                "name": "tree-item-expand",
+                                "type": "CustomEvent<{ key: string; expanded: boolean }>"
+                            },
+                            {
+                                "name": "tree-item-expanded",
+                                "type": "CustomEvent"
+                            },
+                            {
+                                "name": "tree-item-focus",
+                                "type": "CustomEvent"
+                            },
+                            {
+                                "name": "tree-item-select",
+                                "type": "CustomEvent"
+                            }
+                        ]
+                    },
+                    "slots": [
+                        {
+                            "name": ""
+                        },
+                        {
+                            "name": "leading"
+                        },
+                        {
+                            "name": "trailing"
+                        }
+                    ],
+                    "css": {
+                        "parts": [
+                            {
+                                "name": "children"
+                            },
+                            {
+                                "name": "expand-icon"
+                            },
+                            {
+                                "name": "label"
+                            },
+                            {
+                                "name": "row"
+                            },
+                            {
+                                "name": "spacer"
+                            }
+                        ],
+                        "properties": [
+                            {
+                                "name": "--mdc-tree-view-active-row-outline-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-tree-view-disabled-content-opacity",
+                                "default": "0.38"
+                            },
+                            {
+                                "name": "--mdc-tree-view-enabled-row-icon-color",
+                                "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                            },
+                            {
+                                "name": "--mdc-tree-view-enabled-row-label-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-tree-view-icon-size",
+                                "default": "20px"
+                            },
+                            {
+                                "name": "--mdc-tree-view-loading-duration",
+                                "default": "800ms"
+                            },
+                            {
+                                "name": "--mdc-tree-view-row-indent",
+                                "default": "24px"
+                            },
+                            {
+                                "name": "--mdc-tree-view-row-label-font",
+                                "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                            },
+                            {
+                                "name": "--mdc-tree-view-row-label-leading",
+                                "default": "var(--md-sys-typescale-body-medium-font-line-height, 20px)"
+                            },
+                            {
+                                "name": "--mdc-tree-view-row-label-size",
+                                "default": "var(--md-sys-typescale-body-medium-font-size, 14px)"
+                            },
+                            {
+                                "name": "--mdc-tree-view-row-label-tracking",
+                                "default": "var(--md-sys-typescale-body-medium-font-tracking, 0px)"
+                            },
+                            {
+                                "name": "--mdc-tree-view-row-label-weight",
+                                "default": "var(--md-ref-typeface-weight-regular, 400)"
+                            },
+                            {
+                                "name": "--mdc-tree-view-row-min-block-size",
+                                "default": "40px"
+                            },
+                            {
+                                "name": "--mdc-tree-view-selected-row-color",
+                                "default": "var(--md-sys-color-secondary-container, light-dark(#bbecc3, #295436))"
+                            },
+                            {
+                                "name": "--mdc-tree-view-selected-row-label-color",
+                                "default": "var(--md-sys-color-on-secondary-container, light-dark(#406c4b, #97c7a0))"
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "mdc-tree-view",
+                    "source": {
+                        "module": "@sandlada/mdc/components/tree-view",
+                        "symbol": "MDCTreeView"
+                    },
+                    "attributes": [
+                        {
+                            "name": "disabled",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "filter-text",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "selection-mode",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'multiple' | 'none' | 'single'"
+                            }
+                        },
+                        {
+                            "name": "selection-required",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        }
+                    ],
+                    "js": {
+                        "properties": [
+                            {
+                                "name": "disabled",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "filterFn",
+                                "type": "((label: string, key: string) => boolean) | null",
+                                "default": "null"
+                            },
+                            {
+                                "name": "filterText",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "itemCount",
+                                "type": "number",
+                                "read-only": true
+                            },
+                            {
+                                "name": "selectedKeys",
+                                "type": "string[]",
+                                "default": "[]"
+                            },
+                            {
+                                "name": "selectionMode",
+                                "type": "TreeSelectionMode"
+                            },
+                            {
+                                "name": "selectionRequired",
+                                "type": "boolean",
+                                "default": "false"
+                            }
+                        ],
+                        "events": [
+                            {
+                                "name": "tree-item-expand",
+                                "type": "CustomEvent<{ key: string; expanded: boolean }>"
+                            },
+                            {
+                                "name": "tree-item-expanded",
+                                "type": "CustomEvent<{ key: string; expanded: boolean }>"
+                            },
+                            {
+                                "name": "tree-item-focus",
+                                "type": "CustomEvent<{ key: string }>"
+                            },
+                            {
+                                "name": "tree-item-select",
+                                "type": "CustomEvent<{ key: string }>"
+                            }
+                        ]
+                    },
+                    "slots": [
+                        {
+                            "name": ""
+                        }
+                    ],
+                    "css": {
+                        "parts": [
+                            {
+                                "name": "tree"
+                            }
+                        ],
+                        "properties": [
+                            {
+                                "name": "--mdc-tree-view-active-row-outline-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-tree-view-disabled-content-opacity",
+                                "default": "0.38"
+                            },
+                            {
+                                "name": "--mdc-tree-view-enabled-row-icon-color",
+                                "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                            },
+                            {
+                                "name": "--mdc-tree-view-enabled-row-label-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-tree-view-icon-size",
+                                "default": "20px"
+                            },
+                            {
+                                "name": "--mdc-tree-view-loading-duration",
+                                "default": "800ms"
+                            },
+                            {
+                                "name": "--mdc-tree-view-row-indent",
+                                "default": "24px"
+                            },
+                            {
+                                "name": "--mdc-tree-view-row-label-font",
+                                "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                            },
+                            {
+                                "name": "--mdc-tree-view-row-label-leading",
+                                "default": "var(--md-sys-typescale-body-medium-font-line-height, 20px)"
+                            },
+                            {
+                                "name": "--mdc-tree-view-row-label-size",
+                                "default": "var(--md-sys-typescale-body-medium-font-size, 14px)"
+                            },
+                            {
+                                "name": "--mdc-tree-view-row-label-tracking",
+                                "default": "var(--md-sys-typescale-body-medium-font-tracking, 0px)"
+                            },
+                            {
+                                "name": "--mdc-tree-view-row-label-weight",
+                                "default": "var(--md-ref-typeface-weight-regular, 400)"
+                            },
+                            {
+                                "name": "--mdc-tree-view-row-min-block-size",
+                                "default": "40px"
+                            },
+                            {
+                                "name": "--mdc-tree-view-selected-row-color",
+                                "default": "var(--md-sys-color-secondary-container, light-dark(#bbecc3, #295436))"
+                            },
+                            {
+                                "name": "--mdc-tree-view-selected-row-label-color",
+                                "default": "var(--md-sys-color-on-secondary-container, light-dark(#406c4b, #97c7a0))"
+                            }
+                        ]
+                    }
+                },
+                {
                     "name": "mdc-typography",
                     "description": "Used to display text.\n\nProvides 5 series:\n- display\n- headline\n- title\n- body\n- label\n\nEach series provides 3 sizes:\n- small\n- medium\n- large\n\nIn the M3 Expressive update, a new emphasized option was added.\nEnabling emphasized will make the font bold.",
                     "source": {
@@ -46654,6 +48540,12 @@
                     "description": "The caption text element."
                 },
                 {
+                    "name": "cell"
+                },
+                {
+                    "name": "cells"
+                },
+                {
                     "name": "checkbox"
                 },
                 {
@@ -46759,6 +48651,9 @@
                 },
                 {
                     "name": "day"
+                },
+                {
+                    "name": "decrease-button"
                 },
                 {
                     "name": "dial"
@@ -46897,8 +48792,14 @@
                     "name": "inactive-icon"
                 },
                 {
+                    "name": "increase-button"
+                },
+                {
                     "name": "indicator",
                     "description": "The animated outline pill indicator. — The active indicator element."
+                },
+                {
+                    "name": "indicator-icon-container"
                 },
                 {
                     "name": "initials"
@@ -47034,6 +48935,9 @@
                     "name": "option-headline"
                 },
                 {
+                    "name": "optional"
+                },
+                {
                     "name": "outline"
                 },
                 {
@@ -47138,6 +49042,9 @@
                 },
                 {
                     "name": "ripple-surface"
+                },
+                {
+                    "name": "row"
                 },
                 {
                     "name": "scrim",
@@ -47255,7 +49162,19 @@
                     "name": "sort-priority"
                 },
                 {
+                    "name": "spacer"
+                },
+                {
                     "name": "splitter"
+                },
+                {
+                    "name": "star"
+                },
+                {
+                    "name": "star-fill-icon-container"
+                },
+                {
+                    "name": "star-icon-container"
                 },
                 {
                     "name": "start-drawer"
@@ -47265,6 +49184,15 @@
                 },
                 {
                     "name": "status"
+                },
+                {
+                    "name": "step"
+                },
+                {
+                    "name": "stepper-buttons"
+                },
+                {
+                    "name": "steps"
                 },
                 {
                     "name": "stop-indicator"
@@ -47371,6 +49299,9 @@
                 },
                 {
                     "name": "trailing-touch-target"
+                },
+                {
+                    "name": "tree"
                 },
                 {
                     "name": "trigger"
@@ -60494,6 +62425,142 @@
                     "default": "var(--md-sys-state-pressed-state-layer-opacity, 0.1)"
                 },
                 {
+                    "name": "--mdc-number-field-caret-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-number-field-disabled-input-text-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-number-field-disabled-input-text-opacity",
+                    "default": "0.38"
+                },
+                {
+                    "name": "--mdc-number-field-disabled-placeholder-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-number-field-disabled-placeholder-opacity",
+                    "default": "0.38"
+                },
+                {
+                    "name": "--mdc-number-field-enabled-input-text-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-number-field-enabled-placeholder-color",
+                    "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                },
+                {
+                    "name": "--mdc-number-field-enabled-stepper-button-color",
+                    "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                },
+                {
+                    "name": "--mdc-number-field-enabled-stepper-button-shape-end-end",
+                    "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                },
+                {
+                    "name": "--mdc-number-field-enabled-stepper-button-shape-end-start",
+                    "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                },
+                {
+                    "name": "--mdc-number-field-enabled-stepper-button-shape-start-end",
+                    "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                },
+                {
+                    "name": "--mdc-number-field-enabled-stepper-button-shape-start-start",
+                    "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                },
+                {
+                    "name": "--mdc-number-field-enabled-stepper-button-size",
+                    "default": "40px"
+                },
+                {
+                    "name": "--mdc-number-field-enabled-stepper-gap",
+                    "default": "0px"
+                },
+                {
+                    "name": "--mdc-number-field-enabled-stepper-symbol-size",
+                    "default": "18px"
+                },
+                {
+                    "name": "--mdc-number-field-hovered-stepper-state-layer-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-number-field-hovered-stepper-state-layer-opacity",
+                    "default": "var(--md-sys-state-hovered-state-layer-opacity, 0.08)"
+                },
+                {
+                    "name": "--mdc-number-field-input-text-font",
+                    "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                },
+                {
+                    "name": "--mdc-number-field-input-text-leading",
+                    "default": "var(--md-sys-typescale-body-large-font-line-height, 24px)"
+                },
+                {
+                    "name": "--mdc-number-field-input-text-size",
+                    "default": "var(--md-sys-typescale-body-large-font-size, 16px)"
+                },
+                {
+                    "name": "--mdc-number-field-input-text-tracking",
+                    "default": "var(--md-sys-typescale-body-large-font-tracking, 0px)"
+                },
+                {
+                    "name": "--mdc-number-field-input-text-weight",
+                    "default": "var(--md-ref-typeface-weight-regular, 400)"
+                },
+                {
+                    "name": "--mdc-number-field-invalid-caret-color",
+                    "default": "var(--md-sys-color-error, light-dark(#ba1a1a, #ffb4ab))"
+                },
+                {
+                    "name": "--mdc-number-field-pressed-stepper-state-layer-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-number-field-pressed-stepper-state-layer-opacity",
+                    "default": "var(--md-sys-state-pressed-state-layer-opacity, 0.1)"
+                },
+                {
+                    "name": "--mdc-number-field-selection-background-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-number-field-selection-color",
+                    "default": "var(--md-sys-color-on-primary, light-dark(#ffffff, #00391a))"
+                },
+                {
+                    "name": "--mdc-number-field-stepper-symbol-font",
+                    "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                },
+                {
+                    "name": "--mdc-number-field-stepper-symbol-leading",
+                    "default": "var(--md-sys-typescale-label-large-font-line-height, 20px)"
+                },
+                {
+                    "name": "--mdc-number-field-stepper-symbol-size",
+                    "default": "var(--md-sys-typescale-label-large-font-size, 14px)"
+                },
+                {
+                    "name": "--mdc-number-field-stepper-symbol-tracking",
+                    "default": "var(--md-sys-typescale-label-large-font-tracking, 0px)"
+                },
+                {
+                    "name": "--mdc-number-field-stepper-symbol-weight",
+                    "default": "var(--md-ref-typeface-weight-medium, 500)"
+                },
+                {
+                    "name": "--mdc-number-field-stepper-transition-duration",
+                    "default": "150ms"
+                },
+                {
+                    "name": "--mdc-number-field-stepper-transition-easing",
+                    "default": "var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1))"
+                },
+                {
                     "name": "--mdc-on-this-page-active-indicator-transition-duration",
                     "default": "var(--md-sys-motion-duration-expressive-slow-spatial, 650ms)"
                 },
@@ -60720,6 +62787,126 @@
                 {
                     "name": "--mdc-on-this-page-item-pressed-state-layer-opacity",
                     "default": "var(--md-sys-state-pressed-state-layer-opacity, 0.1)"
+                },
+                {
+                    "name": "--mdc-otp-input-active-cell-color",
+                    "default": "var(--md-sys-color-primary-container, light-dark(#58d584, #58d584))"
+                },
+                {
+                    "name": "--mdc-otp-input-active-cell-outline-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-otp-input-active-cell-symbol-color",
+                    "default": "var(--md-sys-color-on-primary-container, light-dark(#00592c, #00592c))"
+                },
+                {
+                    "name": "--mdc-otp-input-caret-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-otp-input-caret-height",
+                    "default": "22px"
+                },
+                {
+                    "name": "--mdc-otp-input-caret-width",
+                    "default": "2px"
+                },
+                {
+                    "name": "--mdc-otp-input-cell-gap",
+                    "default": "8px"
+                },
+                {
+                    "name": "--mdc-otp-input-cell-group-gap",
+                    "default": "16px"
+                },
+                {
+                    "name": "--mdc-otp-input-cell-shape-end-end",
+                    "default": "var(--md-sys-shape-corner-small, 8px)"
+                },
+                {
+                    "name": "--mdc-otp-input-cell-shape-end-start",
+                    "default": "var(--md-sys-shape-corner-small, 8px)"
+                },
+                {
+                    "name": "--mdc-otp-input-cell-shape-start-end",
+                    "default": "var(--md-sys-shape-corner-small, 8px)"
+                },
+                {
+                    "name": "--mdc-otp-input-cell-shape-start-start",
+                    "default": "var(--md-sys-shape-corner-small, 8px)"
+                },
+                {
+                    "name": "--mdc-otp-input-cell-size",
+                    "default": "48px"
+                },
+                {
+                    "name": "--mdc-otp-input-cell-symbol-font",
+                    "default": "var(--md-ref-typeface-font-brand, Roboto)"
+                },
+                {
+                    "name": "--mdc-otp-input-cell-symbol-leading",
+                    "default": "var(--md-sys-typescale-title-large-font-line-height, 28px)"
+                },
+                {
+                    "name": "--mdc-otp-input-cell-symbol-size",
+                    "default": "var(--md-sys-typescale-title-large-font-size, 22px)"
+                },
+                {
+                    "name": "--mdc-otp-input-cell-symbol-tracking",
+                    "default": "var(--md-sys-typescale-title-large-font-tracking, 0px)"
+                },
+                {
+                    "name": "--mdc-otp-input-cell-symbol-weight",
+                    "default": "var(--md-ref-typeface-weight-regular, 400)"
+                },
+                {
+                    "name": "--mdc-otp-input-cell-transition-duration",
+                    "default": "150ms"
+                },
+                {
+                    "name": "--mdc-otp-input-cell-transition-easing",
+                    "default": "var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1))"
+                },
+                {
+                    "name": "--mdc-otp-input-disabled-cell-color",
+                    "default": "var(--md-sys-color-surface-container-highest, light-dark(#dde4db, #303630))"
+                },
+                {
+                    "name": "--mdc-otp-input-disabled-cell-outline-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-otp-input-disabled-content-opacity",
+                    "default": "0.38"
+                },
+                {
+                    "name": "--mdc-otp-input-enabled-cell-color",
+                    "default": "var(--md-sys-color-surface-container-highest, light-dark(#dde4db, #303630))"
+                },
+                {
+                    "name": "--mdc-otp-input-enabled-cell-outline-color",
+                    "default": "var(--md-sys-color-outline, light-dark(#6d7a6e, #879487))"
+                },
+                {
+                    "name": "--mdc-otp-input-enabled-cell-symbol-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-otp-input-focused-cell-color",
+                    "default": "var(--md-sys-color-surface-container-highest, light-dark(#dde4db, #303630))"
+                },
+                {
+                    "name": "--mdc-otp-input-focused-cell-outline-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-otp-input-hovered-cell-state-layer-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-otp-input-hovered-cell-state-layer-opacity",
+                    "default": "var(--md-sys-state-hovered-state-layer-opacity, 0.08)"
                 },
                 {
                     "name": "--mdc-pagination-active-dot-color",
@@ -61396,6 +63583,70 @@
                 {
                     "name": "--mdc-radio-button-state-layer-size",
                     "default": "40px"
+                },
+                {
+                    "name": "--mdc-rating-active-star-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-rating-container-min-block-size",
+                    "default": "48px"
+                },
+                {
+                    "name": "--mdc-rating-disabled-content-opacity",
+                    "default": "0.38"
+                },
+                {
+                    "name": "--mdc-rating-enabled-star-color",
+                    "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                },
+                {
+                    "name": "--mdc-rating-focus-outline-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-rating-focus-outline-shape-end-end",
+                    "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                },
+                {
+                    "name": "--mdc-rating-focus-outline-shape-end-start",
+                    "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                },
+                {
+                    "name": "--mdc-rating-focus-outline-shape-start-end",
+                    "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                },
+                {
+                    "name": "--mdc-rating-focus-outline-shape-start-start",
+                    "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                },
+                {
+                    "name": "--mdc-rating-label-font",
+                    "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                },
+                {
+                    "name": "--mdc-rating-label-leading",
+                    "default": "var(--md-sys-typescale-body-medium-font-line-height, 20px)"
+                },
+                {
+                    "name": "--mdc-rating-label-size",
+                    "default": "var(--md-sys-typescale-body-medium-font-size, 14px)"
+                },
+                {
+                    "name": "--mdc-rating-label-tracking",
+                    "default": "var(--md-sys-typescale-body-medium-font-tracking, 0px)"
+                },
+                {
+                    "name": "--mdc-rating-label-weight",
+                    "default": "var(--md-ref-typeface-weight-regular, 400)"
+                },
+                {
+                    "name": "--mdc-rating-star-gap",
+                    "default": "4px"
+                },
+                {
+                    "name": "--mdc-rating-star-size",
+                    "default": "24px"
                 },
                 {
                     "name": "--mdc-ripple-enabled-color",
@@ -64954,6 +67205,118 @@
                     "default": "8px"
                 },
                 {
+                    "name": "--mdc-stepper-active-header-label-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-stepper-active-indicator-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-stepper-completed-indicator-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-stepper-connector-color",
+                    "default": "var(--md-sys-color-outline-variant, light-dark(#bccabc, #3d4a3f))"
+                },
+                {
+                    "name": "--mdc-stepper-connector-size",
+                    "default": "2px"
+                },
+                {
+                    "name": "--mdc-stepper-content-padding-block",
+                    "default": "16px"
+                },
+                {
+                    "name": "--mdc-stepper-content-padding-inline-start",
+                    "default": "40px"
+                },
+                {
+                    "name": "--mdc-stepper-disabled-content-opacity",
+                    "default": "0.38"
+                },
+                {
+                    "name": "--mdc-stepper-enabled-header-label-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-stepper-enabled-indicator-color",
+                    "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                },
+                {
+                    "name": "--mdc-stepper-error-indicator-color",
+                    "default": "var(--md-sys-color-error, light-dark(#ba1a1a, #ffb4ab))"
+                },
+                {
+                    "name": "--mdc-stepper-header-label-font",
+                    "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                },
+                {
+                    "name": "--mdc-stepper-header-label-leading",
+                    "default": "var(--md-sys-typescale-title-small-font-line-height, 20px)"
+                },
+                {
+                    "name": "--mdc-stepper-header-label-size",
+                    "default": "var(--md-sys-typescale-title-small-font-size, 14px)"
+                },
+                {
+                    "name": "--mdc-stepper-header-label-tracking",
+                    "default": "var(--md-sys-typescale-title-small-font-tracking, 0px)"
+                },
+                {
+                    "name": "--mdc-stepper-header-label-weight",
+                    "default": "var(--md-ref-typeface-weight-medium, 500)"
+                },
+                {
+                    "name": "--mdc-stepper-header-min-block-size",
+                    "default": "48px"
+                },
+                {
+                    "name": "--mdc-stepper-indicator-gap",
+                    "default": "8px"
+                },
+                {
+                    "name": "--mdc-stepper-indicator-shape-end-end",
+                    "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                },
+                {
+                    "name": "--mdc-stepper-indicator-shape-end-start",
+                    "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                },
+                {
+                    "name": "--mdc-stepper-indicator-shape-start-end",
+                    "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                },
+                {
+                    "name": "--mdc-stepper-indicator-shape-start-start",
+                    "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                },
+                {
+                    "name": "--mdc-stepper-indicator-size",
+                    "default": "24px"
+                },
+                {
+                    "name": "--mdc-stepper-optional-label-font",
+                    "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                },
+                {
+                    "name": "--mdc-stepper-optional-label-leading",
+                    "default": "var(--md-sys-typescale-label-medium-font-line-height, 16px)"
+                },
+                {
+                    "name": "--mdc-stepper-optional-label-size",
+                    "default": "var(--md-sys-typescale-label-medium-font-size, 12px)"
+                },
+                {
+                    "name": "--mdc-stepper-optional-label-tracking",
+                    "default": "var(--md-sys-typescale-label-medium-font-tracking, 0.1px)"
+                },
+                {
+                    "name": "--mdc-stepper-optional-label-weight",
+                    "default": "var(--md-ref-typeface-weight-bold, 700)"
+                },
+                {
                     "name": "--mdc-switch-disabled-handle-color-selected",
                     "default": "var(--md-sys-color-surface, light-dark(#f4fbf1, #0e150f))"
                 },
@@ -67842,6 +70205,66 @@
                 {
                     "name": "--mdc-tooltip-label-weight",
                     "default": "var(--md-ref-typeface-weight-regular, 400)"
+                },
+                {
+                    "name": "--mdc-tree-view-active-row-outline-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-tree-view-disabled-content-opacity",
+                    "default": "0.38"
+                },
+                {
+                    "name": "--mdc-tree-view-enabled-row-icon-color",
+                    "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                },
+                {
+                    "name": "--mdc-tree-view-enabled-row-label-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-tree-view-icon-size",
+                    "default": "20px"
+                },
+                {
+                    "name": "--mdc-tree-view-loading-duration",
+                    "default": "800ms"
+                },
+                {
+                    "name": "--mdc-tree-view-row-indent",
+                    "default": "24px"
+                },
+                {
+                    "name": "--mdc-tree-view-row-label-font",
+                    "default": "var(--md-ref-typeface-font-plain, Roboto)"
+                },
+                {
+                    "name": "--mdc-tree-view-row-label-leading",
+                    "default": "var(--md-sys-typescale-body-medium-font-line-height, 20px)"
+                },
+                {
+                    "name": "--mdc-tree-view-row-label-size",
+                    "default": "var(--md-sys-typescale-body-medium-font-size, 14px)"
+                },
+                {
+                    "name": "--mdc-tree-view-row-label-tracking",
+                    "default": "var(--md-sys-typescale-body-medium-font-tracking, 0px)"
+                },
+                {
+                    "name": "--mdc-tree-view-row-label-weight",
+                    "default": "var(--md-ref-typeface-weight-regular, 400)"
+                },
+                {
+                    "name": "--mdc-tree-view-row-min-block-size",
+                    "default": "40px"
+                },
+                {
+                    "name": "--mdc-tree-view-selected-row-color",
+                    "default": "var(--md-sys-color-secondary-container, light-dark(#bbecc3, #295436))"
+                },
+                {
+                    "name": "--mdc-tree-view-selected-row-label-color",
+                    "default": "var(--md-sys-color-on-secondary-container, light-dark(#406c4b, #97c7a0))"
                 },
                 {
                     "name": "--mdc-typography-body-large-emphasized-font",

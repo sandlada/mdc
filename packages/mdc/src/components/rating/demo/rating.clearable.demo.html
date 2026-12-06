@@ -1,0 +1,9 @@
+<div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+    <span style="font-size: 13px; color: var(--md-sys-color-on-surface-variant, #49454f);">Click the current rating again to clear it.</span>
+    <mdc-rating id="rating-clearable" label="Clearable rating" value="4" clearable></mdc-rating>
+</div>
+<script>
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const el = root.getElementById?.('rating-clearable') ?? document.getElementById('rating-clearable')
+    if (el) el.max = 5
+</script>

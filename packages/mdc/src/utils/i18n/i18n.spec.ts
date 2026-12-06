@@ -193,6 +193,11 @@ describe('i18n Intl helpers (node)', () => {
                 'select',
                 'textField',
                 'combobox',
+                'numberField',
+                'otpInput',
+                'rating',
+                'stepper',
+                'treeView',
             ])
         })
 
