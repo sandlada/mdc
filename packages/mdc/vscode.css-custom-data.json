@@ -111,7 +111,7 @@
             "name": "--md-sys-color-on-primary-container",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-auto-color-0-label`, `--mdc-banner-enabled-icon-container-icon-color`, `--mdc-combobox-selection-color`, `--mdc-date-picker-enabled-range-label-color`, `--mdc-docked-toolbar-action-enabled-vibrant-icon-color` (+39 more).\n\nDefault: `light-dark(#00592c, #00592c)`\n\nUsed by: mdc-avatar, mdc-banner, mdc-combobox, mdc-date-picker (+12 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-auto-color-0-label`, `--mdc-banner-enabled-icon-container-icon-color`, `--mdc-combobox-selection-color`, `--mdc-date-picker-enabled-range-label-color`, `--mdc-docked-toolbar-action-enabled-vibrant-icon-color` (+38 more).\n\nDefault: `light-dark(#00592c, #00592c)`\n\nUsed by: mdc-avatar, mdc-banner, mdc-combobox, mdc-date-picker (+12 more)"
             }
         },
         {
@@ -174,7 +174,7 @@
             "name": "--md-sys-color-primary",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-auto-color-3-container`, `--mdc-avatar-enabled-filled-container-color`, `--mdc-banner-focused-action-state-layer-color`, `--mdc-banner-hovered-action-state-layer-color`, `--mdc-banner-pressed-action-state-layer-color` (+186 more).\n\nDefault: `light-dark(#006d38, #76f29e)`\n\nUsed by: mdc-avatar, mdc-banner, mdc-basic-dialog, mdc-button (+38 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-auto-color-3-container`, `--mdc-avatar-enabled-filled-container-color`, `--mdc-banner-focused-action-state-layer-color`, `--mdc-banner-hovered-action-state-layer-color`, `--mdc-banner-pressed-action-state-layer-color` (+187 more).\n\nDefault: `light-dark(#006d38, #76f29e)`\n\nUsed by: mdc-avatar, mdc-banner, mdc-basic-dialog, mdc-button (+38 more)"
             }
         },
         {
@@ -33487,7 +33487,7 @@
             "name": "--mdc-switch-enabled-icon-color-selected",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-on-primary-container, light-dark(#00592c, #00592c))`\n\nUsed by: mdc-switch"
+                "value": "Default: `var(--md-sys-color-primary, light-dark(#006d38, #76f29e))`\n\nUsed by: mdc-switch"
             }
         },
         {

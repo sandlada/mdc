@@ -1,7 +1,7 @@
 {
     "$schema": "https://raw.githubusercontent.com/JetBrains/web-types/master/schema/web-types.json",
     "name": "@sandlada/mdc",
-    "version": "0.3.0-20261203.a",
+    "version": "0.3.0-20261207.a",
     "js-types-syntax": "typescript",
     "description-markup": "markdown",
     "contributions": {
@@ -41751,7 +41751,7 @@
                             },
                             {
                                 "name": "--mdc-switch-enabled-icon-color-selected",
-                                "default": "var(--md-sys-color-on-primary-container, light-dark(#00592c, #00592c))"
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
                             },
                             {
                                 "name": "--mdc-switch-enabled-icon-color-unselected",
@@ -68555,7 +68555,7 @@
                 },
                 {
                     "name": "--mdc-switch-enabled-icon-color-selected",
-                    "default": "var(--md-sys-color-on-primary-container, light-dark(#00592c, #00592c))"
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
                 },
                 {
                     "name": "--mdc-switch-enabled-icon-color-unselected",
