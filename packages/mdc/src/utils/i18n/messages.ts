@@ -33,10 +33,16 @@ export interface IMDCDatePickerMessages {
     rangeStartSelected: string
     rangeSelected: string
     selectionCleared: string
+    invalidFormatError: string
+    outOfRangeError: string
+    notSelectableError: string
+    invalidRangeError: string
+    openCalendar: string
 }
 
 export interface IMDCTimePickerMessages {
     headline: string
+    inputHeadline: string
     selectHours: string
     selectMinutes: string
     selectHour: string
@@ -49,6 +55,9 @@ export interface IMDCTimePickerMessages {
     hourOptionLabel: string
     minuteOptionLabel: string
     oclockOptionLabel: string
+    invalidTimeError: string
+    invalidHourError: string
+    invalidMinuteError: string
 }
 
 export interface IMDCPaginationMessages {
@@ -212,9 +221,15 @@ export const DefaultMDCLocaleMessages: IMDCLocaleMessages = {
         rangeStartSelected: 'Start date {date}',
         rangeSelected: 'Selected range {start} to {end}',
         selectionCleared: 'Selection cleared',
+        invalidFormatError: 'Invalid format ({pattern})',
+        outOfRangeError: 'Date out of range',
+        notSelectableError: 'Date is not selectable',
+        invalidRangeError: 'Start date must be before end date',
+        openCalendar: 'Open calendar',
     },
     timePicker: {
         headline: 'Select time',
+        inputHeadline: 'Enter time',
         selectHours: 'Select hours',
         selectMinutes: 'Select minutes',
         selectHour: 'Select hour',
@@ -227,6 +242,9 @@ export const DefaultMDCLocaleMessages: IMDCLocaleMessages = {
         hourOptionLabel: '{hour} hours',
         minuteOptionLabel: '{minute} minutes',
         oclockOptionLabel: '{hour} o\'clock',
+        invalidTimeError: 'Enter a valid time',
+        invalidHourError: 'Enter a valid hour',
+        invalidMinuteError: 'Enter a valid minute',
     },
     pagination: {
         label: 'Pagination',

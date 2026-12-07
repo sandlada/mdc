@@ -3,7 +3,6 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom'
 import type { PropertyValues } from 'lit'
 import { html, isServer, LitElement, nothing } from 'lit'
 import { property, query, state } from 'lit/decorators.js'
@@ -19,17 +18,50 @@ import {
     LocaleController,
 } from '../../../utils/i18n'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
-import type { DateDisplayMode, DatePickerVariant, DateSelectionMode } from '../date-picker.interface'
-import { addMonths, buildMonthGrid, buildYearList, clampDay, formatISODate, formatLocaleDate, fromUTCMidnight, isInRange, parseDateInput, parseISODate, toUTCMidnight } from './date-utils'
+import type {
+    DateDisplayMode,
+    DatePickerVariant,
+    DateSelectionMode,
+    DateValidationErrorReason,
+    IDateBounds,
+    ISelectableDates,
+    IYearBounds,
+} from '../date-picker.interface'
+import { DateSelectionController, type IDateSelectionHost } from './date-selection-controller'
+import {
+    addMonths,
+    buildMonthGrid,
+    buildYearRange,
+    clampDateToBounds,
+    DefaultYearBounds,
+    firstDayOfMonthMillis,
+    fromUTCMidnight,
+    isDateSelectable,
+    isYearSelectable,
+    MillisPerDay,
+    resolveYearBounds,
+    todayUTCMidnight,
+    toUTCMidnight,
+} from './date-utils'
+import { DockedPositionController, type IDockedPositionHost } from './docked-position-controller'
 import '../../button/index'
 import '../../icon-button/index'
 import '../../ripple/index'
+
+const CalendarIcon = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V8h14zM7 10h5v5H7z"/></svg>`
+const EditIcon = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>`
+const CloseIcon = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>`
+const ChevronLeftIcon = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>`
+const ChevronRightIcon = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>`
+const ArrowDropDownIcon = html`<svg slot="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>`
+const ArrowDropUpIcon = html`<svg slot="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14l5-5 5 5z"/></svg>`
+const CheckIcon = html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>`
 
 export abstract class BaseDatePicker extends composeMixin(
     mixinElevationOptions,
     mixinSoftDisabled,
     mixinDisabledCursor,
-)(LitElement) {
+)(LitElement) implements IDateSelectionHost, IDockedPositionHost {
     public static readonly formAssociated = true
 
     @property({ type: String, reflect: true })
@@ -47,25 +79,89 @@ export abstract class BaseDatePicker extends composeMixin(
     @property({ type: Boolean })
     public quick = false
 
+    @property({ type: String })
+    public locale = ''
+
+    @property({ type: String })
+    public headline = ''
+
+    @property({ type: Number })
+    public value: number | null = null
+
+    @property({ type: Number, attribute: 'range-start' })
+    public rangeStart: number | null = null
+
+    @property({ type: Number, attribute: 'range-end' })
+    public rangeEnd: number | null = null
+
+    @property({ type: Number, attribute: 'displayed-month' })
+    public displayedMonth: number | null = null
+
+    @property({ type: Number })
+    public min: number | null = null
+
+    @property({ type: Number })
+    public max: number | null = null
+
+    @property({ attribute: false })
+    public yearRange: IYearBounds = { ...DefaultYearBounds }
+
+    @property({ attribute: false })
+    public selectableDates?: ISelectableDates
+
+    @property({ type: Boolean, reflect: true })
+    public override disabled = false
+
+    @property({ type: Boolean, reflect: true })
+    public required = false
+
+    @property({ type: String, reflect: true })
+    public name = ''
+
+    @property({ type: Boolean, attribute: 'show-mode-toggle' })
+    public showModeToggle = true
+
+    @property({ type: Boolean, attribute: 'show-clear-button' })
+    public showClearButton = true
+
+    @property({ type: Number, attribute: 'stacked-month-count' })
+    public stackedMonthCount = 12
+
+    @property({ type: Boolean, attribute: 'no-focus-trap', reflect: true })
+    public noFocusTrap = false
+
+    @state()
+    protected openSubMenu: 'month' | 'year' | null = null
+
+    @query('dialog')
+    protected declare readonly dialog: HTMLDialogElement | null
+
+    @query('.docked-field')
+    protected declare readonly dockedField: HTMLElement | null
+
+    @query('.docked-menu')
+    protected declare readonly dockedMenu: HTMLElement | null
+
     protected readonly localeController = new LocaleController(this, {
         onChange: () => {
             if (this.displayMode !== 'input') {
-                this.syncInputText()
+                this.selectionController.syncInputText()
             }
         },
     })
+
+    protected readonly selectionController = new DateSelectionController(this)
+    protected readonly dockedPositionController = new DockedPositionController(this)
 
     private _supportingText?: string
     private _confirmLabel?: string
     private _dismissLabel?: string
     private _clearLabel?: string
     private _firstDayOfWeek?: number
-
-    @property({ type: String })
-    public locale = ''
-
-    @property({ type: String })
-    public headline = ''
+    private formInternals: ElementInternals | null = null
+    private hasCompletedFirstUpdate = false
+    private hasExplicitDisplayMode = false
+    private lastAnnouncedMonth: number | null = null
 
     @property({
         type: String,
@@ -123,33 +219,6 @@ export abstract class BaseDatePicker extends composeMixin(
         this.requestUpdate('clearLabel', old)
     }
 
-    @property({ type: Number })
-    public value: number | null = null
-
-    @property({ type: Number, attribute: 'range-start' })
-    public rangeStart: number | null = null
-
-    @property({ type: Number, attribute: 'range-end' })
-    public rangeEnd: number | null = null
-
-    @property({ type: Number, attribute: 'displayed-month' })
-    public displayedMonth: number | null = null
-
-    @property({ type: Number })
-    public min: number | null = null
-
-    @property({ type: Number })
-    public max: number | null = null
-
-    @property({ type: Boolean, reflect: true })
-    public override disabled = false
-
-    @property({ type: Boolean, reflect: true })
-    public required = false
-
-    @property({ type: String, reflect: true })
-    public name = ''
-
     @property({
         type: Number,
         attribute: 'first-day-of-week',
@@ -164,50 +233,83 @@ export abstract class BaseDatePicker extends composeMixin(
         this.requestUpdate('firstDayOfWeek', old)
     }
 
-    protected get effectiveLocale(): string {
+    public get errorText(): string {
+        return this.selectionController.errorText
+    }
+
+    public get effectiveLocale(): string {
         return this.localeController.locale
     }
 
-    @property({ type: Boolean, attribute: 'show-mode-toggle' })
-    public showModeToggle = true
+    public get bounds(): IDateBounds {
+        return { min: this.min, max: this.max }
+    }
 
-    @property({ type: Boolean, attribute: 'no-focus-trap', reflect: true })
-    public noFocusTrap = false
+    public get isDockedOpen(): boolean {
+        return this.open && this.variant === 'docked'
+    }
 
-    @state()
-    protected pendingValue: number | null = null
+    public get hasOpenSubMenu(): boolean {
+        return this.openSubMenu !== null
+    }
 
-    @state()
-    protected pendingStart: number | null = null
+    protected get pendingValue(): number | null {
+        return this.selectionController.pendingValue
+    }
+    protected set pendingValue(v: number | null) {
+        this.selectionController.pendingValue = v
+    }
 
-    @state()
-    protected pendingEnd: number | null = null
+    protected get pendingStart(): number | null {
+        return this.selectionController.pendingStart
+    }
+    protected set pendingStart(v: number | null) {
+        this.selectionController.pendingStart = v
+    }
 
-    @state()
-    protected pendingMonth: number = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1)
+    protected get pendingEnd(): number | null {
+        return this.selectionController.pendingEnd
+    }
+    protected set pendingEnd(v: number | null) {
+        this.selectionController.pendingEnd = v
+    }
 
-    @state()
-    protected inputText = ''
+    protected get pendingMonth(): number {
+        return this.selectionController.pendingMonth
+    }
+    protected set pendingMonth(v: number) {
+        this.selectionController.pendingMonth = v
+    }
 
-    @state()
-    protected inputEndText = ''
+    public getDockedAnchor(): HTMLElement | null {
+        return this.dockedField
+    }
 
-    @state()
-    protected openSubMenu: 'month' | 'year' | null = null
+    public getDockedMenu(): HTMLElement | null {
+        return this.dockedMenu
+    }
 
-    @query('dialog')
-    protected declare readonly dialog: HTMLDialogElement | null
+    public onDockedEscapeSubMenu(): void {
+        this.openSubMenu = null
+    }
 
-    @query('.docked-field')
-    protected declare readonly dockedField: HTMLElement | null
+    public onDockedDismiss(): void {
+        void this.close('dismissed')
+    }
 
-    @query('.docked-menu')
-    protected declare readonly dockedMenu: HTMLElement | null
-
-    private dockedPositionCleanup?: () => void
-
-    private formInternals: ElementInternals | null = null
-    private hasCompletedFirstUpdate = false
+    public formatValidationError(reason: DateValidationErrorReason): string {
+        const pattern = getDateInputPlaceholder(this.effectiveLocale).toUpperCase()
+        switch (reason) {
+            case 'invalid-format':
+                return this.localeController.format('datePicker', 'invalidFormatError', { pattern })
+            case 'out-of-range':
+                return this.localeController.message('datePicker', 'outOfRangeError')
+            case 'not-selectable':
+                return this.localeController.message('datePicker', 'notSelectableError')
+            case 'invalid-range':
+                return this.localeController.message('datePicker', 'invalidRangeError')
+        }
+    }
 
     protected ensureFormInternals(): ElementInternals | null {
         if (isServer) return null
@@ -221,11 +323,10 @@ export abstract class BaseDatePicker extends composeMixin(
     }
 
     protected getSubmitValue(): string | null {
-        if (this.selection === 'range') {
-            if (this.rangeStart !== null && this.rangeEnd !== null) return `${formatISODate(this.rangeStart)},${formatISODate(this.rangeEnd)}`
-            return null
-        }
-        return this.value !== null ? formatISODate(this.value) : null
+        return this.selectionController.serializeFormValue({
+            value: this.value,
+            range: { start: this.rangeStart, end: this.rangeEnd },
+        })
     }
 
     protected syncFormValue(): void {
@@ -244,10 +345,7 @@ export abstract class BaseDatePicker extends composeMixin(
         this.value = null
         this.rangeStart = null
         this.rangeEnd = null
-        this.pendingValue = null
-        this.pendingStart = null
-        this.pendingEnd = null
-        this.syncInputText()
+        this.selectionController.clearSelection()
         this.syncFormValue()
     }
 
@@ -256,32 +354,45 @@ export abstract class BaseDatePicker extends composeMixin(
             this.formResetCallback()
             return
         }
-        try {
-            const parts = state.split(',')
-            if (this.selection === 'range' && parts.length === 2 && parts[0] !== undefined && parts[1] !== undefined) {
-                const start = parseISODate(parts[0])
-                const end = parseISODate(parts[1])
-                if (start > end) return
-                this.rangeStart = start
-                this.rangeEnd = end
-                this.pendingStart = start
-                this.pendingEnd = end
-            } else {
-                const millis = parseISODate(parts[0] ?? '')
-                this.value = millis
-                this.pendingValue = millis
-            }
-            this.syncInputText()
-            this.syncFormValue()
-        } catch {
-            return
+        const restored = this.selectionController.restoreFormState(state)
+        if (!restored) return
+        this.value = restored.value
+        this.rangeStart = restored.range.start
+        this.rangeEnd = restored.range.end
+        this.syncFormValue()
+    }
+
+    public override connectedCallback(): void {
+        super.connectedCallback()
+        if (this.hasAttribute('display-mode')) this.hasExplicitDisplayMode = true
+        if (this.variant === 'modal-input' && !this.hasExplicitDisplayMode) {
+            this.displayMode = 'input'
         }
+        this.selectionController.initializeFromCommitted({
+            value: this.value,
+            range: { start: this.rangeStart, end: this.rangeEnd },
+            displayedMonth: this.displayedMonth,
+        })
+        this.lastAnnouncedMonth = this.selectionController.pendingMonth
+        this.syncFormValue()
     }
 
     protected override willUpdate(changed: PropertyValues): void {
-        super.updated?.(changed as never)
+        super.willUpdate(changed)
+        if (changed.has('variant') && this.variant === 'modal-input' && !this.hasExplicitDisplayMode) {
+            this.displayMode = 'input'
+        }
+        if (changed.has('displayedMonth') && this.displayedMonth !== null) {
+            this.selectionController.pendingMonth = firstDayOfMonthMillis(this.displayedMonth)
+        }
+        if (changed.has('value') && this.value !== null) {
+            this.selectionController.pendingValue = this.value
+            this.selectionController.syncInputText()
+        }
+        if (changed.has('rangeStart')) this.selectionController.pendingStart = this.rangeStart
+        if (changed.has('rangeEnd')) this.selectionController.pendingEnd = this.rangeEnd
         if (changed.has('locale') && this.displayMode !== 'input') {
-            this.syncInputText()
+            this.selectionController.syncInputText()
         }
     }
 
@@ -292,9 +403,13 @@ export abstract class BaseDatePicker extends composeMixin(
 
     protected override updated(changed: PropertyValues): void {
         super.updated(changed)
-        if (changed.has('value') || changed.has('rangeStart') || changed.has('rangeEnd') || changed.has('required')) this.syncFormValue()
-        if (this.hasCompletedFirstUpdate && this.open && changed.has('pendingMonth') && changed.get('pendingMonth') !== this.pendingMonth) {
-            const month = this.longMonthName(this.pendingMonth)
+        if (changed.has('value') || changed.has('rangeStart') || changed.has('rangeEnd') || changed.has('required')) {
+            this.syncFormValue()
+        }
+        const currentMonth = this.selectionController.pendingMonth
+        if (this.hasCompletedFirstUpdate && this.open && this.lastAnnouncedMonth !== currentMonth) {
+            this.lastAnnouncedMonth = currentMonth
+            const month = this.longMonthName(currentMonth)
             announce(this.localeController.format('datePicker', 'displayedMonth', { month }))
         }
     }
@@ -305,27 +420,15 @@ export abstract class BaseDatePicker extends composeMixin(
         }
     }
 
-    public override connectedCallback(): void {
-        super.connectedCallback()
-        if (this.value !== null) this.pendingValue = this.value
-        if (this.rangeStart !== null) this.pendingStart = this.rangeStart
-        if (this.rangeEnd !== null) this.pendingEnd = this.rangeEnd
-        const anchor = this.value ?? this.rangeStart ?? Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1)
-        this.pendingMonth = Date.UTC(fromUTCMidnight(anchor).year, fromUTCMidnight(anchor).month - 1, 1)
-        if (this.displayedMonth !== null) this.pendingMonth = this.displayedMonth
-        this.syncInputText()
-        this.syncFormValue()
-    }
-
     public async show(): Promise<void> {
         if (this.open || this.isDisabledOrSoftDisabled) return
         const event = new CustomEvent('open', { cancelable: true, bubbles: true, composed: true })
         this.dispatchEvent(event)
         if (event.defaultPrevented) return
         this.open = true
-        this.syncInputText()
+        this.selectionController.syncInputText()
         await this.updateComplete
-        if (this.variant === 'docked') this.startDockedPositioning()
+        if (this.variant === 'docked') this.dockedPositionController.start()
         else if (this.dialog && !this.dialog.open) this.dialog.showModal()
         this.dispatchEvent(new CustomEvent('opened', { bubbles: true, composed: true }))
     }
@@ -335,171 +438,105 @@ export abstract class BaseDatePicker extends composeMixin(
         const event = new CustomEvent('close', { cancelable: true, bubbles: true, composed: true })
         this.dispatchEvent(event)
         if (event.defaultPrevented) return
-        if (this.variant === 'docked') this.stopDockedPositioning()
+        if (this.variant === 'docked') this.dockedPositionController.stop()
         else if (this.dialog?.open) {
             if (returnValue !== undefined) this.dialog.returnValue = returnValue
             this.dialog.close(returnValue)
         }
+        this.openSubMenu = null
         this.open = false
         await this.updateComplete
         this.dispatchEvent(new CustomEvent('closed', { bubbles: true, composed: true }))
     }
 
-    public override disconnectedCallback(): void {
-        this.stopDockedPositioning()
-        super.disconnectedCallback()
-    }
-
-    protected startDockedPositioning(): void {
-        if (isServer || !this.dockedField || !this.dockedMenu) return
-        this.stopDockedPositioning()
-        const update = async (): Promise<void> => {
-            if (!this.dockedField || !this.dockedMenu) return
-            const { x, y } = await computePosition(this.dockedField, this.dockedMenu, {
-                placement: 'bottom-start',
-                middleware: [offset(6), flip(), shift({ padding: 8 })],
-            })
-            Object.assign(this.dockedMenu.style, { left: `${x}px`, top: `${y}px` })
-        }
-        this.dockedPositionCleanup = autoUpdate(this.dockedField, this.dockedMenu, () => { void update() })
-        document.addEventListener('pointerdown', this.handleDockedOutside, true)
-        document.addEventListener('keydown', this.handleDockedKeydown, true)
-    }
-
-    protected stopDockedPositioning(): void {
-        this.dockedPositionCleanup?.()
-        this.dockedPositionCleanup = undefined
-        if (!isServer) {
-            document.removeEventListener('pointerdown', this.handleDockedOutside, true)
-            document.removeEventListener('keydown', this.handleDockedKeydown, true)
-        }
-    }
-
-    private readonly handleDockedOutside = (event: Event): void => {
-        if (!this.open || this.variant !== 'docked') return
-        const path = event.composedPath()
-        if (!path.includes(this)) void this.close('dismissed')
-    }
-
-    private readonly handleDockedKeydown = (event: KeyboardEvent): void => {
-        if (!this.open || this.variant !== 'docked') return
-        if (event.key !== 'Escape') return
-        if (this.openSubMenu !== null) {
-            this.openSubMenu = null
-            return
-        }
-        void this.close('dismissed')
-    }
-
     public async confirm(): Promise<void> {
         if (this.isDisabledOrSoftDisabled) throw new Error('Date picker is disabled')
         if (this.displayMode === 'input') {
-            this.commitInputText()
+            this.selectionController.commitInputsOrThrow()
             this.announcePendingSelection()
         }
         if (this.selection === 'range') {
-            if (this.required && (this.pendingStart === null || this.pendingEnd === null)) throw new Error('Range start and end are required')
-            this.rangeStart = this.pendingStart
-            this.rangeEnd = this.pendingEnd
-            this.dispatchEvent(new CustomEvent('range-change', { detail: { start: this.pendingStart, end: this.pendingEnd }, bubbles: true, composed: true }))
-            this.dispatchEvent(new CustomEvent('confirm', { detail: { value: null, start: this.pendingStart, end: this.pendingEnd }, bubbles: true, composed: true }))
+            const start = this.selectionController.pendingStart
+            const end = this.selectionController.pendingEnd
+            if (this.required && (start === null || end === null)) throw new Error('Range start and end are required')
+            this.rangeStart = start
+            this.rangeEnd = end
+            this.dispatchEvent(new CustomEvent('range-change', { detail: { start, end }, bubbles: true, composed: true }))
+            this.dispatchEvent(new CustomEvent('confirm', { detail: { value: null, start, end }, bubbles: true, composed: true }))
         } else {
-            if (this.required && this.pendingValue === null) throw new Error('Date value is required')
-            this.value = this.pendingValue
-            this.dispatchEvent(new CustomEvent('date-change', { detail: { value: this.pendingValue }, bubbles: true, composed: true }))
-            this.dispatchEvent(new CustomEvent('confirm', { detail: { value: this.pendingValue, start: null, end: null }, bubbles: true, composed: true }))
+            const val = this.selectionController.pendingValue
+            if (this.required && val === null) throw new Error('Date value is required')
+            this.value = val
+            this.dispatchEvent(new CustomEvent('date-change', { detail: { value: val }, bubbles: true, composed: true }))
+            this.dispatchEvent(new CustomEvent('confirm', { detail: { value: val, start: null, end: null }, bubbles: true, composed: true }))
         }
         this.syncFormValue()
         await this.close('confirmed')
     }
 
-    protected isDayDisabled(millis: number): boolean {
-        if (this.isDisabledOrSoftDisabled) return true
-        if (this.min !== null && millis < this.min) return true
-        if (this.max !== null && millis > this.max) return true
-        return false
+    public clear(): void {
+        this.handleClear()
     }
 
-    protected syncInputText(): void {
-        const locale = this.effectiveLocale
-        this.inputText = this.pendingValue !== null ? formatLocaleDate(this.pendingValue, locale) : ''
-        this.inputEndText = this.pendingEnd !== null ? formatLocaleDate(this.pendingEnd, locale) : ''
-        if (this.selection === 'range' && this.pendingStart !== null) this.inputText = formatLocaleDate(this.pendingStart, locale)
+    public goToToday(): void {
+        this.setDisplayedMonth(todayUTCMidnight())
     }
 
-    protected commitInputText(): void {
-        const locale = this.effectiveLocale
-        try {
-            if (this.selection === 'range') {
-                const start = this.inputText.trim() === '' ? null : parseDateInput(this.inputText, locale)
-                const end = this.inputEndText.trim() === '' ? null : parseDateInput(this.inputEndText, locale)
-                if (start !== null && !isInRange(start)(this.min, this.max)) throw new Error('Start date out of range')
-                if (end !== null && !isInRange(end)(this.min, this.max)) throw new Error('End date out of range')
-                if (start !== null && end !== null && start > end) throw new Error('Start must be <= end')
-                this.pendingStart = start
-                this.pendingEnd = end
-            } else {
-                if (this.inputText.trim() === '') {
-                    this.pendingValue = null
-                    return
-                }
-                const millis = parseDateInput(this.inputText, locale)
-                if (!isInRange(millis)(this.min, this.max)) throw new Error('Date out of range')
-                this.pendingValue = millis
-            }
-        } catch (error) {
-            throw error instanceof Error ? error : new Error('Invalid date input')
-        }
-    }
-
-    protected handleDayClick(millis: number): void {
-        if (this.isDayDisabled(millis)) return
-        if (this.selection === 'range') {
-            if (this.pendingStart === null || (this.pendingStart !== null && this.pendingEnd !== null)) {
-                this.pendingStart = millis
-                this.pendingEnd = null
-            } else if (millis === this.pendingStart) {
-                this.pendingStart = null
-            } else if (millis < this.pendingStart) {
-                this.pendingEnd = this.pendingStart
-                this.pendingStart = millis
-            } else {
-                this.pendingEnd = millis
-            }
-            this.announcePendingSelection()
-            this.requestUpdate()
-            return
-        }
-        this.pendingValue = millis
-        this.dispatchEvent(new CustomEvent('date-change', { detail: { value: millis }, bubbles: true, composed: true }))
-        this.announcePendingSelection()
+    public setDisplayedMonth(millis: number): void {
+        const clamped = clampDateToBounds(this.bounds)(millis)
+        const monthStart = firstDayOfMonthMillis(clamped)
+        if (monthStart === this.selectionController.pendingMonth) return
+        this.selectionController.pendingMonth = monthStart
+        this.displayedMonth = monthStart
+        this.dispatchEvent(new CustomEvent('displayed-month-change', { detail: { displayedMonth: monthStart }, bubbles: true, composed: true }))
         this.requestUpdate()
     }
 
+    public handleDayClick(millis: number): void {
+        const kind = this.selectionController.selectDay(millis)
+        if (kind === null) return
+        if (kind === 'single') {
+            this.dispatchEvent(new CustomEvent('date-change', { detail: { value: millis }, bubbles: true, composed: true }))
+        }
+        this.announcePendingSelection()
+    }
+
     protected handlePrevMonth(): void {
-        const parts = fromUTCMidnight(this.pendingMonth)
-        this.pendingMonth = toUTCMidnight({ year: parts.year, month: parts.month, day: 1 }) - 1 * 86400000
-        const prev = fromUTCMidnight(this.pendingMonth)
-        this.pendingMonth = toUTCMidnight({ year: prev.year, month: prev.month, day: 1 })
+        this.setDisplayedMonth(addMonths(this.selectionController.pendingMonth)(-1))
     }
 
     protected handleNextMonth(): void {
-        const parts = fromUTCMidnight(this.pendingMonth)
-        const nextMonth = parts.month === 12 ? 1 : parts.month + 1
-        const nextYear = parts.month === 12 ? parts.year + 1 : parts.year
-        this.pendingMonth = toUTCMidnight({ year: nextYear, month: nextMonth, day: 1 })
+        this.setDisplayedMonth(addMonths(this.selectionController.pendingMonth)(1))
+    }
+
+    protected handlePrevYear(): void {
+        this.setDisplayedMonth(addMonths(this.selectionController.pendingMonth)(-12))
+    }
+
+    protected handleNextYear(): void {
+        this.setDisplayedMonth(addMonths(this.selectionController.pendingMonth)(12))
+    }
+
+    protected setDisplayMode(mode: DateDisplayMode): void {
+        if (this.displayMode === mode) return
+        this.hasExplicitDisplayMode = true
+        this.displayMode = mode
+        this.dispatchEvent(new CustomEvent('display-mode-change', { detail: { displayMode: mode }, bubbles: true, composed: true }))
     }
 
     protected handleToggleMode(): void {
-        if (this.displayMode === 'calendar') this.displayMode = 'input'
-        else if (this.displayMode === 'input') this.displayMode = 'calendar'
-        else this.displayMode = 'calendar'
-        this.syncInputText()
+        const next: DateDisplayMode = this.displayMode === 'input' ? 'calendar' : 'input'
+        this.setDisplayMode(next)
+        this.selectionController.syncInputText()
     }
 
     protected handleShowYear(): void {
-        this.displayMode = 'year'
+        this.setDisplayMode('year')
         this.scrollSelectedIntoView()
+    }
+
+    protected handleShowCalendar(): void {
+        this.setDisplayMode('calendar')
     }
 
     protected scrollSelectedIntoView(): void {
@@ -509,70 +546,27 @@ export abstract class BaseDatePicker extends composeMixin(
         })
     }
 
-    protected handleShowCalendar(): void {
-        this.displayMode = 'calendar'
-    }
-
     protected handleClear(): void {
-        if (this.disabled) return
+        if (this.isDisabledOrSoftDisabled) return
+        this.selectionController.clearSelection()
         if (this.selection === 'range') {
-            this.pendingStart = null
-            this.pendingEnd = null
             this.dispatchEvent(new CustomEvent('range-change', { detail: { start: null, end: null }, bubbles: true, composed: true }))
         } else {
-            this.pendingValue = null
             this.dispatchEvent(new CustomEvent('date-change', { detail: { value: null }, bubbles: true, composed: true }))
         }
-        this.syncInputText()
-        announce(this.localeController.message('datePicker', 'selectionCleared'))
-        this.requestUpdate()
-    }
-
-    private formatAnnouncementDate(millis: number): string {
-        return new Intl.DateTimeFormat(this.effectiveLocale, {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-            timeZone: 'UTC',
-        }).format(new Date(millis))
-    }
-
-    private announcePendingSelection(): void {
-        if (this.selection === 'range') {
-            if (this.pendingStart !== null && this.pendingEnd !== null) {
-                announce(this.localeController.format('datePicker', 'rangeSelected', {
-                    start: this.formatAnnouncementDate(this.pendingStart),
-                    end: this.formatAnnouncementDate(this.pendingEnd),
-                }))
-                return
-            }
-            if (this.pendingStart !== null) {
-                announce(this.localeController.format('datePicker', 'rangeStartSelected', {
-                    date: this.formatAnnouncementDate(this.pendingStart),
-                }))
-                return
-            }
-            announce(this.localeController.message('datePicker', 'selectionCleared'))
-            return
-        }
-        if (this.pendingValue !== null) {
-            announce(this.localeController.format('datePicker', 'selectedDate', {
-                date: this.formatAnnouncementDate(this.pendingValue),
-            }))
-            return
-        }
+        this.dispatchEvent(new CustomEvent('clear', { bubbles: true, composed: true }))
         announce(this.localeController.message('datePicker', 'selectionCleared'))
     }
 
     protected handleDockedMonthClick(month: number): void {
-        const parts = fromUTCMidnight(this.pendingMonth)
-        this.pendingMonth = clampDay(toUTCMidnight({ year: parts.year, month, day: 1 }))(this.min, this.max)
+        const parts = fromUTCMidnight(this.selectionController.pendingMonth)
+        this.setDisplayedMonth(toUTCMidnight({ year: parts.year, month, day: 1 }))
         this.openSubMenu = null
     }
 
     protected handleDockedYearClick(year: number): void {
-        const parts = fromUTCMidnight(this.pendingMonth)
-        this.pendingMonth = clampDay(toUTCMidnight({ year, month: parts.month, day: 1 }))(this.min, this.max)
+        const parts = fromUTCMidnight(this.selectionController.pendingMonth)
+        this.setDisplayedMonth(toUTCMidnight({ year, month: parts.month, day: 1 }))
         this.openSubMenu = null
     }
 
@@ -582,65 +576,15 @@ export abstract class BaseDatePicker extends composeMixin(
     }
 
     protected handleYearClick(year: number): void {
-        const parts = fromUTCMidnight(this.pendingMonth)
-        const day = 1
-        this.pendingMonth = clampDay(toUTCMidnight({ year, month: parts.month, day }))(this.min, this.max)
-        const clampedParts = fromUTCMidnight(this.pendingMonth)
-        if (clampedParts.year !== year) this.pendingMonth = toUTCMidnight({ year, month: clampedParts.month, day: 1 })
-        this.displayMode = 'calendar'
+        const parts = fromUTCMidnight(this.selectionController.pendingMonth)
+        this.setDisplayedMonth(toUTCMidnight({ year, month: parts.month, day: 1 }))
+        this.setDisplayMode('calendar')
     }
 
     protected handleDismiss(): void {
+        this.selectionController.clearError()
         this.dispatchEvent(new CustomEvent('dismiss', { bubbles: true, composed: true }))
         void this.close('dismissed')
-    }
-
-    protected handleTriggerClick(): void {
-        if (this.isDisabledOrSoftDisabled) return
-        if (this.open) {
-            this.openSubMenu = null
-            void this.close('dismissed')
-        } else void this.show()
-    }
-
-    protected handleTriggerKeydown(event: KeyboardEvent): void {
-        if (this.isDisabledOrSoftDisabled && (event.key === 'Enter' || event.key === ' ')) {
-            event.preventDefault()
-            event.stopImmediatePropagation()
-        }
-    }
-
-    protected renderFieldText(): string {
-        const locale = this.effectiveLocale
-        if (this.selection === 'range') {
-            if (this.pendingStart !== null && this.pendingEnd !== null) return `${formatLocaleDate(this.pendingStart, locale)} – ${formatLocaleDate(this.pendingEnd, locale)}`
-            return this.supportingText
-        }
-        if (this.pendingValue !== null) return formatLocaleDate(this.pendingValue, locale)
-        return this.supportingText
-    }
-
-    protected renderDocked(): unknown {
-        const placeholder = getDateInputPlaceholder(this.effectiveLocale).toUpperCase()
-        return html`
-            <div class="docked-wrap" part="container">
-                <button class="docked-field ${this.softDisabled ? 'soft-disabled' : ''}" part="control" @click=${this.handleTriggerClick} @keydown=${this.handleTriggerKeydown} ?disabled=${this.disabled} aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing} aria-haspopup="dialog" aria-expanded=${this.open ? 'true' : 'false'}>
-                    <span class="field-notch" part="label">${this.localeController.message('datePicker', 'fieldLabel')}</span>
-                    <span class="field-value" part="value">${this.renderFieldText()}</span>
-                    <span class="field-trailing" part="trailing-icon">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V8h14zM7 10h5v5H7z"/></svg>
-                    </span>
-                </button>
-                <span class="field-supporting" part="supporting-text">${placeholder}</span>
-            </div>
-            <div class="docked-menu" part="menu" ?hidden=${!this.open}>
-                <div class=${classMap({ ...this.getRenderClasses(), 'docked': true })} part="surface" role="dialog" aria-label=${this.supportingText}>
-                    ${this.renderElevation()}
-                    ${this.displayMode === 'year' ? this.renderYears() : this.displayMode === 'input' ? this.renderInputs() : this.renderCalendar('docked')}
-                    ${this.renderActions()}
-                </div>
-            </div>
-        `
     }
 
     protected handleDialogCancel(event: Event): void {
@@ -648,27 +592,35 @@ export abstract class BaseDatePicker extends composeMixin(
         this.handleDismiss()
     }
 
-    protected renderHeadlineText(): string {
-        if (this.headline !== '') return this.headline
-        const locale = this.effectiveLocale
-        if (this.selection === 'range') {
-            const short = (millis: number): string => new Date(millis).toLocaleDateString(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' })
-            if (this.pendingStart !== null && this.pendingEnd !== null) return `${short(this.pendingStart)} – ${short(this.pendingEnd)}`
-            if (this.pendingStart !== null) return `${short(this.pendingStart)} – …`
-            return fromUTCMidnight(this.pendingMonth).year.toString()
+    protected handleTriggerClick(): void {
+        if (this.isDisabledOrSoftDisabled) return
+        if (this.open) {
+            this.openSubMenu = null
+            void this.close('dismissed')
+        } else {
+            void this.show()
         }
-        if (this.pendingValue !== null) {
-            return new Date(this.pendingValue).toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
-        }
-        const monthParts = fromUTCMidnight(this.pendingMonth)
-        return new Date(Date.UTC(monthParts.year, monthParts.month - 1, 1)).toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' })
     }
 
-    protected renderInputHeadlineText(): string {
-        if (this.headline !== '') return this.headline
-        return this.selection === 'range'
-            ? this.localeController.message('datePicker', 'enterDates')
-            : this.localeController.message('datePicker', 'enterDate')
+    protected handleDockedInputChange(): void {
+        if (this.isDisabledOrSoftDisabled) return
+        if (!this.selectionController.validateAndApplyInputs()) return
+        if (this.selection === 'single') {
+            this.value = this.selectionController.pendingValue
+            this.dispatchEvent(new CustomEvent('date-change', { detail: { value: this.value }, bubbles: true, composed: true }))
+            this.syncFormValue()
+        }
+    }
+
+    protected handleModalInputChange(): void {
+        this.selectionController.validateAndApplyInputs()
+    }
+
+    protected handleConfirmClick(): void {
+        if (this.displayMode === 'input' && !this.selectionController.validateAndApplyInputs()) {
+            return
+        }
+        void this.confirm()
     }
 
     protected handleDialogKeydown(event: KeyboardEvent): void {
@@ -697,36 +649,87 @@ export abstract class BaseDatePicker extends composeMixin(
         if (millisAttr === null || millisAttr === undefined) return
         const current = Number(millisAttr)
         if (!Number.isInteger(current)) return
-        let next: number | null = null
-        if (event.key === 'ArrowLeft') next = current - 86400000
-        else if (event.key === 'ArrowRight') next = current + 86400000
-        else if (event.key === 'ArrowUp') next = current - 7 * 86400000
-        else if (event.key === 'ArrowDown') next = current + 7 * 86400000
-        else if (event.key === 'Home') next = current - ((new Date(current).getUTCDay() - this.firstDayOfWeek + 7) % 7) * 86400000
-        else if (event.key === 'End') next = current + (6 - ((new Date(current).getUTCDay() - this.firstDayOfWeek + 7) % 7)) * 86400000
-        else if (event.key === 'PageUp') next = this.pendingMonth
-        else if (event.key === 'PageDown') next = this.pendingMonth
-        else if (event.key === 'Enter' || event.key === ' ') {
+
+        if (event.key === 'Enter' || event.key === ' ') {
             this.handleDayClick(current)
             event.preventDefault()
             return
-        } else return
+        }
+
         if (event.key === 'PageUp' || event.key === 'PageDown') {
-            if (event.key === 'PageUp') this.handlePrevMonth()
-            else this.handleNextMonth()
+            const delta = (event.key === 'PageUp' ? -1 : 1) * (event.shiftKey ? 12 : 1)
+            const targetMillis = addMonths(current)(delta)
+            this.setDisplayedMonth(targetMillis)
             event.preventDefault()
-            this.updateComplete.then(() => {
-                const firstCell = this.shadowRoot?.querySelector<HTMLElement>('.day:not([disabled])')
-                firstCell?.focus()
+            void this.updateComplete.then(() => {
+                const cell = this.shadowRoot?.querySelector<HTMLElement>(`[data-millis="${targetMillis}"]:not([disabled])`)
+                    ?? this.shadowRoot?.querySelector<HTMLElement>('.day:not([disabled])')
+                cell?.focus()
             })
             return
         }
-        if (next === null || !isInRange(next)(this.min, this.max)) return
+
+        const dayOfWeekOffset = (new Date(current).getUTCDay() - this.firstDayOfWeek + 7) % 7
+        let next: number | null = null
+        switch (event.key) {
+            case 'ArrowLeft': next = current - MillisPerDay; break
+            case 'ArrowRight': next = current + MillisPerDay; break
+            case 'ArrowUp': next = current - 7 * MillisPerDay; break
+            case 'ArrowDown': next = current + 7 * MillisPerDay; break
+            case 'Home': next = current - dayOfWeekOffset * MillisPerDay; break
+            case 'End': next = current + (6 - dayOfWeekOffset) * MillisPerDay; break
+            default: return
+        }
+
+        if (!isDateSelectable({ bounds: this.bounds, selectableDates: this.selectableDates })(next)) return
         event.preventDefault()
-        this.updateComplete.then(() => {
-            const cell = this.shadowRoot?.querySelector<HTMLElement>(`[data-millis="${next}"]`)
-            cell?.focus()
+
+        const nextMonthStart = firstDayOfMonthMillis(next)
+        if (nextMonthStart !== this.selectionController.pendingMonth && this.variant !== 'fullscreen') {
+            this.setDisplayedMonth(nextMonthStart)
+        }
+        void this.updateComplete.then(() => {
+            this.shadowRoot?.querySelector<HTMLElement>(`[data-millis="${next}"]`)?.focus()
         })
+    }
+
+    private formatAnnouncementDate(millis: number): string {
+        return new Intl.DateTimeFormat(this.effectiveLocale, {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            timeZone: 'UTC',
+        }).format(new Date(millis))
+    }
+
+    private announcePendingSelection(): void {
+        if (this.selection === 'range') {
+            const start = this.selectionController.pendingStart
+            const end = this.selectionController.pendingEnd
+            if (start !== null && end !== null) {
+                announce(this.localeController.format('datePicker', 'rangeSelected', {
+                    start: this.formatAnnouncementDate(start),
+                    end: this.formatAnnouncementDate(end),
+                }))
+                return
+            }
+            if (start !== null) {
+                announce(this.localeController.format('datePicker', 'rangeStartSelected', {
+                    date: this.formatAnnouncementDate(start),
+                }))
+                return
+            }
+            announce(this.localeController.message('datePicker', 'selectionCleared'))
+            return
+        }
+        const val = this.selectionController.pendingValue
+        if (val !== null) {
+            announce(this.localeController.format('datePicker', 'selectedDate', {
+                date: this.formatAnnouncementDate(val),
+            }))
+            return
+        }
+        announce(this.localeController.message('datePicker', 'selectionCleared'))
     }
 
     protected shortMonthName(monthMillis: number): string {
@@ -739,19 +742,49 @@ export abstract class BaseDatePicker extends composeMixin(
         return new Date(Date.UTC(parts.year, parts.month - 1, 1)).toLocaleDateString(this.effectiveLocale, { month: 'long', year: 'numeric', timeZone: 'UTC' })
     }
 
+    protected renderHeadlineText(): string {
+        if (this.headline !== '') return this.headline
+        const locale = this.effectiveLocale
+        if (this.selection === 'range') {
+            const short = (millis: number): string => new Date(millis).toLocaleDateString(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' })
+            const start = this.selectionController.pendingStart
+            const end = this.selectionController.pendingEnd
+            if (start !== null && end !== null) return `${short(start)} – ${short(end)}`
+            if (start !== null) return `${short(start)} – …`
+            return fromUTCMidnight(this.selectionController.pendingMonth).year.toString()
+        }
+        const val = this.selectionController.pendingValue
+        if (val !== null) {
+            return new Date(val).toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
+        }
+        const monthParts = fromUTCMidnight(this.selectionController.pendingMonth)
+        return new Date(Date.UTC(monthParts.year, monthParts.month - 1, 1)).toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' })
+    }
+
+    protected renderInputHeadlineText(): string {
+        if (this.headline !== '') return this.headline
+        return this.selection === 'range'
+            ? this.localeController.message('datePicker', 'enterDates')
+            : this.localeController.message('datePicker', 'enterDate')
+    }
+
+    protected shouldShowClear(): boolean {
+        return this.showClearButton && this.variant !== 'docked' && this.displayMode !== 'input'
+    }
+
     protected renderModalNav(): unknown {
         return html`
             <div class="nav-row" part="nav">
                 <mdc-button class="menu-button" part="menu-button" exportparts="container: menu-button-container, label: menu-button-label, icon: menu-button-icon" variant="text" trailing-icon @click=${this.handleShowYear} aria-label=${this.localeController.message('datePicker', 'selectYear')} aria-haspopup="listbox">
-                    <span>${this.longMonthName(this.pendingMonth)}</span>
-                    <svg slot="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+                    <span>${this.longMonthName(this.selectionController.pendingMonth)}</span>
+                    ${ArrowDropDownIcon}
                 </mdc-button>
                 <div class="nav-buttons">
                     <mdc-icon-button part="nav-button" exportparts="container: nav-button-container" variant="standard" @click=${this.handlePrevMonth} aria-label=${this.localeController.message('datePicker', 'previousMonth')}>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                        ${ChevronLeftIcon}
                     </mdc-icon-button>
                     <mdc-icon-button part="nav-button" exportparts="container: nav-button-container" variant="standard" @click=${this.handleNextMonth} aria-label=${this.localeController.message('datePicker', 'nextMonth')}>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
+                        ${ChevronRightIcon}
                     </mdc-icon-button>
                 </div>
             </div>
@@ -759,12 +792,7 @@ export abstract class BaseDatePicker extends composeMixin(
     }
 
     protected renderDockedNav(): unknown {
-        const parts = fromUTCMidnight(this.pendingMonth)
-        const currentYear = new Date().getUTCFullYear()
-        const minYear = this.min !== null ? fromUTCMidnight(this.min).year : currentYear - 100
-        const maxYear = this.max !== null ? fromUTCMidnight(this.max).year : currentYear + 100
-        const months = getMonthNames(this.effectiveLocale, 'long')
-        const years = buildYearList(minYear)(maxYear)
+        const parts = fromUTCMidnight(this.selectionController.pendingMonth)
         const isOpen = this.openSubMenu !== null
         const monthActive = this.openSubMenu === 'month'
         const yearActive = this.openSubMenu === 'year'
@@ -773,16 +801,16 @@ export abstract class BaseDatePicker extends composeMixin(
         const monthGroup = monthActive || !isOpen
             ? html`
                 <mdc-button class="menu-button" part="menu-button" exportparts="container: menu-button-container, label: menu-button-label, icon: menu-button-icon" variant="text" trailing-icon @click=${() => this.toggleSubMenu('month')} aria-label=${selectMonthLabel} aria-haspopup="listbox" aria-expanded=${monthActive ? 'true' : 'false'}>
-                    <span>${this.shortMonthName(this.pendingMonth)}</span>
-                    <svg slot="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+                    <span>${this.shortMonthName(this.selectionController.pendingMonth)}</span>
+                    ${monthActive ? ArrowDropUpIcon : ArrowDropDownIcon}
                 </mdc-button>
             `
-            : html`<span class="menu-group-label">${this.shortMonthName(this.pendingMonth)}</span>`
+            : html`<span class="menu-group-label">${this.shortMonthName(this.selectionController.pendingMonth)}</span>`
         const yearGroup = yearActive || !isOpen
             ? html`
                 <mdc-button class="menu-button" part="menu-button" exportparts="container: menu-button-container, label: menu-button-label, icon: menu-button-icon" variant="text" trailing-icon @click=${() => this.toggleSubMenu('year')} aria-label=${selectYearLabel} aria-haspopup="listbox" aria-expanded=${yearActive ? 'true' : 'false'}>
                     <span>${parts.year}</span>
-                    <svg slot="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5z"/></svg>
+                    ${yearActive ? ArrowDropUpIcon : ArrowDropDownIcon}
                 </mdc-button>
             `
             : html`<span class="menu-group-label">${parts.year}</span>`
@@ -791,64 +819,70 @@ export abstract class BaseDatePicker extends composeMixin(
                 <div class="menu-group">
                     ${isOpen ? nothing : html`
                         <mdc-icon-button part="nav-button" exportparts="container: nav-button-container" variant="standard" @click=${this.handlePrevMonth} aria-label=${this.localeController.message('datePicker', 'previousMonth')}>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                            ${ChevronLeftIcon}
                         </mdc-icon-button>
                     `}
                     ${monthGroup}
                     ${isOpen ? nothing : html`
                         <mdc-icon-button part="nav-button" exportparts="container: nav-button-container" variant="standard" @click=${this.handleNextMonth} aria-label=${this.localeController.message('datePicker', 'nextMonth')}>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
+                            ${ChevronRightIcon}
                         </mdc-icon-button>
                     `}
                 </div>
                 <div class="menu-group">
                     ${isOpen ? nothing : html`
                         <mdc-icon-button part="nav-button" exportparts="container: nav-button-container" variant="standard" @click=${this.handlePrevYear} aria-label=${this.localeController.message('datePicker', 'previousYear')}>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                            ${ChevronLeftIcon}
                         </mdc-icon-button>
                     `}
                     ${yearGroup}
                     ${isOpen ? nothing : html`
                         <mdc-icon-button part="nav-button" exportparts="container: nav-button-container" variant="standard" @click=${this.handleNextYear} aria-label=${this.localeController.message('datePicker', 'nextYear')}>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.59 16.59 10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
+                            ${ChevronRightIcon}
                         </mdc-icon-button>
                     `}
                 </div>
-                ${isOpen ? html`
-                    <div class="menu" part="listbox" role="listbox" aria-label=${monthActive ? selectMonthLabel : selectYearLabel}>
-                        ${monthActive ? months.map((name, index) => {
-                            const selected = parts.month === index + 1
-                            return html`
-                                <button class=${classMap({ 'menu-item': true, 'selected': selected })} part="option" @click=${() => this.handleDockedMonthClick(index + 1)} role="option" aria-selected=${selected ? 'true' : 'false'}>
-                                    <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
-                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                                    <span>${name}</span>
-                                </button>
-                            `
-                        }) : years.map((year) => {
-                            const selected = parts.year === year
-                            return html`
-                                <button class=${classMap({ 'menu-item': true, 'selected': selected })} part="option" @click=${() => this.handleDockedYearClick(year)} role="option" aria-selected=${selected ? 'true' : 'false'}>
-                                    <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
-                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-                                    <span>${year}</span>
-                                </button>
-                            `
-                        })}
-                    </div>
-                ` : nothing}
             </div>
         `
     }
 
-    protected handlePrevYear(): void {
-        const parts = fromUTCMidnight(this.pendingMonth)
-        this.pendingMonth = clampDay(toUTCMidnight({ year: parts.year - 1, month: parts.month, day: 1 }))(this.min, this.max)
-    }
-
-    protected handleNextYear(): void {
-        const parts = fromUTCMidnight(this.pendingMonth)
-        this.pendingMonth = clampDay(toUTCMidnight({ year: parts.year + 1, month: parts.month, day: 1 }))(this.min, this.max)
+    protected renderDockedSubMenu(): unknown {
+        if (this.openSubMenu === null) return nothing
+        const parts = fromUTCMidnight(this.selectionController.pendingMonth)
+        const monthActive = this.openSubMenu === 'month'
+        const months = getMonthNames(this.effectiveLocale, 'long')
+        const yearBounds = resolveYearBounds(this.bounds)(this.yearRange)
+        const years = buildYearRange(yearBounds)
+        const selectabilityCtx = { bounds: this.bounds, selectableDates: this.selectableDates }
+        const label = monthActive
+            ? this.localeController.message('datePicker', 'selectMonth')
+            : this.localeController.message('datePicker', 'selectYear')
+        return html`
+            <div class="docked-submenu" part="listbox" role="listbox" aria-label=${label}>
+                ${monthActive
+                    ? months.map((name, index) => {
+                        const selected = parts.month === index + 1
+                        return html`
+                            <button class=${classMap({ 'menu-item': true, 'selected': selected })} part="option" @click=${() => this.handleDockedMonthClick(index + 1)} role="option" aria-selected=${selected ? 'true' : 'false'}>
+                                <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
+                                ${CheckIcon}
+                                <span>${name}</span>
+                            </button>
+                        `
+                    })
+                    : years.map((year) => {
+                        const selected = parts.year === year
+                        const yearDisabled = !isYearSelectable(selectabilityCtx)(year)
+                        return html`
+                            <button class=${classMap({ 'menu-item': true, 'selected': selected })} part="option" ?disabled=${yearDisabled} @click=${() => this.handleDockedYearClick(year)} role="option" aria-selected=${selected ? 'true' : 'false'}>
+                                <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
+                                ${CheckIcon}
+                                <span>${year}</span>
+                            </button>
+                        `
+                    })}
+            </div>
+        `
     }
 
     protected renderWeekdays(): unknown {
@@ -859,7 +893,7 @@ export abstract class BaseDatePicker extends composeMixin(
         return html`<div class="weekdays" part="weekdays" role="row">${weekdayNames.map((name) => html`<span class="weekday" role="columnheader">${name}</span>`)}</div>`
     }
 
-    protected renderDayGrid(monthMillis: number): unknown {
+    protected renderDayGrid(monthMillis: number, showOutsideDays: boolean): unknown {
         const locale = this.effectiveLocale
         const dayAriaFormatter = new Intl.DateTimeFormat(locale, {
             year: 'numeric',
@@ -867,135 +901,224 @@ export abstract class BaseDatePicker extends composeMixin(
             day: 'numeric',
             timeZone: 'UTC',
         })
-        const weeks = buildMonthGrid(monthMillis)(this.firstDayOfWeek)((millis) => this.isDayDisabled(millis))
+        const weeks = buildMonthGrid(monthMillis)(this.firstDayOfWeek)((millis) => this.selectionController.isDayDisabled(millis))
         const label = this.longMonthName(monthMillis)
+        const todayMillis = todayUTCMidnight()
+        const pendingValue = this.selectionController.pendingValue
+        const pendingStart = this.selectionController.pendingStart
+        const pendingEnd = this.selectionController.pendingEnd
+
+        // Drop trailing all-outside week in modal/fullscreen so 5-week months match Figma's exact height.
+        const visibleWeeks = showOutsideDays
+            ? weeks
+            : weeks.filter((week) => week.some((cell) => cell.inMonth))
+
         return html`
             <div class="grid" part="grid" role="grid" aria-label=${label} @keydown=${this.handleGridKeydown}>
-                ${weeks.map((week) => week.map((cell) => {
-            const parts = fromUTCMidnight(cell.millis)
-            const column = (new Date(cell.millis).getUTCDay() - this.firstDayOfWeek + 7) % 7
-            const isSelected = this.selection === 'single' ? this.pendingValue === cell.millis : cell.millis === this.pendingStart || cell.millis === this.pendingEnd
-            const inRange = this.selection === 'range' && this.pendingStart !== null && this.pendingEnd !== null && cell.millis > this.pendingStart && cell.millis < this.pendingEnd
-            const isStart = this.selection === 'range' && cell.millis === this.pendingStart
-            const isEnd = this.selection === 'range' && cell.millis === this.pendingEnd
-            const rangePending = this.selection === 'range' && this.pendingStart !== null && this.pendingEnd === null
-            const todayMillis = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate())
-            const classes = {
-                'day': true,
-                'outside': !cell.inMonth,
-                'selected': isSelected,
-                'today': cell.millis === todayMillis,
-                'in-range': inRange,
-                'range-start': isStart,
-                'range-end': isEnd,
-                'range-pending': rangePending,
-                'col-first': column === 0,
-                'col-last': column === 6,
-            }
-            return html`
-                        <button class=${classMap(classes)} part="day" data-millis=${cell.millis} ?disabled=${cell.disabled} @click=${() => this.handleDayClick(cell.millis)} role="gridcell" aria-selected=${isSelected ? 'true' : 'false'} aria-label=${dayAriaFormatter.format(new Date(cell.millis))} tabindex=${isSelected || cell.millis === todayMillis ? '0' : '-1'}>
+                ${visibleWeeks.map((week) => week.map((cell) => {
+                    if (!cell.inMonth && !showOutsideDays) {
+                        return html`<span class="day-null" aria-hidden="true"></span>`
+                    }
+                    const parts = fromUTCMidnight(cell.millis)
+                    const column = (new Date(cell.millis).getUTCDay() - this.firstDayOfWeek + 7) % 7
+                    const isSelected = this.selection === 'single'
+                        ? pendingValue === cell.millis
+                        : cell.millis === pendingStart || cell.millis === pendingEnd
+                    const inRange = this.selection === 'range' && pendingStart !== null && pendingEnd !== null && cell.millis > pendingStart && cell.millis < pendingEnd
+                    const isStart = this.selection === 'range' && cell.millis === pendingStart
+                    const isEnd = this.selection === 'range' && cell.millis === pendingEnd
+                    const rangePending = this.selection === 'range' && pendingStart !== null && pendingEnd === null
+                    const isFocusable = isSelected || cell.millis === todayMillis || (cell.inMonth && parts.day === 1)
+                    const classes = {
+                        'day': true,
+                        'outside': !cell.inMonth,
+                        'selected': isSelected,
+                        'today': cell.millis === todayMillis,
+                        'in-range': inRange,
+                        'range-start': isStart,
+                        'range-end': isEnd,
+                        'range-pending': rangePending,
+                        'col-first': column === 0,
+                        'col-last': column === 6,
+                    }
+                    return html`
+                        <button class=${classMap(classes)} part="day" data-millis=${cell.millis} ?disabled=${cell.disabled} @click=${() => this.handleDayClick(cell.millis)} role="gridcell" aria-selected=${isSelected ? 'true' : 'false'} aria-label=${dayAriaFormatter.format(new Date(cell.millis))} tabindex=${isFocusable ? '0' : '-1'}>
                             <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
                             <span class="day-inner">${parts.day}</span>
                         </button>
                     `
-        }))}
+                }))}
             </div>
         `
     }
 
     protected renderCalendar(mode: 'modal' | 'docked' = 'modal'): unknown {
+        if (mode === 'docked') {
+            return html`
+                ${this.renderDockedNav()}
+                ${this.openSubMenu !== null
+                    ? this.renderDockedSubMenu()
+                    : html`
+                        ${this.renderWeekdays()}
+                        ${this.renderDayGrid(this.selectionController.pendingMonth, true)}
+                    `}
+            `
+        }
         return html`
-            ${mode === 'docked' ? this.renderDockedNav() : this.renderModalNav()}
+            ${this.renderModalNav()}
             ${this.renderWeekdays()}
-            ${this.renderDayGrid(this.pendingMonth)}
+            ${this.renderDayGrid(this.selectionController.pendingMonth, false)}
         `
     }
 
-    protected renderStackedMonths(count = 6): unknown {
+    protected renderStackedMonths(): unknown {
+        const count = Math.max(1, Math.floor(this.stackedMonthCount))
         const months: number[] = []
-        for (let i = 0; i < count; i++) months.push(addMonths(this.pendingMonth)(i))
+        for (let i = 0; i < count; i++) months.push(addMonths(this.selectionController.pendingMonth)(i))
         return html`
             ${months.map((month) => html`
                 <p class="stack-month-label">${this.longMonthName(month)}</p>
-                ${this.renderDayGrid(month)}
+                ${this.renderDayGrid(month, false)}
             `)}
         `
     }
 
     protected renderYears(): unknown {
         const currentYear = new Date().getUTCFullYear()
-        const minYear = this.min !== null ? fromUTCMidnight(this.min).year : currentYear - 100
-        const maxYear = this.max !== null ? fromUTCMidnight(this.max).year : currentYear + 100
-        const years = buildYearList(minYear)(maxYear)
+        const yearBounds = resolveYearBounds(this.bounds)(this.yearRange)
+        const years = buildYearRange(yearBounds)
+        const selectabilityCtx = { bounds: this.bounds, selectableDates: this.selectableDates }
         return html`
             <div class="nav-row" part="nav">
                 <mdc-button class="menu-button" part="menu-button" exportparts="container: menu-button-container, label: menu-button-label, icon: menu-button-icon" variant="text" trailing-icon @click=${this.handleShowCalendar} aria-label=${this.localeController.message('datePicker', 'backToCalendar')}>
-                    <span>${this.longMonthName(this.pendingMonth)}</span>
-                    <svg slot="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14l5-5 5 5z"/></svg>
+                    <span>${this.longMonthName(this.selectionController.pendingMonth)}</span>
+                    ${ArrowDropUpIcon}
                 </mdc-button>
             </div>
             <div class="years" part="years" role="listbox" aria-label=${this.localeController.message('datePicker', 'selectYear')}>
                 ${years.map((year) => {
-            const selected = fromUTCMidnight(this.pendingMonth).year === year
-            return html`
-                        <button class=${classMap({ 'year': true, 'selected': selected, 'today': year === currentYear })} part="year" @click=${() => this.handleYearClick(year)} role="option" aria-selected=${selected ? 'true' : 'false'}>
+                    const selected = fromUTCMidnight(this.selectionController.pendingMonth).year === year
+                    const yearDisabled = !isYearSelectable(selectabilityCtx)(year)
+                    return html`
+                        <button class=${classMap({ 'year': true, 'selected': selected, 'today': year === currentYear })} part="year" ?disabled=${yearDisabled} @click=${() => this.handleYearClick(year)} role="option" aria-selected=${selected ? 'true' : 'false'}>
                             <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
                             <span class="year-inner">${year}</span>
                         </button>
                     `
-        })}
+                })}
             </div>
         `
     }
 
     protected renderInputField(label: string, field: 'start' | 'end'): unknown {
-        const text = field === 'start' ? this.inputText : this.inputEndText
+        const text = field === 'start' ? this.selectionController.inputText : this.selectionController.inputEndText
         const placeholder = getDateInputPlaceholder(this.effectiveLocale)
+        const isInvalid = this.selectionController.errorText !== ''
+            && (this.selectionController.errorField === field || this.selectionController.errorField === 'range')
         return html`
-            <label class="input-field" part="field">
+            <label class=${classMap({ 'input-field': true, 'invalid': isInvalid })} part="field">
                 <span class="input-label" part="label">${label}</span>
-                <input part="input" .value=${text} @input=${(e: Event) => {
-                if (field === 'start') this.inputText = (e.target as HTMLInputElement).value
-                else this.inputEndText = (e.target as HTMLInputElement).value
-            }} placeholder=${placeholder} aria-label=${label} inputmode="numeric" />
+                <input
+                    part="input"
+                    .value=${text}
+                    @input=${(e: Event) => this.selectionController.setInputText(field, (e.target as HTMLInputElement).value)}
+                    @change=${this.handleModalInputChange}
+                    placeholder=${placeholder}
+                    aria-label=${label}
+                    aria-invalid=${isInvalid ? 'true' : 'false'}
+                    inputmode="numeric"
+                />
             </label>
         `
     }
 
     protected renderInputs(): unknown {
         const startLabel = this.localeController.message('datePicker', 'fieldLabel')
-        if (this.selection === 'range') {
-            const endLabel = this.localeController.message('datePicker', 'endDateLabel')
-            return html`
+        const endLabel = this.localeController.message('datePicker', 'endDateLabel')
+        return html`
+            <div class="input-section">
                 <div class="input-row">
                     ${this.renderInputField(startLabel, 'start')}
-                    ${this.renderInputField(endLabel, 'end')}
+                    ${this.selection === 'range' ? this.renderInputField(endLabel, 'end') : nothing}
                 </div>
-            `
-        }
-        return html`
-            <div class="input-row">
-                ${this.renderInputField(startLabel, 'start')}
+                ${this.selectionController.errorText !== ''
+                    ? html`<p class="input-error" part="error-text" role="alert">${this.selectionController.errorText}</p>`
+                    : nothing}
             </div>
         `
     }
 
-    protected shouldShowClear(): boolean {
-        return this.variant !== 'docked' && this.displayMode !== 'input'
-    }
-
-    protected renderActions(): unknown {
+    protected renderActions(bordered = false): unknown {
         const end = html`
             <span class="actions-end">
                 <mdc-button part="action-button" exportparts="container: action-button-container, label: action-button-label" variant="text" @click=${this.handleDismiss}><span>${this.dismissLabel}</span></mdc-button>
-                <mdc-button part="action-button" exportparts="container: action-button-container, label: action-button-label" variant="text" @click=${() => { void this.confirm() }}><span>${this.confirmLabel}</span></mdc-button>
+                <mdc-button part="action-button" exportparts="container: action-button-container, label: action-button-label" variant="text" @click=${this.handleConfirmClick}><span>${this.confirmLabel}</span></mdc-button>
             </span>
         `
-        if (!this.shouldShowClear()) return html`<div class="actions" part="actions">${end}</div>`
+        const split = this.shouldShowClear()
+        const classes = {
+            'actions': true,
+            'actions-split': split,
+            'actions-bordered': bordered,
+        }
         return html`
-            <div class="actions actions-split" part="actions">
-                <mdc-button part="action-button" exportparts="container: action-button-container, label: action-button-label" variant="text" @click=${this.handleClear}><span>${this.clearLabel}</span></mdc-button>
+            <div class=${classMap(classes)} part="actions">
+                ${split ? html`<mdc-button part="action-button" exportparts="container: action-button-container, label: action-button-label" variant="text" @click=${this.handleClear}><span>${this.clearLabel}</span></mdc-button>` : nothing}
                 ${end}
+            </div>
+        `
+    }
+
+    protected renderDocked(): unknown {
+        const placeholder = getDateInputPlaceholder(this.effectiveLocale).toUpperCase()
+        const hasError = this.selectionController.errorText !== ''
+        const fieldClasses = {
+            'docked-field': true,
+            'disabled': this.disabled,
+            'soft-disabled': this.softDisabled,
+            'invalid': hasError,
+        }
+        return html`
+            <div class="docked-wrap" part="container">
+                <div class=${classMap(fieldClasses)} part="control" aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}>
+                    <span class="field-notch" part="label">${this.localeController.message('datePicker', 'fieldLabel')}</span>
+                    <input
+                        part="input"
+                        .value=${this.selectionController.inputText}
+                        placeholder=${placeholder}
+                        ?disabled=${this.disabled}
+                        ?readonly=${this.softDisabled}
+                        aria-disabled=${this.isDisabledOrSoftDisabled ? 'true' : nothing}
+                        aria-invalid=${hasError ? 'true' : 'false'}
+                        aria-label=${this.localeController.message('datePicker', 'fieldLabel')}
+                        inputmode="numeric"
+                        @input=${(e: Event) => this.selectionController.setInputText('start', (e.target as HTMLInputElement).value)}
+                        @change=${this.handleDockedInputChange}
+                    />
+                    <mdc-icon-button
+                        part="trailing-icon"
+                        exportparts="container: trailing-icon-container"
+                        variant="standard"
+                        ?disabled=${this.disabled}
+                        ?soft-disabled=${this.softDisabled}
+                        aria-label=${this.localeController.message('datePicker', 'openCalendar')}
+                        aria-haspopup="dialog"
+                        aria-expanded=${this.open ? 'true' : 'false'}
+                        @click=${this.handleTriggerClick}
+                    >
+                        ${CalendarIcon}
+                    </mdc-icon-button>
+                </div>
+                <span class=${classMap({ 'field-supporting': true, 'invalid': hasError })} part="supporting-text" role=${hasError ? 'alert' : nothing}>
+                    ${hasError ? this.selectionController.errorText : placeholder}
+                </span>
+            </div>
+            <div class="docked-menu" part="menu" ?hidden=${!this.open}>
+                <div class=${classMap({ ...this.getRenderClasses(), 'docked': true })} part="surface" role="dialog" aria-label=${this.supportingText}>
+                    ${this.renderElevation()}
+                    ${this.renderCalendar('docked')}
+                    ${this.openSubMenu === null ? this.renderActions() : nothing}
+                </div>
             </div>
         `
     }
@@ -1014,28 +1137,28 @@ export abstract class BaseDatePicker extends composeMixin(
                     ${this.renderElevation()}
                     <div class="top-bar" part="header">
                         <mdc-icon-button part="close-button" exportparts="container: close-button-container" variant="standard" @click=${this.handleDismiss} aria-label=${this.localeController.message('common', 'close')}>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+                            ${CloseIcon}
                         </mdc-icon-button>
-                        <mdc-button part="action-button" exportparts="container: action-button-container, label: action-button-label" variant="text" @click=${() => { void this.confirm() }}><span>${this._confirmLabel ?? this.localeController.message('common', 'save')}</span></mdc-button>
+                        <mdc-button part="action-button" exportparts="container: action-button-container, label: action-button-label" variant="text" @click=${this.handleConfirmClick}><span>${this._confirmLabel ?? this.localeController.message('common', 'save')}</span></mdc-button>
                     </div>
-                    <div class="header header-center" part="header">
-                        <p class="supporting-text" part="supporting-text">${this.supportingText}</p>
-                        <h2 class="headline" part="headline">
-                            <span>${headlineText}</span>
-                            ${this.showModeToggle && this.displayMode !== 'input' ? html`
-                                <mdc-icon-button part="mode-button" exportparts="container: mode-button-container" variant="standard" @click=${this.handleToggleMode} aria-label=${this.localeController.message('datePicker', 'switchToInput')}>
-                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>
-                                </mdc-icon-button>
-                            ` : nothing}
-                        </h2>
+                    <div class="header header-fullscreen" part="header">
+                        <div class="header-text">
+                            <p class="supporting-text" part="supporting-text">${this.supportingText}</p>
+                            <h2 class="headline" part="headline">${headlineText}</h2>
+                        </div>
+                        ${this.showModeToggle ? html`
+                            <mdc-icon-button part="mode-button" exportparts="container: mode-button-container" variant="standard" @click=${this.handleToggleMode} aria-label=${this.displayMode === 'input' ? this.localeController.message('datePicker', 'switchToCalendar') : this.localeController.message('datePicker', 'switchToInput')}>
+                                ${this.displayMode === 'input' ? CalendarIcon : EditIcon}
+                            </mdc-icon-button>
+                        ` : nothing}
                     </div>
                     <div class="divider" part="divider" role="separator"></div>
-                    <div class="months" part="body">
-                        ${this.displayMode === 'input' ? this.renderInputs() : html`
-                            ${this.renderWeekdays()}
-                            ${this.renderStackedMonths()}
+                    ${this.displayMode === 'input'
+                        ? this.renderInputs()
+                        : html`
+                            <div class="sticky-weekdays">${this.renderWeekdays()}</div>
+                            <div class="months" part="body">${this.renderStackedMonths()}</div>
                         `}
-                    </div>
                     <div class="divider" part="divider" role="separator"></div>
                     ${this.renderActions()}
                 </div>
@@ -1054,19 +1177,19 @@ export abstract class BaseDatePicker extends composeMixin(
                 <div class=${classMap(this.getRenderClasses())} part="surface">
                     ${this.renderElevation()}
                     <div class="header" part="header">
-                        <p class="supporting-text" part="supporting-text">${this.supportingText}</p>
-                        <h2 class="headline" part="headline">
-                            <span>${headlineText}</span>
-                            ${this.showModeToggle ? html`
-                                <mdc-icon-button part="mode-button" exportparts="container: mode-button-container" variant="standard" @click=${this.handleToggleMode} aria-label=${this.displayMode === 'input' ? this.localeController.message('datePicker', 'switchToCalendar') : this.localeController.message('datePicker', 'switchToInput')}>
-                                    ${this.displayMode === 'input' ? html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 3h-1V1h-2v2H8V1H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H5V8h14z"/></svg>` : html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>`}
-                                </mdc-icon-button>
-                            ` : nothing}
-                        </h2>
+                        <div class="header-text">
+                            <p class="supporting-text" part="supporting-text">${this.supportingText}</p>
+                            <h2 class="headline" part="headline">${headlineText}</h2>
+                        </div>
+                        ${this.showModeToggle ? html`
+                            <mdc-icon-button part="mode-button" exportparts="container: mode-button-container" variant="standard" @click=${this.handleToggleMode} aria-label=${isInput ? this.localeController.message('datePicker', 'switchToCalendar') : this.localeController.message('datePicker', 'switchToInput')}>
+                                ${isInput ? CalendarIcon : EditIcon}
+                            </mdc-icon-button>
+                        ` : nothing}
                     </div>
                     <div class="divider" part="divider" role="separator"></div>
                     ${this.renderDialogBody()}
-                    ${this.renderActions()}
+                    ${this.renderActions(this.displayMode === 'year')}
                 </div>
             </dialog>
         `

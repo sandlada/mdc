@@ -78,7 +78,7 @@ const StylePart = css`
         }
 
         .scrim {
-            background: var(--md-sys-color-scrim, #000);
+            background: var(--_scrim-color);
             display: none;
             inset: 0;
             opacity: 0.32;
@@ -107,17 +107,26 @@ const StylePart = css`
         }
 
         .header {
+            align-items: flex-end;
             box-sizing: border-box;
             display: flex;
-            flex-direction: column;
-            height: var(--_header-container-height);
+            gap: 8px;
             justify-content: space-between;
             margin-inline-start: calc(-1 * var(--_container-padding-inline-start));
             margin-inline-end: calc(-1 * var(--_container-padding-inline-end));
+            min-height: var(--_header-container-height);
             padding-block-start: var(--_header-container-padding-block-start);
             padding-block-end: var(--_header-container-padding-block-end);
             padding-inline-start: var(--_header-container-padding-inline-start);
             padding-inline-end: var(--_header-container-padding-inline-end);
+        }
+
+        .header-text {
+            display: flex;
+            flex: 1 0 0;
+            flex-direction: column;
+            gap: 36px;
+            min-width: 0;
         }
 
         .supporting-text {
@@ -131,13 +140,10 @@ const StylePart = css`
         }
 
         .headline {
-            align-items: center;
             color: var(--_enabled-headline-label-color);
-            display: flex;
             font-family: var(--_headline-label-font);
             font-size: var(--_headline-label-size);
             font-weight: var(--_headline-label-weight);
-            justify-content: space-between;
             letter-spacing: var(--_headline-label-tracking);
             line-height: var(--_headline-label-leading);
             margin: 0;
@@ -152,29 +158,30 @@ const StylePart = css`
             justify-content: space-between;
             margin-inline-start: calc(-1 * var(--_container-padding-inline-start));
             margin-inline-end: calc(-1 * var(--_container-padding-inline-end));
-            padding-inline-start: var(--_container-padding-inline-start);
-            padding-inline-end: var(--_container-padding-inline-end);
+            padding-inline-start: 16px;
+            padding-inline-end: 12px;
+            padding-block: 4px;
             position: relative;
         }
 
         .menu-button {
-            --mdc-button-enabled-text-label-color: var(--_enabled-menu-item-label-color);
-            --mdc-button-hovered-text-label-color: var(--_enabled-menu-item-label-color);
-            --mdc-button-focused-text-label-color: var(--_enabled-menu-item-label-color);
-            --mdc-button-pressed-text-label-color: var(--_enabled-menu-item-label-color);
+            --mdc-button-enabled-text-label-color: var(--_enabled-supporting-text-label-color);
+            --mdc-button-hovered-text-label-color: var(--_enabled-supporting-text-label-color);
+            --mdc-button-focused-text-label-color: var(--_enabled-supporting-text-label-color);
+            --mdc-button-pressed-text-label-color: var(--_enabled-supporting-text-label-color);
             --mdc-button-hovered-text-state-layer-color: var(--_hovered-year-state-layer-color);
             --mdc-button-hovered-text-state-layer-opacity: var(--_hovered-year-state-layer-opacity);
             --mdc-button-focused-text-state-layer-color: var(--_focused-year-state-layer-color);
             --mdc-button-focused-text-state-layer-opacity: var(--_focused-year-state-layer-opacity);
             --mdc-button-pressed-text-state-layer-color: var(--_pressed-year-state-layer-color);
             --mdc-button-pressed-text-state-layer-opacity: var(--_pressed-year-state-layer-opacity);
-            height: var(--_nav-container-height);
+            height: 40px;
         }
 
         .docked-nav {
-            flex-wrap: wrap;
             gap: 4px;
             justify-content: space-between;
+            padding-inline: 4px;
         }
 
         .menu-group {
@@ -184,32 +191,30 @@ const StylePart = css`
 
         .menu-group-label {
             align-items: center;
-            color: var(--_enabled-weekday-label-color);
+            color: var(--_enabled-supporting-text-label-color);
             display: inline-flex;
-            font-family: var(--_menu-item-label-font);
-            font-size: var(--_menu-item-label-size);
-            font-weight: var(--_menu-item-label-weight);
-            letter-spacing: var(--_menu-item-label-tracking);
-            line-height: var(--_menu-item-label-leading);
+            font-family: var(--_supporting-text-label-font);
+            font-size: var(--_supporting-text-label-size);
+            font-weight: var(--_supporting-text-label-weight);
+            letter-spacing: var(--_supporting-text-label-tracking);
+            line-height: var(--_supporting-text-label-leading);
             min-height: 40px;
+            opacity: var(--_enabled-disabled-day-label-opacity);
             padding-inline: 12px;
         }
 
-        .menu {
+        .docked-submenu {
             background: var(--_enabled-container-color);
             border: none;
             border-block-start: 1px solid var(--_enabled-divider-color);
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
-            inset-inline-start: 0;
-            inset-inline-end: 0;
-            max-height: 280px;
+            margin-inline-start: calc(-1 * var(--_container-padding-inline-start));
+            margin-inline-end: calc(-1 * var(--_container-padding-inline-end));
+            max-height: 360px;
             overflow-y: auto;
             padding-block: 8px;
-            position: absolute;
-            top: 100%;
-            z-index: 1;
         }
 
         .menu-item {
@@ -232,6 +237,11 @@ const StylePart = css`
             text-align: start;
         }
 
+        .menu-item:disabled {
+            cursor: default;
+            opacity: var(--_enabled-disabled-day-label-opacity);
+        }
+
         .menu-item mdc-ripple {
             position: absolute;
             ${MenuItemRippleStyles};
@@ -252,16 +262,8 @@ const StylePart = css`
             visibility: visible;
         }
 
-        .nav-label {
-            color: var(--_enabled-supporting-text-label-color);
-            font-family: var(--_weekday-label-font);
-            font-size: var(--_weekday-label-size);
-            font-weight: var(--_weekday-label-weight);
-        }
-
         .nav-buttons {
             display: flex;
-            gap: 4px;
         }
 
         .weekdays {
@@ -289,6 +291,12 @@ const StylePart = css`
             grid-template-columns: repeat(7, 1fr);
             margin: 0;
             padding: 0;
+        }
+
+        .day-null {
+            display: block;
+            height: var(--_day-container-size);
+            width: 100%;
         }
 
         .day {
@@ -332,6 +340,7 @@ const StylePart = css`
 
         .day.outside .day-inner {
             color: var(--_enabled-outside-month-day-label-color);
+            opacity: var(--_enabled-outside-month-day-label-opacity);
         }
 
         .day.today .day-inner {
@@ -343,6 +352,7 @@ const StylePart = css`
         .day.selected .day-inner {
             background: var(--_enabled-selected-day-container-color);
             color: var(--_enabled-selected-day-label-color);
+            opacity: 1;
         }
 
         .day.in-range .day-inner {
@@ -391,8 +401,6 @@ const StylePart = css`
             inset-inline-end: calc(-1 * var(--_container-padding-inline-end));
         }
 
-        /* Endpoint sitting on the container edge: the band full-bleeds to the
-           panel edge just like the middle cells. */
         .day.range-end.col-first::before {
             inset-inline-start: calc(-1 * var(--_container-padding-inline-start));
         }
@@ -429,9 +437,11 @@ const StylePart = css`
         .years {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 4px;
-            max-height: 320px;
+            gap: 0px 8px;
+            max-height: 312px;
             overflow-y: auto;
+            padding-block: 8px;
+            padding-inline: 12px;
         }
 
         .year {
@@ -440,16 +450,24 @@ const StylePart = css`
             border: none;
             cursor: pointer;
             display: flex;
-            height: var(--_day-container-size);
+            height: var(--_year-cell-height);
             align-items: center;
             justify-content: center;
             padding: 0;
             position: relative;
         }
 
+        .year:disabled {
+            cursor: default;
+        }
+
+        .year:disabled .year-inner {
+            opacity: var(--_enabled-disabled-day-label-opacity);
+        }
+
         .year mdc-ripple {
             border-radius: var(--_year-container-shape);
-            inset-block: calc((var(--_day-container-size) - var(--_year-container-height)) / 2);
+            inset-block: calc((var(--_year-cell-height) - var(--_year-container-height)) / 2);
             inset-inline: calc(50% - var(--_year-container-width) / 2);
             position: absolute;
             ${YearRippleStyles};
@@ -462,6 +480,9 @@ const StylePart = css`
             display: flex;
             font-family: var(--_year-label-font);
             font-size: var(--_year-label-size);
+            font-weight: var(--_year-label-weight);
+            letter-spacing: var(--_year-label-tracking);
+            line-height: var(--_year-label-leading);
             height: var(--_year-container-height);
             justify-content: center;
             width: var(--_year-container-width);
@@ -469,11 +490,14 @@ const StylePart = css`
 
         .year.today .year-inner {
             color: var(--_enabled-today-year-label-color);
+            outline: var(--_today-day-container-outline-width) solid var(--_today-day-container-outline-color);
+            outline-offset: -1px;
         }
 
         .year.selected .year-inner {
             background: var(--_enabled-selected-year-container-color);
             color: var(--_enabled-selected-year-label-color);
+            outline: none;
         }
 
         .year:focus-visible {
@@ -503,17 +527,31 @@ const StylePart = css`
             justify-content: flex-end;
             margin-inline-start: calc(-1 * var(--_container-padding-inline-start));
             margin-inline-end: calc(-1 * var(--_container-padding-inline-end));
-            padding-inline-start: var(--_container-padding-inline-start);
-            padding-inline-end: var(--_container-padding-inline-end);
+            padding-block-start: 4px;
+            padding-block-end: 8px;
+            padding-inline: 12px;
         }
 
         .actions-split {
             justify-content: space-between;
         }
 
+        .actions-bordered {
+            border-block-start: 1px solid var(--_enabled-divider-color);
+        }
+
         .actions-end {
             display: flex;
             gap: 8px;
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding-block-start: 18px;
+            padding-block-end: 8px;
+            padding-inline: 12px;
         }
 
         .input-row {
@@ -526,17 +564,24 @@ const StylePart = css`
             border: 1px solid var(--_enabled-input-outline-color);
             border-radius: 4px;
             display: flex;
+            flex: 1 0 0;
             flex-direction: column;
             height: 56px;
             justify-content: center;
+            min-width: 0;
             padding-inline: 16px;
-            padding-block-start: 8px;
             position: relative;
             width: 100%;
         }
 
         .input-field:focus-within {
             border-color: var(--_focused-input-outline-color);
+            border-width: 2px;
+            padding-inline: 15px;
+        }
+
+        .input-field.invalid {
+            border-color: var(--_enabled-error-color);
             border-width: 2px;
             padding-inline: 15px;
         }
@@ -559,6 +604,10 @@ const StylePart = css`
             color: var(--_focused-input-outline-color);
         }
 
+        .input-field.invalid .input-label {
+            color: var(--_enabled-error-color);
+        }
+
         .input-field input {
             appearance: none;
             background: transparent;
@@ -575,21 +624,51 @@ const StylePart = css`
             width: 100%;
         }
 
+        .input-error {
+            color: var(--_enabled-error-color);
+            font-family: var(--_input-label-font);
+            font-size: var(--_input-label-size);
+            font-weight: var(--_input-label-weight);
+            letter-spacing: var(--_input-label-tracking);
+            line-height: var(--_input-label-leading);
+            margin: 0;
+            padding-inline-start: 16px;
+        }
+
         .top-bar {
             align-items: center;
             box-sizing: border-box;
             display: flex;
             justify-content: space-between;
+            margin-inline-start: calc(-1 * var(--_container-padding-inline-start));
+            margin-inline-end: calc(-1 * var(--_container-padding-inline-end));
             padding-block-start: var(--_top-bar-container-padding-block-start);
             padding-block-end: var(--_top-bar-container-padding-block-end);
+            padding-inline-start: 4px;
+            padding-inline-end: 12px;
         }
 
-        .header-center {
-            text-align: center;
+        .header-fullscreen {
+            align-items: flex-end;
+            min-height: auto;
+            padding-block-start: 0px;
+            padding-block-end: 12px;
+            padding-inline-start: 64px;
+            padding-inline-end: 12px;
         }
 
-        .header-center .headline {
-            justify-content: center;
+        .header-fullscreen .header-text {
+            gap: 8px;
+            padding-block-end: 4px;
+        }
+
+        .header-fullscreen .headline {
+            min-height: 28px;
+        }
+
+        .sticky-weekdays {
+            background: var(--_enabled-container-color);
+            flex-shrink: 0;
         }
 
         .months {
@@ -606,27 +685,20 @@ const StylePart = css`
 
         .stack-month-label {
             color: var(--_enabled-supporting-text-label-color);
-            font-family: var(--_weekday-label-font);
-            font-size: var(--_weekday-label-size);
-            font-weight: var(--_weekday-label-weight);
-            letter-spacing: var(--_weekday-label-tracking);
-            line-height: var(--_weekday-label-leading);
+            font-family: var(--_supporting-text-label-font);
+            font-size: var(--_supporting-text-label-size);
+            font-weight: var(--_supporting-text-label-weight);
+            letter-spacing: var(--_supporting-text-label-tracking);
+            line-height: var(--_supporting-text-label-leading);
             margin: 0;
-            padding-block: 12px 4px;
+            padding-block: 16px 12px;
             padding-inline-start: 12px;
         }
 
         dialog.fullscreen {
             max-height: calc(100% - 48px);
             max-width: min(480px, calc(100% - 24px));
-            width: min(480px, calc(100% - 24px));
-        }
-
-        dialog.fullscreen .header {
-            height: auto;
-            justify-content: center;
-            padding-block-start: 8px;
-            padding-block-end: 8px;
+            width: min(360px, calc(100% - 24px));
         }
 
         dialog.fullscreen .container {
@@ -634,7 +706,7 @@ const StylePart = css`
         }
 
         dialog.fullscreen .months {
-            max-height: 420px;
+            max-height: 440px;
         }
 
         :host([variant='docked']) {
@@ -658,32 +730,61 @@ const StylePart = css`
 
         .docked-field {
             align-items: center;
-            appearance: none;
             background: transparent;
             border: 1px solid var(--_enabled-field-outline-color);
             border-radius: var(--_field-container-shape);
             box-sizing: border-box;
             color: var(--_enabled-field-label-color);
-            cursor: pointer;
             display: flex;
             font-family: var(--_field-label-font);
             font-size: var(--_field-label-size);
             font-weight: var(--_field-label-weight);
-            gap: 8px;
+            gap: 4px;
             height: var(--_field-container-height);
             justify-content: space-between;
             letter-spacing: var(--_field-label-tracking);
             line-height: var(--_field-label-leading);
-            min-width: 240px;
+            min-width: var(--_field-container-min-width);
             padding-inline-start: 16px;
-            padding-inline-end: 8px;
+            padding-inline-end: 4px;
             position: relative;
             width: 100%;
         }
 
-        .field-notch {
-            background: var(--md-sys-color-surface);
+        .docked-field:focus-within {
+            border-color: var(--_focused-field-outline-color);
+            border-width: 2px;
+            padding-inline-start: 15px;
+            padding-inline-end: 3px;
+        }
+
+        .docked-field.invalid {
+            border-color: var(--_enabled-error-color);
+            border-width: 2px;
+            padding-inline-start: 15px;
+            padding-inline-end: 3px;
+        }
+
+        .docked-field input {
+            appearance: none;
+            background: transparent;
+            border: none;
             color: var(--_enabled-field-label-color);
+            flex: 1 1 auto;
+            font-family: var(--_field-label-font);
+            font-size: var(--_field-label-size);
+            font-weight: var(--_field-label-weight);
+            letter-spacing: var(--_field-label-tracking);
+            line-height: var(--_field-label-leading);
+            min-width: 0;
+            outline: none;
+            padding: 0;
+            user-select: text;
+        }
+
+        .field-notch {
+            background: var(--_enabled-field-notch-surface-color);
+            color: var(--_enabled-field-supporting-label-color);
             font-family: var(--_field-supporting-label-font);
             font-size: var(--_field-supporting-label-size);
             inset-inline-start: 12px;
@@ -694,19 +795,12 @@ const StylePart = css`
             top: -8px;
         }
 
-        .field-value {
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+        .docked-field:focus-within .field-notch {
+            color: var(--_focused-field-outline-color);
         }
 
-        .field-trailing {
-            align-items: center;
-            background: var(--_enabled-field-trailing-container-color);
-            border-radius: 8px;
-            display: inline-flex;
-            justify-content: center;
-            padding: 8px;
+        .docked-field.invalid .field-notch {
+            color: var(--_enabled-error-color);
         }
 
         .field-supporting {
@@ -720,7 +814,11 @@ const StylePart = css`
             padding-inline-start: 16px;
         }
 
-        .docked-field:disabled {
+        .field-supporting.invalid {
+            color: var(--_enabled-error-color);
+        }
+
+        .docked-field.disabled {
             cursor: default;
             pointer-events: none;
             opacity: var(--_disabled-field-label-opacity);
@@ -732,23 +830,10 @@ const StylePart = css`
         }
 
         :host([disabled-cursor]) .docked-field,
+        :host([disabled-cursor]) .docked-field input,
         :host([disabled-cursor]) .day,
-        :host([disabled-cursor]) .nav-btn,
-        :host([disabled-cursor]) .month-btn {
+        :host([disabled-cursor]) .year {
             cursor: not-allowed;
-        }
-
-        .docked-field:focus-visible {
-            outline: 2px solid var(--_enabled-today-day-label-color);
-            outline-offset: 2px;
-        }
-
-        .docked-field svg {
-            color: var(--_enabled-field-icon-color);
-            flex-shrink: 0;
-            height: var(--_field-icon-size);
-            width: var(--_field-icon-size);
-            fill: currentColor;
         }
 
         :host([variant='docked']) .container {
@@ -820,7 +905,7 @@ export const DatePickerStyles = [
     `,
     css`@layer mdc.date-picker.variable {:host {${ModalTokens};}}`,
     css`@layer mdc.date-picker.variable {:host([variant='docked']) {${DockedTokens};}}`,
+    css`@layer mdc.date-picker.variable {:host([variant='modal-input']), :host([display-mode='input']) {${InputTokens};}}`,
     css`@layer mdc.date-picker.variable {:host([variant='fullscreen']) {${FullscreenTokens};}}`,
-    css`@layer mdc.date-picker.variable {:host([display-mode='input']) {${InputTokens};}}`,
     StylePart,
 ]

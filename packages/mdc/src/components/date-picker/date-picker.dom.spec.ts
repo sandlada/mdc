@@ -38,16 +38,19 @@ describe('mdc-date-picker (DOM)', () => {
         expect(el.shadowRoot!.querySelectorAll('[role="gridcell"]').length).toBeGreaterThan(0)
     })
 
-    it('supports soft-disabled on docked date picker without disabling native button or pointer-events', async () => {
+    it('supports soft-disabled on docked date picker without disabling native input or pointer-events', async () => {
         const el = await fixture<DatePicker>(html`<mdc-date-picker variant="docked" soft-disabled></mdc-date-picker>`)
-        const field = el.shadowRoot!.querySelector('.docked-field') as HTMLButtonElement
+        const field = el.shadowRoot!.querySelector('.docked-field') as HTMLElement
+        const input = field.querySelector('input') as HTMLInputElement
+        const trigger = field.querySelector('mdc-icon-button') as HTMLElement
         expect(el.disabled).toBe(false)
         expect(el.softDisabled).toBe(true)
-        expect(field.disabled).toBe(false)
+        expect(input.disabled).toBe(false)
         expect(field.getAttribute('aria-disabled')).toBe('true')
+        expect(input.getAttribute('aria-disabled')).toBe('true')
         expect(getComputedStyle(field).pointerEvents).not.toBe('none')
 
-        field.click()
+        trigger.click()
         await el.updateComplete
         expect(el.open).toBe(false)
     })
@@ -115,5 +118,75 @@ describe('mdc-date-picker (DOM)', () => {
         clearBtn.click()
         await rangePicker.updateComplete
         expect(getLiveText()).toBe('Cleared dates')
+    })
+
+    it('renders empty non-interactive null cells for outside-month days in modal, and muted outside cells in docked', async () => {
+        const aug1 = Date.UTC(2025, 7, 1)
+        const modal = await fixture<DatePicker>(html`
+            <mdc-date-picker variant="modal" .displayedMonth=${aug1} open></mdc-date-picker>
+        `)
+        await modal.updateComplete
+        expect(modal.shadowRoot!.querySelectorAll('.day.outside').length).toBe(0)
+        expect(modal.shadowRoot!.querySelectorAll('.day-null').length).toBeGreaterThan(0)
+        expect(modal.shadowRoot!.querySelectorAll('button.day').length).toBe(31)
+
+        const docked = await fixture<DatePicker>(html`
+            <mdc-date-picker variant="docked" .displayedMonth=${aug1} open></mdc-date-picker>
+        `)
+        await docked.updateComplete
+        expect(docked.shadowRoot!.querySelectorAll('.day.outside').length).toBeGreaterThan(0)
+    })
+
+    it('defaults variant="modal-input" to input mode and validates inline errors without throwing on input', async () => {
+        const el = await fixture<DatePicker>(html`<mdc-date-picker variant="modal-input" locale="en-US" open></mdc-date-picker>`)
+        await el.updateComplete
+        expect(el.displayMode).toBe('input')
+        const input = el.shadowRoot!.querySelector('input') as HTMLInputElement
+        expect(input).not.toBeNull()
+
+        input.value = '99/99/2025'
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        input.dispatchEvent(new Event('change', { bubbles: true }))
+        await el.updateComplete
+        expect(el.errorText.length).toBeGreaterThan(0)
+        expect(input.getAttribute('aria-invalid')).toBe('true')
+    })
+
+    it('navigates across month boundaries with ArrowRight and years with Shift+PageDown', async () => {
+        const aug1 = Date.UTC(2025, 7, 1)
+        const aug31 = Date.UTC(2025, 7, 31)
+        const el = await fixture<DatePicker>(html`
+            <mdc-date-picker variant="modal" .displayedMonth=${aug1} .value=${aug31} open></mdc-date-picker>
+        `)
+        await el.updateComplete
+        const aug31Btn = el.shadowRoot!.querySelector(`[data-millis="${aug31}"]`) as HTMLButtonElement
+        aug31Btn.focus()
+        aug31Btn.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+        await el.updateComplete
+
+        const sep1 = Date.UTC(2025, 8, 1)
+        expect(el.shadowRoot!.querySelector(`[data-millis="${sep1}"]`)).not.toBeNull()
+
+        const sep1Btn = el.shadowRoot!.querySelector(`[data-millis="${sep1}"]`) as HTMLButtonElement
+        sep1Btn.focus()
+        sep1Btn.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', shiftKey: true, bubbles: true }))
+        await el.updateComplete
+        expect(el.shadowRoot!.querySelector(`[data-millis="${Date.UTC(2026, 8, 1)}"]`)).not.toBeNull()
+    })
+
+    it('supports editable docked input field and respects show-clear-button=false', async () => {
+        const docked = await fixture<DatePicker>(html`<mdc-date-picker variant="docked" locale="en-US"></mdc-date-picker>`)
+        await docked.updateComplete
+        const input = docked.shadowRoot!.querySelector('.docked-field input') as HTMLInputElement
+        expect(input).not.toBeNull()
+        input.value = '08/17/2025'
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        input.dispatchEvent(new Event('change', { bubbles: true }))
+        await docked.updateComplete
+        expect(docked.value).toBe(Date.UTC(2025, 7, 17))
+
+        const modal = await fixture<DatePicker>(html`<mdc-date-picker variant="modal" .showClearButton=${false} open></mdc-date-picker>`)
+        await modal.updateComplete
+        expect(modal.shadowRoot!.querySelector('.actions-split')).toBeNull()
     })
 })

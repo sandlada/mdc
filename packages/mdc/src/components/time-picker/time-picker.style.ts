@@ -60,7 +60,7 @@ const StylePart = css`
             margin: auto;
             max-height: min(640px, calc(100% - 48px));
             max-width: min(640px, calc(100% - 48px));
-            min-width: 280px;
+            min-width: 264px;
             outline: none;
             overflow: visible;
             padding: 0;
@@ -77,7 +77,7 @@ const StylePart = css`
         }
 
         .scrim {
-            background: var(--md-sys-color-scrim, #000);
+            background: var(--_scrim-color);
             display: none;
             inset: 0;
             opacity: 0.32;
@@ -96,6 +96,7 @@ const StylePart = css`
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
+            gap: 20px;
             padding-block-start: var(--_container-padding-block-start);
             padding-block-end: var(--_container-padding-block-end);
             padding-inline-start: var(--_container-padding-inline-start);
@@ -117,7 +118,7 @@ const StylePart = css`
         .body {
             align-items: center;
             display: flex;
-            gap: 24px;
+            gap: 36px;
         }
 
         :host([orientation='vertical']) .body {
@@ -126,11 +127,12 @@ const StylePart = css`
 
         :host([orientation='horizontal']) .body {
             flex-direction: row;
+            gap: 52px;
         }
 
         .selectors {
             display: flex;
-            gap: 8px;
+            gap: 12px;
         }
 
         :host([orientation='vertical']) .selectors {
@@ -141,13 +143,13 @@ const StylePart = css`
         :host([orientation='horizontal']) .selectors {
             align-items: flex-start;
             flex-direction: column;
-            gap: 24px;
+            gap: 16px;
         }
 
         .time-selectors {
             align-items: center;
             display: flex;
-            gap: 8px;
+            gap: 0px;
         }
 
         .time-cell {
@@ -174,7 +176,7 @@ const StylePart = css`
             width: var(--_time-selector-container-width);
         }
 
-        :host([is-24-hour]) .time-cell {
+        :host([is-24-hour][orientation='vertical']) .time-cell {
             width: var(--_time-selector-wide-container-width);
         }
 
@@ -195,25 +197,31 @@ const StylePart = css`
         }
 
         .separator {
+            align-items: center;
             color: var(--_enabled-time-selector-separator-color);
+            display: inline-flex;
             font-family: var(--_time-selector-label-font);
             font-size: var(--_time-selector-label-size);
+            justify-content: center;
+            width: 24px;
         }
 
         .period {
             border: 1px solid var(--_enabled-period-selector-outline-color);
-            border-radius: 12px;
+            border-radius: var(--_period-selector-container-shape);
+            box-sizing: border-box;
             display: flex;
             overflow: hidden;
         }
 
-        :host([orientation='vertical']) .period {
+        :host([orientation='vertical']) .period,
+        :host([variant='input']) .period {
             flex-direction: column;
             height: var(--_period-selector-vertical-container-height);
             width: var(--_period-selector-vertical-container-width);
         }
 
-        :host([orientation='horizontal']) .period {
+        :host([orientation='horizontal']:not([variant='input'])) .period {
             flex-direction: row;
             height: var(--_period-selector-horizontal-container-height);
             width: var(--_period-selector-horizontal-container-width);
@@ -236,6 +244,15 @@ const StylePart = css`
             line-height: var(--_period-selector-label-leading);
             padding: 0;
             position: relative;
+        }
+
+        :host([orientation='vertical']) .period-button:first-child,
+        :host([variant='input']) .period-button:first-child {
+            border-block-end: 1px solid var(--_enabled-period-selector-outline-color);
+        }
+
+        :host([orientation='horizontal']:not([variant='input'])) .period-button:first-child {
+            border-inline-end: 1px solid var(--_enabled-period-selector-outline-color);
         }
 
         .period-button mdc-ripple {
@@ -269,15 +286,30 @@ const StylePart = css`
             display: flex;
             font-family: var(--_dial-label-font);
             font-size: var(--_dial-label-size);
+            font-weight: var(--_dial-label-weight);
+            letter-spacing: var(--_dial-label-tracking);
+            line-height: var(--_dial-label-leading);
             height: var(--_dial-selector-handle-size);
             justify-content: center;
             padding: 0;
             position: absolute;
             width: var(--_dial-selector-handle-size);
+            z-index: 1;
+        }
+
+        .dial-label.selected {
+            color: var(--_enabled-dial-selected-label-color);
         }
 
         .dial-label mdc-ripple {
             border-radius: inherit;
+            position: absolute;
+            ${DialRippleStyles};
+        }
+
+        .dial-label:focus-visible {
+            outline: 2px solid var(--_enabled-dial-selector-color);
+            outline-offset: 2px;
         }
 
         .container.disabled {
@@ -296,14 +328,6 @@ const StylePart = css`
         :host([disabled-cursor]) .dial {
             cursor: not-allowed;
         }
-            position: absolute;
-            ${DialRippleStyles};
-        }
-
-        .dial-label:focus-visible {
-            outline: 2px solid var(--_enabled-dial-selector-color);
-            outline-offset: 2px;
-        }
 
         .dial-track {
             background: var(--_enabled-dial-selector-color);
@@ -317,8 +341,6 @@ const StylePart = css`
             z-index: 0;
         }
 
-        /* While dragging the hand follows magnetically with a faster,
-           overshoot-free curve. */
         .dial.dragging .dial-track {
             transition-duration: 150ms, 200ms;
             transition-timing-function: ${unsafeCSS(Easing.Standard.ToCSSValue())}, ${unsafeCSS(Easing.StandardDefaultSpatial.ToCSSValue())};
@@ -327,7 +349,7 @@ const StylePart = css`
         .dial-handle {
             align-items: center;
             background: var(--_enabled-dial-selector-color);
-            border-radius: 50%;
+            border-radius: var(--_dial-selector-handle-shape);
             bottom: calc(var(--_dial-selector-handle-size) / -2);
             color: var(--_enabled-dial-selected-label-color);
             display: flex;
@@ -338,9 +360,6 @@ const StylePart = css`
             left: 50%;
             line-height: var(--_dial-label-leading);
             position: absolute;
-            /* Counter-rotates against the track so the value stays upright;
-               the transform is provided inline and must share the track's
-               transition to remain upright while the hand sweeps. */
             transition: transform 500ms ${unsafeCSS(Easing.ExpressiveFastSpatial.ToCSSValue())};
             width: var(--_dial-selector-handle-size);
         }
@@ -361,20 +380,26 @@ const StylePart = css`
             z-index: 1;
         }
 
-        .inputs {
-            align-items: flex-start;
+        .inputs-wrap {
             display: flex;
+            flex-direction: column;
             gap: 8px;
         }
 
-        :host([orientation='vertical']) .inputs {
-            justify-content: space-between;
+        .inputs {
+            align-items: flex-start;
+            display: flex;
+            gap: 0px;
+        }
+
+        .inputs .period {
+            margin-inline-start: 12px;
         }
 
         .input-field {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 7px;
         }
 
         .input-cell {
@@ -383,9 +408,12 @@ const StylePart = css`
             border: 2px solid transparent;
             border-radius: var(--_input-container-shape);
             box-sizing: border-box;
-            color: var(--md-sys-color-on-surface);
-            font-family: var(--_time-selector-label-font);
-            font-size: var(--_time-selector-label-size);
+            color: var(--_enabled-input-text-color);
+            font-family: var(--_input-text-font);
+            font-size: var(--_input-text-size);
+            font-weight: var(--_input-text-weight);
+            letter-spacing: var(--_input-text-tracking);
+            line-height: var(--_input-text-leading);
             height: var(--_input-container-height);
             padding: 0;
             text-align: center;
@@ -393,20 +421,34 @@ const StylePart = css`
             width: var(--_input-container-width);
         }
 
-        :host([is-24-hour]) .input-cell {
-            width: var(--_time-selector-wide-container-width);
-        }
-
         .input-cell:focus {
             background: var(--_focused-input-container-color);
             border-color: var(--_focused-input-outline-color);
+            color: var(--_focused-input-text-color);
             outline: none;
+        }
+
+        .input-cell.invalid {
+            border-color: var(--_enabled-error-color);
         }
 
         .input-label {
             color: var(--_enabled-input-label-color);
-            font-family: var(--_dial-label-font);
-            font-size: var(--_dial-label-size);
+            font-family: var(--_input-supporting-label-font);
+            font-size: var(--_input-supporting-label-size);
+            font-weight: var(--_input-supporting-label-weight);
+            letter-spacing: var(--_input-supporting-label-tracking);
+            line-height: var(--_input-supporting-label-leading);
+        }
+
+        .input-error {
+            color: var(--_enabled-error-color);
+            font-family: var(--_input-supporting-label-font);
+            font-size: var(--_input-supporting-label-size);
+            font-weight: var(--_input-supporting-label-weight);
+            letter-spacing: var(--_input-supporting-label-tracking);
+            line-height: var(--_input-supporting-label-leading);
+            margin: 0;
         }
 
         .inputs .separator {
@@ -421,15 +463,11 @@ const StylePart = css`
             display: flex;
             gap: 8px;
             justify-content: flex-end;
+            margin-inline-start: -12px;
         }
 
         .actions-spacer {
             flex: 1;
-        }
-
-        .entry-toggle {
-            --mdc-icon-button-container-color: var(--md-sys-color-on-surface-variant);
-            --mdc-icon-button-icon-color: var(--md-sys-color-surface-container-highest);
         }
     }
 
@@ -460,16 +498,18 @@ const StylePart = css`
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .dial-track,
-        .dial.dragging .dial-track,
-        .dial-handle,
-        .dial.dragging .dial-handle,
-        *,
-        *::before,
-        *::after {
-            animation: none;
-            transition: none;
+    @layer mdc.time-picker.motion {
+        @media (prefers-reduced-motion: reduce) {
+            .dial-track,
+            .dial.dragging .dial-track,
+            .dial-handle,
+            .dial.dragging .dial-handle,
+            *,
+            *::before,
+            *::after {
+                animation: none;
+                transition: none;
+            }
         }
     }
 `

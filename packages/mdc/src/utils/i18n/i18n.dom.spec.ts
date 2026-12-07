@@ -190,7 +190,8 @@ describe('i18n & RTL integration (DOM)', () => {
             expect(el.hasAttribute('is-24-hour')).toBe(true)
             expect(el.shadowRoot!.querySelector('.period')).toBeNull()
             const dialLabels = el.shadowRoot!.querySelectorAll('.dial-label')
-            expect(dialLabels[1]?.getAttribute('aria-label')).toBe('13 Stunden')
+            expect(dialLabels[1]?.getAttribute('aria-label')).toBe('1 Stunde')
+            expect(dialLabels[13]?.getAttribute('aria-label')).toBe('13 Stunden')
 
             // Arabic 12-hour periods
             el.locale = 'ar-EG'

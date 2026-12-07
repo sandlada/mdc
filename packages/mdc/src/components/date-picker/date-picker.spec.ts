@@ -3,9 +3,11 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
+import { Shape } from '@sandlada/mdk'
 import { describe, expect, it } from 'vitest'
 import { DatePicker } from './date-picker'
 import { DatePickerDockedDefinition, DatePickerInputDefinition, DatePickerModalDefinition } from './date-picker.definition'
+import { DatePickerStyles } from './date-picker.style'
 
 describe('mdc-date-picker component', () => {
     it('initializes with MD3 defaults', () => {
@@ -96,5 +98,34 @@ describe('mdc-date-picker component', () => {
         expect(el.disableElevation).toBe(false)
         el.disableElevation = true
         expect(el.disableElevation).toBe(true)
+    })
+
+    it('enforces zero CSS var() fallbacks in DatePickerStyles component layer', () => {
+        const componentCss = DatePickerStyles[DatePickerStyles.length - 1]!.cssText
+        expect(componentCss).not.toMatch(/var\([^)]*,/)
+    })
+
+    it('matches Figma M3 dimensions and shape tokens', () => {
+        expect(DatePickerDockedDefinition['container-shape-start-start']).toBe(Shape.Large)
+        expect(DatePickerInputDefinition['container-min-width']).toBe('328px')
+        expect(DatePickerModalDefinition['year-container-width']).toBe('72px')
+        expect(DatePickerModalDefinition['year-container-height']).toBe('36px')
+        expect(DatePickerModalDefinition['scrim-color']).toBeDefined()
+        expect(DatePickerModalDefinition['enabled-error-color']).toBeDefined()
+    })
+
+    it('supports AndroidX SelectableDates, yearRange, showClearButton, and modal-input default mode', () => {
+        const el = new DatePicker()
+        expect(el.showClearButton).toBe(true)
+        expect(el.yearRange).toEqual({ minYear: 1900, maxYear: 2100 })
+        expect(el.errorText).toBe('')
+
+        const blocked = Date.UTC(2025, 7, 17)
+        el.selectableDates = {
+            isSelectableDate: (millis) => millis !== blocked,
+            isSelectableYear: (year) => year >= 2020,
+        }
+        el.handleDayClick(blocked)
+        expect(el.value).toBeNull()
     })
 })

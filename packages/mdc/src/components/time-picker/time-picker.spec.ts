@@ -3,9 +3,11 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
+import { Shape } from '@sandlada/mdk'
 import { describe, expect, it } from 'vitest'
 import { TimePicker } from './time-picker'
 import { TimePickerDialDefinition, TimePickerInputDefinition } from './time-picker.definition'
+import { TimePickerStyles } from './time-picker.style'
 
 describe('mdc-time-picker component', () => {
     it('initializes with MD3 defaults', () => {
@@ -50,5 +52,36 @@ describe('mdc-time-picker component', () => {
         expect(typeof (el as unknown as Record<string, unknown>)['renderElevation']).toBe('function')
         expect(typeof (el as unknown as Record<string, unknown>)['handleDialogKeydown']).toBe('function')
         expect(el.disableElevation).toBe(false)
+    })
+
+    it('enforces zero CSS var() fallbacks in TimePickerStyles component layer', () => {
+        const componentCss = TimePickerStyles[TimePickerStyles.length - 1]!.cssText
+        expect(componentCss).not.toMatch(/var\([^)]*,/)
+    })
+
+    it('matches Figma M3 shape, error, and scrim tokens', () => {
+        expect(TimePickerDialDefinition['time-selector-container-shape-start-start']).toBe(Shape.Small)
+        expect(TimePickerDialDefinition['period-selector-container-shape']).toBe(Shape.Small)
+        expect(TimePickerInputDefinition['input-container-shape']).toBe(Shape.Small)
+        expect(TimePickerDialDefinition['scrim-color']).toBeDefined()
+        expect(TimePickerDialDefinition['enabled-error-color']).toBeDefined()
+    })
+
+    it('supports AndroidX/Web APIs: value, setTime, showModeToggle, autoSwitchToMinute, and input headline', () => {
+        const el = new TimePicker()
+        expect(el.showModeToggle).toBe(true)
+        expect(el.autoSwitchToMinute).toBe(true)
+        expect(el.headline).toBe('Select time')
+        el.variant = 'input'
+        expect(el.headline).toBe('Enter time')
+
+        el.setTime(7, 30)
+        expect(el.hour).toBe(7)
+        expect(el.minute).toBe(30)
+        expect(el.value).toBe('07:30')
+
+        el.value = '20:15'
+        expect(el.hour).toBe(20)
+        expect(el.minute).toBe(15)
     })
 })
