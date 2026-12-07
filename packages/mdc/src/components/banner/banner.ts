@@ -8,6 +8,7 @@ import { customElement, property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../utils/aria'
 import { composeMixin } from '../../utils/compose-mixin'
+import '../button/button'
 import '../icon/icon'
 import {
     BannerClosedEvent,
@@ -246,21 +247,23 @@ export class MDCBanner extends composeMixin(
                         </div>
                         <div class="actions" part="actions" ?hidden=${!hasAnyActions}>
                             <slot name="secondary-action" @slotchange=${this.handleSecondaryActionSlotChange}></slot>
-                            <button
-                                type="button"
+                            <mdc-button
                                 class="action secondary"
                                 part="secondary-action"
+                                exportparts="container: secondary-action-container, label: secondary-action-label"
+                                variant="text"
                                 ?hidden=${this.hasSlottedSecondaryAction || !this.secondaryAction}
                                 @click=${this.handleSecondaryActionClick}
-                            >${this.secondaryAction}</button>
+                            >${this.secondaryAction}</mdc-button>
                             <slot name="primary-action" @slotchange=${this.handlePrimaryActionSlotChange}></slot>
-                            <button
-                                type="button"
+                            <mdc-button
                                 class="action primary"
                                 part="primary-action"
+                                exportparts="container: primary-action-container, label: primary-action-label"
+                                variant="text"
                                 ?hidden=${this.hasSlottedPrimaryAction || !this.primaryAction}
                                 @click=${this.handlePrimaryActionClick}
-                            >${this.primaryAction}</button>
+                            >${this.primaryAction}</mdc-button>
                             <slot name="actions" @slotchange=${this.handleActionsSlotChange}></slot>
                         </div>
                     </div>

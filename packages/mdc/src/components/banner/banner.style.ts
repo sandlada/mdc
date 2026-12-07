@@ -6,6 +6,7 @@
 import { Easing } from '@sandlada/mdk'
 import { css, unsafeCSS } from 'lit'
 import { overrideTokens, stringifyTokens } from '../../utils/style'
+import type { ButtonDefinition } from '../button/button.definition'
 import type { IconDefinition } from '../icon/icon.definition'
 import {
     BannerDefinition,
@@ -38,6 +39,23 @@ const EmphasizedAccelerateEasing = unsafeCSS(Easing.EmphasizedAccelerate.ToCSSVa
 
 const IconStyles = overrideTokens<typeof IconDefinition>('--mdc-icon')({
     'enabled-size': `var(--_icon-size)`,
+})()
+
+const ActionButtonStyles = overrideTokens<typeof ButtonDefinition>('--mdc-button')({
+    'enabled-text-label-color'       : `var(--_enabled-action-text-color)`,
+    'hovered-text-label-color'       : `var(--_enabled-action-text-color)`,
+    'focused-text-label-color'       : `var(--_enabled-action-text-color)`,
+    'pressed-text-label-color'       : `var(--_enabled-action-text-color)`,
+    'enabled-text-icon-color'        : `var(--_enabled-action-text-color)`,
+    'hovered-text-icon-color'        : `var(--_enabled-action-text-color)`,
+    'focused-text-icon-color'        : `var(--_enabled-action-text-color)`,
+    'pressed-text-icon-color'        : `var(--_enabled-action-text-color)`,
+    'hovered-text-state-layer-color' : `var(--_hovered-action-state-layer-color)`,
+    'focused-text-state-layer-color' : `var(--_focused-action-state-layer-color)`,
+    'pressed-text-state-layer-color' : `var(--_pressed-action-state-layer-color)`,
+    'hovered-state-layer-opacity'    : `var(--_hovered-action-state-layer-opacity)`,
+    'focused-state-layer-opacity'    : `var(--_focused-action-state-layer-opacity)`,
+    'pressed-state-layer-opacity'    : `var(--_pressed-action-state-layer-opacity)`,
 })()
 
 // ─── Base Styles ────────────────────────────────────────────────────────────
@@ -230,6 +248,7 @@ const Base = css`
             flex-shrink: 0;
             flex-wrap: wrap;
             gap: var(--_container-actions-gap);
+            ${ActionButtonStyles};
         }
 
         .actions[hidden] {
@@ -237,67 +256,11 @@ const Base = css`
         }
 
         .action {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
             flex-shrink: 0;
-            min-height: var(--_action-min-height);
-            padding-inline-start: var(--_action-padding-inline-start);
-            padding-inline-end: var(--_action-padding-inline-end);
-            padding-block-start: var(--_action-padding-block-start);
-            padding-block-end: var(--_action-padding-block-end);
-            box-sizing: border-box;
-            border: none;
-            background: transparent;
-            color: var(--_enabled-action-text-color);
-            font-family: var(--_action-font);
-            font-size: var(--_action-size);
-            font-weight: var(--_action-weight);
-            letter-spacing: var(--_action-tracking);
-            line-height: var(--_action-leading);
-            cursor: pointer;
-            border-start-start-radius: var(--_action-container-shape-start-start);
-            border-start-end-radius: var(--_action-container-shape-start-end);
-            border-end-start-radius: var(--_action-container-shape-end-start);
-            border-end-end-radius: var(--_action-container-shape-end-end);
-            outline: none;
-            -webkit-tap-highlight-color: transparent;
-            white-space: nowrap;
-            position: relative;
         }
 
         .action[hidden] {
             display: none;
-        }
-
-        .action::before {
-            content: '';
-            position: absolute;
-            inset: 0;
-            border-radius: inherit;
-            background-color: var(--_hovered-action-state-layer-color);
-            opacity: 0;
-            transition: opacity 200ms;
-            pointer-events: none;
-        }
-
-        .action:hover::before {
-            opacity: var(--_hovered-action-state-layer-opacity);
-        }
-
-        .action:focus-visible::before {
-            background-color: var(--_focused-action-state-layer-color);
-            opacity: var(--_focused-action-state-layer-opacity);
-        }
-
-        .action:focus-visible {
-            outline: 2px solid var(--_enabled-action-text-color);
-            outline-offset: -2px;
-        }
-
-        .action:active::before {
-            background-color: var(--_pressed-action-state-layer-color);
-            opacity: var(--_pressed-action-state-layer-opacity);
         }
     }
 `
@@ -324,10 +287,6 @@ const Accessibility = css`
             .surface {
                 border-bottom-width: 2px;
             }
-
-            .action {
-                border: 1px solid currentColor;
-            }
         }
 
         @media (prefers-contrast: less) {
@@ -352,15 +311,6 @@ const Accessibility = css`
             .icon-wrapper.has-icon-container {
                 background-color: Canvas;
                 border: 1px solid CanvasText;
-            }
-
-            .action {
-                color: ButtonText;
-                border: 1px solid ButtonText;
-            }
-
-            .action:focus-visible {
-                outline: 2px solid Highlight;
             }
         }
     }

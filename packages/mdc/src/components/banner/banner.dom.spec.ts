@@ -68,10 +68,14 @@ describe('mdc-banner (DOM)', () => {
         expect(headline.hasAttribute('hidden')).toBe(false)
         expect(headline.textContent?.trim()).toBe('Offline')
 
-        const primaryBtn = el.shadowRoot!.querySelector('.action.primary') as HTMLButtonElement
-        const secondaryBtn = el.shadowRoot!.querySelector('.action.secondary') as HTMLButtonElement
+        const primaryBtn = el.shadowRoot!.querySelector('.action.primary') as HTMLElement
+        const secondaryBtn = el.shadowRoot!.querySelector('.action.secondary') as HTMLElement
+        expect(primaryBtn.tagName).toBe('MDC-BUTTON')
+        expect(primaryBtn.getAttribute('variant')).toBe('text')
         expect(primaryBtn.hasAttribute('hidden')).toBe(false)
         expect(primaryBtn.textContent?.trim()).toBe('Retry')
+        expect(secondaryBtn.tagName).toBe('MDC-BUTTON')
+        expect(secondaryBtn.getAttribute('variant')).toBe('text')
         expect(secondaryBtn.hasAttribute('hidden')).toBe(false)
         expect(secondaryBtn.textContent?.trim()).toBe('Dismiss')
     })
@@ -105,7 +109,7 @@ describe('mdc-banner (DOM)', () => {
             closedReason = (e as CustomEvent<IMDCBannerCloseEventDetail>).detail.reason
         })
 
-        const primaryBtn = el.shadowRoot!.querySelector('.action.primary') as HTMLButtonElement
+        const primaryBtn = el.shadowRoot!.querySelector('.action.primary') as HTMLElement
         primaryBtn.click()
         await el.updateComplete
 
@@ -118,7 +122,7 @@ describe('mdc-banner (DOM)', () => {
             secondaryFired = true
         })
 
-        const secondaryBtn = el.shadowRoot!.querySelector('.action.secondary') as HTMLButtonElement
+        const secondaryBtn = el.shadowRoot!.querySelector('.action.secondary') as HTMLElement
         secondaryBtn.click()
         await el.updateComplete
 
