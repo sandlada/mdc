@@ -132,7 +132,7 @@
             "name": "--md-sys-color-on-surface",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-headline-color`, `--mdc-appbar-enabled-leading-icon-color`, `--mdc-appbar-enabled-search-box-text-color`, `--mdc-appbar-hovered-search-box-state-layer-color`, `--mdc-appbar-pressed-search-box-state-layer-color` (+309 more).\n\nDefault: `light-dark(#171d17, #dde4db)`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-basic-dialog, mdc-breadcrumb-item (+55 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-headline-color`, `--mdc-appbar-enabled-leading-icon-color`, `--mdc-appbar-enabled-search-box-text-color`, `--mdc-appbar-hovered-search-box-state-layer-color`, `--mdc-appbar-pressed-search-box-state-layer-color` (+314 more).\n\nDefault: `light-dark(#171d17, #dde4db)`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-basic-dialog, mdc-breadcrumb-item (+56 more)"
             }
         },
         {
@@ -160,21 +160,21 @@
             "name": "--md-sys-color-outline",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-card-disabled-outline-color`, `--mdc-data-table-enabled-resize-handle-color`, `--mdc-date-picker-enabled-field-outline-color`, `--mdc-date-picker-enabled-input-outline-color`, `--mdc-focus-ring-color-reduced-contrast` (+9 more).\n\nDefault: `light-dark(#6d7a6e, #879487)`\n\nUsed by: mdc-card, mdc-data-table, mdc-date-picker, mdc-focus-ring (+4 more)"
+                "value": "Material Design token referenced by `--mdc-card-disabled-outline-color`, `--mdc-data-table-enabled-resize-handle-color`, `--mdc-date-picker-enabled-field-outline-color`, `--mdc-date-picker-enabled-input-outline-color`, `--mdc-focus-ring-color-reduced-contrast` (+10 more).\n\nDefault: `light-dark(#6d7a6e, #879487)`\n\nUsed by: mdc-card, mdc-data-table, mdc-date-picker, mdc-focus-ring (+5 more)"
             }
         },
         {
             "name": "--md-sys-color-outline-variant",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-enabled-outlined-outline-color`, `--mdc-basic-dialog-divider-color`, `--mdc-breadcrumbs-enabled-outlined-outline-color`, `--mdc-button-disabled-outlined-outline-color`, `--mdc-button-enabled-outlined-outline-color` (+43 more).\n\nDefault: `light-dark(#bccabc, #3d4a3f)`\n\nUsed by: mdc-avatar, mdc-basic-dialog, mdc-breadcrumb-item, mdc-breadcrumbs (+25 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-enabled-outlined-outline-color`, `--mdc-basic-dialog-divider-color`, `--mdc-breadcrumbs-enabled-outlined-outline-color`, `--mdc-button-disabled-outlined-outline-color`, `--mdc-button-enabled-outlined-outline-color` (+45 more).\n\nDefault: `light-dark(#bccabc, #3d4a3f)`\n\nUsed by: mdc-avatar, mdc-basic-dialog, mdc-breadcrumb-item, mdc-breadcrumbs (+26 more)"
             }
         },
         {
             "name": "--md-sys-color-primary",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-auto-color-3-container`, `--mdc-avatar-enabled-filled-container-color`, `--mdc-banner-focused-action-state-layer-color`, `--mdc-banner-hovered-action-state-layer-color`, `--mdc-banner-pressed-action-state-layer-color` (+184 more).\n\nDefault: `light-dark(#006d38, #76f29e)`\n\nUsed by: mdc-avatar, mdc-banner, mdc-basic-dialog, mdc-button (+37 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-auto-color-3-container`, `--mdc-avatar-enabled-filled-container-color`, `--mdc-banner-focused-action-state-layer-color`, `--mdc-banner-hovered-action-state-layer-color`, `--mdc-banner-pressed-action-state-layer-color` (+186 more).\n\nDefault: `light-dark(#006d38, #76f29e)`\n\nUsed by: mdc-avatar, mdc-banner, mdc-basic-dialog, mdc-button (+38 more)"
             }
         },
         {
@@ -195,7 +195,7 @@
             "name": "--md-sys-color-secondary",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-focused-search-box-indicator-color`, `--mdc-avatar-auto-color-4-container`, `--mdc-basic-dialog-enabled-icon-color`, `--mdc-card-focused-indicator-color`, `--mdc-checkbox-focused-indicator-color` (+17 more).\n\nDefault: `light-dark(#3c6847, #a2d2ab)`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-basic-dialog, mdc-card (+9 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-focused-search-box-indicator-color`, `--mdc-avatar-auto-color-4-container`, `--mdc-basic-dialog-enabled-icon-color`, `--mdc-card-focused-indicator-color`, `--mdc-checkbox-focused-indicator-color` (+18 more).\n\nDefault: `light-dark(#3c6847, #a2d2ab)`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-basic-dialog, mdc-card (+10 more)"
             }
         },
         {
@@ -209,14 +209,14 @@
             "name": "--md-sys-color-shadow",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-container-shadow-color`, `--mdc-basic-dialog-container-shadow-color`, `--mdc-bottom-appbar-enabled-container-shadow-color`, `--mdc-bottom-sheet-container-shadow-color`, `--mdc-button-disabled-elevated-container-shadow-color` (+61 more).\n\nDefault: `light-dark(#000000, #000000)`\n\nUsed by: mdc-appbar, mdc-basic-dialog, mdc-bottom-appbar, mdc-bottom-sheet (+18 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-container-shadow-color`, `--mdc-basic-dialog-container-shadow-color`, `--mdc-bottom-appbar-enabled-container-shadow-color`, `--mdc-bottom-sheet-container-shadow-color`, `--mdc-button-disabled-elevated-container-shadow-color` (+62 more).\n\nDefault: `light-dark(#000000, #000000)`\n\nUsed by: mdc-appbar, mdc-basic-dialog, mdc-bottom-appbar, mdc-bottom-sheet (+19 more)"
             }
         },
         {
             "name": "--md-sys-color-surface",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-container-color`, `--mdc-avatar-enabled-outlined-container-color`, `--mdc-avatar-group-ring-color`, `--mdc-bottom-sheet-enabled-container-color`, `--mdc-checkbox-disabled-icon-color-selected` (+13 more).\n\nDefault: `light-dark(#f4fbf1, #0e150f)`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-bottom-sheet (+8 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-container-color`, `--mdc-avatar-enabled-outlined-container-color`, `--mdc-avatar-group-ring-color`, `--mdc-bottom-sheet-enabled-container-color`, `--mdc-checkbox-disabled-icon-color-selected` (+14 more).\n\nDefault: `light-dark(#f4fbf1, #0e150f)`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-bottom-sheet (+9 more)"
             }
         },
         {
@@ -496,28 +496,28 @@
             "name": "--md-sys-shape-corner-extra-large",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-extra-large-square-container-shape-end-end`, `--mdc-avatar-extra-large-square-container-shape-end-start`, `--mdc-avatar-extra-large-square-container-shape-start-end`, `--mdc-avatar-extra-large-square-container-shape-start-start`, `--mdc-avatar-group-extra-large-square-overflow-shape-end-end` (+91 more).\n\nDefault: `28px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-basic-dialog, mdc-bottom-sheet (+11 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-extra-large-square-container-shape-end-end`, `--mdc-avatar-extra-large-square-container-shape-end-start`, `--mdc-avatar-extra-large-square-container-shape-start-end`, `--mdc-avatar-extra-large-square-container-shape-start-start`, `--mdc-avatar-group-extra-large-square-overflow-shape-end-end` (+95 more).\n\nDefault: `28px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-basic-dialog, mdc-bottom-sheet (+12 more)"
             }
         },
         {
             "name": "--md-sys-shape-corner-extra-small",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-extra-small-square-container-shape-end-end`, `--mdc-avatar-extra-small-square-container-shape-end-start`, `--mdc-avatar-extra-small-square-container-shape-start-end`, `--mdc-avatar-extra-small-square-container-shape-start-start`, `--mdc-avatar-group-extra-small-square-overflow-shape-end-end` (+44 more).\n\nDefault: `4px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs (+7 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-extra-small-square-container-shape-end-end`, `--mdc-avatar-extra-small-square-container-shape-end-start`, `--mdc-avatar-extra-small-square-container-shape-start-end`, `--mdc-avatar-extra-small-square-container-shape-start-start`, `--mdc-avatar-group-extra-small-square-overflow-shape-end-end` (+48 more).\n\nDefault: `4px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs (+8 more)"
             }
         },
         {
             "name": "--md-sys-shape-corner-full",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-search-box-shape-end-end`, `--mdc-appbar-enabled-search-box-shape-end-start`, `--mdc-appbar-enabled-search-box-shape-start-end`, `--mdc-appbar-enabled-search-box-shape-start-start`, `--mdc-avatar-group-round-overflow-shape-end-end` (+415 more).\n\nDefault: `calc(infinity * 1px)`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-badge (+40 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-search-box-shape-end-end`, `--mdc-appbar-enabled-search-box-shape-end-start`, `--mdc-appbar-enabled-search-box-shape-start-end`, `--mdc-appbar-enabled-search-box-shape-start-start`, `--mdc-avatar-group-round-overflow-shape-end-end` (+419 more).\n\nDefault: `calc(infinity * 1px)`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-badge (+41 more)"
             }
         },
         {
             "name": "--md-sys-shape-corner-large",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-group-large-square-overflow-shape-end-end`, `--mdc-avatar-group-large-square-overflow-shape-end-start`, `--mdc-avatar-group-large-square-overflow-shape-start-end`, `--mdc-avatar-group-large-square-overflow-shape-start-start`, `--mdc-avatar-large-square-container-shape-end-end` (+106 more).\n\nDefault: `16px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-button, mdc-context-menu (+11 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-group-large-square-overflow-shape-end-end`, `--mdc-avatar-group-large-square-overflow-shape-end-start`, `--mdc-avatar-group-large-square-overflow-shape-start-end`, `--mdc-avatar-group-large-square-overflow-shape-start-start`, `--mdc-avatar-large-square-container-shape-end-end` (+110 more).\n\nDefault: `16px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-button, mdc-context-menu (+12 more)"
             }
         },
         {
@@ -531,21 +531,21 @@
             "name": "--md-sys-shape-corner-medium",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-group-medium-square-overflow-shape-end-end`, `--mdc-avatar-group-medium-square-overflow-shape-end-start`, `--mdc-avatar-group-medium-square-overflow-shape-start-end`, `--mdc-avatar-group-medium-square-overflow-shape-start-start`, `--mdc-avatar-medium-square-container-shape-end-end` (+115 more).\n\nDefault: `12px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs (+13 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-group-medium-square-overflow-shape-end-end`, `--mdc-avatar-group-medium-square-overflow-shape-end-start`, `--mdc-avatar-group-medium-square-overflow-shape-start-end`, `--mdc-avatar-group-medium-square-overflow-shape-start-start`, `--mdc-avatar-medium-square-container-shape-end-end` (+119 more).\n\nDefault: `12px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs (+14 more)"
             }
         },
         {
             "name": "--md-sys-shape-corner-none",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-container-shape-end-end`, `--mdc-appbar-enabled-container-shape-end-start`, `--mdc-appbar-enabled-container-shape-start-end`, `--mdc-appbar-enabled-container-shape-start-start`, `--mdc-banner-container-shape-end-end` (+53 more).\n\nDefault: `0px`\n\nUsed by: mdc-appbar, mdc-banner, mdc-bottom-appbar, mdc-card (+9 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-container-shape-end-end`, `--mdc-appbar-enabled-container-shape-end-start`, `--mdc-appbar-enabled-container-shape-start-end`, `--mdc-appbar-enabled-container-shape-start-start`, `--mdc-banner-container-shape-end-end` (+57 more).\n\nDefault: `0px`\n\nUsed by: mdc-appbar, mdc-banner, mdc-bottom-appbar, mdc-card (+10 more)"
             }
         },
         {
             "name": "--md-sys-shape-corner-small",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-group-small-square-overflow-shape-end-end`, `--mdc-avatar-group-small-square-overflow-shape-end-start`, `--mdc-avatar-group-small-square-overflow-shape-start-end`, `--mdc-avatar-group-small-square-overflow-shape-start-start`, `--mdc-avatar-small-square-container-shape-end-end` (+59 more).\n\nDefault: `8px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs (+10 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-group-small-square-overflow-shape-end-end`, `--mdc-avatar-group-small-square-overflow-shape-end-start`, `--mdc-avatar-group-small-square-overflow-shape-start-end`, `--mdc-avatar-group-small-square-overflow-shape-start-start`, `--mdc-avatar-small-square-container-shape-end-end` (+63 more).\n\nDefault: `8px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs (+11 more)"
             }
         },
         {
@@ -566,35 +566,35 @@
             "name": "--md-sys-state-focus-indicator-outer-offset",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-card-focused-indicator-offset`, `--mdc-checkbox-focused-indicator-offset`, `--mdc-search-bar-focused-indicator-offset`, `--mdc-switch-focused-indicator-offset`.\n\nDefault: `2px`\n\nUsed by: mdc-card, mdc-checkbox, mdc-search-bar, mdc-switch"
+                "value": "Material Design token referenced by `--mdc-card-focused-indicator-offset`, `--mdc-checkbox-focused-indicator-offset`, `--mdc-search-bar-focused-indicator-offset`, `--mdc-surface-focused-indicator-offset`, `--mdc-switch-focused-indicator-offset`.\n\nDefault: `2px`\n\nUsed by: mdc-card, mdc-checkbox, mdc-search-bar, mdc-surface (+1 more)"
             }
         },
         {
             "name": "--md-sys-state-focus-indicator-thickness",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-card-focused-indicator-thickness`, `--mdc-checkbox-focused-indicator-thickness`, `--mdc-search-bar-focused-indicator-thickness`, `--mdc-shape-focus-outline-width`, `--mdc-switch-focused-indicator-thickness`.\n\nDefault: `3px`\n\nUsed by: mdc-card, mdc-checkbox, mdc-search-bar, mdc-shape (+1 more)"
+                "value": "Material Design token referenced by `--mdc-card-focused-indicator-thickness`, `--mdc-checkbox-focused-indicator-thickness`, `--mdc-search-bar-focused-indicator-thickness`, `--mdc-shape-focus-outline-width`, `--mdc-surface-focused-indicator-thickness` (+1 more).\n\nDefault: `3px`\n\nUsed by: mdc-card, mdc-checkbox, mdc-search-bar, mdc-shape (+2 more)"
             }
         },
         {
             "name": "--md-sys-state-focused-state-layer-opacity",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-focused-state-layer-opacity`, `--mdc-avatar-group-focused-state-layer-opacity`, `--mdc-banner-focused-action-state-layer-opacity`, `--mdc-basic-dialog-focused-action-state-layer-opacity`, `--mdc-breadcrumbs-focused-state-layer-opacity` (+47 more).\n\nDefault: `0.1`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-banner, mdc-basic-dialog (+39 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-focused-state-layer-opacity`, `--mdc-avatar-group-focused-state-layer-opacity`, `--mdc-banner-focused-action-state-layer-opacity`, `--mdc-basic-dialog-focused-action-state-layer-opacity`, `--mdc-breadcrumbs-focused-state-layer-opacity` (+48 more).\n\nDefault: `0.1`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-banner, mdc-basic-dialog (+40 more)"
             }
         },
         {
             "name": "--md-sys-state-hovered-state-layer-opacity",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-hovered-search-box-state-layer-opacity`, `--mdc-avatar-group-hovered-state-layer-opacity`, `--mdc-avatar-hovered-state-layer-opacity`, `--mdc-banner-hovered-action-state-layer-opacity`, `--mdc-basic-dialog-hovered-action-state-layer-opacity` (+53 more).\n\nDefault: `0.08`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-banner (+45 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-hovered-search-box-state-layer-opacity`, `--mdc-avatar-group-hovered-state-layer-opacity`, `--mdc-avatar-hovered-state-layer-opacity`, `--mdc-banner-hovered-action-state-layer-opacity`, `--mdc-basic-dialog-hovered-action-state-layer-opacity` (+55 more).\n\nDefault: `0.08`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-banner (+46 more)"
             }
         },
         {
             "name": "--md-sys-state-pressed-state-layer-opacity",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-pressed-search-box-state-layer-opacity`, `--mdc-avatar-group-pressed-state-layer-opacity`, `--mdc-avatar-pressed-state-layer-opacity`, `--mdc-banner-pressed-action-state-layer-opacity`, `--mdc-basic-dialog-pressed-action-state-layer-opacity` (+52 more).\n\nDefault: `0.1`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-banner (+44 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-pressed-search-box-state-layer-opacity`, `--mdc-avatar-group-pressed-state-layer-opacity`, `--mdc-avatar-pressed-state-layer-opacity`, `--mdc-banner-pressed-action-state-layer-opacity`, `--mdc-basic-dialog-pressed-action-state-layer-opacity` (+53 more).\n\nDefault: `0.1`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-banner (+45 more)"
             }
         },
         {
@@ -32882,6 +32882,510 @@
             }
         },
         {
+            "name": "--mdc-surface-container-margin-block-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `0px`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-container-margin-block-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `0px`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-container-margin-inline-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `0px`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-container-margin-inline-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `0px`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-container-padding-block-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Block-end padding.\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-container-padding-block-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Block-start padding.\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-container-padding-inline-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Inline-end padding.\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-container-padding-inline-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Inline-start padding.\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-content-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Exposes the resolved content (`on-*`) color for nested components.\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-disabled-container-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-surface, light-dark(#f4fbf1, #0e150f))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-disabled-container-opacity",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `0.38`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-disabled-content-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-disabled-outline-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-outline, light-dark(#6d7a6e, #879487))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-disabled-outline-opacity",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `0.12`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-enabled-container-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Container background color.\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-enabled-container-shadow-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-shadow, light-dark(#000000, #000000))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-enabled-content-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Foreground text/icon color.\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-enabled-outline-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Outline border color.\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-extra-large-container-shape-end-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-extra-large, 28px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-extra-large-container-shape-end-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-extra-large, 28px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-extra-large-container-shape-start-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-extra-large, 28px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-extra-large-container-shape-start-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-extra-large, 28px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-extra-small-container-shape-end-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-extra-small, 4px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-extra-small-container-shape-end-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-extra-small, 4px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-extra-small-container-shape-start-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-extra-small, 4px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-extra-small-container-shape-start-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-extra-small, 4px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-focused-indicator-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-secondary, light-dark(#3c6847, #a2d2ab))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-focused-indicator-offset",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-state-focus-indicator-outer-offset, 2px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-focused-indicator-thickness",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-state-focus-indicator-thickness, 3px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-focused-outline-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-focused-state-layer-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-focused-state-layer-opacity",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-state-focused-state-layer-opacity, 0.1)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-full-container-shape-end-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-full, calc(infinity * 1px))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-full-container-shape-end-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-full, calc(infinity * 1px))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-full-container-shape-start-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-full, calc(infinity * 1px))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-full-container-shape-start-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-full, calc(infinity * 1px))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-hovered-outline-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-outline-variant, light-dark(#bccabc, #3d4a3f))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-hovered-state-layer-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-hovered-state-layer-opacity",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-state-hovered-state-layer-opacity, 0.08)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-large-container-shape-end-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-large, 16px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-large-container-shape-end-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-large, 16px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-large-container-shape-start-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-large, 16px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-large-container-shape-start-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-large, 16px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-medium-container-shape-end-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-medium, 12px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-medium-container-shape-end-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-medium, 12px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-medium-container-shape-start-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-medium, 12px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-medium-container-shape-start-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-medium, 12px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-none-container-shape-end-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-none, 0px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-none-container-shape-end-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-none, 0px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-none-container-shape-start-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-none, 0px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-none-container-shape-start-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-none, 0px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-outline-width",
+            "description": {
+                "kind": "markdown",
+                "value": "Outline border width.\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-pressed-outline-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-outline-variant, light-dark(#bccabc, #3d4a3f))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-pressed-state-layer-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-pressed-state-layer-opacity",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-state-pressed-state-layer-opacity, 0.1)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-selected-outline-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-primary, light-dark(#006d38, #76f29e))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-selected-state-layer-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-primary, light-dark(#006d38, #76f29e))`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-selected-state-layer-opacity",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-state-hovered-state-layer-opacity, 0.08)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-small-container-shape-end-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-small, 8px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-small-container-shape-end-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-small, 8px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-small-container-shape-start-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-small, 8px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-small-container-shape-start-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-small, 8px)`\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-surface-surface-tint-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Surface tint color mixed for tonal elevation.\n\nUsed by: mdc-surface"
+            }
+        },
+        {
+            "name": "--mdc-swipe-to-dismiss-background-padding-inline",
+            "description": {
+                "kind": "markdown",
+                "value": "Inline padding for background action slots.\n\nUsed by: mdc-swipe-to-dismiss"
+            }
+        },
+        {
+            "name": "--mdc-swipe-to-dismiss-container-shape-end-end",
+            "description": {
+                "kind": "markdown",
+                "value": "End-end corner radius.\n\nUsed by: mdc-swipe-to-dismiss"
+            }
+        },
+        {
+            "name": "--mdc-swipe-to-dismiss-container-shape-end-start",
+            "description": {
+                "kind": "markdown",
+                "value": "End-start corner radius.\n\nUsed by: mdc-swipe-to-dismiss"
+            }
+        },
+        {
+            "name": "--mdc-swipe-to-dismiss-container-shape-start-end",
+            "description": {
+                "kind": "markdown",
+                "value": "Start-end corner radius.\n\nUsed by: mdc-swipe-to-dismiss"
+            }
+        },
+        {
+            "name": "--mdc-swipe-to-dismiss-container-shape-start-start",
+            "description": {
+                "kind": "markdown",
+                "value": "Start-start corner radius.\n\nUsed by: mdc-swipe-to-dismiss"
+            }
+        },
+        {
+            "name": "--mdc-swipe-to-dismiss-end-background-color",
+            "description": {
+                "kind": "markdown",
+                "value": "End-to-start background color.\n\nUsed by: mdc-swipe-to-dismiss"
+            }
+        },
+        {
+            "name": "--mdc-swipe-to-dismiss-end-content-color",
+            "description": {
+                "kind": "markdown",
+                "value": "End-to-start foreground/icon color.\n\nUsed by: mdc-swipe-to-dismiss"
+            }
+        },
+        {
+            "name": "--mdc-swipe-to-dismiss-start-background-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Start-to-end background color.\n\nUsed by: mdc-swipe-to-dismiss"
+            }
+        },
+        {
+            "name": "--mdc-swipe-to-dismiss-start-content-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Start-to-end foreground/icon color.\n\nUsed by: mdc-swipe-to-dismiss"
+            }
+        },
+        {
             "name": "--mdc-switch-disabled-handle-color-selected",
             "description": {
                 "kind": "markdown",
@@ -39446,7 +39950,7 @@
             "name": "::part(background)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `background`.\n\nExposed by: mdc-button, mdc-card, mdc-checkbox, mdc-chip, mdc-docked-toolbar, mdc-field (+11 more)"
+                "value": "Background fill layer with tonal elevation tint. Shared part on both directional background action layers.\n\nExposed by: mdc-button, mdc-card, mdc-checkbox, mdc-chip, mdc-docked-toolbar, mdc-field (+13 more)"
             }
         },
         {
@@ -39488,7 +39992,7 @@
             "name": "::part(body)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `body`.\n\nExposed by: mdc-appbar, mdc-banner, mdc-basic-dialog, mdc-bottom-sheet, mdc-card, mdc-data-table (+17 more)"
+                "value": "Slotted content wrapper inside optional clipping boundary.\n\nExposed by: mdc-appbar, mdc-banner, mdc-basic-dialog, mdc-bottom-sheet, mdc-card, mdc-data-table (+18 more)"
             }
         },
         {
@@ -39733,7 +40237,7 @@
             "name": "::part(container)",
             "description": {
                 "kind": "markdown",
-                "value": "Root interactive slider container.\n\nExposed by: mdc-appbar, mdc-avatar, mdc-badge, mdc-basic-dialog, mdc-bottom-appbar, mdc-bottom-sheet (+60 more)"
+                "value": "Outer clipped swipe container. Root interactive (`<a>` / `<button>`) or static (`<div>`) surface container. Root interactive slider container.\n\nExposed by: mdc-appbar, mdc-avatar, mdc-badge, mdc-basic-dialog, mdc-bottom-appbar, mdc-bottom-sheet (+62 more)"
             }
         },
         {
@@ -39824,14 +40328,14 @@
             "name": "::part(elevation)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `elevation`.\n\nExposed by: mdc-appbar, mdc-basic-dialog, mdc-bottom-appbar, mdc-bottom-sheet, mdc-button, mdc-card (+26 more)"
+                "value": "Internal `<mdc-elevation>` element.\n\nExposed by: mdc-appbar, mdc-basic-dialog, mdc-bottom-appbar, mdc-bottom-sheet, mdc-button, mdc-card (+27 more)"
             }
         },
         {
             "name": "::part(elevation-surface)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `elevation-surface`.\n\nExposed by: mdc-appbar, mdc-basic-dialog, mdc-bottom-appbar, mdc-bottom-sheet, mdc-button, mdc-card (+26 more)"
+                "value": "Exported surface part of `<mdc-elevation>`.\n\nExposed by: mdc-appbar, mdc-basic-dialog, mdc-bottom-appbar, mdc-bottom-sheet, mdc-button, mdc-card (+27 more)"
             }
         },
         {
@@ -39846,6 +40350,13 @@
             "description": {
                 "kind": "markdown",
                 "value": "CSS shadow part `empty`.\n\nExposed by: mdc-combobox"
+            }
+        },
+        {
+            "name": "::part(end-background)",
+            "description": {
+                "kind": "markdown",
+                "value": "End-to-start directional background layer.\n\nExposed by: mdc-swipe-to-dismiss"
             }
         },
         {
@@ -39964,14 +40475,14 @@
             "name": "::part(focus-ring)",
             "description": {
                 "kind": "markdown",
-                "value": "Focus ring element attached to each thumb.\n\nExposed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+35 more)"
+                "value": "Focus ring element attached to each thumb. Internal `<mdc-focus-ring>` element (when interactive).\n\nExposed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+36 more)"
             }
         },
         {
             "name": "::part(focus-state-layer)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `focus-state-layer`.\n\nExposed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+30 more)"
+                "value": "Exported focus state layer of `<mdc-ripple>`.\n\nExposed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+31 more)"
             }
         },
         {
@@ -39986,6 +40497,13 @@
             "description": {
                 "kind": "markdown",
                 "value": "CSS shadow part `footer`.\n\nExposed by: mdc-data-table, mdc-navigation-drawer, mdc-navigation-rail, mdc-popover"
+            }
+        },
+        {
+            "name": "::part(foreground)",
+            "description": {
+                "kind": "markdown",
+                "value": "Draggable foreground content layer.\n\nExposed by: mdc-swipe-to-dismiss"
             }
         },
         {
@@ -40048,7 +40566,7 @@
             "name": "::part(hover-state-layer)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `hover-state-layer`.\n\nExposed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+30 more)"
+                "value": "Exported hover state layer of `<mdc-ripple>`.\n\nExposed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+31 more)"
             }
         },
         {
@@ -40426,7 +40944,7 @@
             "name": "::part(outline)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `outline`.\n\nExposed by: mdc-button, mdc-card, mdc-checkbox, mdc-chip, mdc-field, mdc-icon-button (+5 more)"
+                "value": "Border outline layer rendered when `outlined` is set.\n\nExposed by: mdc-button, mdc-card, mdc-checkbox, mdc-chip, mdc-field, mdc-icon-button (+6 more)"
             }
         },
         {
@@ -40587,7 +41105,7 @@
             "name": "::part(press-state-layer)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `press-state-layer`.\n\nExposed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+30 more)"
+                "value": "Exported press state layer of `<mdc-ripple>`.\n\nExposed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+31 more)"
             }
         },
         {
@@ -40657,14 +41175,14 @@
             "name": "::part(ripple)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `ripple`.\n\nExposed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+29 more)"
+                "value": "Internal `<mdc-ripple>` element (when interactive).\n\nExposed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+30 more)"
             }
         },
         {
             "name": "::part(ripple-surface)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `ripple-surface`.\n\nExposed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+29 more)"
+                "value": "Exported surface part of `<mdc-ripple>`.\n\nExposed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+30 more)"
             }
         },
         {
@@ -40973,6 +41491,13 @@
             "description": {
                 "kind": "markdown",
                 "value": "CSS shadow part `star-icon-container`.\n\nExposed by: mdc-rating"
+            }
+        },
+        {
+            "name": "::part(start-background)",
+            "description": {
+                "kind": "markdown",
+                "value": "Start-to-end directional background layer.\n\nExposed by: mdc-swipe-to-dismiss"
             }
         },
         {

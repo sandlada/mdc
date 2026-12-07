@@ -1,0 +1,25 @@
+<div style="display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 420px; --mdc-surface-container-padding-block-start: 16px; --mdc-surface-container-padding-block-end: 16px; --mdc-surface-container-padding-inline-start: 16px; --mdc-surface-container-padding-inline-end: 16px;">
+    <mdc-swipe-to-dismiss id="confirm-swipe-demo">
+        <span slot="start-background">Mark read</span>
+        <span slot="end-background">Delete (blocked)</span>
+        <mdc-surface tone="surface-container-low" outlined>
+            Swipe right to dismiss (with Undo), or swipe left to see <code>preventDefault()</code> snap-back.
+        </mdc-surface>
+    </mdc-swipe-to-dismiss>
+    <div>
+        <mdc-button variant="tonal" onclick="this.getRootNode().getElementById('confirm-swipe-demo')?.reset()">
+            Undo / Reset
+        </mdc-button>
+    </div>
+    <script>
+        (() => {
+            const root = document.currentScript?.getRootNode?.() ?? document
+            const el = root.getElementById?.('confirm-swipe-demo')
+            el?.addEventListener('swipe-dismiss', (e) => {
+                if (e.detail.direction === 'end-to-start') {
+                    e.preventDefault()
+                }
+            })
+        })()
+    </script>
+</div>

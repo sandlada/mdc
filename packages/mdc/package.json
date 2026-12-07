@@ -395,6 +395,16 @@
             "import": "./build/components/stepper/index.js",
             "default": "./build/components/stepper/index.js"
         },
+        "./components/surface": {
+            "types": "./build/components/surface/index.d.ts",
+            "import": "./build/components/surface/index.js",
+            "default": "./build/components/surface/index.js"
+        },
+        "./components/swipe-to-dismiss": {
+            "types": "./build/components/swipe-to-dismiss/index.d.ts",
+            "import": "./build/components/swipe-to-dismiss/index.js",
+            "default": "./build/components/swipe-to-dismiss/index.js"
+        },
         "./components/switch": {
             "types": "./build/components/switch/index.d.ts",
             "import": "./build/components/switch/index.js",

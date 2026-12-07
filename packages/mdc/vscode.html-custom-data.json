@@ -8746,6 +8746,234 @@
             }
         },
         {
+            "name": "mdc-surface",
+            "attributes": [
+                {
+                    "name": "clip",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "disable-elevation"
+                },
+                {
+                    "name": "disable-ripple"
+                },
+                {
+                    "name": "disable-ripple-focus-state-layer"
+                },
+                {
+                    "name": "disable-ripple-hover-state-layer"
+                },
+                {
+                    "name": "disable-ripple-press-state-layer"
+                },
+                {
+                    "name": "disabled",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "focus-ring-animation-disabled",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "focus-ring-disabled"
+                },
+                {
+                    "name": "focus-ring-inward",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "focus-ring-persistent",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "focus-ring-shape-inherit",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `true`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "href",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "ignore-global-config"
+                },
+                {
+                    "name": "interactive",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "outlined",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "selected",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "shadow-elevation",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `SurfaceElevationLevel`\n\nDefault: `0`"
+                    }
+                },
+                {
+                    "name": "shape",
+                    "valueSet": "mdc-surface-shape"
+                },
+                {
+                    "name": "surface-tab-index",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `0`"
+                    }
+                },
+                {
+                    "name": "target",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "tonal-elevation",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `SurfaceElevationLevel`\n\nDefault: `0`"
+                    }
+                },
+                {
+                    "name": "tone",
+                    "valueSet": "mdc-surface-tone"
+                }
+            ],
+            "references": [
+                {
+                    "name": "MDC Documentation",
+                    "url": "https://mdc.sandlada.com"
+                }
+            ],
+            "description": {
+                "kind": "markdown",
+                "value": "**Slots**\n- *(default)*: Default slot for surface content.\n\n**CSS Shadow Parts**\n- `::part(background)`: Background fill layer with tonal elevation tint.\n- `::part(body)`: Slotted content wrapper inside optional clipping boundary.\n- `::part(container)`: Root interactive (`<a>` / `<button>`) or static (`<div>`) surface container.\n- `::part(elevation)`: Internal `<mdc-elevation>` element.\n- `::part(elevation-surface)`: Exported surface part of `<mdc-elevation>`.\n- `::part(focus-ring)`: Internal `<mdc-focus-ring>` element (when interactive).\n- `::part(focus-state-layer)`: Exported focus state layer of `<mdc-ripple>`.\n- `::part(hover-state-layer)`: Exported hover state layer of `<mdc-ripple>`.\n- `::part(outline)`: Border outline layer rendered when `outlined` is set.\n- `::part(press-state-layer)`: Exported press state layer of `<mdc-ripple>`.\n- `::part(ripple)`: Internal `<mdc-ripple>` element (when interactive).\n- `::part(ripple-surface)`: Exported surface part of `<mdc-ripple>`."
+            }
+        },
+        {
+            "name": "mdc-swipe-to-dismiss",
+            "attributes": [
+                {
+                    "name": "collapse-on-dismiss",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `true`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "disabled",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "dismiss-threshold",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `0.4`"
+                    }
+                },
+                {
+                    "name": "enable-end-to-start",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `true`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "enable-start-to-end",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `true`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "motion-scheme",
+                    "valueSet": "mdc-basic-dialog-motion-scheme"
+                },
+                {
+                    "name": "quick",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `false`"
+                    },
+                    "valueSet": "v"
+                },
+                {
+                    "name": "value",
+                    "valueSet": "mdc-swipe-to-dismiss-value"
+                },
+                {
+                    "name": "velocity-threshold",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `0.5`"
+                    }
+                }
+            ],
+            "references": [
+                {
+                    "name": "MDC Documentation",
+                    "url": "https://mdc.sandlada.com"
+                }
+            ],
+            "description": {
+                "kind": "markdown",
+                "value": "**Slots**\n- *(default)*: Default foreground content that slides horizontally.\n- `end-background`: Background action revealed when swiping end-to-start.\n- `start-background`: Background action revealed when swiping start-to-end.\n\n**Events**\n- `swipe-dismiss` (`CustomEvent<ISwipeToDismissEventDetail>`): Cancelable event fired when a swipe crosses threshold; call `preventDefault()` to abort and spring back.\n- `swipe-dismissed` (`CustomEvent`): Non-cancelable event fired after slide-out and optional height collapse finish.\n- `swipe-progress` (`CustomEvent`): Fired continuously during drag with offset, progress, and threshold state.\n- `swipe-reset` (`CustomEvent`): Fired after `reset()` restores the item to `'settled'`.\n- `swipe-start` (`CustomEvent`): Fired when horizontal swipe tracking engages.\n\n**CSS Shadow Parts**\n- `::part(background)`: Shared part on both directional background action layers.\n- `::part(container)`: Outer clipped swipe container.\n- `::part(end-background)`: End-to-start directional background layer.\n- `::part(foreground)`: Draggable foreground content layer.\n- `::part(start-background)`: Start-to-end directional background layer."
+            }
+        },
+        {
             "name": "mdc-switch",
             "attributes": [
                 {
@@ -11972,6 +12200,105 @@
                 },
                 {
                     "name": "outlined"
+                }
+            ]
+        },
+        {
+            "name": "mdc-surface-shape",
+            "values": [
+                {
+                    "name": "extra-large"
+                },
+                {
+                    "name": "extra-small"
+                },
+                {
+                    "name": "full"
+                },
+                {
+                    "name": "large"
+                },
+                {
+                    "name": "medium"
+                },
+                {
+                    "name": "none"
+                },
+                {
+                    "name": "small"
+                }
+            ]
+        },
+        {
+            "name": "mdc-surface-tone",
+            "values": [
+                {
+                    "name": "error"
+                },
+                {
+                    "name": "error-container"
+                },
+                {
+                    "name": "inverse-surface"
+                },
+                {
+                    "name": "primary"
+                },
+                {
+                    "name": "primary-container"
+                },
+                {
+                    "name": "secondary"
+                },
+                {
+                    "name": "secondary-container"
+                },
+                {
+                    "name": "surface"
+                },
+                {
+                    "name": "surface-bright"
+                },
+                {
+                    "name": "surface-container"
+                },
+                {
+                    "name": "surface-container-high"
+                },
+                {
+                    "name": "surface-container-highest"
+                },
+                {
+                    "name": "surface-container-low"
+                },
+                {
+                    "name": "surface-container-lowest"
+                },
+                {
+                    "name": "surface-dim"
+                },
+                {
+                    "name": "tertiary"
+                },
+                {
+                    "name": "tertiary-container"
+                },
+                {
+                    "name": "transparent"
+                }
+            ]
+        },
+        {
+            "name": "mdc-swipe-to-dismiss-value",
+            "values": [
+                {
+                    "name": "end-to-start"
+                },
+                {
+                    "name": "settled"
+                },
+                {
+                    "name": "start-to-end"
                 }
             ]
         },

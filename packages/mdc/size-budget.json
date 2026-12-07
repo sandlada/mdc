@@ -259,6 +259,14 @@
             "maxGzipBytes": 35840,
             "maxChunks": 50
         },
+        "surface": {
+            "maxGzipBytes": 40448,
+            "maxChunks": 64
+        },
+        "swipe-to-dismiss": {
+            "maxGzipBytes": 35840,
+            "maxChunks": 46
+        },
         "switch": {
             "maxGzipBytes": 45568,
             "maxChunks": 65

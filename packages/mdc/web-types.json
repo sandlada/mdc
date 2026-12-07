@@ -40603,6 +40603,843 @@
                     }
                 },
                 {
+                    "name": "mdc-surface",
+                    "source": {
+                        "module": "@sandlada/mdc/components/surface",
+                        "symbol": "MDCSurface"
+                    },
+                    "attributes": [
+                        {
+                            "name": "clip",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "disable-elevation"
+                        },
+                        {
+                            "name": "disable-ripple"
+                        },
+                        {
+                            "name": "disable-ripple-focus-state-layer"
+                        },
+                        {
+                            "name": "disable-ripple-hover-state-layer"
+                        },
+                        {
+                            "name": "disable-ripple-press-state-layer"
+                        },
+                        {
+                            "name": "disabled",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "focus-ring-animation-disabled",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "focus-ring-disabled"
+                        },
+                        {
+                            "name": "focus-ring-inward",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "focus-ring-persistent",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "focus-ring-shape-inherit",
+                            "default": "true",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "href",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "ignore-global-config"
+                        },
+                        {
+                            "name": "interactive",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "outlined",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "selected",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "shadow-elevation",
+                            "default": "0",
+                            "value": {
+                                "kind": "plain",
+                                "type": "SurfaceElevationLevel"
+                            }
+                        },
+                        {
+                            "name": "shape",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'extra-large' | 'extra-small' | 'full' | 'large' | 'medium' | 'none' | 'small'"
+                            }
+                        },
+                        {
+                            "name": "surface-tab-index",
+                            "default": "0",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
+                            }
+                        },
+                        {
+                            "name": "target",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "tonal-elevation",
+                            "default": "0",
+                            "value": {
+                                "kind": "plain",
+                                "type": "SurfaceElevationLevel"
+                            }
+                        },
+                        {
+                            "name": "tone",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'error' | 'error-container' | 'inverse-surface' | 'primary' | 'primary-container' | 'secondary' | 'secondary-container' | 'surface' | 'surface-bright' | 'surface-container' | 'surface-container-high' | 'surface-container-highest' | 'surface-container-low' | 'surface-container-lowest' | 'surface-dim' | 'tertiary' | 'tertiary-container' | 'transparent'"
+                            }
+                        }
+                    ],
+                    "js": {
+                        "properties": [
+                            {
+                                "name": "clip",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "disableElevation"
+                            },
+                            {
+                                "name": "disableRipple"
+                            },
+                            {
+                                "name": "disableRippleFocusStateLayer"
+                            },
+                            {
+                                "name": "disableRippleHoverStateLayer"
+                            },
+                            {
+                                "name": "disableRipplePressStateLayer"
+                            },
+                            {
+                                "name": "disabled",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "focusRingAnimationDisabled",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "focusRingControl",
+                                "type": "HTMLElement | null",
+                                "read-only": true
+                            },
+                            {
+                                "name": "focusRingDisabled"
+                            },
+                            {
+                                "name": "focusRingElement",
+                                "type": "MDCFocusRing | null"
+                            },
+                            {
+                                "name": "focusRingHtmlFor",
+                                "type": "string | null",
+                                "read-only": true
+                            },
+                            {
+                                "name": "focusRingInward",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "focusRingPersistent",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "focusRingShapeInherit",
+                                "type": "boolean",
+                                "default": "true"
+                            },
+                            {
+                                "name": "href",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "ignoreGlobalConfig"
+                            },
+                            {
+                                "name": "interactive",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "isInteractive",
+                                "type": "boolean",
+                                "read-only": true
+                            },
+                            {
+                                "name": "outlined",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "rippleControl",
+                                "type": "HTMLElement | null",
+                                "read-only": true
+                            },
+                            {
+                                "name": "rippleElement",
+                                "type": "MDCRipple | null"
+                            },
+                            {
+                                "name": "rippleHtmlFor",
+                                "type": "string | null",
+                                "read-only": true
+                            },
+                            {
+                                "name": "selected",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "shadowElevation",
+                                "type": "SurfaceElevationLevel",
+                                "default": "0"
+                            },
+                            {
+                                "name": "shape",
+                                "type": "SurfaceShape"
+                            },
+                            {
+                                "name": "softDisabled",
+                                "type": "boolean | undefined"
+                            },
+                            {
+                                "name": "surfaceTabIndex",
+                                "type": "number",
+                                "default": "0"
+                            },
+                            {
+                                "name": "target",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
+                                "name": "tonalElevation",
+                                "type": "SurfaceElevationLevel",
+                                "default": "0"
+                            },
+                            {
+                                "name": "tone",
+                                "type": "SurfaceTone"
+                            }
+                        ]
+                    },
+                    "slots": [
+                        {
+                            "name": "",
+                            "description": "Default slot for surface content."
+                        }
+                    ],
+                    "css": {
+                        "parts": [
+                            {
+                                "name": "background",
+                                "description": "Background fill layer with tonal elevation tint."
+                            },
+                            {
+                                "name": "body",
+                                "description": "Slotted content wrapper inside optional clipping boundary."
+                            },
+                            {
+                                "name": "container",
+                                "description": "Root interactive (`<a>` / `<button>`) or static (`<div>`) surface container."
+                            },
+                            {
+                                "name": "elevation",
+                                "description": "Internal `<mdc-elevation>` element."
+                            },
+                            {
+                                "name": "elevation-surface",
+                                "description": "Exported surface part of `<mdc-elevation>`."
+                            },
+                            {
+                                "name": "focus-ring",
+                                "description": "Internal `<mdc-focus-ring>` element (when interactive)."
+                            },
+                            {
+                                "name": "focus-state-layer",
+                                "description": "Exported focus state layer of `<mdc-ripple>`."
+                            },
+                            {
+                                "name": "hover-state-layer",
+                                "description": "Exported hover state layer of `<mdc-ripple>`."
+                            },
+                            {
+                                "name": "outline",
+                                "description": "Border outline layer rendered when `outlined` is set."
+                            },
+                            {
+                                "name": "press-state-layer",
+                                "description": "Exported press state layer of `<mdc-ripple>`."
+                            },
+                            {
+                                "name": "ripple",
+                                "description": "Internal `<mdc-ripple>` element (when interactive)."
+                            },
+                            {
+                                "name": "ripple-surface",
+                                "description": "Exported surface part of `<mdc-ripple>`."
+                            }
+                        ],
+                        "properties": [
+                            {
+                                "name": "--mdc-surface-container-margin-block-end",
+                                "default": "0px"
+                            },
+                            {
+                                "name": "--mdc-surface-container-margin-block-start",
+                                "default": "0px"
+                            },
+                            {
+                                "name": "--mdc-surface-container-margin-inline-end",
+                                "default": "0px"
+                            },
+                            {
+                                "name": "--mdc-surface-container-margin-inline-start",
+                                "default": "0px"
+                            },
+                            {
+                                "name": "--mdc-surface-container-padding-block-end",
+                                "description": "Block-end padding."
+                            },
+                            {
+                                "name": "--mdc-surface-container-padding-block-start",
+                                "description": "Block-start padding."
+                            },
+                            {
+                                "name": "--mdc-surface-container-padding-inline-end",
+                                "description": "Inline-end padding."
+                            },
+                            {
+                                "name": "--mdc-surface-container-padding-inline-start",
+                                "description": "Inline-start padding."
+                            },
+                            {
+                                "name": "--mdc-surface-content-color",
+                                "description": "Exposes the resolved content (`on-*`) color for nested components."
+                            },
+                            {
+                                "name": "--mdc-surface-disabled-container-color",
+                                "default": "var(--md-sys-color-surface, light-dark(#f4fbf1, #0e150f))"
+                            },
+                            {
+                                "name": "--mdc-surface-disabled-container-opacity",
+                                "default": "0.38"
+                            },
+                            {
+                                "name": "--mdc-surface-disabled-content-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-surface-disabled-outline-color",
+                                "default": "var(--md-sys-color-outline, light-dark(#6d7a6e, #879487))"
+                            },
+                            {
+                                "name": "--mdc-surface-disabled-outline-opacity",
+                                "default": "0.12"
+                            },
+                            {
+                                "name": "--mdc-surface-enabled-container-color",
+                                "description": "Container background color."
+                            },
+                            {
+                                "name": "--mdc-surface-enabled-container-shadow-color",
+                                "default": "var(--md-sys-color-shadow, light-dark(#000000, #000000))"
+                            },
+                            {
+                                "name": "--mdc-surface-enabled-content-color",
+                                "description": "Foreground text/icon color."
+                            },
+                            {
+                                "name": "--mdc-surface-enabled-outline-color",
+                                "description": "Outline border color."
+                            },
+                            {
+                                "name": "--mdc-surface-extra-large-container-shape-end-end",
+                                "default": "var(--md-sys-shape-corner-extra-large, 28px)"
+                            },
+                            {
+                                "name": "--mdc-surface-extra-large-container-shape-end-start",
+                                "default": "var(--md-sys-shape-corner-extra-large, 28px)"
+                            },
+                            {
+                                "name": "--mdc-surface-extra-large-container-shape-start-end",
+                                "default": "var(--md-sys-shape-corner-extra-large, 28px)"
+                            },
+                            {
+                                "name": "--mdc-surface-extra-large-container-shape-start-start",
+                                "default": "var(--md-sys-shape-corner-extra-large, 28px)"
+                            },
+                            {
+                                "name": "--mdc-surface-extra-small-container-shape-end-end",
+                                "default": "var(--md-sys-shape-corner-extra-small, 4px)"
+                            },
+                            {
+                                "name": "--mdc-surface-extra-small-container-shape-end-start",
+                                "default": "var(--md-sys-shape-corner-extra-small, 4px)"
+                            },
+                            {
+                                "name": "--mdc-surface-extra-small-container-shape-start-end",
+                                "default": "var(--md-sys-shape-corner-extra-small, 4px)"
+                            },
+                            {
+                                "name": "--mdc-surface-extra-small-container-shape-start-start",
+                                "default": "var(--md-sys-shape-corner-extra-small, 4px)"
+                            },
+                            {
+                                "name": "--mdc-surface-focused-indicator-color",
+                                "default": "var(--md-sys-color-secondary, light-dark(#3c6847, #a2d2ab))"
+                            },
+                            {
+                                "name": "--mdc-surface-focused-indicator-offset",
+                                "default": "var(--md-sys-state-focus-indicator-outer-offset, 2px)"
+                            },
+                            {
+                                "name": "--mdc-surface-focused-indicator-thickness",
+                                "default": "var(--md-sys-state-focus-indicator-thickness, 3px)"
+                            },
+                            {
+                                "name": "--mdc-surface-focused-outline-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-surface-focused-state-layer-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-surface-focused-state-layer-opacity",
+                                "default": "var(--md-sys-state-focused-state-layer-opacity, 0.1)"
+                            },
+                            {
+                                "name": "--mdc-surface-full-container-shape-end-end",
+                                "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                            },
+                            {
+                                "name": "--mdc-surface-full-container-shape-end-start",
+                                "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                            },
+                            {
+                                "name": "--mdc-surface-full-container-shape-start-end",
+                                "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                            },
+                            {
+                                "name": "--mdc-surface-full-container-shape-start-start",
+                                "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                            },
+                            {
+                                "name": "--mdc-surface-hovered-outline-color",
+                                "default": "var(--md-sys-color-outline-variant, light-dark(#bccabc, #3d4a3f))"
+                            },
+                            {
+                                "name": "--mdc-surface-hovered-state-layer-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-surface-hovered-state-layer-opacity",
+                                "default": "var(--md-sys-state-hovered-state-layer-opacity, 0.08)"
+                            },
+                            {
+                                "name": "--mdc-surface-large-container-shape-end-end",
+                                "default": "var(--md-sys-shape-corner-large, 16px)"
+                            },
+                            {
+                                "name": "--mdc-surface-large-container-shape-end-start",
+                                "default": "var(--md-sys-shape-corner-large, 16px)"
+                            },
+                            {
+                                "name": "--mdc-surface-large-container-shape-start-end",
+                                "default": "var(--md-sys-shape-corner-large, 16px)"
+                            },
+                            {
+                                "name": "--mdc-surface-large-container-shape-start-start",
+                                "default": "var(--md-sys-shape-corner-large, 16px)"
+                            },
+                            {
+                                "name": "--mdc-surface-medium-container-shape-end-end",
+                                "default": "var(--md-sys-shape-corner-medium, 12px)"
+                            },
+                            {
+                                "name": "--mdc-surface-medium-container-shape-end-start",
+                                "default": "var(--md-sys-shape-corner-medium, 12px)"
+                            },
+                            {
+                                "name": "--mdc-surface-medium-container-shape-start-end",
+                                "default": "var(--md-sys-shape-corner-medium, 12px)"
+                            },
+                            {
+                                "name": "--mdc-surface-medium-container-shape-start-start",
+                                "default": "var(--md-sys-shape-corner-medium, 12px)"
+                            },
+                            {
+                                "name": "--mdc-surface-none-container-shape-end-end",
+                                "default": "var(--md-sys-shape-corner-none, 0px)"
+                            },
+                            {
+                                "name": "--mdc-surface-none-container-shape-end-start",
+                                "default": "var(--md-sys-shape-corner-none, 0px)"
+                            },
+                            {
+                                "name": "--mdc-surface-none-container-shape-start-end",
+                                "default": "var(--md-sys-shape-corner-none, 0px)"
+                            },
+                            {
+                                "name": "--mdc-surface-none-container-shape-start-start",
+                                "default": "var(--md-sys-shape-corner-none, 0px)"
+                            },
+                            {
+                                "name": "--mdc-surface-outline-width",
+                                "description": "Outline border width."
+                            },
+                            {
+                                "name": "--mdc-surface-pressed-outline-color",
+                                "default": "var(--md-sys-color-outline-variant, light-dark(#bccabc, #3d4a3f))"
+                            },
+                            {
+                                "name": "--mdc-surface-pressed-state-layer-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-surface-pressed-state-layer-opacity",
+                                "default": "var(--md-sys-state-pressed-state-layer-opacity, 0.1)"
+                            },
+                            {
+                                "name": "--mdc-surface-selected-outline-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-surface-selected-state-layer-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
+                                "name": "--mdc-surface-selected-state-layer-opacity",
+                                "default": "var(--md-sys-state-hovered-state-layer-opacity, 0.08)"
+                            },
+                            {
+                                "name": "--mdc-surface-small-container-shape-end-end",
+                                "default": "var(--md-sys-shape-corner-small, 8px)"
+                            },
+                            {
+                                "name": "--mdc-surface-small-container-shape-end-start",
+                                "default": "var(--md-sys-shape-corner-small, 8px)"
+                            },
+                            {
+                                "name": "--mdc-surface-small-container-shape-start-end",
+                                "default": "var(--md-sys-shape-corner-small, 8px)"
+                            },
+                            {
+                                "name": "--mdc-surface-small-container-shape-start-start",
+                                "default": "var(--md-sys-shape-corner-small, 8px)"
+                            },
+                            {
+                                "name": "--mdc-surface-surface-tint-color",
+                                "description": "Surface tint color mixed for tonal elevation."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "name": "mdc-swipe-to-dismiss",
+                    "source": {
+                        "module": "@sandlada/mdc/components/swipe-to-dismiss",
+                        "symbol": "MDCSwipeToDismiss"
+                    },
+                    "attributes": [
+                        {
+                            "name": "collapse-on-dismiss",
+                            "default": "true",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "disabled",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "dismiss-threshold",
+                            "default": "0.4",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
+                            }
+                        },
+                        {
+                            "name": "enable-end-to-start",
+                            "default": "true",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "enable-start-to-end",
+                            "default": "true",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "motion-scheme",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'expressive' | 'standard'"
+                            }
+                        },
+                        {
+                            "name": "quick",
+                            "default": "false",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "value",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'end-to-start' | 'settled' | 'start-to-end'"
+                            }
+                        },
+                        {
+                            "name": "velocity-threshold",
+                            "default": "0.5",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
+                            }
+                        }
+                    ],
+                    "js": {
+                        "properties": [
+                            {
+                                "name": "collapseOnDismiss",
+                                "type": "boolean",
+                                "default": "true"
+                            },
+                            {
+                                "name": "disabled",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "dismissThreshold",
+                                "type": "number",
+                                "default": "0.4"
+                            },
+                            {
+                                "name": "enableEndToStart",
+                                "type": "boolean",
+                                "default": "true"
+                            },
+                            {
+                                "name": "enableStartToEnd",
+                                "type": "boolean",
+                                "default": "true"
+                            },
+                            {
+                                "name": "motionScheme",
+                                "type": "MotionScheme | undefined"
+                            },
+                            {
+                                "name": "quick",
+                                "type": "boolean",
+                                "default": "false"
+                            },
+                            {
+                                "name": "value",
+                                "type": "SwipeToDismissValue"
+                            },
+                            {
+                                "name": "velocityThreshold",
+                                "type": "number",
+                                "default": "0.5"
+                            }
+                        ],
+                        "events": [
+                            {
+                                "name": "swipe-dismiss",
+                                "description": "Cancelable event fired when a swipe crosses threshold; call `preventDefault()` to abort and spring back.",
+                                "type": "CustomEvent<ISwipeToDismissEventDetail>"
+                            },
+                            {
+                                "name": "swipe-dismissed",
+                                "description": "Non-cancelable event fired after slide-out and optional height collapse finish.",
+                                "type": "CustomEvent"
+                            },
+                            {
+                                "name": "swipe-progress",
+                                "description": "Fired continuously during drag with offset, progress, and threshold state.",
+                                "type": "CustomEvent"
+                            },
+                            {
+                                "name": "swipe-reset",
+                                "description": "Fired after `reset()` restores the item to `'settled'`.",
+                                "type": "CustomEvent"
+                            },
+                            {
+                                "name": "swipe-start",
+                                "description": "Fired when horizontal swipe tracking engages.",
+                                "type": "CustomEvent"
+                            }
+                        ]
+                    },
+                    "slots": [
+                        {
+                            "name": "",
+                            "description": "Default foreground content that slides horizontally."
+                        },
+                        {
+                            "name": "end-background",
+                            "description": "Background action revealed when swiping end-to-start."
+                        },
+                        {
+                            "name": "start-background",
+                            "description": "Background action revealed when swiping start-to-end."
+                        }
+                    ],
+                    "css": {
+                        "parts": [
+                            {
+                                "name": "background",
+                                "description": "Shared part on both directional background action layers."
+                            },
+                            {
+                                "name": "container",
+                                "description": "Outer clipped swipe container."
+                            },
+                            {
+                                "name": "end-background",
+                                "description": "End-to-start directional background layer."
+                            },
+                            {
+                                "name": "foreground",
+                                "description": "Draggable foreground content layer."
+                            },
+                            {
+                                "name": "start-background",
+                                "description": "Start-to-end directional background layer."
+                            }
+                        ],
+                        "properties": [
+                            {
+                                "name": "--mdc-swipe-to-dismiss-background-padding-inline",
+                                "description": "Inline padding for background action slots."
+                            },
+                            {
+                                "name": "--mdc-swipe-to-dismiss-container-shape-end-end",
+                                "description": "End-end corner radius."
+                            },
+                            {
+                                "name": "--mdc-swipe-to-dismiss-container-shape-end-start",
+                                "description": "End-start corner radius."
+                            },
+                            {
+                                "name": "--mdc-swipe-to-dismiss-container-shape-start-end",
+                                "description": "Start-end corner radius."
+                            },
+                            {
+                                "name": "--mdc-swipe-to-dismiss-container-shape-start-start",
+                                "description": "Start-start corner radius."
+                            },
+                            {
+                                "name": "--mdc-swipe-to-dismiss-end-background-color",
+                                "description": "End-to-start background color."
+                            },
+                            {
+                                "name": "--mdc-swipe-to-dismiss-end-content-color",
+                                "description": "End-to-start foreground/icon color."
+                            },
+                            {
+                                "name": "--mdc-swipe-to-dismiss-start-background-color",
+                                "description": "Start-to-end background color."
+                            },
+                            {
+                                "name": "--mdc-swipe-to-dismiss-start-content-color",
+                                "description": "Start-to-end foreground/icon color."
+                            }
+                        ]
+                    }
+                },
+                {
                     "name": "mdc-switch",
                     "description": "Classes:",
                     "source": {
@@ -48543,7 +49380,8 @@
                     "name": "back-button-container"
                 },
                 {
-                    "name": "background"
+                    "name": "background",
+                    "description": "Background fill layer with tonal elevation tint. Shared part on both directional background action layers."
                 },
                 {
                     "name": "badge"
@@ -48561,7 +49399,8 @@
                     "name": "bar-container"
                 },
                 {
-                    "name": "body"
+                    "name": "body",
+                    "description": "Slotted content wrapper inside optional clipping boundary."
                 },
                 {
                     "name": "bottom-bar"
@@ -48668,7 +49507,7 @@
                 },
                 {
                     "name": "container",
-                    "description": "Root interactive slider container."
+                    "description": "Outer clipped swipe container. Root interactive (`<a>` / `<button>`) or static (`<div>`) surface container. Root interactive slider container."
                 },
                 {
                     "name": "content",
@@ -48709,16 +49548,22 @@
                     "name": "drag-handle"
                 },
                 {
-                    "name": "elevation"
+                    "name": "elevation",
+                    "description": "Internal `<mdc-elevation>` element."
                 },
                 {
-                    "name": "elevation-surface"
+                    "name": "elevation-surface",
+                    "description": "Exported surface part of `<mdc-elevation>`."
                 },
                 {
                     "name": "ellipsis"
                 },
                 {
                     "name": "empty"
+                },
+                {
+                    "name": "end-background",
+                    "description": "End-to-start directional background layer."
                 },
                 {
                     "name": "end-drawer"
@@ -48770,16 +49615,21 @@
                 },
                 {
                     "name": "focus-ring",
-                    "description": "Focus ring element attached to each thumb."
+                    "description": "Focus ring element attached to each thumb. Internal `<mdc-focus-ring>` element (when interactive)."
                 },
                 {
-                    "name": "focus-state-layer"
+                    "name": "focus-state-layer",
+                    "description": "Exported focus state layer of `<mdc-ripple>`."
                 },
                 {
                     "name": "focus-stroke"
                 },
                 {
                     "name": "footer"
+                },
+                {
+                    "name": "foreground",
+                    "description": "Draggable foreground content layer."
                 },
                 {
                     "name": "grid"
@@ -48808,7 +49658,8 @@
                     "name": "host"
                 },
                 {
-                    "name": "hover-state-layer"
+                    "name": "hover-state-layer",
+                    "description": "Exported hover state layer of `<mdc-ripple>`."
                 },
                 {
                     "name": "icon"
@@ -48972,7 +49823,8 @@
                     "name": "optional"
                 },
                 {
-                    "name": "outline"
+                    "name": "outline",
+                    "description": "Border outline layer rendered when `outlined` is set."
                 },
                 {
                     "name": "overflow"
@@ -49042,7 +49894,8 @@
                     "name": "prefix"
                 },
                 {
-                    "name": "press-state-layer"
+                    "name": "press-state-layer",
+                    "description": "Exported press state layer of `<mdc-ripple>`."
                 },
                 {
                     "name": "primary-action"
@@ -49072,10 +49925,12 @@
                     "name": "resize-handle"
                 },
                 {
-                    "name": "ripple"
+                    "name": "ripple",
+                    "description": "Internal `<mdc-ripple>` element (when interactive)."
                 },
                 {
-                    "name": "ripple-surface"
+                    "name": "ripple-surface",
+                    "description": "Exported surface part of `<mdc-ripple>`."
                 },
                 {
                     "name": "row"
@@ -49209,6 +50064,10 @@
                 },
                 {
                     "name": "star-icon-container"
+                },
+                {
+                    "name": "start-background",
+                    "description": "Start-to-end directional background layer."
                 },
                 {
                     "name": "start-drawer"
@@ -67349,6 +68208,294 @@
                 {
                     "name": "--mdc-stepper-optional-label-weight",
                     "default": "var(--md-ref-typeface-weight-bold, 700)"
+                },
+                {
+                    "name": "--mdc-surface-container-margin-block-end",
+                    "default": "0px"
+                },
+                {
+                    "name": "--mdc-surface-container-margin-block-start",
+                    "default": "0px"
+                },
+                {
+                    "name": "--mdc-surface-container-margin-inline-end",
+                    "default": "0px"
+                },
+                {
+                    "name": "--mdc-surface-container-margin-inline-start",
+                    "default": "0px"
+                },
+                {
+                    "name": "--mdc-surface-container-padding-block-end",
+                    "description": "Block-end padding."
+                },
+                {
+                    "name": "--mdc-surface-container-padding-block-start",
+                    "description": "Block-start padding."
+                },
+                {
+                    "name": "--mdc-surface-container-padding-inline-end",
+                    "description": "Inline-end padding."
+                },
+                {
+                    "name": "--mdc-surface-container-padding-inline-start",
+                    "description": "Inline-start padding."
+                },
+                {
+                    "name": "--mdc-surface-content-color",
+                    "description": "Exposes the resolved content (`on-*`) color for nested components."
+                },
+                {
+                    "name": "--mdc-surface-disabled-container-color",
+                    "default": "var(--md-sys-color-surface, light-dark(#f4fbf1, #0e150f))"
+                },
+                {
+                    "name": "--mdc-surface-disabled-container-opacity",
+                    "default": "0.38"
+                },
+                {
+                    "name": "--mdc-surface-disabled-content-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-surface-disabled-outline-color",
+                    "default": "var(--md-sys-color-outline, light-dark(#6d7a6e, #879487))"
+                },
+                {
+                    "name": "--mdc-surface-disabled-outline-opacity",
+                    "default": "0.12"
+                },
+                {
+                    "name": "--mdc-surface-enabled-container-color",
+                    "description": "Container background color."
+                },
+                {
+                    "name": "--mdc-surface-enabled-container-shadow-color",
+                    "default": "var(--md-sys-color-shadow, light-dark(#000000, #000000))"
+                },
+                {
+                    "name": "--mdc-surface-enabled-content-color",
+                    "description": "Foreground text/icon color."
+                },
+                {
+                    "name": "--mdc-surface-enabled-outline-color",
+                    "description": "Outline border color."
+                },
+                {
+                    "name": "--mdc-surface-extra-large-container-shape-end-end",
+                    "default": "var(--md-sys-shape-corner-extra-large, 28px)"
+                },
+                {
+                    "name": "--mdc-surface-extra-large-container-shape-end-start",
+                    "default": "var(--md-sys-shape-corner-extra-large, 28px)"
+                },
+                {
+                    "name": "--mdc-surface-extra-large-container-shape-start-end",
+                    "default": "var(--md-sys-shape-corner-extra-large, 28px)"
+                },
+                {
+                    "name": "--mdc-surface-extra-large-container-shape-start-start",
+                    "default": "var(--md-sys-shape-corner-extra-large, 28px)"
+                },
+                {
+                    "name": "--mdc-surface-extra-small-container-shape-end-end",
+                    "default": "var(--md-sys-shape-corner-extra-small, 4px)"
+                },
+                {
+                    "name": "--mdc-surface-extra-small-container-shape-end-start",
+                    "default": "var(--md-sys-shape-corner-extra-small, 4px)"
+                },
+                {
+                    "name": "--mdc-surface-extra-small-container-shape-start-end",
+                    "default": "var(--md-sys-shape-corner-extra-small, 4px)"
+                },
+                {
+                    "name": "--mdc-surface-extra-small-container-shape-start-start",
+                    "default": "var(--md-sys-shape-corner-extra-small, 4px)"
+                },
+                {
+                    "name": "--mdc-surface-focused-indicator-color",
+                    "default": "var(--md-sys-color-secondary, light-dark(#3c6847, #a2d2ab))"
+                },
+                {
+                    "name": "--mdc-surface-focused-indicator-offset",
+                    "default": "var(--md-sys-state-focus-indicator-outer-offset, 2px)"
+                },
+                {
+                    "name": "--mdc-surface-focused-indicator-thickness",
+                    "default": "var(--md-sys-state-focus-indicator-thickness, 3px)"
+                },
+                {
+                    "name": "--mdc-surface-focused-outline-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-surface-focused-state-layer-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-surface-focused-state-layer-opacity",
+                    "default": "var(--md-sys-state-focused-state-layer-opacity, 0.1)"
+                },
+                {
+                    "name": "--mdc-surface-full-container-shape-end-end",
+                    "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                },
+                {
+                    "name": "--mdc-surface-full-container-shape-end-start",
+                    "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                },
+                {
+                    "name": "--mdc-surface-full-container-shape-start-end",
+                    "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                },
+                {
+                    "name": "--mdc-surface-full-container-shape-start-start",
+                    "default": "var(--md-sys-shape-corner-full, calc(infinity * 1px))"
+                },
+                {
+                    "name": "--mdc-surface-hovered-outline-color",
+                    "default": "var(--md-sys-color-outline-variant, light-dark(#bccabc, #3d4a3f))"
+                },
+                {
+                    "name": "--mdc-surface-hovered-state-layer-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-surface-hovered-state-layer-opacity",
+                    "default": "var(--md-sys-state-hovered-state-layer-opacity, 0.08)"
+                },
+                {
+                    "name": "--mdc-surface-large-container-shape-end-end",
+                    "default": "var(--md-sys-shape-corner-large, 16px)"
+                },
+                {
+                    "name": "--mdc-surface-large-container-shape-end-start",
+                    "default": "var(--md-sys-shape-corner-large, 16px)"
+                },
+                {
+                    "name": "--mdc-surface-large-container-shape-start-end",
+                    "default": "var(--md-sys-shape-corner-large, 16px)"
+                },
+                {
+                    "name": "--mdc-surface-large-container-shape-start-start",
+                    "default": "var(--md-sys-shape-corner-large, 16px)"
+                },
+                {
+                    "name": "--mdc-surface-medium-container-shape-end-end",
+                    "default": "var(--md-sys-shape-corner-medium, 12px)"
+                },
+                {
+                    "name": "--mdc-surface-medium-container-shape-end-start",
+                    "default": "var(--md-sys-shape-corner-medium, 12px)"
+                },
+                {
+                    "name": "--mdc-surface-medium-container-shape-start-end",
+                    "default": "var(--md-sys-shape-corner-medium, 12px)"
+                },
+                {
+                    "name": "--mdc-surface-medium-container-shape-start-start",
+                    "default": "var(--md-sys-shape-corner-medium, 12px)"
+                },
+                {
+                    "name": "--mdc-surface-none-container-shape-end-end",
+                    "default": "var(--md-sys-shape-corner-none, 0px)"
+                },
+                {
+                    "name": "--mdc-surface-none-container-shape-end-start",
+                    "default": "var(--md-sys-shape-corner-none, 0px)"
+                },
+                {
+                    "name": "--mdc-surface-none-container-shape-start-end",
+                    "default": "var(--md-sys-shape-corner-none, 0px)"
+                },
+                {
+                    "name": "--mdc-surface-none-container-shape-start-start",
+                    "default": "var(--md-sys-shape-corner-none, 0px)"
+                },
+                {
+                    "name": "--mdc-surface-outline-width",
+                    "description": "Outline border width."
+                },
+                {
+                    "name": "--mdc-surface-pressed-outline-color",
+                    "default": "var(--md-sys-color-outline-variant, light-dark(#bccabc, #3d4a3f))"
+                },
+                {
+                    "name": "--mdc-surface-pressed-state-layer-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-surface-pressed-state-layer-opacity",
+                    "default": "var(--md-sys-state-pressed-state-layer-opacity, 0.1)"
+                },
+                {
+                    "name": "--mdc-surface-selected-outline-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-surface-selected-state-layer-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
+                    "name": "--mdc-surface-selected-state-layer-opacity",
+                    "default": "var(--md-sys-state-hovered-state-layer-opacity, 0.08)"
+                },
+                {
+                    "name": "--mdc-surface-small-container-shape-end-end",
+                    "default": "var(--md-sys-shape-corner-small, 8px)"
+                },
+                {
+                    "name": "--mdc-surface-small-container-shape-end-start",
+                    "default": "var(--md-sys-shape-corner-small, 8px)"
+                },
+                {
+                    "name": "--mdc-surface-small-container-shape-start-end",
+                    "default": "var(--md-sys-shape-corner-small, 8px)"
+                },
+                {
+                    "name": "--mdc-surface-small-container-shape-start-start",
+                    "default": "var(--md-sys-shape-corner-small, 8px)"
+                },
+                {
+                    "name": "--mdc-surface-surface-tint-color",
+                    "description": "Surface tint color mixed for tonal elevation."
+                },
+                {
+                    "name": "--mdc-swipe-to-dismiss-background-padding-inline",
+                    "description": "Inline padding for background action slots."
+                },
+                {
+                    "name": "--mdc-swipe-to-dismiss-container-shape-end-end",
+                    "description": "End-end corner radius."
+                },
+                {
+                    "name": "--mdc-swipe-to-dismiss-container-shape-end-start",
+                    "description": "End-start corner radius."
+                },
+                {
+                    "name": "--mdc-swipe-to-dismiss-container-shape-start-end",
+                    "description": "Start-end corner radius."
+                },
+                {
+                    "name": "--mdc-swipe-to-dismiss-container-shape-start-start",
+                    "description": "Start-start corner radius."
+                },
+                {
+                    "name": "--mdc-swipe-to-dismiss-end-background-color",
+                    "description": "End-to-start background color."
+                },
+                {
+                    "name": "--mdc-swipe-to-dismiss-end-content-color",
+                    "description": "End-to-start foreground/icon color."
+                },
+                {
+                    "name": "--mdc-swipe-to-dismiss-start-background-color",
+                    "description": "Start-to-end background color."
+                },
+                {
+                    "name": "--mdc-swipe-to-dismiss-start-content-color",
+                    "description": "Start-to-end foreground/icon color."
                 },
                 {
                     "name": "--mdc-switch-disabled-handle-color-selected",

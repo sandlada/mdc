@@ -71,6 +71,8 @@ import type { MDCSlider } from '../components/slider/index.js'
 import type { MDCSnackbar, MDCSnackbarHost } from '../components/snackbar/index.js'
 import type { SplitButton } from '../components/split-button/index.js'
 import type { IMDCStepperStepChangeDetail, MDCStep, MDCStepper } from '../components/stepper/index.js'
+import type { MDCSurface } from '../components/surface/index.js'
+import type { ISwipeToDismissEventDetail, MDCSwipeToDismiss } from '../components/swipe-to-dismiss/index.js'
 import type { MDCSwitch } from '../components/switch/index.js'
 import type { Tab, Tabs } from '../components/tabs/index.js'
 import type { MDCTextField } from '../components/text-field/index.js'
@@ -3813,6 +3815,97 @@ export interface MDCStepperJSXOwnProps {
     'onstep-change'?: (event: CustomEvent<IMDCStepperStepChangeDetail>) => void
 }
 
+export interface MDCSurfaceJSXOwnProps {
+    clip?: MDCSurface['clip']
+    'disable-elevation'?: MDCSurface['disableElevation']
+    'disable-ripple'?: MDCSurface['disableRipple']
+    'disable-ripple-focus-state-layer'?: MDCSurface['disableRippleFocusStateLayer']
+    'disable-ripple-hover-state-layer'?: MDCSurface['disableRippleHoverStateLayer']
+    'disable-ripple-press-state-layer'?: MDCSurface['disableRipplePressStateLayer']
+    disableElevation?: MDCSurface['disableElevation']
+    disableRipple?: MDCSurface['disableRipple']
+    disableRippleFocusStateLayer?: MDCSurface['disableRippleFocusStateLayer']
+    disableRippleHoverStateLayer?: MDCSurface['disableRippleHoverStateLayer']
+    disableRipplePressStateLayer?: MDCSurface['disableRipplePressStateLayer']
+    disabled?: MDCSurface['disabled']
+    'focus-ring-animation-disabled'?: MDCSurface['focusRingAnimationDisabled']
+    'focus-ring-disabled'?: MDCSurface['focusRingDisabled']
+    'focus-ring-inward'?: MDCSurface['focusRingInward']
+    'focus-ring-persistent'?: MDCSurface['focusRingPersistent']
+    'focus-ring-shape-inherit'?: MDCSurface['focusRingShapeInherit']
+    focusRingAnimationDisabled?: MDCSurface['focusRingAnimationDisabled']
+    focusRingDisabled?: MDCSurface['focusRingDisabled']
+    focusRingElement?: MDCSurface['focusRingElement']
+    focusRingInward?: MDCSurface['focusRingInward']
+    focusRingPersistent?: MDCSurface['focusRingPersistent']
+    focusRingShapeInherit?: MDCSurface['focusRingShapeInherit']
+    href?: MDCSurface['href']
+    'ignore-global-config'?: MDCSurface['ignoreGlobalConfig']
+    ignoreGlobalConfig?: MDCSurface['ignoreGlobalConfig']
+    interactive?: MDCSurface['interactive']
+    outlined?: MDCSurface['outlined']
+    rippleElement?: MDCSurface['rippleElement']
+    selected?: MDCSurface['selected']
+    'shadow-elevation'?: MDCSurface['shadowElevation']
+    shadowElevation?: MDCSurface['shadowElevation']
+    shape?: MDCSurface['shape']
+    softDisabled?: MDCSurface['softDisabled']
+    'surface-tab-index'?: MDCSurface['surfaceTabIndex']
+    surfaceTabIndex?: MDCSurface['surfaceTabIndex']
+    target?: MDCSurface['target']
+    'tonal-elevation'?: MDCSurface['tonalElevation']
+    tonalElevation?: MDCSurface['tonalElevation']
+    tone?: MDCSurface['tone']
+}
+
+export interface MDCSwipeToDismissJSXOwnProps {
+    'collapse-on-dismiss'?: MDCSwipeToDismiss['collapseOnDismiss']
+    collapseOnDismiss?: MDCSwipeToDismiss['collapseOnDismiss']
+    disabled?: MDCSwipeToDismiss['disabled']
+    'dismiss-threshold'?: MDCSwipeToDismiss['dismissThreshold']
+    dismissThreshold?: MDCSwipeToDismiss['dismissThreshold']
+    'enable-end-to-start'?: MDCSwipeToDismiss['enableEndToStart']
+    'enable-start-to-end'?: MDCSwipeToDismiss['enableStartToEnd']
+    enableEndToStart?: MDCSwipeToDismiss['enableEndToStart']
+    enableStartToEnd?: MDCSwipeToDismiss['enableStartToEnd']
+    'motion-scheme'?: MDCSwipeToDismiss['motionScheme']
+    motionScheme?: MDCSwipeToDismiss['motionScheme']
+    quick?: MDCSwipeToDismiss['quick']
+    value?: MDCSwipeToDismiss['value']
+    'velocity-threshold'?: MDCSwipeToDismiss['velocityThreshold']
+    velocityThreshold?: MDCSwipeToDismiss['velocityThreshold']
+    /** Cancelable event fired when a swipe crosses threshold; call `preventDefault()` to abort and spring back. */
+    'on:swipe-dismiss'?: (event: CustomEvent<ISwipeToDismissEventDetail>) => void
+    /** Cancelable event fired when a swipe crosses threshold; call `preventDefault()` to abort and spring back. */
+    'onSwipe-dismiss'?: (event: CustomEvent<ISwipeToDismissEventDetail>) => void
+    /** Cancelable event fired when a swipe crosses threshold; call `preventDefault()` to abort and spring back. */
+    'onswipe-dismiss'?: (event: CustomEvent<ISwipeToDismissEventDetail>) => void
+    /** Non-cancelable event fired after slide-out and optional height collapse finish. */
+    'on:swipe-dismissed'?: (event: CustomEvent) => void
+    /** Non-cancelable event fired after slide-out and optional height collapse finish. */
+    'onSwipe-dismissed'?: (event: CustomEvent) => void
+    /** Non-cancelable event fired after slide-out and optional height collapse finish. */
+    'onswipe-dismissed'?: (event: CustomEvent) => void
+    /** Fired continuously during drag with offset, progress, and threshold state. */
+    'on:swipe-progress'?: (event: CustomEvent) => void
+    /** Fired continuously during drag with offset, progress, and threshold state. */
+    'onSwipe-progress'?: (event: CustomEvent) => void
+    /** Fired continuously during drag with offset, progress, and threshold state. */
+    'onswipe-progress'?: (event: CustomEvent) => void
+    /** Fired after `reset()` restores the item to `'settled'`. */
+    'on:swipe-reset'?: (event: CustomEvent) => void
+    /** Fired after `reset()` restores the item to `'settled'`. */
+    'onSwipe-reset'?: (event: CustomEvent) => void
+    /** Fired after `reset()` restores the item to `'settled'`. */
+    'onswipe-reset'?: (event: CustomEvent) => void
+    /** Fired when horizontal swipe tracking engages. */
+    'on:swipe-start'?: (event: CustomEvent) => void
+    /** Fired when horizontal swipe tracking engages. */
+    'onSwipe-start'?: (event: CustomEvent) => void
+    /** Fired when horizontal swipe tracking engages. */
+    'onswipe-start'?: (event: CustomEvent) => void
+}
+
 export interface MDCSwitchJSXOwnProps {
     'disable-ripple'?: MDCSwitch['disableRipple']
     'disable-ripple-focus-state-layer'?: MDCSwitch['disableRippleFocusStateLayer']
@@ -4419,6 +4512,8 @@ export interface MDCIntrinsicElements {
     'mdc-split-button': MDCJSXElementProps<SplitButtonJSXOwnProps>
     'mdc-step': MDCJSXElementProps<MDCStepJSXOwnProps>
     'mdc-stepper': MDCJSXElementProps<MDCStepperJSXOwnProps>
+    'mdc-surface': MDCJSXElementProps<MDCSurfaceJSXOwnProps>
+    'mdc-swipe-to-dismiss': MDCJSXElementProps<MDCSwipeToDismissJSXOwnProps>
     'mdc-switch': MDCJSXElementProps<MDCSwitchJSXOwnProps>
     'mdc-tab': MDCJSXElementProps<TabJSXOwnProps>
     'mdc-tabs': MDCJSXElementProps<TabsJSXOwnProps>

@@ -1,0 +1,15 @@
+<div style="display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 420px; --mdc-surface-container-padding-block-start: 16px; --mdc-surface-container-padding-block-end: 16px; --mdc-surface-container-padding-inline-start: 16px; --mdc-surface-container-padding-inline-end: 16px;">
+    <mdc-swipe-to-dismiss enable-end-to-start="false">
+        <span slot="start-background">Archive only</span>
+        <mdc-surface tone="surface-container-low" outlined>
+            Start-to-end only (end-to-start clamped to 0px)
+        </mdc-surface>
+    </mdc-swipe-to-dismiss>
+
+    <mdc-swipe-to-dismiss enable-start-to-end="false">
+        <span slot="end-background">Delete only</span>
+        <mdc-surface tone="surface-container-low" outlined>
+            End-to-start only (start-to-end clamped to 0px)
+        </mdc-surface>
+    </mdc-swipe-to-dismiss>
+</div>
