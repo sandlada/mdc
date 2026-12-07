@@ -22,7 +22,7 @@ export const SwitchDefinition = createStyleDefinition({
     'state-layer-shape-end-start'  : Shape.Full,
     'state-layer-shape-end-end'    : Shape.Full,
 
-    'enabled-icon-color-selected'     : Color.OnPrimaryContainer,
+    'enabled-icon-color-selected'     : Color.Primary,
     'icon-size-selected'              : `16px`,
     'enabled-icon-color-unselected'   : Color.SurfaceContainerHighest,
     'icon-size-unselected'            : `16px`,
