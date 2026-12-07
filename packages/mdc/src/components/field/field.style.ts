@@ -252,7 +252,7 @@ export const BaseFieldStyles = css`
         .outline-end::before,
         .outline-panel-inactive {
             border-color: var(--_enabled-outline-color);
-            border-width: var(--_enabled-outline-width);
+            border-width: var(--_inactive-outline-width, var(--_enabled-outline-width));
             transition: border-color 150ms ${StandardEasing};
         }
 
@@ -308,7 +308,7 @@ export const BaseFieldStyles = css`
         .outline-end::after,
         .outline-panel-active {
             border-color: var(--_focused-outline-color);
-            border-width: var(--_focused-outline-width);
+            border-width: var(--_active-outline-width, var(--_focused-outline-width));
             opacity: 0;
             transition: opacity 150ms ${StandardEasing},
                         border-color 150ms ${StandardEasing};
@@ -339,10 +339,13 @@ export const BaseFieldStyles = css`
             opacity: 1;
         }
 
+        :host([variant="outlined"][invalid]:not([disabled], [soft-disabled])) {
+            --_active-outline-width: var(--_invalid-focused-outline-width);
+        }
+
         :host([variant="outlined"][invalid]:not([disabled], [soft-disabled])) .outline-start::after,
         :host([variant="outlined"][invalid]:not([disabled], [soft-disabled])) .outline-end::after,
         :host([variant="outlined"][invalid]:not([disabled], [soft-disabled])) .outline-panel-active {
-            border-width: var(--_invalid-focused-outline-width);
             border-color: var(--_invalid-outline-color);
         }
 
@@ -789,10 +792,8 @@ export const BaseFieldStyles = css`
 
         /* ---------- Contrast preferences ---------- */
         @media (prefers-contrast: more) {
-            :host([variant="outlined"]) .outline-start::before,
-            :host([variant="outlined"]) .outline-end::before,
-            :host([variant="outlined"]) .outline-panel-inactive {
-                border-width: 2px;
+            :host([variant="outlined"]) {
+                --_inactive-outline-width: 2px;
             }
             :host([variant="filled"]) .active-indicator::before {
                 height: 2px;

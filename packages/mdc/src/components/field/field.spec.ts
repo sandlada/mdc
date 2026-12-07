@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { MDCField } from './field'
+import { FieldStyles } from './field.style'
 
 describe('MDCField', () => {
     it('instantiates with defaults', () => {
@@ -69,5 +70,11 @@ describe('MDCField', () => {
         expect(field.focused).toBe(true)
         expect(field.invalid).toBe(true)
         expect(field.multiline).toBe(true)
+    })
+
+    it('does not override outline inline-border zeroing with border-width shorthand in invalid or high-contrast rules', () => {
+        const css = FieldStyles.map((s) => s.cssText).join('\n')
+        expect(css).not.toMatch(/:host\(\[variant="outlined"\]\[invalid\][^{]*\.outline-panel-active\s*\{[^}]*border-width\s*:/s)
+        expect(css).not.toMatch(/@media\s*\(prefers-contrast:\s*more\)\s*\{[^}]*\.outline-panel-inactive\s*\{[^}]*border-width\s*:/s)
     })
 })
