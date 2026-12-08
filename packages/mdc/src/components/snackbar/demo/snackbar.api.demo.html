@@ -1,0 +1,41 @@
+<mdc-snackbar-host id="host-api" placement="bottom-center"></mdc-snackbar-host>
+
+<div style="display: flex; flex-direction: column; gap: 12px;">
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button onclick="
+            const root = this.getRootNode();
+            const host = root.querySelector('#host-api');
+            const log = root.querySelector('#api-log');
+            const ref = host.show('File archived', {
+                icon: 'archive',
+                action: 'Undo',
+                hasCloseIcon: true,
+                onAction: () => { log.textContent = 'onAction callback triggered'; },
+                onClose: (reason) => { log.textContent = 'Closed with: ' + reason; }
+            });
+            log.textContent = 'Shown ref id: ' + ref.id;
+        ">Show with Icon &amp; Callbacks</button>
+
+        <button onclick="
+            const root = this.getRootNode();
+            const host = root.querySelector('#host-api');
+            const ref = host.show('Uploading photo...', { duration: 'indefinite', swipeToDismiss: false });
+            setTimeout(() => {
+                ref.update({ message: 'Photo uploaded!', icon: 'check_circle', duration: 2500, swipeToDismiss: true });
+            }, 1200);
+        ">In-Place Update (ref.update)</button>
+
+        <button onclick="
+            const root = this.getRootNode();
+            const host = root.querySelector('#host-api');
+            host.show('Connection failed', { variant: 'error', icon: 'error', hasCloseIcon: true });
+        ">Show Error Variant</button>
+
+        <button onclick="
+            const root = this.getRootNode();
+            root.querySelector('#host-api').dismissAll('dismiss');
+        ">Dismiss All</button>
+    </div>
+
+    <div id="api-log" style="font-size: 12px; opacity: 0.8;">Ready</div>
+</div>

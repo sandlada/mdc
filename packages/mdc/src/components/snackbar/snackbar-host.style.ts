@@ -23,11 +23,18 @@ const Base = css`
             z-index: var(--_enabled-z-index);
             pointer-events: none;
             box-sizing: border-box;
-            max-width: var(--_enabled-container-max-width);
+            max-width: min(
+                var(--_enabled-container-max-width),
+                calc(100vw - var(--_enabled-container-margin-inline-start) - var(--_enabled-container-margin-inline-end))
+            );
         }
 
         :host([scoped]) {
             position: absolute;
+            max-width: min(
+                var(--_enabled-container-max-width),
+                calc(100% - var(--_enabled-container-margin-inline-start) - var(--_enabled-container-margin-inline-end))
+            );
         }
 
         .container {

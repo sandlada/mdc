@@ -72,6 +72,54 @@ const Base = css`
             visibility: hidden;
         }
 
+        :host([placement="top-start"]),
+        :host([placement="top-center"]),
+        :host([placement="top-end"]),
+        :host([placement="bottom-start"]),
+        :host([placement="bottom-center"]),
+        :host([placement="bottom-end"]) {
+            position: fixed;
+            z-index: 1;
+            width: fit-content;
+            max-width: min(var(--_container-max-width), calc(100vw - var(--_container-margin-inline-start) - var(--_container-margin-inline-end)));
+            pointer-events: none;
+        }
+
+        :host([placement="bottom-center"]) {
+            bottom: max(var(--_container-margin-block-end), env(safe-area-inset-bottom, 0px));
+            inset-inline: 0;
+            margin-inline: auto;
+        }
+
+        :host([placement="bottom-start"]) {
+            bottom: max(var(--_container-margin-block-end), env(safe-area-inset-bottom, 0px));
+            inset-inline-start: max(var(--_container-margin-inline-start), env(safe-area-inset-left, 0px));
+        }
+
+        :host([placement="bottom-end"]) {
+            bottom: max(var(--_container-margin-block-end), env(safe-area-inset-bottom, 0px));
+            inset-inline-end: max(var(--_container-margin-inline-end), env(safe-area-inset-right, 0px));
+        }
+
+        :host([placement="top-center"]) {
+            top: max(var(--_container-margin-block-start), env(safe-area-inset-top, 0px));
+            inset-inline: 0;
+            margin-inline: auto;
+            --_slide-offset: -100%;
+        }
+
+        :host([placement="top-start"]) {
+            top: max(var(--_container-margin-block-start), env(safe-area-inset-top, 0px));
+            inset-inline-start: max(var(--_container-margin-inline-start), env(safe-area-inset-left, 0px));
+            --_slide-offset: -100%;
+        }
+
+        :host([placement="top-end"]) {
+            top: max(var(--_container-margin-block-start), env(safe-area-inset-top, 0px));
+            inset-inline-end: max(var(--_container-margin-inline-end), env(safe-area-inset-right, 0px));
+            --_slide-offset: -100%;
+        }
+
         .container {
             display: flex;
             flex-direction: row;

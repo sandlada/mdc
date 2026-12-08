@@ -9,9 +9,10 @@
  * Coordinates sequential or stacked display of snackbars, handling async promises,
  * tag-based coalescing, positioning, dismiss reasons, and event delegation.
  */
-import { html, LitElement, nothing, type TemplateResult } from 'lit'
+import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { customElement, property, state } from 'lit/decorators.js'
 import { repeat } from 'lit/directives/repeat.js'
+import '../icon/icon'
 import './snackbar'
 import type { MDCSnackbar } from './snackbar'
 import {
@@ -20,6 +21,7 @@ import {
     SnackbarResult,
     type ISnackbarHost,
     type ISnackbarQueueItem,
+    type ISnackbarRef,
     type ISnackbarShowEventDetail,
     type SnackbarShowOptions,
 } from './snackbar-host.interface'
@@ -68,17 +70,16 @@ export class MDCSnackbarHost extends LitElement implements ISnackbarHost {
     private readonly queue: ISnackbarQueueItem[] = []
     private readonly activeResults = new Map<string, SnackbarResult>()
     private nextQueueTimer: ReturnType<typeof setTimeout> | null = null
+    private isWindowListenerAttached: boolean = false
 
     public override connectedCallback(): void {
         super.connectedCallback()
-        if (typeof window === 'undefined') return
-        window.addEventListener(MdcSnackbarShowEvent, this.handleWindowShowEvent as EventListener)
+        this.syncWindowShowListener()
     }
 
     public override disconnectedCallback(): void {
         super.disconnectedCallback()
-        if (typeof window === 'undefined') return
-        window.removeEventListener(MdcSnackbarShowEvent, this.handleWindowShowEvent as EventListener)
+        this.detachWindowShowListener()
         if (this.nextQueueTimer !== null) {
             clearTimeout(this.nextQueueTimer)
             this.nextQueueTimer = null
@@ -86,27 +87,57 @@ export class MDCSnackbarHost extends LitElement implements ISnackbarHost {
         this.clearQueue()
     }
 
+    protected override updated(changedProperties: PropertyValues<this>): void {
+        if (changedProperties.has('scoped')) {
+            this.syncWindowShowListener()
+        }
+    }
+
+    private syncWindowShowListener(): void {
+        if (typeof window === 'undefined') return
+        if (this.scoped && this.isWindowListenerAttached) {
+            window.removeEventListener(MdcSnackbarShowEvent, this.handleWindowShowEvent as EventListener)
+            this.isWindowListenerAttached = false
+        } else if (!this.scoped && !this.isWindowListenerAttached && this.isConnected) {
+            window.addEventListener(MdcSnackbarShowEvent, this.handleWindowShowEvent as EventListener)
+            this.isWindowListenerAttached = true
+        }
+    }
+
+    private detachWindowShowListener(): void {
+        if (typeof window === 'undefined' || !this.isWindowListenerAttached) return
+        window.removeEventListener(MdcSnackbarShowEvent, this.handleWindowShowEvent as EventListener)
+        this.isWindowListenerAttached = false
+    }
+
     /**
      * Shows a snackbar message through the host.
      * - If `options.tag` matches an active or queued snackbar, updates it in place and resets its timer.
      * - If `maxVisible > 1`, stacks up to `maxVisible` snackbars simultaneously so each remains interactive.
      * - If `options.replace` is true and the visible slots are full, dismisses the oldest active snackbar.
-     * Returns a promise that resolves when the snackbar closes (or `'dismiss'` if superseded).
+     * Returns an awaitable {@link ISnackbarRef} that resolves when the snackbar closes and exposes `dismiss()` / `update()`.
      */
-    public show(options: SnackbarShowOptions | string): Promise<SnackbarResult> {
+    public show(
+        options: SnackbarShowOptions | string,
+        extraOptions?: Omit<SnackbarShowOptions, 'message'>,
+    ): ISnackbarRef {
         const normalizedOptions: SnackbarShowOptions = typeof options === 'string'
-            ? { message: options }
+            ? { ...extraOptions, message: options }
             : options
 
-        return new Promise<SnackbarResult>((resolve) => {
+        let resolvedId = ''
+
+        const closedPromise = new Promise<SnackbarResult>((resolve) => {
             if (normalizedOptions.tag) {
                 const activeMatch = this.activeItems.find((item) => item.options.tag === normalizedOptions.tag)
                 if (activeMatch) {
+                    resolvedId = activeMatch.id
+                    activeMatch.options.onClose?.(SnackbarResult.Dismiss)
                     activeMatch.resolve(SnackbarResult.Dismiss)
                     activeMatch.options = normalizedOptions
                     activeMatch.resolve = resolve
                     this.requestUpdate()
-                    this.updateComplete.then(() => {
+                    void this.updateComplete.then(() => {
                         const el = this.shadowRoot?.querySelector<MDCSnackbar>(`mdc-snackbar[data-id="${activeMatch.id}"]`)
                         el?.resetAutoHideTimer()
                     })
@@ -115,6 +146,8 @@ export class MDCSnackbarHost extends LitElement implements ISnackbarHost {
 
                 const queuedMatch = this.queue.find((item) => item.options.tag === normalizedOptions.tag)
                 if (queuedMatch) {
+                    resolvedId = queuedMatch.id
+                    queuedMatch.options.onClose?.(SnackbarResult.Dismiss)
                     queuedMatch.resolve(SnackbarResult.Dismiss)
                     queuedMatch.options = normalizedOptions
                     queuedMatch.resolve = resolve
@@ -122,8 +155,9 @@ export class MDCSnackbarHost extends LitElement implements ISnackbarHost {
                 }
             }
 
+            resolvedId = Math.random().toString(36).slice(2)
             const item: ISnackbarQueueItem = {
-                id: Math.random().toString(36).slice(2),
+                id: resolvedId,
                 options: normalizedOptions,
                 resolve,
             }
@@ -137,6 +171,62 @@ export class MDCSnackbarHost extends LitElement implements ISnackbarHost {
                 this.processQueue()
             }
         })
+
+        return Object.assign(closedPromise, {
+            id: resolvedId,
+            closed: closedPromise,
+            dismiss: (reason: SnackbarResult = SnackbarResult.Dismiss): void => {
+                this.dismiss(resolvedId, reason)
+            },
+            update: (patch: Partial<SnackbarShowOptions>): void => {
+                this.updateItem(resolvedId, patch)
+            },
+        })
+    }
+
+    /**
+     * Dismisses a specific active or queued snackbar by `id` or `tag`.
+     */
+    public dismiss(idOrTag: string, reason: SnackbarResult = SnackbarResult.Dismiss): boolean {
+        const activeMatch = this.activeItems.find((item) => item.id === idOrTag || item.options.tag === idOrTag)
+        if (activeMatch) {
+            this.dismissItem(activeMatch.id, reason)
+            return true
+        }
+
+        const queuedIndex = this.queue.findIndex((item) => item.id === idOrTag || item.options.tag === idOrTag)
+        if (queuedIndex !== -1) {
+            const [removed] = this.queue.splice(queuedIndex, 1)
+            removed.options.onClose?.(reason)
+            removed.resolve(reason)
+            return true
+        }
+
+        return false
+    }
+
+    /**
+     * Updates an active or queued snackbar's options in place by `id` or `tag`.
+     */
+    public updateItem(idOrTag: string, patch: Partial<SnackbarShowOptions>): boolean {
+        const activeMatch = this.activeItems.find((item) => item.id === idOrTag || item.options.tag === idOrTag)
+        if (activeMatch) {
+            activeMatch.options = { ...activeMatch.options, ...patch }
+            this.requestUpdate()
+            void this.updateComplete.then(() => {
+                const el = this.shadowRoot?.querySelector<MDCSnackbar>(`mdc-snackbar[data-id="${activeMatch.id}"]`)
+                el?.resetAutoHideTimer()
+            })
+            return true
+        }
+
+        const queuedMatch = this.queue.find((item) => item.id === idOrTag || item.options.tag === idOrTag)
+        if (queuedMatch) {
+            queuedMatch.options = { ...queuedMatch.options, ...patch }
+            return true
+        }
+
+        return false
     }
 
     /**
@@ -162,7 +252,10 @@ export class MDCSnackbarHost extends LitElement implements ISnackbarHost {
     public clearQueue(): void {
         while (this.queue.length > 0) {
             const item = this.queue.shift()
-            item?.resolve(SnackbarResult.Dismiss)
+            if (item) {
+                item.options.onClose?.(SnackbarResult.Dismiss)
+                item.resolve(SnackbarResult.Dismiss)
+            }
         }
     }
 
@@ -187,9 +280,10 @@ export class MDCSnackbarHost extends LitElement implements ISnackbarHost {
                                 .actionOnNewLine=${options.actionOnNewLine ?? false}
                                 .swipeToDismiss=${options.swipeToDismiss ?? true}
                                 .hasCloseIcon=${options.hasCloseIcon ?? false}
-                                @snackbar-action=${() => this.handleSnackbarAction(item.id)}
+                                @snackbar-action=${(e: Event) => this.handleSnackbarAction(item.id, e)}
                                 @snackbar-closed=${(e: CustomEvent<ISnackbarCloseEventDetail>) => this.handleSnackbarClosed(item.id, e)}
                             >
+                                ${options.icon ? html`<mdc-icon slot="icon" .name=${options.icon}></mdc-icon>` : nothing}
                                 ${options.message}
                                 ${options.action ? html`<span slot="action">${options.action}</span>` : nothing}
                             </mdc-snackbar>
@@ -219,7 +313,15 @@ export class MDCSnackbarHost extends LitElement implements ISnackbarHost {
         }
     }
 
-    private handleSnackbarAction(id: string): void {
+    private handleSnackbarAction(id: string, event: Event): void {
+        const item = this.activeItems.find((entry) => entry.id === id)
+        if (item?.options.onAction) {
+            const outcome = item.options.onAction()
+            if (outcome === false) {
+                event.preventDefault()
+                return
+            }
+        }
         this.activeResults.set(id, SnackbarResult.Action)
     }
 
@@ -229,6 +331,7 @@ export class MDCSnackbarHost extends LitElement implements ISnackbarHost {
 
         const result = this.activeResults.get(id) ?? event.detail?.reason ?? SnackbarResult.Timeout
         this.activeResults.delete(id)
+        item.options.onClose?.(result)
         item.resolve(result)
 
         this.activeItems = this.activeItems.filter((entry) => entry.id !== id)
@@ -250,10 +353,13 @@ export class MDCSnackbarHost extends LitElement implements ISnackbarHost {
     }
 
     private handleWindowShowEvent = (event: CustomEvent<ISnackbarShowEventDetail>): void => {
+        if (this.scoped || event.defaultPrevented) return
         const { resolve: customResolve, ...options } = event.detail || {}
         if (!options.message) return
+        if (options.placement && options.placement !== this.placement) return
 
-        this.show(options as SnackbarShowOptions).then((result) => {
+        event.preventDefault()
+        void this.show(options as SnackbarShowOptions).then((result) => {
             customResolve?.(result)
         })
     }

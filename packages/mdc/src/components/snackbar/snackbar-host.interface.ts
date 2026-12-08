@@ -5,35 +5,27 @@
  */
 import type { LitElement } from 'lit'
 import {
+    SnackbarPlacement,
     SnackbarResult,
     type SnackbarAnimationMode,
     type SnackbarDuration,
     type SnackbarVariant,
 } from './snackbar.interface'
 
-export { SnackbarResult }
+export { SnackbarPlacement, SnackbarResult }
 
 /**
- * Screen placement for the snackbar host.
- */
-export const SnackbarPlacement = {
-    BottomCenter: 'bottom-center',
-    BottomStart : 'bottom-start',
-    BottomEnd   : 'bottom-end',
-    TopCenter   : 'top-center',
-    TopStart    : 'top-start',
-    TopEnd      : 'top-end',
-} as const
-export type SnackbarPlacement = (typeof SnackbarPlacement)[keyof typeof SnackbarPlacement]
-
-/**
- * Options for showing a snackbar through the host.
+ * Options for showing a snackbar through the host or imperative service.
  */
 export interface SnackbarShowOptions {
     /** Main text message to display. */
     message: string
     /** Optional action button text. */
     action?: string
+    /** Optional Material Symbols icon name rendered in the `icon` slot. */
+    icon?: string
+    /** Optional screen placement override (used by `SnackbarService` / `showSnackbar` and `mdc-snackbar-show` event routing). */
+    placement?: SnackbarPlacement
     /** Duration before auto-dismiss (preset or custom milliseconds). */
     duration?: SnackbarDuration | number
     /** Visual color variant. */
@@ -52,6 +44,45 @@ export interface SnackbarShowOptions {
     tag?: string
     /** If true, dismisses the currently visible snackbar immediately and shows this one next. */
     replace?: boolean
+    /** Callback invoked when the action button is clicked. Return `false` synchronously to prevent auto-dismiss. */
+    onAction?: () => void | boolean | Promise<void | boolean>
+    /** Callback invoked when the snackbar closes with its close reason. */
+    onClose?: (reason: SnackbarResult) => void
+}
+
+/**
+ * Awaitable handle returned when showing a snackbar.
+ * Resolves to {@link SnackbarResult} when closed, and provides imperative control methods.
+ */
+export interface ISnackbarRef extends Promise<SnackbarResult> {
+    /** Unique identifier of the queued/active snackbar item. */
+    readonly id: string
+    /** Promise resolving when the snackbar closes. */
+    readonly closed: Promise<SnackbarResult>
+    /** Dismisses this snackbar (or removes it from queue if pending). */
+    dismiss(reason?: SnackbarResult): void
+    /** Updates this snackbar's options in place (and resets auto-hide timer if active). */
+    update(patch: Partial<SnackbarShowOptions>): void
+}
+
+/**
+ * Global configuration defaults for {@link SnackbarService} and `@sandlada/mdc/utils/snackbar`.
+ */
+export interface ISnackbarGlobalConfig {
+    /** Default screen placement when not specified per call. */
+    placement?: SnackbarPlacement
+    /** Maximum number of simultaneously visible snackbars per managed host. */
+    maxVisible?: number
+    /** Default auto-hide duration. */
+    duration?: SnackbarDuration | number
+    /** Default visual color variant. */
+    variant?: SnackbarVariant
+    /** Default entrance/exit animation mode. */
+    animationMode?: SnackbarAnimationMode
+    /** Default swipe-to-dismiss behavior. */
+    swipeToDismiss?: boolean
+    /** Default close icon visibility. */
+    hasCloseIcon?: boolean
 }
 
 /**
@@ -83,8 +114,17 @@ export interface ISnackbarHost extends LitElement {
     /** Maximum number of simultaneously visible snackbars (1 = strict MD3 sequential; >1 = stacked). */
     maxVisible: number
 
-    /** Show a snackbar and await the user interaction or dismiss result. */
-    show(options: SnackbarShowOptions | string): Promise<SnackbarResult>
+    /** Show a snackbar and return an awaitable handle with control methods. */
+    show(
+        options: SnackbarShowOptions | string,
+        extraOptions?: Omit<SnackbarShowOptions, 'message'>,
+    ): ISnackbarRef
+
+    /** Dismiss a specific active or queued snackbar by `id` or `tag`. */
+    dismiss(idOrTag: string, reason?: SnackbarResult): boolean
+
+    /** Update an active or queued snackbar in place by `id` or `tag`. */
+    updateItem(idOrTag: string, patch: Partial<SnackbarShowOptions>): boolean
 
     /** Dismiss currently showing snackbar. */
     dismissCurrent(reason?: SnackbarResult): void

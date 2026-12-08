@@ -19,6 +19,7 @@ import {
     SnackbarDuration,
     SnackbarOpenedEvent,
     SnackbarOpeningEvent,
+    SnackbarPlacement,
     SnackbarResult,
     SnackbarVariant,
     type ISnackbar,
@@ -83,6 +84,9 @@ export class MDCSnackbar extends composeMixin(
 
     @property({ type: Boolean, reflect: true })
     public open: boolean = false
+
+    @property({ type: String, reflect: true })
+    public placement: SnackbarPlacement | '' = ''
 
     @property({ type: String, attribute: 'duration', reflect: true })
     public duration: SnackbarDuration | number = SnackbarDuration.Short

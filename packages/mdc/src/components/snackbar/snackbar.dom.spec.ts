@@ -13,8 +13,14 @@ import './snackbar-host'
 import type { MDCSnackbar } from './snackbar'
 import type { MDCSnackbarHost } from './snackbar-host'
 import {
+    MdcSnackbarShowEvent,
+    SnackbarPlacement,
+    type ISnackbarShowEventDetail,
+} from './snackbar-host.interface'
+import {
     SnackbarActionEvent,
     SnackbarClosedEvent,
+    SnackbarResult,
     type ISnackbarCloseEventDetail,
 } from './snackbar.interface'
 
@@ -261,5 +267,122 @@ describe('mdc-snackbar-host (DOM)', () => {
         } finally {
             vi.useRealTimers()
         }
+    })
+
+    it('reflects placement attribute on standalone mdc-snackbar for all 6 positions', async () => {
+        for (const placement of Object.values(SnackbarPlacement)) {
+            const el = await fixture<MDCSnackbar>(
+                html`<mdc-snackbar open placement=${placement}>Placed</mdc-snackbar>`
+            )
+            await el.updateComplete
+            expect(el.placement).toBe(placement)
+            expect(el.getAttribute('placement')).toBe(placement)
+        }
+    })
+
+    it('returns an awaitable ISnackbarRef with update() and dismiss()', async () => {
+        vi.useFakeTimers()
+        try {
+            const host = await fixture<MDCSnackbarHost>(html`<mdc-snackbar-host></mdc-snackbar-host>`)
+            const ref = host.show('Initial', { duration: 'indefinite' })
+            await host.updateComplete
+
+            expect(typeof ref.id).toBe('string')
+            expect(ref.id.length).toBeGreaterThan(0)
+            expect(ref.closed).toBeInstanceOf(Promise)
+            expect(host.shadowRoot!.textContent).toContain('Initial')
+
+            ref.update({ message: 'Updated message', action: 'Undo' })
+            await host.updateComplete
+            expect(host.shadowRoot!.textContent).toContain('Updated message')
+            expect(host.shadowRoot!.textContent).toContain('Undo')
+
+            ref.dismiss(SnackbarResult.Dismiss)
+            await vi.advanceTimersByTimeAsync(200)
+            expect(await ref).toBe('dismiss')
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+
+    it('renders mdc-icon when options.icon is provided and invokes onAction/onClose callbacks', async () => {
+        vi.useFakeTimers()
+        try {
+            const host = await fixture<MDCSnackbarHost>(html`<mdc-snackbar-host></mdc-snackbar-host>`)
+            let actionCalls = 0
+            let closedReason: SnackbarResult | undefined
+
+            // First: onAction returns false -> keeps snackbar open
+            const ref = host.show({
+                message: 'With icon',
+                icon: 'check_circle',
+                action: 'Retry',
+                duration: 'indefinite',
+                onAction: () => {
+                    actionCalls += 1
+                    return actionCalls === 1 ? false : true
+                },
+                onClose: (reason) => {
+                    closedReason = reason
+                },
+            })
+            await host.updateComplete
+
+            const snackbar = host.shadowRoot!.querySelector('mdc-snackbar')!
+            await snackbar.updateComplete
+
+            const icon = snackbar.querySelector('mdc-icon[slot="icon"]')
+            expect(icon).not.toBeNull()
+            expect((icon as { name?: string }).name).toBe('check_circle')
+
+            const actionBtn = snackbar.shadowRoot!.querySelector('.action') as HTMLButtonElement
+            actionBtn.click()
+            await snackbar.updateComplete
+            expect(actionCalls).toBe(1)
+            expect(snackbar.open).toBe(true)
+
+            // Second click returns true -> closes with 'action'
+            actionBtn.click()
+            await snackbar.updateComplete
+            await vi.advanceTimersByTimeAsync(200)
+
+            expect(actionCalls).toBe(2)
+            expect(await ref).toBe('action')
+            expect(closedReason).toBe('action')
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+
+    it('routes mdc-snackbar-show events to matching placement host without duplication and ignores scoped hosts', async () => {
+        const topHost = await fixture<MDCSnackbarHost>(
+            html`<mdc-snackbar-host placement="top-end"></mdc-snackbar-host>`
+        )
+        const scopedHost = await fixture<MDCSnackbarHost>(
+            html`<mdc-snackbar-host placement="top-end" scoped></mdc-snackbar-host>`
+        )
+        const bottomHost = await fixture<MDCSnackbarHost>(
+            html`<mdc-snackbar-host placement="bottom-center"></mdc-snackbar-host>`
+        )
+
+        window.dispatchEvent(new CustomEvent<ISnackbarShowEventDetail>(MdcSnackbarShowEvent, {
+            cancelable: true,
+            detail: {
+                message: 'Top right toast',
+                placement: SnackbarPlacement.TopEnd,
+                duration: 'indefinite',
+            },
+        }))
+
+        await topHost.updateComplete
+        await scopedHost.updateComplete
+        await bottomHost.updateComplete
+
+        expect(topHost.shadowRoot!.querySelectorAll('mdc-snackbar')).toHaveLength(1)
+        expect(topHost.shadowRoot!.textContent).toContain('Top right toast')
+        expect(scopedHost.shadowRoot!.querySelectorAll('mdc-snackbar')).toHaveLength(0)
+        expect(bottomHost.shadowRoot!.querySelectorAll('mdc-snackbar')).toHaveLength(0)
+
+        topHost.dismissAll()
     })
 })

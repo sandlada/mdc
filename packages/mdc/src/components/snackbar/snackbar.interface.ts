@@ -6,6 +6,39 @@
 import type { LitElement } from 'lit'
 
 /**
+ * Screen placement for the snackbar and snackbar host.
+ */
+export const SnackbarPlacement = {
+    BottomCenter: 'bottom-center',
+    BottomStart : 'bottom-start',
+    BottomEnd   : 'bottom-end',
+    TopCenter   : 'top-center',
+    TopStart    : 'top-start',
+    TopEnd      : 'top-end',
+} as const
+export type SnackbarPlacement = (typeof SnackbarPlacement)[keyof typeof SnackbarPlacement]
+
+const ValidSnackbarPlacements = new Set<string>(Object.values(SnackbarPlacement))
+
+/**
+ * Checks whether a value is a valid {@link SnackbarPlacement}.
+ */
+export const isSnackbarPlacement = (value: unknown): value is SnackbarPlacement =>
+    typeof value === 'string' && ValidSnackbarPlacements.has(value)
+
+/**
+ * Validates and returns a {@link SnackbarPlacement}, throwing an explicit Error if invalid.
+ */
+export const assertSnackbarPlacement = (value: unknown): SnackbarPlacement => {
+    if (!isSnackbarPlacement(value)) {
+        throw new Error(
+            `Invalid snackbar placement: ${String(value)}. Expected one of: ${Array.from(ValidSnackbarPlacements).join(', ')}`
+        )
+    }
+    return value
+}
+
+/**
  * Duration of the snackbar display.
  * - `short`: 4 seconds
  * - `long`: 10 seconds
@@ -70,6 +103,8 @@ export type SnackbarResult = (typeof SnackbarResult)[keyof typeof SnackbarResult
 export interface ISnackbar extends LitElement {
     /** Controls the visibility of the snackbar. */
     open: boolean
+    /** Optional fixed screen placement for standalone usage (`''` renders inline). */
+    placement: SnackbarPlacement | ''
     /** Duration before auto-dismiss (preset or custom milliseconds). */
     duration: SnackbarDuration | number
     /** Animation mode for entrance/exit. */

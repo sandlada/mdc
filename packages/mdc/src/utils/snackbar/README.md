@@ -1,15 +1,50 @@
 # Snackbar Helper (`@sandlada/mdc/utils/snackbar`)
 
-Global snackbar helper built on the existing `<mdc-snackbar-host>` queue. The helper reuses the first host in the document or lazily mounts a persistent host on `<body>`.
+Global imperative snackbar API built on `<mdc-snackbar-host>`. Automatically mounts and reuses per-placement hosts (`top-start`, `top-center`, `top-end`, `bottom-start`, `bottom-center`, `bottom-end`) on `document.body`.
+
+## Quick Start
 
 ```ts
-import { showSnackbar } from '@sandlada/mdc/utils/snackbar'
+import { showSnackbar, snackbar, SnackbarPlacement } from '@sandlada/mdc/utils/snackbar'
 
-const result = await showSnackbar({
-    message: 'Profile saved',
+// Object or (message, options?) signature
+const ref = showSnackbar('Profile saved', {
+    placement: SnackbarPlacement.TopEnd,
+    icon: 'check_circle',
     action: 'Undo',
-    duration: 'short',
+    onAction: () => {
+        // Return false synchronously to keep the snackbar open
+    },
+    onClose: (reason) => {
+        console.log('Closed:', reason)
+    },
 })
+
+// Awaitable ISnackbarRef also supports in-place updates and dismissal
+ref.update({ message: 'Profile synced' })
+const result = await ref // 'action' | 'close' | 'timeout' | 'swipe' | 'dismiss'
 ```
 
-`showSnackbar(options | string)` returns the same `SnackbarResult` as the host: `'action'`, `'close'`, `'timeout'`, `'swipe'`, or `'dismiss'`. It fails fast in non-browser environments.
+## Variant Shorthands, Global Config & Promise Tracking
+
+```ts
+snackbar.configure({
+    placement: 'top-center',
+    maxVisible: 3,
+    hasCloseIcon: true,
+})
+
+snackbar.error('Failed to save changes')
+snackbar.primary('New update available', { action: 'Reload' })
+
+const data = await snackbar.promise(
+    fetch('/api/save').then((r) => r.json()),
+    {
+        loading: 'Saving...',
+        success: (res) => `Saved ${res.id}`,
+        error: 'Save failed',
+    },
+)
+```
+
+All helpers fail fast in non-browser environments.

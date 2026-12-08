@@ -1,13 +1,27 @@
-<mdc-snackbar-host id="host-center" placement="bottom-center"></mdc-snackbar-host>
+<mdc-snackbar-host id="host-top-start" placement="top-start"></mdc-snackbar-host>
+<mdc-snackbar-host id="host-top-center" placement="top-center"></mdc-snackbar-host>
+<mdc-snackbar-host id="host-top-end" placement="top-end"></mdc-snackbar-host>
+<mdc-snackbar-host id="host-bottom-start" placement="bottom-start"></mdc-snackbar-host>
+<mdc-snackbar-host id="host-bottom-center" placement="bottom-center"></mdc-snackbar-host>
+<mdc-snackbar-host id="host-bottom-end" placement="bottom-end"></mdc-snackbar-host>
 
-<div style="display: flex; gap: 8px; flex-wrap: wrap;">
-    <button onclick="this.getRootNode().querySelector('#host-center').show({ message: 'Single line message', action: 'Action' })">
-        Show Bottom Center
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, max-content)); gap: 8px;">
+    <button onclick="this.getRootNode().querySelector('#host-top-start').show('Top Start (上左)', { action: 'Close' })">
+        Top Start (上左)
     </button>
-    <button onclick="this.getRootNode().querySelector('#host-center').show({ message: 'Error message occurred', variant: 'error', hasCloseIcon: true })">
-        Show Error Snackbar
+    <button onclick="this.getRootNode().querySelector('#host-top-center').show('Top Center (上中)', { action: 'Close' })">
+        Top Center (上中)
     </button>
-    <button onclick="const h = this.getRootNode().querySelector('#host-center'); h.show({ message: 'First in queue', duration: 'short' }); h.show({ message: 'Second in queue (auto-sequential)', duration: 'short' });">
-        Trigger 2 Queued Snackbars
+    <button onclick="this.getRootNode().querySelector('#host-top-end').show('Top End (上右)', { action: 'Close' })">
+        Top End (上右)
+    </button>
+    <button onclick="this.getRootNode().querySelector('#host-bottom-start').show('Bottom Start (下左)', { action: 'Close' })">
+        Bottom Start (下左)
+    </button>
+    <button onclick="this.getRootNode().querySelector('#host-bottom-center').show('Bottom Center (下中)', { action: 'Close' })">
+        Bottom Center (下中)
+    </button>
+    <button onclick="this.getRootNode().querySelector('#host-bottom-end').show('Bottom End (下右)', { action: 'Close' })">
+        Bottom End (下右)
     </button>
 </div>
