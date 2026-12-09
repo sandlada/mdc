@@ -8,7 +8,17 @@ import { customElement, property, query, queryAssignedElements, state } from 'li
 import { mixinDelegatesAria } from '../../utils/aria'
 import { composeMixin } from '../../utils/compose-mixin'
 import { LocaleController } from '../../utils/i18n'
-import { OverlayController, OverlayDismissReasons } from '../../utils/overlay'
+import {
+    OverlayDismissReasons,
+    OverlayEscapeController,
+    OverlayFocusReturnController,
+    OverlayOutsideClickController,
+    OverlayPositioningController,
+    OverlayPresenceController,
+    OverlayScrollDismissController,
+    OverlayTreeController,
+    OverlayWaapiMotionController,
+} from '../../utils/overlay'
 import { TriggerController, TriggerKinds } from '../../utils/trigger'
 import '../elevation/elevation'
 import { mixinElevationOptions } from '../elevation/elevation-options.mixin'
@@ -45,8 +55,8 @@ const resolveTriggerKinds = (mode: PopoverTriggerModes): ReadonlyArray<TriggerKi
 }
 
 /**
- * A thin Material Design 3 Popover UI shell powered by the shared
- * `OverlayController` (with `OverlayTree` nesting) and `TriggerController`.
+ * A thin Material Design 3 Popover UI shell powered by composed atomic
+ * overlay controllers and `TriggerController`.
  *
  * @element mdc-popover
  * @slot - Rich content rendered inside the popover surface.
@@ -140,16 +150,62 @@ export class MDCPopover extends composeMixin(
 
     protected readonly localeController = new LocaleController(this)
 
-    private readonly overlay = new OverlayController(this, {
+    private readonly overlayTree = new OverlayTreeController(this, {
+        getSurfaceElement: () => this.surfaceElement,
+    })
+
+    private readonly overlayPositioning = new OverlayPositioningController(this, {
         getSurfaceElement: () => this.surfaceElement,
         getAnchorElement: () => this.resolveAnchorElement(),
-        getArrowElement: () => (this.arrow ? this.arrowElement : null),
-        getDismissIgnoreElements: () => [this.resolveExternalAnchor()],
+        arrow: () => (this.arrow ? this.arrowElement : null),
+        placement: () => this.placement,
+        offset: () => (this.arrow ? Math.max(this.offset, 10) : this.offset),
+        flip: () => !this.disableFlip,
+        resetLayoutStyles: true,
+    })
+
+    private readonly outsideClickDismiss = new OverlayOutsideClickController(this, {
+        getBoundaries: () => [
+            this.surfaceElement,
+            this.resolveAnchorElement(),
+            this.resolveExternalAnchor(),
+            ...this.overlayTree.getOpenDescendantSurfaces(),
+        ],
+        onDismiss: (reason) => {
+            void this.presence.hide(reason)
+        },
+    })
+
+    private readonly escapeDismiss = new OverlayEscapeController(this, {
+        canDismiss: () => this.overlayTree.isDeepestLeaf(),
+        stopImmediatePropagation: true,
+        onDismiss: (reason) => {
+            void this.presence.hide(reason)
+        },
+    })
+
+    private readonly scrollDismiss = new OverlayScrollDismissController(this, {
+        isEnabled: () => this.closeOnScroll,
+        onDismiss: (reason) => {
+            void this.presence.hide(reason)
+        },
+    })
+
+    private readonly focusReturn = new OverlayFocusReturnController(this)
+
+    private readonly motion = new OverlayWaapiMotionController(this, {
+        getSurfaceElement: () => this.surfaceElement,
         getPlacement: () => this.placement,
-        getOffset: () => (this.arrow ? Math.max(this.offset, 10) : this.offset),
-        getDisableFlip: () => this.disableFlip,
-        getQuick: () => this.quick,
-        getCloseOnScroll: () => this.closeOnScroll,
+        quick: () => this.quick,
+    })
+
+    private readonly presence = new OverlayPresenceController(this, {
+        tree: this.overlayTree,
+        positioning: this.overlayPositioning,
+        dismissals: [this.outsideClickDismiss, this.escapeDismiss, this.scrollDismiss],
+        focusReturn: this.focusReturn,
+        animator: this.motion,
+        deferOpenChangeOnClose: true,
         onOpenChange: (nextOpen) => {
             if (this.open !== nextOpen) {
                 this.open = nextOpen
@@ -160,9 +216,9 @@ export class MDCPopover extends composeMixin(
         onShown: () => {
             this.dispatchLifecycleEvent(PopoverOpenedEvent, false)
         },
-        onBeforeHide: (reason) => this.dispatchLifecycleEvent(PopoverHidingEvent, true, reason),
+        onBeforeHide: (reason) => this.dispatchLifecycleEvent(PopoverHidingEvent, true, reason as PopoverDismissReasons),
         onHidden: (reason) => {
-            this.dispatchLifecycleEvent(PopoverClosedEvent, false, reason)
+            this.dispatchLifecycleEvent(PopoverClosedEvent, false, reason as PopoverDismissReasons)
         },
     })
 
@@ -171,13 +227,13 @@ export class MDCPopover extends composeMixin(
         getShowDelay: () => this.showDelay,
         getHideDelay: () => this.hideDelay,
         onOpen: () => {
-            void this.overlay.show()
+            void this.presence.show()
         },
         onToggle: () => {
-            void this.overlay.toggle()
+            void this.presence.toggle()
         },
         onClose: () => {
-            void this.overlay.hide(OverlayDismissReasons.PointerLeave)
+            void this.presence.hide(OverlayDismissReasons.PointerLeave)
         },
     })
 
@@ -205,43 +261,43 @@ export class MDCPopover extends composeMixin(
         }
 
         if (changedProperties.has('open')) {
-            if (this.open && !this.overlay.opened) {
-                void this.overlay.show()
-            } else if (!this.open && this.overlay.opened) {
-                void this.overlay.hide(OverlayDismissReasons.Programmatic)
+            if (this.open && !this.presence.opened) {
+                void this.presence.show()
+            } else if (!this.open && this.presence.opened) {
+                void this.presence.hide(OverlayDismissReasons.Programmatic)
             }
             this.syncTriggerAriaExpanded()
         }
 
         if (
-            this.overlay.opened
+            this.presence.opened
             && (changedProperties.has('placement')
                 || changedProperties.has('offset')
                 || changedProperties.has('arrow')
                 || changedProperties.has('disableFlip'))
         ) {
-            void this.overlay.updatePosition()
+            void this.presence.updatePosition()
         }
     }
 
     public async show(): Promise<void> {
         this.triggerController.cancelPendingTimers()
-        await this.overlay.show()
+        await this.presence.show()
     }
 
     public async showAt(x: number, y: number): Promise<void> {
         this.triggerController.cancelPendingTimers()
-        await this.overlay.showAt(x, y)
+        await this.presence.showAt(x, y)
     }
 
     public async hide(reason: PopoverDismissReasons = PopoverDismissReasons.Programmatic): Promise<void> {
         this.triggerController.cancelPendingTimers()
-        await this.overlay.hide(reason)
+        await this.presence.hide(reason)
     }
 
     public async toggle(): Promise<void> {
         this.triggerController.cancelPendingTimers()
-        await this.overlay.toggle()
+        await this.presence.toggle()
     }
 
     protected override render(): TemplateResult {

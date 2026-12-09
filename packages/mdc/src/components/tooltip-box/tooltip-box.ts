@@ -9,8 +9,13 @@ import { mixinDelegatesAria } from '../../utils/aria'
 import { composeMixin } from '../../utils/compose-mixin'
 import {
     getDirectionFromPlacement,
-    OverlayController,
     OverlayDismissReasons,
+    OverlayEscapeController,
+    OverlayOutsideClickController,
+    OverlayPositioningController,
+    OverlayPresenceController,
+    OverlayTreeController,
+    OverlayWaapiMotionController,
     type OverlayPlacements,
 } from '../../utils/overlay'
 import { TriggerController, TriggerKinds } from '../../utils/trigger'
@@ -54,8 +59,8 @@ const resolveTooltipTriggerKinds = (mode: TooltipBoxTriggerMode): ReadonlyArray<
  * @element mdc-tooltip-box
  *
  * A controller that manages the display, positioning, and lifecycle
- * of a tooltip relative to its anchor content. Powered by the shared
- * `OverlayController` (with `OverlayTree` nesting & mutex) and `TriggerController`.
+ * of a tooltip relative to its anchor content. Powered by composed atomic
+ * overlay controllers (with `OverlayTree` mutex) and `TriggerController`.
  *
  * @slot - The anchor content (e.g., a button or icon-button).
  * @slot tooltip - The mdc-tooltip element to display.
@@ -129,37 +134,63 @@ export class MDCTooltipBox extends composeMixin(
 
     private generatedTooltipId: string | null = null
 
-    private readonly overlay = new OverlayController(this, {
+    private readonly overlayTree = new OverlayTreeController(this, {
+        exclusiveGroup: 'mdc-tooltip-box',
+        getSurfaceElement: () => this.tooltipElement,
+    })
+
+    private readonly overlayPositioning = new OverlayPositioningController(this, {
         getSurfaceElement: () => this.tooltipElement,
         getAnchorElement: () => this.anchorElement ?? this.anchorWrapperElement,
-        getDismissIgnoreElements: () => [this],
-        getPlacement: () => this.placement as OverlayPlacements,
-        getOffset: () => (this.caret && !this.hasAttribute('offset') ? Math.max(this.offset, 12) : this.offset),
-        getDisableFlip: () => this.disableFlip,
-        getQuick: () => this.quick,
-        shouldRestoreFocus: () => false,
-        exclusiveGroup: 'mdc-tooltip-box',
-        onOpenChange: (nextOpen) => {
-            if (this.open !== nextOpen) {
-                this.open = nextOpen
-            }
-            const tooltip = this.tooltipElement
-            if (!tooltip) return
-            if (nextOpen) {
-                this.syncTooltipCaret()
-                tooltip.setAttribute('managed', '')
-                tooltip.style.removeProperty('visibility')
-                tooltip.setAttribute('open', '')
-            } else {
-                tooltip.style.setProperty('visibility', 'hidden')
-                tooltip.removeAttribute('open')
-            }
-        },
+        placement: () => this.placement as OverlayPlacements,
+        offset: () => (this.caret && !this.hasAttribute('offset') ? Math.max(this.offset, 12) : this.offset),
+        flip: () => !this.disableFlip,
+        resetLayoutStyles: true,
         onResolvedPlacementChange: (resolvedPlacement) => {
             const tooltip = this.tooltipElement
             if (tooltip) {
                 tooltip.setAttribute('position', getDirectionFromPlacement(resolvedPlacement))
             }
+        },
+    })
+
+    private readonly outsideClickDismiss = new OverlayOutsideClickController(this, {
+        getBoundaries: () => [
+            this.tooltipElement,
+            this.anchorElement ?? this.anchorWrapperElement,
+            this,
+            ...this.overlayTree.getOpenDescendantSurfaces(),
+        ],
+        onDismiss: (reason) => {
+            void this.presence.hide(reason)
+        },
+    })
+
+    private readonly escapeDismiss = new OverlayEscapeController(this, {
+        canDismiss: () => this.overlayTree.isDeepestLeaf(),
+        stopImmediatePropagation: true,
+        onDismiss: (reason) => {
+            void this.presence.hide(reason)
+        },
+    })
+
+    private readonly motion = new OverlayWaapiMotionController(this, {
+        getSurfaceElement: () => this.tooltipElement,
+        getPlacement: () => this.placement as OverlayPlacements,
+        quick: () => this.quick,
+    })
+
+    private readonly presence = new OverlayPresenceController(this, {
+        tree: this.overlayTree,
+        positioning: this.overlayPositioning,
+        dismissals: [this.outsideClickDismiss, this.escapeDismiss],
+        animator: this.motion,
+        deferOpenChangeOnClose: true,
+        onOpenChange: (nextOpen) => {
+            if (this.open !== nextOpen) {
+                this.open = nextOpen
+            }
+            this.syncTooltipState(nextOpen)
         },
         onBeforeShow: () => this.dispatchTooltipEvent(TooltipBoxShowingEvent, true),
         onShown: () => {
@@ -213,8 +244,12 @@ export class MDCTooltipBox extends composeMixin(
     protected override firstUpdated(): void {
         this.syncTooltipCaret()
         this.syncAriaDescribedBy()
-        if (!this.open && this.tooltipElement) {
-            this.tooltipElement.style.setProperty('visibility', 'hidden')
+        if (this.tooltipElement) {
+            if (this.open) {
+                this.syncTooltipState(true)
+            } else {
+                this.tooltipElement.style.setProperty('visibility', 'hidden')
+            }
         }
     }
 
@@ -223,15 +258,15 @@ export class MDCTooltipBox extends composeMixin(
             this.syncTooltipCaret()
         }
         if (changedProperties.has('open')) {
-            if (this.open && !this.overlay.opened) {
-                void this.overlay.show()
-            } else if (!this.open && this.overlay.opened) {
-                void this.overlay.hide(OverlayDismissReasons.Programmatic)
+            if (this.open && !this.presence.opened) {
+                void this.presence.show()
+            } else if (!this.open && this.presence.opened) {
+                void this.presence.hide(OverlayDismissReasons.Programmatic)
             }
         }
         if (changedProperties.has('placement') || changedProperties.has('offset') || changedProperties.has('disableFlip')) {
-            if (this.overlay.opened) {
-                void this.overlay.updatePosition()
+            if (this.presence.opened) {
+                void this.presence.updatePosition()
             }
         }
     }
@@ -253,7 +288,7 @@ export class MDCTooltipBox extends composeMixin(
      */
     public async show(): Promise<void> {
         this.triggerController.cancelPendingTimers()
-        await this.overlay.show()
+        await this.presence.show()
     }
 
     /**
@@ -261,7 +296,21 @@ export class MDCTooltipBox extends composeMixin(
      */
     public async hide(): Promise<void> {
         this.triggerController.cancelPendingTimers()
-        await this.overlay.hide(OverlayDismissReasons.Programmatic)
+        await this.presence.hide(OverlayDismissReasons.Programmatic)
+    }
+
+    private syncTooltipState(nextOpen: boolean): void {
+        const tooltip = this.tooltipElement
+        if (!tooltip) return
+        if (nextOpen) {
+            this.syncTooltipCaret()
+            tooltip.setAttribute('managed', '')
+            tooltip.style.removeProperty('visibility')
+            tooltip.setAttribute('open', '')
+        } else {
+            tooltip.style.setProperty('visibility', 'hidden')
+            tooltip.removeAttribute('open')
+        }
     }
 
     private handleAnchorSlotChange(): void {
