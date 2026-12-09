@@ -14,28 +14,42 @@
  * gap surfaces (inset 4dp gaps with 12dp first / last corners are
  * Android-only; see the grouped branch in `menu.style.ts`).
  *
- * M4 container behavior is coordinated via two Reactive Controllers:
- * - `MenuOverlayController`: cancelable `show()` / `hide()` with
- *   `showing` / `hiding` + `opened` / `closed` events, floating-ui
- *   offset / flip / shift positioning with autoUpdate, outside-pointerdown
- *   dismiss, Escape-to-close with focus-return-to-anchor, and animation waiting.
- * - `MenuNavigationController`: roving tabindex with
- *   ArrowUp / ArrowDown / ArrowLeft / ArrowRight / Home / End plus a typeahead
- *   buffer.
- * Motion itself is M5: `quick` (and `prefers-reduced-motion`) skips the
- * `animateSurface()` hook, which currently only awaits live CSS animations.
+ * Container lifecycle, positioning, dismissal, focus return, animation,
+ * keyboard navigation, roving tabindex, typeahead, and submenu grouping are
+ * composed via atomic controllers from `utils/overlay` and `utils/menu`.
  */
-import type { Middleware } from '@floating-ui/dom'
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
 import { composeMixin } from '../../../utils/compose-mixin'
+import {
+    deselectSiblingMenuRadios,
+    MenuKeyboardController,
+    MenuRovingTabIndexController,
+    MenuSubmenuGroupController,
+    MenuTypeaheadController,
+    shouldCloseOnMenuItemSelect,
+    type IMenuRovingItem,
+    type IMenuSubmenuHandle,
+} from '../../../utils/menu'
+import {
+    OverlayCssAnimationController,
+    OverlayEscapeController,
+    OverlayFocusReturnController,
+    OverlayOutsideClickController,
+    OverlayPositioningController,
+    OverlayPresenceController,
+    OverlayTreeController,
+} from '../../../utils/overlay'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import type {
     IMDCMenu,
+    IMDCMenuClosedDetail,
     IMDCMenuItem,
     IMDCMenuItemActivatedDetail,
+    IMDCMenuItemRequestActivationDetail,
+    IMDCMenuOpenedDetail,
     IMDCMenuSelectDetail,
     IMDCMenuSubmenu,
     MenuColorStyle,
@@ -43,20 +57,36 @@ import type {
     MenuPlacement,
 } from '../menu.interface'
 import { MenuStyles } from '../menu.style'
-import {
-    MenuNavigationController,
-    type MenuRovingChild,
-} from './menu-navigation-controller'
-import {
-    createMenuPositionMiddleware,
-    MenuOverlayController,
-} from './menu-overlay-controller'
 
+const PositionOffset = 6
+const PositionShiftPadding = 8
 const ValidColorStyles: readonly string[] = ['standard', 'vibrant']
 const ValidLayouts: readonly string[] = ['standard', 'grouped']
 
+export type MenuRovingChild = (IMDCMenuItem | IMDCMenuSubmenu) & IMenuRovingItem & {
+    focus(): void
+}
+
 const isMenuSubmenuNode = (node: EventTarget): boolean =>
     typeof (node as Element).tagName === 'string' && (node as Element).tagName === 'MDC-MENU-SUBMENU'
+
+const getMenuItemLabel = (item: MenuRovingChild): string => {
+    const labelProp = (item as { label?: unknown }).label
+    const raw = typeof labelProp === 'string' && labelProp.length > 0
+        ? labelProp
+        : (typeof (item as unknown as HTMLElement).textContent === 'string'
+            ? (item as unknown as HTMLElement).textContent ?? ''
+            : '')
+    return raw.trim().toLowerCase()
+}
+
+const isEventFromOpenSubmenuDescendant = (host: EventTarget, event: KeyboardEvent): boolean => {
+    if (typeof event.composedPath !== 'function') {
+        return false
+    }
+    return event.composedPath().some((node) =>
+        node !== host && isMenuSubmenuNode(node) && (node as IMDCMenuSubmenu).open)
+}
 
 export abstract class BaseMenu extends composeMixin(
     mixinDelegatesAria,
@@ -109,21 +139,107 @@ export abstract class BaseMenu extends composeMixin(
     private readonly surfaceElement!: HTMLElement | null
 
     private cachedItems: MenuRovingChild[] = []
+    private readonly handledEscapeEvents = new WeakSet<KeyboardEvent>()
 
-    private readonly overlayController = new MenuOverlayController(this, {
-        getAnchorElement: () => this.getAnchorElement(),
+    private readonly overlayTree = new OverlayTreeController(this, {
         getSurfaceElement: () => this.getSurfaceElement(),
-        createPositionMiddleware: () => this.createPositionMiddleware(),
-        animateSurface: (mode, generation) => this.animateSurface(mode, generation),
-        prefersReducedMotion: () => this.prefersReducedMotion(),
-        closeOpenSubmenus: () => this.closeOpenSubmenus(),
-        updateTabIndices: () => this.updateTabIndices(),
     })
 
-    private readonly navigationController = new MenuNavigationController(this, {
-        getItems: () => this.cachedItems,
+    private readonly positioning = new OverlayPositioningController(this, {
+        getSurfaceElement: () => this.getSurfaceElement(),
         getAnchorElement: () => this.getAnchorElement(),
-        isRtlContext: () => this.isRtlContext(),
+        placement: () => this.placement,
+        offset: PositionOffset,
+        flip: true,
+        shift: PositionShiftPadding,
+        preserveStylesOnStop: true,
+    })
+
+    private readonly outsideClick = new OverlayOutsideClickController(this, {
+        getBoundaries: () => [
+            this,
+            this.getSurfaceElement(),
+            this.getAnchorElement(),
+            ...this.overlayTree.getOpenDescendantSurfaces(),
+        ],
+        isEnabled: () => this.open,
+        onDismiss: (reason) => {
+            void this.presence.hide(reason)
+        },
+    })
+
+    private readonly escapeDismiss = new OverlayEscapeController(this, {
+        canDismiss: (event) => this.canDismissOnEscape(event),
+        preventDefault: true,
+        onDismiss: (reason) => {
+            void this.presence.hide(reason)
+        },
+    })
+
+    private readonly focusReturn = new OverlayFocusReturnController(this, {
+        preferAnchor: () => this.getAnchorElement(),
+    })
+
+    private readonly cssAnimation = new OverlayCssAnimationController(this, {
+        getSurfaceElement: () => this.getSurfaceElement(),
+        quick: () => this.quick,
+        isReducedMotion: () => this.prefersReducedMotion(),
+    })
+
+    private readonly rovingController = new MenuRovingTabIndexController<MenuRovingChild>(this, {
+        getItems: () => this.cachedItems,
+    })
+
+    private readonly typeaheadController = new MenuTypeaheadController<MenuRovingChild>(this, {
+        getItems: () => this.cachedItems,
+        getLabel: (item) => getMenuItemLabel(item),
+    })
+
+    private readonly keyboardController = new MenuKeyboardController<MenuRovingChild>(this, {
+        getItems: () => this.cachedItems,
+        isRtl: () => this.isRtlContext(),
+        allowHorizontal: true,
+        getAnchorElement: () => this.getAnchorElement(),
+        isOpen: () => this.open,
+        roving: this.rovingController,
+        typeahead: this.typeaheadController,
+    })
+
+    private readonly submenuGroup = new MenuSubmenuGroupController(this, {
+        getSubmenus: () => this.getChildSubmenus(),
+        submenuSelector: 'mdc-menu-submenu',
+        itemSelector: 'mdc-menu-item',
+        isHostOpen: () => this.open,
+        isOwnedItem: (item) => this.cachedItems.includes(item as unknown as MenuRovingChild),
+    })
+
+    private readonly presence = new OverlayPresenceController(this, {
+        tree: this.overlayTree,
+        positioning: this.positioning,
+        dismissals: [this.outsideClick, this.escapeDismiss],
+        focusReturn: this.focusReturn,
+        animator: {
+            shouldAnimate: () => this.cssAnimation.shouldAnimate(),
+            animate: (mode, context) => this.animateSurface(mode, context?.generation ?? 0),
+            stop: () => this.cssAnimation.stop(),
+        },
+        queueWhenDisconnected: false,
+        isHostOpen: () => this.open,
+        onOpenChange: (open) => {
+            this.open = open
+        },
+        onBeforeShow: () => this.dispatchCancelableLifecycleEvent('showing'),
+        onPlaced: () => {
+            this.updateTabIndices()
+        },
+        onShown: () => {
+            this.dispatchLifecycleEvent('opened')
+        },
+        beforeHideChildren: () => this.submenuGroup.closeAll(),
+        onBeforeHide: () => this.dispatchCancelableLifecycleEvent('hiding'),
+        onHidden: () => {
+            this.dispatchLifecycleEvent('closed')
+        },
     })
 
     /** Set when the `section-label` slot is populated (grouped layout). */
@@ -145,11 +261,13 @@ export abstract class BaseMenu extends composeMixin(
             return
         }
         this.addEventListener('keydown', this.handleKeydown)
-        this.addEventListener('click', this.overlayController.handleTriggerClick)
+        this.addEventListener('click', this.handleTriggerClick)
         this.addEventListener('request-activation', this.handleRequestActivation)
         this.addEventListener('item-activated', this.handleItemActivated)
         this.addEventListener('focusin', this.handleFocusIn)
         this.addEventListener('menu-group-slotchange', this.handleSlotChange)
+        this.addEventListener('submenu-opened', this.submenuGroup.handleSubmenuOpened)
+        this.addEventListener('pointerover', this.submenuGroup.handlePointerOver)
     }
 
     protected override willUpdate(changedProperties: PropertyValues<this>): void {
@@ -184,9 +302,9 @@ export abstract class BaseMenu extends composeMixin(
             this.propagateVariantToChildren()
         }
         if (changedProperties.has('open')) {
-            this.overlayController.syncOpenSideEffects(false)
+            this.presence.syncOpenSideEffects(false)
         } else if (changedProperties.has('placement') && this.open) {
-            this.overlayController.syncOpenSideEffects(true)
+            this.presence.syncOpenSideEffects(true)
         }
     }
 
@@ -239,7 +357,7 @@ export abstract class BaseMenu extends composeMixin(
      * finally `opened`. Stale generations never complete.
      */
     public async show(): Promise<void> {
-        return this.overlayController.show()
+        return this.presence.show()
     }
 
     /**
@@ -248,7 +366,7 @@ export abstract class BaseMenu extends composeMixin(
      * finally `closed`. Stale generations never complete.
      */
     public async hide(): Promise<void> {
-        return this.overlayController.hide()
+        return this.presence.hide()
     }
 
     /** Closes the menu surface (alias to hide for @material/web parity). */
@@ -260,17 +378,17 @@ export abstract class BaseMenu extends composeMixin(
      * Toggles the menu surface between open and closed states.
      */
     public async toggle(): Promise<void> {
-        return this.overlayController.toggle()
+        return this.presence.toggle()
     }
 
     /** Focuses the next focusable item (wrap-around). */
     public activateNextItem(): void {
-        this.navigationController.activateNextItem()
+        this.keyboardController.activateNext()
     }
 
     /** Focuses the previous focusable item (wrap-around). */
     public activatePreviousItem(): void {
-        this.navigationController.activatePreviousItem()
+        this.keyboardController.activatePrevious()
     }
 
     /**
@@ -278,15 +396,7 @@ export abstract class BaseMenu extends composeMixin(
      * Public so tests and M5 motion can drive it without a full show cycle.
      */
     public async updatePosition(): Promise<void> {
-        return this.overlayController.updatePosition()
-    }
-
-    /**
-     * The floating-ui middleware chain: gap offset, overflow flip, viewport
-     * shift. Split out so specs can assert the chain without DOM measurements.
-     */
-    protected createPositionMiddleware(): Middleware[] {
-        return createMenuPositionMiddleware()
+        return this.positioning.update()
     }
 
     /**
@@ -294,8 +404,8 @@ export abstract class BaseMenu extends composeMixin(
      * The default only awaits live CSS animations; `quick` and
      * `prefers-reduced-motion` skip the call entirely at the logic level.
      */
-    protected async animateSurface(_mode: 'open' | 'close', _generation: number): Promise<void> {
-        await this.overlayController.waitForAnimations()
+    protected async animateSurface(mode: 'open' | 'close', _generation: number): Promise<void> {
+        await this.cssAnimation.animate(mode)
     }
 
     /** Logic-level reduced-motion gate (mirrors the CSS media query). */
@@ -339,6 +449,73 @@ export abstract class BaseMenu extends composeMixin(
         return false
     }
 
+    private getChildSubmenus(): IMenuSubmenuHandle[] {
+        const submenus: IMenuSubmenuHandle[] = []
+        for (const item of this.cachedItems) {
+            if (isMenuSubmenuNode(item as unknown as EventTarget)) {
+                submenus.push(item as unknown as IMenuSubmenuHandle)
+            }
+        }
+        return submenus
+    }
+
+    private dispatchCancelableLifecycleEvent(type: 'showing' | 'hiding'): boolean {
+        const event = new CustomEvent<IMDCMenuOpenedDetail | IMDCMenuClosedDetail>(
+            type,
+            {
+                bubbles: true,
+                composed: true,
+                cancelable: true,
+                detail: { menu: this },
+            },
+        )
+        this.dispatchEvent(event)
+        return !event.defaultPrevented
+    }
+
+    private dispatchLifecycleEvent(type: 'opened' | 'closed'): void {
+        this.dispatchEvent(new CustomEvent<IMDCMenuOpenedDetail | IMDCMenuClosedDetail>(
+            type,
+            {
+                bubbles: true,
+                composed: true,
+                detail: { menu: this },
+            },
+        ))
+    }
+
+    private canDismissOnEscape(event: KeyboardEvent): boolean {
+        if (!this.open || this.handledEscapeEvents.has(event)) {
+            return false
+        }
+        if (isEventFromOpenSubmenuDescendant(this, event)) {
+            return false
+        }
+        const deepest = this.overlayTree.manager?.getDeepestActiveLeafId()
+        if (deepest && deepest !== this.overlayTree.overlayId) {
+            return false
+        }
+        this.handledEscapeEvents.add(event)
+        return true
+    }
+
+    private readonly handleTriggerClick = (event: Event): void => {
+        const trigger = this.getAnchorElement()
+        if (!trigger) {
+            return
+        }
+        const path = typeof event.composedPath === 'function' ? event.composedPath() : []
+        const inPath = path.includes(trigger)
+        const target = event.target as Node | null
+        const inTarget = target === trigger ||
+            (typeof (trigger as { contains?: (node: Node) => boolean }).contains === 'function' &&
+                target !== null && (trigger as { contains: (node: Node) => boolean }).contains(target))
+        if (!inPath && !inTarget) {
+            return
+        }
+        void this.toggle()
+    }
+
     private readonly handleSlotChange = (): void => {
         const assigned = this.defaultSlotElements ?? []
         this.hasGroups = assigned.some((el) => el.tagName === 'MDC-MENU-GROUP')
@@ -368,31 +545,28 @@ export abstract class BaseMenu extends composeMixin(
         }
     }
 
-    private closeOpenSubmenus(): void {
-        for (const item of this.cachedItems) {
-            if (isMenuSubmenuNode(item as unknown as EventTarget) && (item as unknown as IMDCMenuSubmenu).open) {
-                void (item as unknown as IMDCMenuSubmenu).hide()
-            }
-        }
-    }
-
     private readonly handleSectionLabelSlotChange = (event: Event): void => {
         const slot = event.target as HTMLSlotElement
         this.hasSectionLabel = slot.assignedElements().length > 0
     }
 
-    private readonly handleFocusIn = (): void => {
-        this.navigationController.handleFocusIn()
+    private readonly handleFocusIn = (event?: Event): void => {
+        this.rovingController.handleFocusIn(event)
     }
 
     private readonly handleRequestActivation = (event: Event): void => {
-        this.navigationController.handleRequestActivation(event)
+        const item = (event as CustomEvent<IMDCMenuItemRequestActivationDetail>).detail?.item as unknown as MenuRovingChild | undefined
+        if (!item || !this.cachedItems.includes(item)) {
+            return
+        }
+        item.focus()
+        this.rovingController.promote(item)
     }
 
     /**
-     * Close-on-select policy, coordinated via events only (item files are
-     * owned by another track): plain items close the menu, checkable / radio
-     * items stay open so the selection change remains visible.
+     * Close-on-select policy, coordinated via events only: plain items close
+     * the menu, checkable / radio items stay open so the selection change
+     * remains visible.
      */
     private readonly handleItemActivated = (event: Event): void => {
         const item = (event as CustomEvent<IMDCMenuItemActivatedDetail>).detail?.item
@@ -400,7 +574,11 @@ export abstract class BaseMenu extends composeMixin(
             return
         }
         if (item.radio === true) {
-            this.deselectSiblingRadios(item)
+            deselectSiblingMenuRadios(item, {
+                scopeSelector: 'mdc-menu-group, mdc-menu-submenu, mdc-menu',
+                itemSelector: 'mdc-menu-item',
+                fallbackItems: this.cachedItems as unknown as IMDCMenuItem[],
+            })
         }
         this.dispatchEvent(new CustomEvent<IMDCMenuSelectDetail>(
             'select',
@@ -410,55 +588,20 @@ export abstract class BaseMenu extends composeMixin(
                 composed: true,
             },
         ))
-        const keepOpen = item.checkable === true || item.radio === true
-        if (!keepOpen) {
+        if (shouldCloseOnMenuItemSelect({ checkable: item.checkable, radio: item.radio })) {
             void this.hide()
         }
     }
 
-    private deselectSiblingRadios(activatedItem: IMDCMenuItem): void {
-        const itemEl = activatedItem as unknown as Element
-        const scope = typeof itemEl.closest === 'function'
-            ? itemEl.closest('mdc-menu-group, mdc-menu-submenu, mdc-menu')
-            : null
-        if (scope && typeof scope.querySelectorAll === 'function') {
-            for (const candidate of Array.from(scope.querySelectorAll('mdc-menu-item'))) {
-                const radioItem = candidate as unknown as IMDCMenuItem
-                if (radioItem.radio === true && radioItem !== activatedItem && candidate.closest('mdc-menu-group, mdc-menu-submenu, mdc-menu') === scope) {
-                    radioItem.selected = false
-                }
-            }
-            return
-        }
-        for (const candidate of this.cachedItems) {
-            const radioItem = candidate as unknown as IMDCMenuItem
-            if (radioItem !== activatedItem && radioItem.radio === true) {
-                radioItem.selected = false
-            }
-        }
-    }
-
-    private readonly handleDocumentPointerdown = (event: Event): void => {
-        this.overlayController.handleDocumentPointerdown(event)
-    }
-
-    private readonly handleDocumentKeydown = (event: KeyboardEvent): void => {
-        this.overlayController.handleDocumentKeydown(event)
-    }
-
     private readonly handleKeydown = (event: KeyboardEvent): void => {
         if (event.key === 'Escape') {
-            this.overlayController.handleEscapeKeydown(event)
+            this.escapeDismiss.handleKeyDown(event)
             return
         }
-        this.navigationController.handleKeydown(event)
-    }
-
-    private handleTypeahead(char: string): void {
-        this.navigationController.handleTypeahead(char)
+        this.keyboardController.handleKeydown(event)
     }
 
     private updateTabIndices(): void {
-        this.navigationController.updateTabIndices()
+        this.rovingController.sync()
     }
 }
