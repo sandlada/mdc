@@ -12,6 +12,7 @@ import {
     ComponentGroupByName,
     ComponentNavigation,
     Components,
+    XrComponents,
     type ComponentEntry,
     type ComponentGroup,
 } from './docs-manifest.js'
@@ -281,6 +282,10 @@ export class DocsSidebar extends LitElement {
                             ${ComponentNavigation.map((item) => 'entries' in item
                                 ? this.renderGroup(item)
                                 : this.renderLink(item))}
+                        </section>
+                        <section aria-label="XR">
+                            <h3>XR</h3>
+                            ${XrComponents.map((entry) => this.renderLink(entry))}
                         </section>
                         <section aria-label="Testing">
                             <h3>Testing</h3>

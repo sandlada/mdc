@@ -384,6 +384,11 @@
             "import": "./build/components/slider/index.js",
             "default": "./build/components/slider/index.js"
         },
+        "./components/spatial-panel": {
+            "types": "./build/components/spatial-panel/index.d.ts",
+            "import": "./build/components/spatial-panel/index.js",
+            "default": "./build/components/spatial-panel/index.js"
+        },
         "./components/snackbar": {
             "types": "./build/components/snackbar/index.d.ts",
             "import": "./build/components/snackbar/index.js",

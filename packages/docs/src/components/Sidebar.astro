@@ -2,7 +2,7 @@
 /**
  * Component navigation, grouped into Base Components and Components.
  */
-import { BaseComponents, ComponentGroupByName, ComponentNavigation } from '../lib/registry';
+import { BaseComponents, ComponentGroupByName, ComponentNavigation, XrComponents } from '../lib/registry';
 
 interface Props {
     active?: string;
@@ -78,6 +78,17 @@ const activeGroupId = active ? ComponentGroupByName.get(active)?.id : undefined;
                         </a>
                     );
                 })}
+            </div>
+            <div class="group">
+                <mdc-divider inset class="group-divider"></mdc-divider>
+                <h3 class="header">XR</h3>
+                {XrComponents.map((entry) => (
+                    <a class="tab" href={`/components/${entry.name}/`} aria-current={active === entry.name ? 'page' : undefined}>
+                        <span class="label">{entry.label}</span>
+                        <mdc-ripple />
+                        <mdc-focus-ring />
+                    </a>
+                ))}
             </div>
         </div>
     </div>

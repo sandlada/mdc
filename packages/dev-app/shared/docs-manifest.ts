@@ -19,13 +19,21 @@ export const BaseComponentOrder = [
     'typography',
 ]
 
+export const XrComponentOrder = [
+    'spatial-panel',
+]
+
 const ByName = new Map(Components.map((c) => [c.name, c]))
 
 export const BaseComponents: ComponentEntry[] = BaseComponentOrder
     .map((name) => ByName.get(name))
     .filter((c): c is ComponentEntry => c !== undefined)
 
-const Excluded = new Set([...BaseComponentOrder])
+export const XrComponents: ComponentEntry[] = XrComponentOrder
+    .map((name) => ByName.get(name))
+    .filter((c): c is ComponentEntry => c !== undefined)
+
+const Excluded = new Set([...BaseComponentOrder, ...XrComponentOrder])
 
 export const RegularComponents: ComponentEntry[] = Components.filter((c) => !Excluded.has(c.name))
 

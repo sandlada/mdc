@@ -97,6 +97,10 @@ export const BaseComponentOrder = [
     'typography',
 ] as const
 
+export const XrComponentOrder = [
+    'spatial-panel',
+] as const
+
 const AllComponents: ComponentEntry[] = [...DemosByComponent.keys()]
     .sort()
     .map((name) => {
@@ -117,6 +121,7 @@ const AllComponents: ComponentEntry[] = [...DemosByComponent.keys()]
 
 const ByName = new Map(AllComponents.map((entry) => [entry.name, entry]))
 const BaseSet = new Set<string>(BaseComponentOrder)
+const XrSet = new Set<string>(XrComponentOrder)
 
 export const Components = AllComponents
 
@@ -124,7 +129,11 @@ export const BaseComponents = BaseComponentOrder
     .map((name) => ByName.get(name))
     .filter((entry): entry is ComponentEntry => entry !== undefined)
 
-export const RegularComponents = AllComponents.filter((entry) => !BaseSet.has(entry.name))
+export const XrComponents = XrComponentOrder
+    .map((name) => ByName.get(name))
+    .filter((entry): entry is ComponentEntry => entry !== undefined)
+
+export const RegularComponents = AllComponents.filter((entry) => !BaseSet.has(entry.name) && !XrSet.has(entry.name))
 
 const ComponentFamilies = [
     { Id: 'navigation', Label: 'Navigation', Members: ['navigation-bar', 'navigation-drawer', 'navigation-rail', 'navigation-suite', 'navigation-tab'] },

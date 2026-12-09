@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Spatial Panel (WebXR) — MDC Dev App</title>
+    <script type="module" src="/shared/base-imports.ts"></script>
+    <script type="module" src="/shared/theme.ts"></script>
+    <script type="module" src="./xr-scene.ts"></script>
+    <link rel="stylesheet" href="/shared/styles.css" />
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: var(--md-sys-color-surface);
+            color: var(--md-sys-color-on-surface);
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .toolbar {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--md-sys-color-outline-variant);
+        }
+        .stage {
+            position: relative;
+            flex: 1 1 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        #xr-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        #xr-overlay {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 48px 24px 120px;
+        }
+        #xr-overlay.is-xr-active,
+        #xr-overlay:xr-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 2147483647;
+            pointer-events: none;
+        }
+        #xr-overlay.is-xr-active > *,
+        #xr-overlay:xr-overlay > * {
+            pointer-events: auto;
+        }
+        .xr-overlay-hud {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding: 8px 16px;
+            border-radius: 9999px;
+            background: var(--md-sys-color-surface-container-high);
+            color: var(--md-sys-color-on-surface);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+        }
+        #xr-overlay.is-xr-active .xr-overlay-hud,
+        #xr-overlay:xr-overlay .xr-overlay-hud {
+            display: inline-flex;
+        }
+        #xr-toggle-btn {
+            padding: 8px 16px;
+            border-radius: 9999px;
+            border: 1px solid var(--md-sys-color-outline);
+            background: var(--md-sys-color-primary);
+            color: var(--md-sys-color-on-primary);
+            font-weight: 600;
+            cursor: pointer;
+        }
+        #xr-toggle-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        pre#panel-telemetry {
+            margin: 12px 0 0;
+            padding: 12px;
+            border-radius: 12px;
+            background: var(--md-sys-color-surface-container);
+            font-size: 12px;
+            overflow: auto;
+        }
+    </style>
+</head>
+<body>
+    <header class="toolbar">
+        <strong>Spatial Panel WebXR Scene</strong>
+        <button id="xr-toggle-btn" type="button" disabled>Enter XR</button>
+        <span id="xr-status">Checking WebXR support…</span>
+    </header>
+
+    <div class="stage">
+        <canvas id="xr-canvas"></canvas>
+
+        <main id="xr-overlay">
+            <div class="xr-overlay-hud">
+                <span>WebXR DOM Overlay Active</span>
+                <button id="xr-exit-btn" type="button">Exit XR</button>
+            </div>
+
+            <mdc-spatial-panel
+                id="xr-panel"
+                movable
+                resizable
+                style="width: 480px; height: 280px;"
+                panel-title="WebXR Spatial Panel"
+            >
+                <h2 style="margin: 0 0 8px 0; font-size: 20px;">Spatial Panel</h2>
+                <p style="margin: 0; opacity: 0.85;">
+                    Running with real WebXR <code>XRSession</code> + <code>dom-overlay</code>.
+                    Use Immersive Web Emulator to enter XR and move the headset.
+                </p>
+                <pre id="panel-telemetry"></pre>
+
+                <mdc-navigation-bar slot="orbiter-bottom" variant="vertical-xr">
+                    <mdc-navigation-tab name="xr-demo-nav" value="/home" checked label="Home">
+                        <mdc-icon slot="icon">home</mdc-icon>
+                    </mdc-navigation-tab>
+                    <mdc-navigation-tab name="xr-demo-nav" value="/explore" label="Explore">
+                        <mdc-icon slot="icon">explore</mdc-icon>
+                    </mdc-navigation-tab>
+                    <mdc-navigation-tab name="xr-demo-nav" value="/settings" label="Settings">
+                        <mdc-icon slot="icon">settings</mdc-icon>
+                    </mdc-navigation-tab>
+                </mdc-navigation-bar>
+            </mdc-spatial-panel>
+        </main>
+    </div>
+</body>
+</html>
