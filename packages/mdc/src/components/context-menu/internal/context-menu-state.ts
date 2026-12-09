@@ -8,6 +8,12 @@
  * Uses Data-Last / Currying style per project conventions.
  */
 import {
+    findMenuTypeaheadIndex,
+    MenuTypeaheadStrategies,
+    resolveNextMenuIndex,
+    type MenuNavigationDirections,
+} from '../../../utils/menu'
+import {
     ContextMenuEntryTypes,
     type ContextMenuEntry,
     type ContextMenuInteractiveEntry,
@@ -34,29 +40,10 @@ export const getInteractiveEntries = (entries: ReadonlyArray<ContextMenuEntry>):
  * Wraps around at boundaries. Returns `-1` when no interactive entries exist.
  */
 export const resolveNextEntryIndex = (
-    direction: 'next' | 'previous' | 'first' | 'last',
+    direction: MenuNavigationDirections,
     currentIndex: number,
-) => (entries: ReadonlyArray<ContextMenuEntry>): number => {
-    const interactiveIndices: number[] = []
-    for (let i = 0; i < entries.length; i++) {
-        if (isInteractiveEntry(entries[i])) {
-            interactiveIndices.push(i)
-        }
-    }
-    if (interactiveIndices.length === 0) return -1
-    if (direction === 'first') return interactiveIndices[0]
-    if (direction === 'last') return interactiveIndices[interactiveIndices.length - 1]
-
-    const pos = interactiveIndices.indexOf(currentIndex)
-    if (pos === -1) {
-        return direction === 'next'
-            ? interactiveIndices[0]
-            : interactiveIndices[interactiveIndices.length - 1]
-    }
-    const delta = direction === 'next' ? 1 : -1
-    const nextPos = (pos + delta + interactiveIndices.length) % interactiveIndices.length
-    return interactiveIndices[nextPos]
-}
+) => (entries: ReadonlyArray<ContextMenuEntry>): number =>
+    resolveNextMenuIndex(direction, currentIndex, isInteractiveEntry)(entries)
 
 /**
  * Finds the next enabled interactive entry matching a typeahead prefix,
@@ -65,19 +52,13 @@ export const resolveNextEntryIndex = (
 export const findEntryIndexByTypeahead = (
     query: string,
     startIndex: number,
-) => (entries: ReadonlyArray<ContextMenuEntry>): number => {
-    const normalized = query.trim().toLowerCase()
-    if (!normalized || entries.length === 0) return -1
-
-    for (let offset = 1; offset <= entries.length; offset++) {
-        const index = (startIndex + offset + entries.length) % entries.length
-        const entry = entries[index]
-        if (isInteractiveEntry(entry) && entry.label.toLowerCase().startsWith(normalized)) {
-            return index
-        }
-    }
-    return -1
-}
+) => (entries: ReadonlyArray<ContextMenuEntry>): number =>
+    findMenuTypeaheadIndex(query, {
+        strategy: MenuTypeaheadStrategies.FromCurrent,
+        currentIndex: startIndex,
+        isFocusable: isInteractiveEntry,
+        getLabel: (entry) => (isInteractiveEntry(entry) ? entry.label : ''),
+    })(entries)
 
 /**
  * Recursively finds an interactive entry by its `id`.
