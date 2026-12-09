@@ -21,6 +21,9 @@ dist-ssr
 *.vsix
 build
 custom-elements.json
+vscode.html-custom-data.json
+vscode.css-custom-data.json
+web-types.json
 **/demo/output/
 !docs
 *.local
