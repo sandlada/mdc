@@ -186,6 +186,9 @@ export class OverlayPresenceController implements ReactiveController {
         if (!this.options.deferOpenChangeOnClose && this.isOpen) {
             this.isOpen = false
             this.options.onOpenChange(false)
+            if (generation !== this.generation) {
+                return
+            }
         }
 
         if (this.shouldAnimate('close')) {
@@ -214,6 +217,9 @@ export class OverlayPresenceController implements ReactiveController {
         if (this.options.deferOpenChangeOnClose && this.isOpen) {
             this.isOpen = false
             this.options.onOpenChange(false)
+            if (generation !== this.generation) {
+                return
+            }
             if (this.host.isConnected) {
                 await this.host.updateComplete
                 if (generation !== this.generation) {
@@ -263,6 +269,7 @@ export class OverlayPresenceController implements ReactiveController {
             void this.options.beforeHideChildren?.(OverlayDismissReasons.Programmatic)
             this.detachDismissals()
             if (this.currentPhase !== OverlayPresencePhases.Closing) {
+                ++this.generation
                 this.options.animator?.stop()
                 this.options.topLayer?.hide()
                 this.options.positioning?.stop()
@@ -349,6 +356,9 @@ export class OverlayPresenceController implements ReactiveController {
             this.options.focusReturn?.capture()
             this.isOpen = true
             this.options.onOpenChange(true)
+            if (generation !== this.generation) {
+                return
+            }
         }
 
         if (this.options.tree) {
@@ -377,6 +387,9 @@ export class OverlayPresenceController implements ReactiveController {
         this.setPhase(OverlayPresencePhases.Placed)
         this.attachDismissals()
         this.options.onPlaced?.()
+        if (generation !== this.generation) {
+            return
+        }
 
         if (this.shouldAnimate('open')) {
             this.setPhase(OverlayPresencePhases.Entering)
@@ -415,6 +428,9 @@ export class OverlayPresenceController implements ReactiveController {
         if (this.isOpen) {
             this.isOpen = false
             this.options.onOpenChange(false)
+            if (generation !== this.generation) {
+                return
+            }
             if (this.host.isConnected) {
                 await this.host.updateComplete
                 if (generation !== this.generation) {

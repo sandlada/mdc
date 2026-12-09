@@ -438,4 +438,143 @@ describe('OverlayPresenceController nested overlays & lifecycle', () => {
         expect(positioning.stop).toHaveBeenCalledTimes(1)
         expect(dismissal.detach).toHaveBeenCalledTimes(1)
     })
+
+    it('cancels an in-flight open() when syncOpenSideEffects(false) resets state, without breaking Closing hide()', async () => {
+        let hostOpen = false
+        const positionGate = Promise.withResolvers<void>()
+        const exitGate = Promise.withResolvers<void>()
+        const host = document.createElement('div') as unknown as TestOverlayHost
+        document.body.append(host)
+        mounted.push(host)
+        Object.assign(host, {
+            addController: vi.fn(),
+            updateComplete: Promise.resolve(true),
+        })
+
+        const topLayer = { show: vi.fn(), hide: vi.fn() }
+        const positioning = {
+            start: vi.fn(),
+            stop: vi.fn(),
+            update: vi.fn(() => positionGate.promise),
+            clearVirtualPoint: vi.fn(),
+        }
+        const dismissal = { attach: vi.fn(), detach: vi.fn() }
+        const onShown = vi.fn()
+        const onHidden = vi.fn()
+
+        const presence = new OverlayPresenceController(host, {
+            topLayer: topLayer as unknown as OverlayTopLayerController,
+            positioning,
+            dismissals: [dismissal],
+            animator: {
+                shouldAnimate: (mode) => mode === 'close',
+                animate: vi.fn(async () => { await exitGate.promise }),
+                stop: vi.fn(),
+            },
+            isHostOpen: () => hostOpen,
+            onOpenChange: (next) => { hostOpen = next },
+            onShown,
+            onHidden,
+        })
+        presence.hostConnected()
+
+        const opening = presence.show()
+        await vi.waitFor(() => expect(positioning.update).toHaveBeenCalledTimes(1))
+        expect(presence.phase).toBe(OverlayPresencePhases.Mounting)
+
+        hostOpen = false
+        presence.syncOpenSideEffects(false)
+        expect(presence.phase).toBe(OverlayPresencePhases.Closed)
+        expect(presence.opened).toBe(false)
+
+        positionGate.resolve()
+        await opening
+        expect(presence.phase).toBe(OverlayPresencePhases.Closed)
+        expect(presence.opened).toBe(false)
+        expect(onShown).not.toHaveBeenCalled()
+
+        // Re-open with instant positioning, then verify syncOpenSideEffects(false) during Closing does not abort hide()
+        positioning.update.mockImplementation(async () => {})
+        await presence.show()
+        expect(presence.phase).toBe(OverlayPresencePhases.Open)
+
+        const hiding = presence.hide()
+        await vi.waitFor(() => expect(presence.phase).toBe(OverlayPresencePhases.Closing))
+        presence.syncOpenSideEffects(false)
+        exitGate.resolve()
+        await hiding
+        expect(presence.phase).toBe(OverlayPresencePhases.Closed)
+        expect(onHidden).toHaveBeenCalledTimes(1)
+    })
+
+    it('aborts open() when hide() runs synchronously inside onPlaced or onOpenChange(true)', async () => {
+        // Case A: synchronous hide() inside onPlaced without an open animator
+        const detachedHostA = document.createElement('div') as unknown as TestOverlayHost
+        Object.assign(detachedHostA, {
+            addController: vi.fn(),
+            updateComplete: Promise.resolve(true),
+        })
+        const onShownA = vi.fn()
+        const onHiddenA = vi.fn()
+        const topLayerA = { show: vi.fn(), hide: vi.fn() }
+        const dismissalA = { attach: vi.fn(), detach: vi.fn() }
+
+        const presenceA = new OverlayPresenceController(detachedHostA, {
+            queueWhenDisconnected: false,
+            topLayer: topLayerA as unknown as OverlayTopLayerController,
+            dismissals: [dismissalA],
+            onOpenChange: vi.fn(),
+            onPlaced: () => { void presenceA.hide() },
+            onShown: onShownA,
+            onHidden: onHiddenA,
+        })
+        await presenceA.show()
+
+        expect(presenceA.opened).toBe(false)
+        expect(presenceA.phase).toBe(OverlayPresencePhases.Closed)
+        expect(onShownA).not.toHaveBeenCalled()
+        expect(onHiddenA).toHaveBeenCalledTimes(1)
+        expect(topLayerA.hide).toHaveBeenCalledTimes(1)
+        expect(dismissalA.detach).toHaveBeenCalledTimes(1)
+
+        // Case B: synchronous hide() inside onOpenChange(true) without tree and with !host.isConnected
+        const detachedHostB = document.createElement('div') as unknown as TestOverlayHost
+        Object.assign(detachedHostB, {
+            addController: vi.fn(),
+            updateComplete: Promise.resolve(true),
+        })
+        const onPlacedB = vi.fn()
+        const onShownB = vi.fn()
+        const onHiddenB = vi.fn()
+        const topLayerB = { show: vi.fn(), hide: vi.fn() }
+        const positioningB = {
+            start: vi.fn(),
+            stop: vi.fn(),
+            update: vi.fn(async () => {}),
+            clearVirtualPoint: vi.fn(),
+        }
+
+        const presenceB = new OverlayPresenceController(detachedHostB, {
+            queueWhenDisconnected: false,
+            topLayer: topLayerB as unknown as OverlayTopLayerController,
+            positioning: positioningB,
+            onOpenChange: (open) => {
+                if (open) {
+                    void presenceB.hide()
+                }
+            },
+            onPlaced: onPlacedB,
+            onShown: onShownB,
+            onHidden: onHiddenB,
+        })
+        await presenceB.show()
+
+        expect(presenceB.opened).toBe(false)
+        expect(presenceB.phase).toBe(OverlayPresencePhases.Closed)
+        expect(topLayerB.show).not.toHaveBeenCalled()
+        expect(positioningB.start).not.toHaveBeenCalled()
+        expect(onPlacedB).not.toHaveBeenCalled()
+        expect(onShownB).not.toHaveBeenCalled()
+        expect(onHiddenB).toHaveBeenCalledTimes(1)
+    })
 })
