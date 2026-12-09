@@ -525,6 +525,11 @@
             "import": "./build/utils/i18n/index.js",
             "default": "./build/utils/i18n/index.js"
         },
+        "./utils/menu": {
+            "types": "./build/utils/menu/index.d.ts",
+            "import": "./build/utils/menu/index.js",
+            "default": "./build/utils/menu/index.js"
+        },
         "./utils/motion": {
             "types": "./build/utils/motion/index.d.ts",
             "import": "./build/utils/motion/index.js",
