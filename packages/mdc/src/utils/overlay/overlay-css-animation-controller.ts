@@ -4,8 +4,12 @@
  * SPDX-License-Identifier: MIT
  */
 import type { ReactiveController, ReactiveControllerHost } from 'lit'
-import { isReducedMotion as checkReducedMotion } from '../motion'
 import type { IOverlayAnimatorCollaborator } from './overlay-types'
+
+const checkReducedMotion = (target: Element | null | undefined): boolean => {
+    const view = target?.ownerDocument?.defaultView ?? (typeof window !== 'undefined' ? window : null)
+    return typeof view?.matchMedia === 'function' && view.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
 
 type Resolvable<T> = T | (() => T)
 

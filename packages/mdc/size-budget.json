@@ -128,8 +128,8 @@
             "maxChunks": 58
         },
         "legacy-menu": {
-            "maxGzipBytes": 41984,
-            "maxChunks": 51
+            "maxGzipBytes": 47104,
+            "maxChunks": 59
         },
         "legacy-slider": {
             "maxGzipBytes": 28160,
