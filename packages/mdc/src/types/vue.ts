@@ -1538,14 +1538,14 @@ export interface MDCLegacyMenuVueOwnProps {
     'y-offset'?: MDCLegacyMenu['yOffset']
     /** Offsets block alignment in pixels. */
     yOffset?: MDCLegacyMenu['yOffset']
-    onClosed?: (event: CustomEvent) => void
-    onclosed?: (event: CustomEvent) => void
+    onClosed?: (event: CustomEvent<void>) => void
+    onclosed?: (event: CustomEvent<void>) => void
     onHiding?: (event: CustomEvent<void>) => void
     onhiding?: (event: CustomEvent<void>) => void
     'onItem-activated'?: (event: CustomEvent<IMDCLegacyMenuItemActivatedDetail>) => void
     'onitem-activated'?: (event: CustomEvent<IMDCLegacyMenuItemActivatedDetail>) => void
-    onOpened?: (event: CustomEvent) => void
-    onopened?: (event: CustomEvent) => void
+    onOpened?: (event: CustomEvent<void>) => void
+    onopened?: (event: CustomEvent<void>) => void
     'onRequest-activation'?: (event: CustomEvent<IMDCLegacyMenuItemRequestActivationDetail>) => void
     'onrequest-activation'?: (event: CustomEvent<IMDCLegacyMenuItemRequestActivationDetail>) => void
     onSelect?: (event: CustomEvent<IMDCLegacyMenuSelectDetail>) => void
@@ -1698,10 +1698,10 @@ export interface MDCLegacyMenuSubmenuVueOwnProps {
     onselect?: (event: CustomEvent<IMDCLegacyMenuSelectDetail>) => void
     onShowing?: (event: CustomEvent<void>) => void
     onshowing?: (event: CustomEvent<void>) => void
-    'onSubmenu-closed'?: (event: CustomEvent) => void
-    'onsubmenu-closed'?: (event: CustomEvent) => void
-    'onSubmenu-opened'?: (event: CustomEvent) => void
-    'onsubmenu-opened'?: (event: CustomEvent) => void
+    'onSubmenu-closed'?: (event: CustomEvent<void>) => void
+    'onsubmenu-closed'?: (event: CustomEvent<void>) => void
+    'onSubmenu-opened'?: (event: CustomEvent<void>) => void
+    'onsubmenu-opened'?: (event: CustomEvent<void>) => void
 }
 
 export interface MDCLegacySliderVueOwnProps {
@@ -1912,6 +1912,8 @@ export interface MDCMenuVueOwnProps {
     'onsubmenu-closed'?: (event: CustomEvent<IMDCMenuSubmenuClosedDetail>) => void
     'onSubmenu-opened'?: (event: CustomEvent<IMDCMenuSubmenuOpenedDetail>) => void
     'onsubmenu-opened'?: (event: CustomEvent<IMDCMenuSubmenuOpenedDetail>) => void
+    onType?: (event: CustomEvent) => void
+    ontype?: (event: CustomEvent) => void
 }
 
 export interface MDCMenuGroupVueOwnProps {
@@ -2363,19 +2365,28 @@ export interface MDCOtpInputVueOwnProps {
     autocomplete?: MDCOtpInput['autocomplete']
     disabled?: MDCOtpInput['disabled']
     error?: MDCOtpInput['error']
+    inputMode?: MDCOtpInput['inputMode']
+    inputmode?: MDCOtpInput['inputMode']
     length?: MDCOtpInput['length']
     locale?: MDCOtpInput['locale']
+    'mask-char'?: MDCOtpInput['maskChar']
+    maskChar?: MDCOtpInput['maskChar']
     masked?: MDCOtpInput['masked']
     name?: MDCOtpInput['name']
     numeric?: MDCOtpInput['numeric']
+    pattern?: MDCOtpInput['pattern']
     readOnly?: MDCOtpInput['readOnly']
     readonly?: MDCOtpInput['readOnly']
     required?: MDCOtpInput['required']
     value?: MDCOtpInput['value']
     onChange?: (event: Event) => void
     onchange?: (event: Event) => void
+    onComplete?: (event: CustomEvent) => void
+    oncomplete?: (event: CustomEvent) => void
     onInput?: (event: Event) => void
     oninput?: (event: Event) => void
+    'onOtp-state-change'?: (event: CustomEvent) => void
+    'onotp-state-change'?: (event: CustomEvent) => void
 }
 
 export interface MDCPaginationVueOwnProps {

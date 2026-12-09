@@ -2167,7 +2167,7 @@
             ],
             "description": {
                 "kind": "markdown",
-                "value": "A Material Design 3 Context Menu component, modeled primarily after\nAndroid (long-press + right-click + keyboard) and Flutter's `ContextMenuController`\nglobal exclusivity.\n\nSeparates Data/State (`internal/context-menu-state.ts`),\nBehavior (`ContextTriggerController` + `PopoverBehaviorController`),\nand UI (`context-menu.style.ts` + `context-menu.ts`).\n\n**Slots**\n- *(default)*: Target region wrapped by the context menu.\n- `menu`: Optional custom menu content overriding the data-driven `items` renderer.\n\n**Events**\n- `ContextMenuSelectEvent` (`CustomEvent`)\n- `context-menu-closed` (`CustomEvent<IMDCContextMenuLifecycleDetail>`): Dispatched after the menu has closed.\n- `context-menu-hiding` (`CustomEvent<IMDCContextMenuLifecycleDetail>`): Cancelable event before the menu closes.\n- `context-menu-opened` (`CustomEvent<IMDCContextMenuLifecycleDetail>`): Dispatched after the menu has opened.\n- `context-menu-select` (`CustomEvent<IMDCContextMenuSelectDetail>`): Dispatched when an item is activated.\n- `context-menu-showing` (`CustomEvent<IMDCContextMenuLifecycleDetail>`): Cancelable event before the menu opens.\n- `name` (`CustomEvent`)\n\n**CSS Shadow Parts**\n- `::part(divider)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(focus-ring)`\n- `::part(focus-state-layer)`\n- `::part(headline)`\n- `::part(hover-state-layer)`\n- `::part(icon)`\n- `::part(icon-container)`\n- `::part(indicator)`\n- `::part(label)`\n- `::part(list)`\n- `::part(menu)`\n- `::part(option)`\n- `::part(press-state-layer)`\n- `::part(ripple)`\n- `::part(ripple-surface)`\n- `::part(shortcut)`\n- `::part(surface)`\n- `::part(target)`\n- `::part(trailing-icon)`"
+                "value": "A Material Design 3 Context Menu component, modeled primarily after\nAndroid (long-press + right-click + keyboard) and Flutter's `ContextMenuController`\nglobal exclusivity.\n\nSeparates Data/State (`internal/context-menu-state.ts`),\nBehavior (`TriggerController` + atomic `utils/overlay` & `utils/menu` controllers),\nand UI (`context-menu.style.ts` + `context-menu.ts`).\n\n**Slots**\n- *(default)*: Target region wrapped by the context menu.\n- `menu`: Optional custom menu content overriding the data-driven `items` renderer.\n\n**Events**\n- `ContextMenuSelectEvent` (`CustomEvent`)\n- `context-menu-closed` (`CustomEvent<IMDCContextMenuLifecycleDetail>`): Dispatched after the menu has closed.\n- `context-menu-hiding` (`CustomEvent<IMDCContextMenuLifecycleDetail>`): Cancelable event before the menu closes.\n- `context-menu-opened` (`CustomEvent<IMDCContextMenuLifecycleDetail>`): Dispatched after the menu has opened.\n- `context-menu-select` (`CustomEvent<IMDCContextMenuSelectDetail>`): Dispatched when an item is activated.\n- `context-menu-showing` (`CustomEvent<IMDCContextMenuLifecycleDetail>`): Cancelable event before the menu opens.\n- `name` (`CustomEvent`)\n\n**CSS Shadow Parts**\n- `::part(divider)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(focus-ring)`\n- `::part(focus-state-layer)`\n- `::part(headline)`\n- `::part(hover-state-layer)`\n- `::part(icon)`\n- `::part(icon-container)`\n- `::part(indicator)`\n- `::part(label)`\n- `::part(list)`\n- `::part(menu)`\n- `::part(option)`\n- `::part(press-state-layer)`\n- `::part(ripple)`\n- `::part(ripple-surface)`\n- `::part(shortcut)`\n- `::part(surface)`\n- `::part(target)`\n- `::part(trailing-icon)`"
             }
         },
         {
@@ -4052,7 +4052,7 @@
             ],
             "description": {
                 "kind": "markdown",
-                "value": "MD3 Baseline standard menu (static shell, M3).\n\nRenders an anchor `trigger` slot plus a `SurfaceContainer` surface (4dp\ncorners, Level2) hosting `section-label`, default item, and\n`surface`-override slots. Open / close, positioning, and keyboard\nnavigation land in M4.\n\n**Slots**\n- *(default)*: Menu items (`mdc-legacy-menu-item` / `mdc-legacy-menu-submenu`) and dividers.\n- `section-label`: Group label row (`label-small`, 32dp header).\n- `surface`: Surface override (replaces the default surface content).\n- `trigger`: Anchor element the surface positions against.\n\n**Events**\n- `closed` (`CustomEvent`)\n- `hiding` (`CustomEvent<void>`)\n- `item-activated` (`CustomEvent<IMDCLegacyMenuItemActivatedDetail>`)\n- `opened` (`CustomEvent`)\n- `request-activation` (`CustomEvent<IMDCLegacyMenuItemRequestActivationDetail>`)\n- `select` (`CustomEvent<IMDCLegacyMenuSelectDetail>`)\n- `showing` (`CustomEvent<void>`)\n- `submenu-closed` (`CustomEvent<void>`)\n- `submenu-opened` (`CustomEvent<void>`)\n\n**CSS Shadow Parts**\n- `::part(anchor)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(list)`\n- `::part(surface)`"
+                "value": "MD3 Baseline standard menu (static shell, M3).\n\nRenders an anchor `trigger` slot plus a `SurfaceContainer` surface (4dp\ncorners, Level2) hosting `section-label`, default item, and\n`surface`-override slots. Open / close, positioning, and keyboard\nnavigation land in M4.\n\n**Slots**\n- *(default)*: Menu items (`mdc-legacy-menu-item` / `mdc-legacy-menu-submenu`) and dividers.\n- `section-label`: Group label row (`label-small`, 32dp header).\n- `surface`: Surface override (replaces the default surface content).\n- `trigger`: Anchor element the surface positions against.\n\n**Events**\n- `closed` (`CustomEvent<void>`)\n- `hiding` (`CustomEvent<void>`)\n- `item-activated` (`CustomEvent<IMDCLegacyMenuItemActivatedDetail>`)\n- `opened` (`CustomEvent<void>`)\n- `request-activation` (`CustomEvent<IMDCLegacyMenuItemRequestActivationDetail>`)\n- `select` (`CustomEvent<IMDCLegacyMenuSelectDetail>`)\n- `showing` (`CustomEvent<void>`)\n- `submenu-closed` (`CustomEvent<void>`)\n- `submenu-opened` (`CustomEvent<void>`)\n\n**CSS Shadow Parts**\n- `::part(anchor)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(list)`\n- `::part(surface)`"
             }
         },
         {
@@ -4360,7 +4360,7 @@
             ],
             "description": {
                 "kind": "markdown",
-                "value": "MD3 Baseline standard submenu (static shell, M3).\n\nRenders a menu-item-like trigger row (defaults to the `label` plus an\nexpand icon; replace via the `trigger` slot) and a nested `SurfaceContainer`\nsurface at `right-start` (mirrored in RTL). Right / Enter opens and focuses\nthe first nested item, Left / Escape closes and refocuses the trigger;\npointer hover follows the hover-intent delays.\n\n**Slots**\n- *(default)*: Nested menu items.\n- `leading`\n- `surface`: Nested surface override.\n- `trigger`: Trigger row override (defaults to the label + expand icon).\n\n**Events**\n- `closed` (`CustomEvent<void>`)\n- `hiding` (`CustomEvent<void>`)\n- `item-activated` (`CustomEvent<IMDCLegacyMenuItemActivatedDetail>`)\n- `opened` (`CustomEvent<void>`)\n- `request-activation` (`CustomEvent<IMDCLegacyMenuItemRequestActivationDetail>`)\n- `select` (`CustomEvent<IMDCLegacyMenuSelectDetail>`)\n- `showing` (`CustomEvent<void>`)\n- `submenu-closed` (`CustomEvent`)\n- `submenu-opened` (`CustomEvent`)\n\n**CSS Shadow Parts**\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(focus-ring)`\n- `::part(focus-state-layer)`\n- `::part(hover-state-layer)`\n- `::part(label)`\n- `::part(leading-icon)`\n- `::part(list)`\n- `::part(press-state-layer)`\n- `::part(ripple)`\n- `::part(ripple-surface)`\n- `::part(surface)`\n- `::part(trailing-icon)`\n- `::part(trigger)`"
+                "value": "MD3 Baseline standard submenu (static shell, M3).\n\nRenders a menu-item-like trigger row (defaults to the `label` plus an\nexpand icon; replace via the `trigger` slot) and a nested `SurfaceContainer`\nsurface at `right-start` (mirrored in RTL). Right / Enter opens and focuses\nthe first nested item, Left / Escape closes and refocuses the trigger;\npointer hover follows the hover-intent delays.\n\n**Slots**\n- *(default)*: Nested menu items.\n- `leading`\n- `surface`: Nested surface override.\n- `trigger`: Trigger row override (defaults to the label + expand icon).\n\n**Events**\n- `closed` (`CustomEvent<void>`)\n- `hiding` (`CustomEvent<void>`)\n- `item-activated` (`CustomEvent<IMDCLegacyMenuItemActivatedDetail>`)\n- `opened` (`CustomEvent<void>`)\n- `request-activation` (`CustomEvent<IMDCLegacyMenuItemRequestActivationDetail>`)\n- `select` (`CustomEvent<IMDCLegacyMenuSelectDetail>`)\n- `showing` (`CustomEvent<void>`)\n- `submenu-closed` (`CustomEvent<void>`)\n- `submenu-opened` (`CustomEvent<void>`)\n\n**CSS Shadow Parts**\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(focus-ring)`\n- `::part(focus-state-layer)`\n- `::part(hover-state-layer)`\n- `::part(label)`\n- `::part(leading-icon)`\n- `::part(list)`\n- `::part(press-state-layer)`\n- `::part(ripple)`\n- `::part(ripple-surface)`\n- `::part(surface)`\n- `::part(trailing-icon)`\n- `::part(trigger)`"
             }
         },
         {
@@ -4840,7 +4840,7 @@
             ],
             "description": {
                 "kind": "markdown",
-                "value": "A Material Design 3 Expressive menu container (static render shell).\n\nThe `variant` attribute reflects the expressive color-style axis\n(`standard` → surface-container-low, `vibrant` → tertiary-container);\n`layout=\"grouped\"` renders a single surface with divider / `section-label`\nslots (inset gaps are Android-only). Open / close behavior, positioning\nand keyboard handling land in M4.\n\n**Slots**\n- *(default)*: The `mdc-menu-item` / `mdc-menu-submenu` children.\n- `section-label`: Group labels, only used when `layout` is `grouped`.\n- `surface`: The menu surface wrapper (optional override).\n- `trigger`: The anchor element that toggles the menu.\n\n**Events**\n- `closed` (`CustomEvent<IMDCMenuClosedDetail>`)\n- `item-activated` (`CustomEvent<IMDCMenuItemActivatedDetail>`)\n- `opened` (`CustomEvent<IMDCMenuOpenedDetail>`)\n- `request-activation` (`CustomEvent<IMDCMenuRequestActivationDetail>`)\n- `select` (`CustomEvent<IMDCMenuSelectDetail>`)\n- `submenu-closed` (`CustomEvent<IMDCMenuSubmenuClosedDetail>`)\n- `submenu-opened` (`CustomEvent<IMDCMenuSubmenuOpenedDetail>`)\n\n**CSS Shadow Parts**\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(list)`\n- `::part(surface)`\n- `::part(trigger)`"
+                "value": "A Material Design 3 Expressive menu container (static render shell).\n\nThe `variant` attribute reflects the expressive color-style axis\n(`standard` → surface-container-low, `vibrant` → tertiary-container);\n`layout=\"grouped\"` renders a single surface with divider / `section-label`\nslots (inset gaps are Android-only). Open / close behavior, positioning\nand keyboard handling land in M4.\n\n**Slots**\n- *(default)*: The `mdc-menu-item` / `mdc-menu-submenu` children.\n- `section-label`: Group labels, only used when `layout` is `grouped`.\n- `surface`: The menu surface wrapper (optional override).\n- `trigger`: The anchor element that toggles the menu.\n\n**Events**\n- `closed` (`CustomEvent<IMDCMenuClosedDetail>`)\n- `item-activated` (`CustomEvent<IMDCMenuItemActivatedDetail>`)\n- `opened` (`CustomEvent<IMDCMenuOpenedDetail>`)\n- `request-activation` (`CustomEvent<IMDCMenuRequestActivationDetail>`)\n- `select` (`CustomEvent<IMDCMenuSelectDetail>`)\n- `submenu-closed` (`CustomEvent<IMDCMenuSubmenuClosedDetail>`)\n- `submenu-opened` (`CustomEvent<IMDCMenuSubmenuOpenedDetail>`)\n- `type` (`CustomEvent`)\n\n**CSS Shadow Parts**\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(list)`\n- `::part(surface)`\n- `::part(trigger)`"
             }
         },
         {
@@ -6028,6 +6028,13 @@
                     "valueSet": "v"
                 },
                 {
+                    "name": "inputmode",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
                     "name": "length",
                     "description": {
                         "kind": "markdown",
@@ -6039,6 +6046,13 @@
                     "description": {
                         "kind": "markdown",
                         "value": "Type: `string`\n\nDefault: `''`"
+                    }
+                },
+                {
+                    "name": "mask-char",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `'•'`"
                     }
                 },
                 {
@@ -6056,6 +6070,13 @@
                         "value": "Default: `true`"
                     },
                     "valueSet": "v"
+                },
+                {
+                    "name": "pattern",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `string`\n\nDefault: `''`"
+                    }
                 },
                 {
                     "name": "readonly",
@@ -6089,7 +6110,7 @@
             ],
             "description": {
                 "kind": "markdown",
-                "value": "**Slots**\n- `supporting-text`\n\n**Events**\n- `change` (`Event`)\n- `input` (`Event`)\n\n**CSS Shadow Parts**\n- `::part(cell)`\n- `::part(cells)`\n- `::part(container)`\n- `::part(field)`\n- `::part(field-background)`\n- `::part(field-container)`\n- `::part(field-content)`\n- `::part(field-indicator)`\n- `::part(field-outline)`\n- `::part(field-supporting-wrapper)`\n- `::part(focus-ring)`\n- `::part(input)`\n- `::part(label)`\n- `::part(supporting-text)`"
+                "value": "**Slots**\n- *(default)*\n\n**Events**\n- `change` (`Event`)\n- `complete` (`CustomEvent`)\n- `input` (`Event`)\n- `otp-state-change` (`CustomEvent`)\n\n**CSS Shadow Parts**\n- `::part(container)`\n- `::part(input)`"
             }
         },
         {
@@ -6500,7 +6521,7 @@
             ],
             "description": {
                 "kind": "markdown",
-                "value": "A thin Material Design 3 Popover UI shell powered by the shared\n`OverlayController` (with `OverlayTree` nesting) and `TriggerController`.\n\n**Slots**\n- *(default)*: Rich content rendered inside the popover surface.\n- `footer`: Optional footer/actions content.\n- `header`: Optional header content.\n- `trigger`: The anchor element that triggers the popover.\n\n**Events**\n- `name` (`CustomEvent`)\n- `popover-closed` (`CustomEvent<IMDCPopoverLifecycleDetail>`): Dispatched after the popover has closed.\n- `popover-hiding` (`CustomEvent<IMDCPopoverLifecycleDetail>`): Cancelable event dispatched before the popover closes.\n- `popover-opened` (`CustomEvent<IMDCPopoverLifecycleDetail>`): Dispatched after the popover has opened.\n- `popover-showing` (`CustomEvent<IMDCPopoverLifecycleDetail>`): Cancelable event dispatched before the popover opens.\n\n**CSS Shadow Parts**\n- `::part(anchor)`: The wrapper around the trigger slot.\n- `::part(arrow)`: The directional arrow element when `arrow` is enabled.\n- `::part(body)`\n- `::part(close-button)`\n- `::part(close-button-container)`\n- `::part(close-icon-container)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(footer)`\n- `::part(header)`\n- `::part(scrim)`: The modal backdrop scrim when `modal` is enabled.\n- `::part(surface)`: The floating popover surface container."
+                "value": "A thin Material Design 3 Popover UI shell powered by composed atomic\noverlay controllers and `TriggerController`.\n\n**Slots**\n- *(default)*: Rich content rendered inside the popover surface.\n- `footer`: Optional footer/actions content.\n- `header`: Optional header content.\n- `trigger`: The anchor element that triggers the popover.\n\n**Events**\n- `name` (`CustomEvent`)\n- `popover-closed` (`CustomEvent<IMDCPopoverLifecycleDetail>`): Dispatched after the popover has closed.\n- `popover-hiding` (`CustomEvent<IMDCPopoverLifecycleDetail>`): Cancelable event dispatched before the popover closes.\n- `popover-opened` (`CustomEvent<IMDCPopoverLifecycleDetail>`): Dispatched after the popover has opened.\n- `popover-showing` (`CustomEvent<IMDCPopoverLifecycleDetail>`): Cancelable event dispatched before the popover opens.\n\n**CSS Shadow Parts**\n- `::part(anchor)`: The wrapper around the trigger slot.\n- `::part(arrow)`: The directional arrow element when `arrow` is enabled.\n- `::part(body)`\n- `::part(close-button)`\n- `::part(close-button-container)`\n- `::part(close-icon-container)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(footer)`\n- `::part(header)`\n- `::part(scrim)`: The modal backdrop scrim when `modal` is enabled.\n- `::part(surface)`: The floating popover surface container."
             }
         },
         {

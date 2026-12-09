@@ -40,7 +40,7 @@ import {
     type ISubmenuKeyState,
     type MenuSubmenuKeyActions,
 } from '../../../utils/menu'
-import { OverlayPositioningController } from '../../../utils/overlay'
+import { OverlayCssAnimationController, OverlayPositioningController } from '../../../utils/overlay'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../../ripple/ripple-options.mixin'
@@ -161,6 +161,12 @@ export abstract class BaseMenuSubmenu extends composeMixin(
         mirrorForRtl: true,
         isRtl: () => this.isRtl(),
         preserveStylesOnStop: true,
+    })
+
+    private readonly cssAnimation = new OverlayCssAnimationController(this, {
+        getSurfaceElement: () => this.getSurfaceElement(),
+        quick: () => this.quick,
+        isReducedMotion: () => this.prefersReducedMotion(),
     })
 
     private readonly hoverIntent = new MenuHoverIntentController(this, {
@@ -411,8 +417,8 @@ export abstract class BaseMenuSubmenu extends composeMixin(
      * animations; `quick` and `prefers-reduced-motion` skip the call entirely
      * at the logic level (menu-container idiom).
      */
-    protected async animateSurface(_mode: 'open' | 'close'): Promise<void> {
-        await this.waitForAnimations()
+    protected async animateSurface(mode: 'open' | 'close'): Promise<void> {
+        await this.cssAnimation.animate(mode)
     }
 
     /** Logic-level reduced-motion gate (mirrors the CSS media query). */
@@ -617,33 +623,6 @@ export abstract class BaseMenuSubmenu extends composeMixin(
 
     private isNestedItemFocusable(item: MenuSubmenuFocusableChild): boolean {
         return (item.isInteractive ?? true) && !(item.isDisabled ?? item.disabled ?? false)
-    }
-
-    /**
-     * Waits until every CSS transition started by the last state change is
-     * done. A replaced or canceled transition rejects `finished`, which
-     * counts as "no longer animating". When nothing animates (`quick`,
-     * reduced motion, zero durations), resolves at once.
-     */
-    private async waitForAnimations(): Promise<void> {
-        const surface = this.getSurfaceElement()
-        if (!surface) {
-            return
-        }
-        // Transitions are created at style recalc, and the state change that
-        // started them happened in this task. Flush style/layout so they are
-        // observable — otherwise `getAnimations` sees none and this resolves
-        // before the transition has run (menu-container idiom).
-        void surface.offsetWidth
-        const animations = surface.getAnimations?.({ subtree: true }) ?? []
-        if (animations.length === 0) {
-            return
-        }
-        await Promise.all(
-            animations.map((animation) =>
-                animation.finished.catch(() => undefined),
-            ),
-        )
     }
 
     private readonly handleNestedSubmenuOpened = (event: Event): void => {

@@ -1745,18 +1745,18 @@ export interface MDCLegacyMenuJSXOwnProps {
     'y-offset'?: MDCLegacyMenu['yOffset']
     /** Offsets block alignment in pixels. */
     yOffset?: MDCLegacyMenu['yOffset']
-    'on:closed'?: (event: CustomEvent) => void
-    onClosed?: (event: CustomEvent) => void
-    onclosed?: (event: CustomEvent) => void
+    'on:closed'?: (event: CustomEvent<void>) => void
+    onClosed?: (event: CustomEvent<void>) => void
+    onclosed?: (event: CustomEvent<void>) => void
     'on:hiding'?: (event: CustomEvent<void>) => void
     onHiding?: (event: CustomEvent<void>) => void
     onhiding?: (event: CustomEvent<void>) => void
     'on:item-activated'?: (event: CustomEvent<IMDCLegacyMenuItemActivatedDetail>) => void
     'onItem-activated'?: (event: CustomEvent<IMDCLegacyMenuItemActivatedDetail>) => void
     'onitem-activated'?: (event: CustomEvent<IMDCLegacyMenuItemActivatedDetail>) => void
-    'on:opened'?: (event: CustomEvent) => void
-    onOpened?: (event: CustomEvent) => void
-    onopened?: (event: CustomEvent) => void
+    'on:opened'?: (event: CustomEvent<void>) => void
+    onOpened?: (event: CustomEvent<void>) => void
+    onopened?: (event: CustomEvent<void>) => void
     'on:request-activation'?: (event: CustomEvent<IMDCLegacyMenuItemRequestActivationDetail>) => void
     'onRequest-activation'?: (event: CustomEvent<IMDCLegacyMenuItemRequestActivationDetail>) => void
     'onrequest-activation'?: (event: CustomEvent<IMDCLegacyMenuItemRequestActivationDetail>) => void
@@ -1930,12 +1930,12 @@ export interface MDCLegacyMenuSubmenuJSXOwnProps {
     'on:showing'?: (event: CustomEvent<void>) => void
     onShowing?: (event: CustomEvent<void>) => void
     onshowing?: (event: CustomEvent<void>) => void
-    'on:submenu-closed'?: (event: CustomEvent) => void
-    'onSubmenu-closed'?: (event: CustomEvent) => void
-    'onsubmenu-closed'?: (event: CustomEvent) => void
-    'on:submenu-opened'?: (event: CustomEvent) => void
-    'onSubmenu-opened'?: (event: CustomEvent) => void
-    'onsubmenu-opened'?: (event: CustomEvent) => void
+    'on:submenu-closed'?: (event: CustomEvent<void>) => void
+    'onSubmenu-closed'?: (event: CustomEvent<void>) => void
+    'onsubmenu-closed'?: (event: CustomEvent<void>) => void
+    'on:submenu-opened'?: (event: CustomEvent<void>) => void
+    'onSubmenu-opened'?: (event: CustomEvent<void>) => void
+    'onsubmenu-opened'?: (event: CustomEvent<void>) => void
 }
 
 export interface MDCLegacySliderJSXOwnProps {
@@ -2165,6 +2165,9 @@ export interface MDCMenuJSXOwnProps {
     'on:submenu-opened'?: (event: CustomEvent<IMDCMenuSubmenuOpenedDetail>) => void
     'onSubmenu-opened'?: (event: CustomEvent<IMDCMenuSubmenuOpenedDetail>) => void
     'onsubmenu-opened'?: (event: CustomEvent<IMDCMenuSubmenuOpenedDetail>) => void
+    'on:type'?: (event: CustomEvent) => void
+    onType?: (event: CustomEvent) => void
+    ontype?: (event: CustomEvent) => void
 }
 
 export interface MDCMenuGroupJSXOwnProps {
@@ -2657,11 +2660,16 @@ export interface MDCOtpInputJSXOwnProps {
     autocomplete?: MDCOtpInput['autocomplete']
     disabled?: MDCOtpInput['disabled']
     error?: MDCOtpInput['error']
+    inputMode?: MDCOtpInput['inputMode']
+    inputmode?: MDCOtpInput['inputMode']
     length?: MDCOtpInput['length']
     locale?: MDCOtpInput['locale']
+    'mask-char'?: MDCOtpInput['maskChar']
+    maskChar?: MDCOtpInput['maskChar']
     masked?: MDCOtpInput['masked']
     name?: MDCOtpInput['name']
     numeric?: MDCOtpInput['numeric']
+    pattern?: MDCOtpInput['pattern']
     readOnly?: MDCOtpInput['readOnly']
     readonly?: MDCOtpInput['readOnly']
     required?: MDCOtpInput['required']
@@ -2669,9 +2677,15 @@ export interface MDCOtpInputJSXOwnProps {
     'on:change'?: (event: Event) => void
     onChange?: (event: Event) => void
     onchange?: (event: Event) => void
+    'on:complete'?: (event: CustomEvent) => void
+    onComplete?: (event: CustomEvent) => void
+    oncomplete?: (event: CustomEvent) => void
     'on:input'?: (event: Event) => void
     onInput?: (event: Event) => void
     oninput?: (event: Event) => void
+    'on:otp-state-change'?: (event: CustomEvent) => void
+    'onOtp-state-change'?: (event: CustomEvent) => void
+    'onotp-state-change'?: (event: CustomEvent) => void
 }
 
 export interface MDCPaginationJSXOwnProps {

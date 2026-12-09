@@ -10173,7 +10173,7 @@
                 },
                 {
                     "name": "mdc-context-menu",
-                    "description": "A Material Design 3 Context Menu component, modeled primarily after\nAndroid (long-press + right-click + keyboard) and Flutter's `ContextMenuController`\nglobal exclusivity.\n\nSeparates Data/State (`internal/context-menu-state.ts`),\nBehavior (`ContextTriggerController` + `PopoverBehaviorController`),\nand UI (`context-menu.style.ts` + `context-menu.ts`).",
+                    "description": "A Material Design 3 Context Menu component, modeled primarily after\nAndroid (long-press + right-click + keyboard) and Flutter's `ContextMenuController`\nglobal exclusivity.\n\nSeparates Data/State (`internal/context-menu-state.ts`),\nBehavior (`TriggerController` + atomic `utils/overlay` & `utils/menu` controllers),\nand UI (`context-menu.style.ts` + `context-menu.ts`).",
                     "source": {
                         "module": "@sandlada/mdc/components/context-menu",
                         "symbol": "MDCContextMenu"
@@ -19340,7 +19340,7 @@
                         "events": [
                             {
                                 "name": "closed",
-                                "type": "CustomEvent"
+                                "type": "CustomEvent<void>"
                             },
                             {
                                 "name": "hiding",
@@ -19352,7 +19352,7 @@
                             },
                             {
                                 "name": "opened",
-                                "type": "CustomEvent"
+                                "type": "CustomEvent<void>"
                             },
                             {
                                 "name": "request-activation",
@@ -20531,11 +20531,11 @@
                             },
                             {
                                 "name": "submenu-closed",
-                                "type": "CustomEvent"
+                                "type": "CustomEvent<void>"
                             },
                             {
                                 "name": "submenu-opened",
-                                "type": "CustomEvent"
+                                "type": "CustomEvent<void>"
                             }
                         ]
                     },
@@ -22932,6 +22932,10 @@
                             {
                                 "name": "submenu-opened",
                                 "type": "CustomEvent<IMDCMenuSubmenuOpenedDetail>"
+                            },
+                            {
+                                "name": "type",
+                                "type": "CustomEvent"
                             }
                         ]
                     },
@@ -29172,6 +29176,14 @@
                             }
                         },
                         {
+                            "name": "inputmode",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
                             "name": "length",
                             "default": "6",
                             "value": {
@@ -29182,6 +29194,14 @@
                         {
                             "name": "locale",
                             "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
+                            }
+                        },
+                        {
+                            "name": "mask-char",
+                            "default": "'•'",
                             "value": {
                                 "kind": "plain",
                                 "type": "string"
@@ -29201,6 +29221,14 @@
                             "value": {
                                 "kind": "no-value",
                                 "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "pattern",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "string"
                             }
                         },
                         {
@@ -29231,6 +29259,11 @@
                     "js": {
                         "properties": [
                             {
+                                "name": "activeIndex",
+                                "type": "number",
+                                "read-only": true
+                            },
+                            {
                                 "name": "autocomplete",
                                 "type": "string",
                                 "default": "'one-time-code'"
@@ -29243,6 +29276,11 @@
                                 "name": "error",
                                 "type": "boolean",
                                 "default": "false"
+                            },
+                            {
+                                "name": "inputMode",
+                                "type": "string",
+                                "default": "''"
                             },
                             {
                                 "name": "isComplete",
@@ -29260,6 +29298,11 @@
                                 "default": "''"
                             },
                             {
+                                "name": "maskChar",
+                                "type": "string",
+                                "default": "'•'"
+                            },
+                            {
                                 "name": "masked",
                                 "type": "boolean",
                                 "default": "false"
@@ -29274,6 +29317,11 @@
                                 "default": "true"
                             },
                             {
+                                "name": "pattern",
+                                "type": "string",
+                                "default": "''"
+                            },
+                            {
                                 "name": "readOnly",
                                 "type": "boolean",
                                 "default": "false"
@@ -29282,6 +29330,11 @@
                                 "name": "required",
                                 "type": "boolean",
                                 "default": "false"
+                            },
+                            {
+                                "name": "slots",
+                                "type": "readonly IOtpSlotState[]",
+                                "read-only": true
                             },
                             {
                                 "name": "value",
@@ -29295,181 +29348,31 @@
                                 "type": "Event"
                             },
                             {
+                                "name": "complete",
+                                "type": "CustomEvent"
+                            },
+                            {
                                 "name": "input",
                                 "type": "Event"
+                            },
+                            {
+                                "name": "otp-state-change",
+                                "type": "CustomEvent"
                             }
                         ]
                     },
                     "slots": [
                         {
-                            "name": "supporting-text"
+                            "name": ""
                         }
                     ],
                     "css": {
                         "parts": [
                             {
-                                "name": "cell"
-                            },
-                            {
-                                "name": "cells"
-                            },
-                            {
                                 "name": "container"
                             },
                             {
-                                "name": "field"
-                            },
-                            {
-                                "name": "field-background"
-                            },
-                            {
-                                "name": "field-container"
-                            },
-                            {
-                                "name": "field-content"
-                            },
-                            {
-                                "name": "field-indicator"
-                            },
-                            {
-                                "name": "field-outline"
-                            },
-                            {
-                                "name": "field-supporting-wrapper"
-                            },
-                            {
-                                "name": "focus-ring"
-                            },
-                            {
                                 "name": "input"
-                            },
-                            {
-                                "name": "label"
-                            },
-                            {
-                                "name": "supporting-text"
-                            }
-                        ],
-                        "properties": [
-                            {
-                                "name": "--mdc-otp-input-active-cell-color",
-                                "default": "var(--md-sys-color-primary-container, light-dark(#58d584, #58d584))"
-                            },
-                            {
-                                "name": "--mdc-otp-input-active-cell-outline-color",
-                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
-                            },
-                            {
-                                "name": "--mdc-otp-input-active-cell-symbol-color",
-                                "default": "var(--md-sys-color-on-primary-container, light-dark(#00592c, #00592c))"
-                            },
-                            {
-                                "name": "--mdc-otp-input-caret-color",
-                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
-                            },
-                            {
-                                "name": "--mdc-otp-input-caret-height",
-                                "default": "22px"
-                            },
-                            {
-                                "name": "--mdc-otp-input-caret-width",
-                                "default": "2px"
-                            },
-                            {
-                                "name": "--mdc-otp-input-cell-gap",
-                                "default": "8px"
-                            },
-                            {
-                                "name": "--mdc-otp-input-cell-group-gap",
-                                "default": "16px"
-                            },
-                            {
-                                "name": "--mdc-otp-input-cell-shape-end-end",
-                                "default": "var(--md-sys-shape-corner-small, 8px)"
-                            },
-                            {
-                                "name": "--mdc-otp-input-cell-shape-end-start",
-                                "default": "var(--md-sys-shape-corner-small, 8px)"
-                            },
-                            {
-                                "name": "--mdc-otp-input-cell-shape-start-end",
-                                "default": "var(--md-sys-shape-corner-small, 8px)"
-                            },
-                            {
-                                "name": "--mdc-otp-input-cell-shape-start-start",
-                                "default": "var(--md-sys-shape-corner-small, 8px)"
-                            },
-                            {
-                                "name": "--mdc-otp-input-cell-size",
-                                "default": "48px"
-                            },
-                            {
-                                "name": "--mdc-otp-input-cell-symbol-font",
-                                "default": "var(--md-ref-typeface-font-brand, Roboto)"
-                            },
-                            {
-                                "name": "--mdc-otp-input-cell-symbol-leading",
-                                "default": "var(--md-sys-typescale-title-large-font-line-height, 28px)"
-                            },
-                            {
-                                "name": "--mdc-otp-input-cell-symbol-size",
-                                "default": "var(--md-sys-typescale-title-large-font-size, 22px)"
-                            },
-                            {
-                                "name": "--mdc-otp-input-cell-symbol-tracking",
-                                "default": "var(--md-sys-typescale-title-large-font-tracking, 0px)"
-                            },
-                            {
-                                "name": "--mdc-otp-input-cell-symbol-weight",
-                                "default": "var(--md-ref-typeface-weight-regular, 400)"
-                            },
-                            {
-                                "name": "--mdc-otp-input-cell-transition-duration",
-                                "default": "150ms"
-                            },
-                            {
-                                "name": "--mdc-otp-input-cell-transition-easing",
-                                "default": "var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1))"
-                            },
-                            {
-                                "name": "--mdc-otp-input-disabled-cell-color",
-                                "default": "var(--md-sys-color-surface-container-highest, light-dark(#dde4db, #303630))"
-                            },
-                            {
-                                "name": "--mdc-otp-input-disabled-cell-outline-color",
-                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
-                            },
-                            {
-                                "name": "--mdc-otp-input-disabled-content-opacity",
-                                "default": "0.38"
-                            },
-                            {
-                                "name": "--mdc-otp-input-enabled-cell-color",
-                                "default": "var(--md-sys-color-surface-container-highest, light-dark(#dde4db, #303630))"
-                            },
-                            {
-                                "name": "--mdc-otp-input-enabled-cell-outline-color",
-                                "default": "var(--md-sys-color-outline, light-dark(#6d7a6e, #879487))"
-                            },
-                            {
-                                "name": "--mdc-otp-input-enabled-cell-symbol-color",
-                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
-                            },
-                            {
-                                "name": "--mdc-otp-input-focused-cell-color",
-                                "default": "var(--md-sys-color-surface-container-highest, light-dark(#dde4db, #303630))"
-                            },
-                            {
-                                "name": "--mdc-otp-input-focused-cell-outline-color",
-                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
-                            },
-                            {
-                                "name": "--mdc-otp-input-hovered-cell-state-layer-color",
-                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
-                            },
-                            {
-                                "name": "--mdc-otp-input-hovered-cell-state-layer-opacity",
-                                "default": "var(--md-sys-state-hovered-state-layer-opacity, 0.08)"
                             }
                         ]
                     }
@@ -30530,7 +30433,7 @@
                 },
                 {
                     "name": "mdc-popover",
-                    "description": "A thin Material Design 3 Popover UI shell powered by the shared\n`OverlayController` (with `OverlayTree` nesting) and `TriggerController`.",
+                    "description": "A thin Material Design 3 Popover UI shell powered by composed atomic\noverlay controllers and `TriggerController`.",
                     "source": {
                         "module": "@sandlada/mdc/components/popover",
                         "symbol": "MDCPopover"
@@ -49596,12 +49499,6 @@
                     "description": "The caption text element."
                 },
                 {
-                    "name": "cell"
-                },
-                {
-                    "name": "cells"
-                },
-                {
                     "name": "checkbox"
                 },
                 {
@@ -63909,126 +63806,6 @@
                 {
                     "name": "--mdc-on-this-page-item-pressed-state-layer-opacity",
                     "default": "var(--md-sys-state-pressed-state-layer-opacity, 0.1)"
-                },
-                {
-                    "name": "--mdc-otp-input-active-cell-color",
-                    "default": "var(--md-sys-color-primary-container, light-dark(#58d584, #58d584))"
-                },
-                {
-                    "name": "--mdc-otp-input-active-cell-outline-color",
-                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
-                },
-                {
-                    "name": "--mdc-otp-input-active-cell-symbol-color",
-                    "default": "var(--md-sys-color-on-primary-container, light-dark(#00592c, #00592c))"
-                },
-                {
-                    "name": "--mdc-otp-input-caret-color",
-                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
-                },
-                {
-                    "name": "--mdc-otp-input-caret-height",
-                    "default": "22px"
-                },
-                {
-                    "name": "--mdc-otp-input-caret-width",
-                    "default": "2px"
-                },
-                {
-                    "name": "--mdc-otp-input-cell-gap",
-                    "default": "8px"
-                },
-                {
-                    "name": "--mdc-otp-input-cell-group-gap",
-                    "default": "16px"
-                },
-                {
-                    "name": "--mdc-otp-input-cell-shape-end-end",
-                    "default": "var(--md-sys-shape-corner-small, 8px)"
-                },
-                {
-                    "name": "--mdc-otp-input-cell-shape-end-start",
-                    "default": "var(--md-sys-shape-corner-small, 8px)"
-                },
-                {
-                    "name": "--mdc-otp-input-cell-shape-start-end",
-                    "default": "var(--md-sys-shape-corner-small, 8px)"
-                },
-                {
-                    "name": "--mdc-otp-input-cell-shape-start-start",
-                    "default": "var(--md-sys-shape-corner-small, 8px)"
-                },
-                {
-                    "name": "--mdc-otp-input-cell-size",
-                    "default": "48px"
-                },
-                {
-                    "name": "--mdc-otp-input-cell-symbol-font",
-                    "default": "var(--md-ref-typeface-font-brand, Roboto)"
-                },
-                {
-                    "name": "--mdc-otp-input-cell-symbol-leading",
-                    "default": "var(--md-sys-typescale-title-large-font-line-height, 28px)"
-                },
-                {
-                    "name": "--mdc-otp-input-cell-symbol-size",
-                    "default": "var(--md-sys-typescale-title-large-font-size, 22px)"
-                },
-                {
-                    "name": "--mdc-otp-input-cell-symbol-tracking",
-                    "default": "var(--md-sys-typescale-title-large-font-tracking, 0px)"
-                },
-                {
-                    "name": "--mdc-otp-input-cell-symbol-weight",
-                    "default": "var(--md-ref-typeface-weight-regular, 400)"
-                },
-                {
-                    "name": "--mdc-otp-input-cell-transition-duration",
-                    "default": "150ms"
-                },
-                {
-                    "name": "--mdc-otp-input-cell-transition-easing",
-                    "default": "var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1))"
-                },
-                {
-                    "name": "--mdc-otp-input-disabled-cell-color",
-                    "default": "var(--md-sys-color-surface-container-highest, light-dark(#dde4db, #303630))"
-                },
-                {
-                    "name": "--mdc-otp-input-disabled-cell-outline-color",
-                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
-                },
-                {
-                    "name": "--mdc-otp-input-disabled-content-opacity",
-                    "default": "0.38"
-                },
-                {
-                    "name": "--mdc-otp-input-enabled-cell-color",
-                    "default": "var(--md-sys-color-surface-container-highest, light-dark(#dde4db, #303630))"
-                },
-                {
-                    "name": "--mdc-otp-input-enabled-cell-outline-color",
-                    "default": "var(--md-sys-color-outline, light-dark(#6d7a6e, #879487))"
-                },
-                {
-                    "name": "--mdc-otp-input-enabled-cell-symbol-color",
-                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
-                },
-                {
-                    "name": "--mdc-otp-input-focused-cell-color",
-                    "default": "var(--md-sys-color-surface-container-highest, light-dark(#dde4db, #303630))"
-                },
-                {
-                    "name": "--mdc-otp-input-focused-cell-outline-color",
-                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
-                },
-                {
-                    "name": "--mdc-otp-input-hovered-cell-state-layer-color",
-                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
-                },
-                {
-                    "name": "--mdc-otp-input-hovered-cell-state-layer-opacity",
-                    "default": "var(--md-sys-state-hovered-state-layer-opacity, 0.08)"
                 },
                 {
                     "name": "--mdc-pagination-active-dot-color",

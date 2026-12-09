@@ -6,7 +6,7 @@
             "name": "--md-ref-typeface-font-brand",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-large-headline-font`, `--mdc-appbar-enabled-medium-headline-font`, `--mdc-appbar-enabled-small-headline-font`, `--mdc-avatar-extra-large-label-font`, `--mdc-avatar-group-extra-large-overflow-label-font` (+26 more).\n\nDefault: `Roboto`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-basic-dialog (+13 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-large-headline-font`, `--mdc-appbar-enabled-medium-headline-font`, `--mdc-appbar-enabled-small-headline-font`, `--mdc-avatar-extra-large-label-font`, `--mdc-avatar-group-extra-large-overflow-label-font` (+25 more).\n\nDefault: `Roboto`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-basic-dialog (+12 more)"
             }
         },
         {
@@ -34,7 +34,7 @@
             "name": "--md-ref-typeface-weight-regular",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-large-headline-weight`, `--mdc-appbar-enabled-medium-headline-weight`, `--mdc-appbar-enabled-search-text-weight`, `--mdc-appbar-enabled-small-headline-weight`, `--mdc-appbar-enabled-subtitle-weight` (+74 more).\n\nDefault: `400`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-banner (+34 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-large-headline-weight`, `--mdc-appbar-enabled-medium-headline-weight`, `--mdc-appbar-enabled-search-text-weight`, `--mdc-appbar-enabled-small-headline-weight`, `--mdc-appbar-enabled-subtitle-weight` (+73 more).\n\nDefault: `400`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-banner (+33 more)"
             }
         },
         {
@@ -111,7 +111,7 @@
             "name": "--md-sys-color-on-primary-container",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-auto-color-0-label`, `--mdc-banner-enabled-icon-container-icon-color`, `--mdc-combobox-selection-color`, `--mdc-date-picker-enabled-range-label-color`, `--mdc-docked-toolbar-action-enabled-vibrant-icon-color` (+39 more).\n\nDefault: `light-dark(#00592c, #00592c)`\n\nUsed by: mdc-avatar, mdc-banner, mdc-combobox, mdc-date-picker (+12 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-auto-color-0-label`, `--mdc-banner-enabled-icon-container-icon-color`, `--mdc-combobox-selection-color`, `--mdc-date-picker-enabled-range-label-color`, `--mdc-docked-toolbar-action-enabled-vibrant-icon-color` (+38 more).\n\nDefault: `light-dark(#00592c, #00592c)`\n\nUsed by: mdc-avatar, mdc-banner, mdc-combobox, mdc-date-picker (+11 more)"
             }
         },
         {
@@ -132,7 +132,7 @@
             "name": "--md-sys-color-on-surface",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-headline-color`, `--mdc-appbar-enabled-leading-icon-color`, `--mdc-appbar-enabled-search-box-text-color`, `--mdc-appbar-hovered-search-box-state-layer-color`, `--mdc-appbar-pressed-search-box-state-layer-color` (+315 more).\n\nDefault: `light-dark(#171d17, #dde4db)`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-basic-dialog, mdc-breadcrumb-item (+56 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-headline-color`, `--mdc-appbar-enabled-leading-icon-color`, `--mdc-appbar-enabled-search-box-text-color`, `--mdc-appbar-hovered-search-box-state-layer-color`, `--mdc-appbar-pressed-search-box-state-layer-color` (+312 more).\n\nDefault: `light-dark(#171d17, #dde4db)`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-basic-dialog, mdc-breadcrumb-item (+55 more)"
             }
         },
         {
@@ -160,7 +160,7 @@
             "name": "--md-sys-color-outline",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-card-disabled-outline-color`, `--mdc-data-table-enabled-resize-handle-color`, `--mdc-date-picker-enabled-field-outline-color`, `--mdc-date-picker-enabled-input-outline-color`, `--mdc-focus-ring-color-reduced-contrast` (+10 more).\n\nDefault: `light-dark(#6d7a6e, #879487)`\n\nUsed by: mdc-card, mdc-data-table, mdc-date-picker, mdc-focus-ring (+5 more)"
+                "value": "Material Design token referenced by `--mdc-card-disabled-outline-color`, `--mdc-data-table-enabled-resize-handle-color`, `--mdc-date-picker-enabled-field-outline-color`, `--mdc-date-picker-enabled-input-outline-color`, `--mdc-focus-ring-color-reduced-contrast` (+9 more).\n\nDefault: `light-dark(#6d7a6e, #879487)`\n\nUsed by: mdc-card, mdc-data-table, mdc-date-picker, mdc-focus-ring (+4 more)"
             }
         },
         {
@@ -174,14 +174,14 @@
             "name": "--md-sys-color-primary",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-auto-color-3-container`, `--mdc-avatar-enabled-filled-container-color`, `--mdc-banner-focused-action-state-layer-color`, `--mdc-banner-hovered-action-state-layer-color`, `--mdc-banner-pressed-action-state-layer-color` (+188 more).\n\nDefault: `light-dark(#006d38, #76f29e)`\n\nUsed by: mdc-avatar, mdc-banner, mdc-basic-dialog, mdc-button (+38 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-auto-color-3-container`, `--mdc-avatar-enabled-filled-container-color`, `--mdc-banner-focused-action-state-layer-color`, `--mdc-banner-hovered-action-state-layer-color`, `--mdc-banner-pressed-action-state-layer-color` (+185 more).\n\nDefault: `light-dark(#006d38, #76f29e)`\n\nUsed by: mdc-avatar, mdc-banner, mdc-basic-dialog, mdc-button (+37 more)"
             }
         },
         {
             "name": "--md-sys-color-primary-container",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-auto-color-0-container`, `--mdc-combobox-selection-background-color`, `--mdc-date-picker-enabled-range-container-color`, `--mdc-docked-toolbar-enabled-vibrant-container-color`, `--mdc-fab-menu-enabled-container-color` (+12 more).\n\nDefault: `light-dark(#58d584, #58d584)`\n\nUsed by: mdc-avatar, mdc-combobox, mdc-date-picker, mdc-docked-toolbar (+10 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-auto-color-0-container`, `--mdc-combobox-selection-background-color`, `--mdc-date-picker-enabled-range-container-color`, `--mdc-docked-toolbar-enabled-vibrant-container-color`, `--mdc-fab-menu-enabled-container-color` (+11 more).\n\nDefault: `light-dark(#58d584, #58d584)`\n\nUsed by: mdc-avatar, mdc-combobox, mdc-date-picker, mdc-docked-toolbar (+9 more)"
             }
         },
         {
@@ -237,7 +237,7 @@
             "name": "--md-sys-color-surface-container-highest",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-search-box-container-color-scrolled`, `--mdc-avatar-group-overflow-container-color`, `--mdc-date-picker-enabled-field-trailing-container-color`, `--mdc-date-picker-enabled-menu-selected-container-color`, `--mdc-legacy-slider-enabled-inactive-track-color` (+21 more).\n\nDefault: `light-dark(#dde4db, #303630)`\n\nUsed by: mdc-appbar, mdc-avatar-group, mdc-date-picker, mdc-legacy-slider (+8 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-search-box-container-color-scrolled`, `--mdc-avatar-group-overflow-container-color`, `--mdc-date-picker-enabled-field-trailing-container-color`, `--mdc-date-picker-enabled-menu-selected-container-color`, `--mdc-legacy-slider-enabled-inactive-track-color` (+18 more).\n\nDefault: `light-dark(#dde4db, #303630)`\n\nUsed by: mdc-appbar, mdc-avatar-group, mdc-date-picker, mdc-legacy-slider (+7 more)"
             }
         },
         {
@@ -475,7 +475,7 @@
             "name": "--md-sys-motion-easing-standard",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-transition-easing`, `--mdc-navigation-suite-enabled-transition-easing`, `--mdc-number-field-stepper-transition-easing`, `--mdc-otp-input-cell-transition-easing`.\n\nDefault: `cubic-bezier(0.2, 0, 0, 1)`\n\nUsed by: mdc-appbar, mdc-navigation-suite, mdc-number-field, mdc-otp-input"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-transition-easing`, `--mdc-navigation-suite-enabled-transition-easing`, `--mdc-number-field-stepper-transition-easing`.\n\nDefault: `cubic-bezier(0.2, 0, 0, 1)`\n\nUsed by: mdc-appbar, mdc-navigation-suite, mdc-number-field"
             }
         },
         {
@@ -545,7 +545,7 @@
             "name": "--md-sys-shape-corner-small",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-group-small-square-overflow-shape-end-end`, `--mdc-avatar-group-small-square-overflow-shape-end-start`, `--mdc-avatar-group-small-square-overflow-shape-start-end`, `--mdc-avatar-group-small-square-overflow-shape-start-start`, `--mdc-avatar-small-square-container-shape-end-end` (+69 more).\n\nDefault: `8px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs (+12 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-group-small-square-overflow-shape-end-end`, `--mdc-avatar-group-small-square-overflow-shape-end-start`, `--mdc-avatar-group-small-square-overflow-shape-start-end`, `--mdc-avatar-group-small-square-overflow-shape-start-start`, `--mdc-avatar-small-square-container-shape-end-end` (+65 more).\n\nDefault: `8px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs (+11 more)"
             }
         },
         {
@@ -587,7 +587,7 @@
             "name": "--md-sys-state-hovered-state-layer-opacity",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-hovered-search-box-state-layer-opacity`, `--mdc-avatar-group-hovered-state-layer-opacity`, `--mdc-avatar-hovered-state-layer-opacity`, `--mdc-banner-hovered-action-state-layer-opacity`, `--mdc-basic-dialog-hovered-action-state-layer-opacity` (+55 more).\n\nDefault: `0.08`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-banner (+46 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-hovered-search-box-state-layer-opacity`, `--mdc-avatar-group-hovered-state-layer-opacity`, `--mdc-avatar-hovered-state-layer-opacity`, `--mdc-banner-hovered-action-state-layer-opacity`, `--mdc-basic-dialog-hovered-action-state-layer-opacity` (+54 more).\n\nDefault: `0.08`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-banner (+45 more)"
             }
         },
         {
@@ -1168,21 +1168,21 @@
             "name": "--md-sys-typescale-title-large-font-line-height",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-small-headline-leading`, `--mdc-avatar-group-extra-large-overflow-label-leading`, `--mdc-data-table-toolbar-title-leading`, `--mdc-empty-state-headline-leading`, `--mdc-fab-medium-label-leading` (+4 more).\n\nDefault: `28px`\n\nUsed by: mdc-appbar, mdc-avatar-group, mdc-data-table, mdc-empty-state (+5 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-small-headline-leading`, `--mdc-avatar-group-extra-large-overflow-label-leading`, `--mdc-data-table-toolbar-title-leading`, `--mdc-empty-state-headline-leading`, `--mdc-fab-medium-label-leading` (+3 more).\n\nDefault: `28px`\n\nUsed by: mdc-appbar, mdc-avatar-group, mdc-data-table, mdc-empty-state (+4 more)"
             }
         },
         {
             "name": "--md-sys-typescale-title-large-font-size",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-small-headline-size`, `--mdc-avatar-group-extra-large-overflow-label-size`, `--mdc-data-table-toolbar-title-size`, `--mdc-empty-state-headline-size`, `--mdc-fab-medium-label-size` (+4 more).\n\nDefault: `22px`\n\nUsed by: mdc-appbar, mdc-avatar-group, mdc-data-table, mdc-empty-state (+5 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-small-headline-size`, `--mdc-avatar-group-extra-large-overflow-label-size`, `--mdc-data-table-toolbar-title-size`, `--mdc-empty-state-headline-size`, `--mdc-fab-medium-label-size` (+3 more).\n\nDefault: `22px`\n\nUsed by: mdc-appbar, mdc-avatar-group, mdc-data-table, mdc-empty-state (+4 more)"
             }
         },
         {
             "name": "--md-sys-typescale-title-large-font-tracking",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-small-headline-tracking`, `--mdc-avatar-group-extra-large-overflow-label-tracking`, `--mdc-data-table-toolbar-title-tracking`, `--mdc-empty-state-headline-tracking`, `--mdc-fab-medium-label-tracking` (+4 more).\n\nDefault: `0px`\n\nUsed by: mdc-appbar, mdc-avatar-group, mdc-data-table, mdc-empty-state (+5 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-small-headline-tracking`, `--mdc-avatar-group-extra-large-overflow-label-tracking`, `--mdc-data-table-toolbar-title-tracking`, `--mdc-empty-state-headline-tracking`, `--mdc-fab-medium-label-tracking` (+3 more).\n\nDefault: `0px`\n\nUsed by: mdc-appbar, mdc-avatar-group, mdc-data-table, mdc-empty-state (+4 more)"
             }
         },
         {
@@ -24965,216 +24965,6 @@
             }
         },
         {
-            "name": "--mdc-otp-input-active-cell-color",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-primary-container, light-dark(#58d584, #58d584))`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-active-cell-outline-color",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-primary, light-dark(#006d38, #76f29e))`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-active-cell-symbol-color",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-on-primary-container, light-dark(#00592c, #00592c))`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-caret-color",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-primary, light-dark(#006d38, #76f29e))`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-caret-height",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `22px`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-caret-width",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `2px`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-cell-gap",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `8px`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-cell-group-gap",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `16px`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-cell-shape-end-end",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-shape-corner-small, 8px)`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-cell-shape-end-start",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-shape-corner-small, 8px)`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-cell-shape-start-end",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-shape-corner-small, 8px)`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-cell-shape-start-start",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-shape-corner-small, 8px)`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-cell-size",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `48px`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-cell-symbol-font",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-ref-typeface-font-brand, Roboto)`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-cell-symbol-leading",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-typescale-title-large-font-line-height, 28px)`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-cell-symbol-size",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-typescale-title-large-font-size, 22px)`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-cell-symbol-tracking",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-typescale-title-large-font-tracking, 0px)`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-cell-symbol-weight",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-ref-typeface-weight-regular, 400)`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-cell-transition-duration",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `150ms`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-cell-transition-easing",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-motion-easing-standard, cubic-bezier(0.2, 0, 0, 1))`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-disabled-cell-color",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-surface-container-highest, light-dark(#dde4db, #303630))`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-disabled-cell-outline-color",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-disabled-content-opacity",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `0.38`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-enabled-cell-color",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-surface-container-highest, light-dark(#dde4db, #303630))`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-enabled-cell-outline-color",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-outline, light-dark(#6d7a6e, #879487))`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-enabled-cell-symbol-color",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-focused-cell-color",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-surface-container-highest, light-dark(#dde4db, #303630))`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-focused-cell-outline-color",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-primary, light-dark(#006d38, #76f29e))`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-hovered-cell-state-layer-color",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "--mdc-otp-input-hovered-cell-state-layer-opacity",
-            "description": {
-                "kind": "markdown",
-                "value": "Default: `var(--md-sys-state-hovered-state-layer-opacity, 0.08)`\n\nUsed by: mdc-otp-input"
-            }
-        },
-        {
             "name": "--mdc-pagination-active-dot-color",
             "description": {
                 "kind": "markdown",
@@ -40157,20 +39947,6 @@
             }
         },
         {
-            "name": "::part(cell)",
-            "description": {
-                "kind": "markdown",
-                "value": "CSS shadow part `cell`.\n\nExposed by: mdc-otp-input"
-            }
-        },
-        {
-            "name": "::part(cells)",
-            "description": {
-                "kind": "markdown",
-                "value": "CSS shadow part `cells`.\n\nExposed by: mdc-otp-input"
-            }
-        },
-        {
             "name": "::part(checkbox)",
             "description": {
                 "kind": "markdown",
@@ -40559,35 +40335,35 @@
             "name": "::part(field)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `field`.\n\nExposed by: mdc-combobox, mdc-date-picker, mdc-number-field, mdc-otp-input, mdc-select, mdc-text-field (+1 more)"
+                "value": "CSS shadow part `field`.\n\nExposed by: mdc-combobox, mdc-date-picker, mdc-number-field, mdc-select, mdc-text-field, mdc-time-picker"
             }
         },
         {
             "name": "::part(field-background)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `field-background`.\n\nExposed by: mdc-combobox, mdc-number-field, mdc-otp-input, mdc-select, mdc-text-field"
+                "value": "CSS shadow part `field-background`.\n\nExposed by: mdc-combobox, mdc-number-field, mdc-select, mdc-text-field"
             }
         },
         {
             "name": "::part(field-container)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `field-container`.\n\nExposed by: mdc-combobox, mdc-number-field, mdc-otp-input, mdc-select, mdc-text-field"
+                "value": "CSS shadow part `field-container`.\n\nExposed by: mdc-combobox, mdc-number-field, mdc-select, mdc-text-field"
             }
         },
         {
             "name": "::part(field-content)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `field-content`.\n\nExposed by: mdc-combobox, mdc-number-field, mdc-otp-input, mdc-select, mdc-text-field"
+                "value": "CSS shadow part `field-content`.\n\nExposed by: mdc-combobox, mdc-number-field, mdc-select, mdc-text-field"
             }
         },
         {
             "name": "::part(field-indicator)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `field-indicator`.\n\nExposed by: mdc-combobox, mdc-number-field, mdc-otp-input, mdc-select, mdc-text-field"
+                "value": "CSS shadow part `field-indicator`.\n\nExposed by: mdc-combobox, mdc-number-field, mdc-select, mdc-text-field"
             }
         },
         {
@@ -40601,14 +40377,14 @@
             "name": "::part(field-outline)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `field-outline`.\n\nExposed by: mdc-combobox, mdc-number-field, mdc-otp-input, mdc-select, mdc-text-field"
+                "value": "CSS shadow part `field-outline`.\n\nExposed by: mdc-combobox, mdc-number-field, mdc-select, mdc-text-field"
             }
         },
         {
             "name": "::part(field-supporting-wrapper)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `field-supporting-wrapper`.\n\nExposed by: mdc-combobox, mdc-number-field, mdc-otp-input, mdc-select, mdc-text-field"
+                "value": "CSS shadow part `field-supporting-wrapper`.\n\nExposed by: mdc-combobox, mdc-number-field, mdc-select, mdc-text-field"
             }
         },
         {
@@ -40622,7 +40398,7 @@
             "name": "::part(focus-ring)",
             "description": {
                 "kind": "markdown",
-                "value": "Focus ring element attached to each thumb. Internal `<mdc-focus-ring>` element (when interactive).\n\nExposed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+36 more)"
+                "value": "Focus ring element attached to each thumb. Internal `<mdc-focus-ring>` element (when interactive).\n\nExposed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button (+35 more)"
             }
         },
         {
@@ -40832,7 +40608,7 @@
             "name": "::part(label)",
             "description": {
                 "kind": "markdown",
-                "value": "The label text container. Value indicator text element.\n\nExposed by: mdc-badge, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button, mdc-chip, mdc-combobox (+32 more)"
+                "value": "The label text container. Value indicator text element.\n\nExposed by: mdc-badge, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-button, mdc-chip, mdc-combobox (+31 more)"
             }
         },
         {
@@ -41749,7 +41525,7 @@
             "name": "::part(supporting-text)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `supporting-text`.\n\nExposed by: mdc-appbar, mdc-banner, mdc-combobox, mdc-date-picker, mdc-expansion-panel, mdc-field (+8 more)"
+                "value": "CSS shadow part `supporting-text`.\n\nExposed by: mdc-appbar, mdc-banner, mdc-combobox, mdc-date-picker, mdc-expansion-panel, mdc-field (+7 more)"
             }
         },
         {
