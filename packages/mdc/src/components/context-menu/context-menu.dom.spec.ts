@@ -111,5 +111,124 @@ describe('mdc-context-menu (DOM)', () => {
         await new Promise((r) => setTimeout(r, 0))
         await el.updateComplete
         expect(el.open).toBe(false)
+        expect(document.activeElement).toBe(target)
+    })
+
+    it('supports typeahead from current item and ignores horizontal arrows on non-submenu items', async () => {
+        const el = await fixture<MDCContextMenu>(html`
+            <mdc-context-menu quick .items=${SampleItems}>
+                <button id="ctx-target">Target</button>
+            </mdc-context-menu>
+        `)
+        await el.showAt(80, 80)
+        await el.updateComplete
+
+        const menu = el.shadowRoot?.querySelector<HTMLElement>('[role="menu"]')!
+        expect(el.shadowRoot?.activeElement?.getAttribute('data-entry-id')).toBe('cut')
+
+        // Horizontal arrow on non-submenu item should not advance focus
+        menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+        await el.updateComplete
+        expect(el.shadowRoot?.activeElement?.getAttribute('data-entry-id')).toBe('cut')
+
+        // Typeahead 's' matches 'Share' (skips 'Show Grid' unless prefix matches)
+        menu.dispatchEvent(new KeyboardEvent('keydown', { key: 's', bubbles: true }))
+        await el.updateComplete
+        expect(el.shadowRoot?.activeElement?.getAttribute('data-entry-id')).toBe('grid')
+
+        // Pressing 's' again wraps/advances from current ('grid') to 'share'
+        menu.dispatchEvent(new KeyboardEvent('keydown', { key: 's', bubbles: true }))
+        await el.updateComplete
+        expect(el.shadowRoot?.activeElement?.getAttribute('data-entry-id')).toBe('share')
+    })
+
+    it('toggles submenu on trigger click and opens/closes submenu via hover intent', async () => {
+        const el = await fixture<MDCContextMenu>(html`
+            <mdc-context-menu quick .items=${SampleItems}>
+                <div>Target</div>
+            </mdc-context-menu>
+        `)
+        await el.showAt(80, 80)
+        await el.updateComplete
+
+        const shareBtn = el.shadowRoot?.querySelector<HTMLButtonElement>('[data-entry-id="share"]')!
+        shareBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+        await el.updateComplete
+        expect(shareBtn.getAttribute('aria-expanded')).toBe('true')
+        expect(el.shadowRoot?.querySelector('.submenu-surface')).not.toBeNull()
+
+        // toggleOnClick: true closes submenu when trigger is clicked again
+        shareBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+        await el.updateComplete
+        expect(shareBtn.getAttribute('aria-expanded')).toBe('false')
+        expect(el.shadowRoot?.querySelector('.submenu-surface')).toBeNull()
+
+        // Hover intent opens submenu (openDelay: 0)
+        const submenuRow = shareBtn.closest('.submenu-row')!
+        submenuRow.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }))
+        await new Promise((r) => setTimeout(r, 15))
+        await el.updateComplete
+        expect(shareBtn.getAttribute('aria-expanded')).toBe('true')
+
+        // Hovering a regular sibling item closes the open submenu
+        const cutBtn = el.shadowRoot?.querySelector<HTMLButtonElement>('[data-entry-id="cut"]')!
+        cutBtn.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }))
+        await el.updateComplete
+        expect(shareBtn.getAttribute('aria-expanded')).toBe('false')
+    })
+
+    it('dismisses on outside click and respects closeOnScroll', async () => {
+        const el = await fixture<MDCContextMenu>(html`
+            <mdc-context-menu quick .items=${SampleItems}>
+                <div class="region">Target</div>
+            </mdc-context-menu>
+        `)
+        await el.showAt(80, 80)
+        await el.updateComplete
+        expect(el.open).toBe(true)
+
+        // Clicking inside the menu surface keeps it open
+        const surface = el.shadowRoot?.querySelector<HTMLElement>('.surface')!
+        surface.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))
+        await new Promise((r) => setTimeout(r, 0))
+        expect(el.open).toBe(true)
+
+        // Clicking outside dismisses it
+        document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))
+        await new Promise((r) => setTimeout(r, 0))
+        await el.updateComplete
+        expect(el.open).toBe(false)
+
+        // closeOnScroll = false keeps menu open on scroll
+        el.closeOnScroll = false
+        await el.showAt(80, 80)
+        await el.updateComplete
+        window.dispatchEvent(new Event('scroll'))
+        await new Promise((r) => setTimeout(r, 0))
+        expect(el.open).toBe(true)
+
+        // closeOnScroll = true dismisses on scroll
+        el.closeOnScroll = true
+        window.dispatchEvent(new Event('scroll'))
+        await new Promise((r) => setTimeout(r, 0))
+        await el.updateComplete
+        expect(el.open).toBe(false)
+    })
+
+    it('renders custom <slot name="menu"> content in place of declarative items', async () => {
+        const el = await fixture<MDCContextMenu>(html`
+            <mdc-context-menu quick .items=${SampleItems}>
+                <div>Target</div>
+                <div slot="menu" class="custom-menu">
+                    <button type="button" role="menuitem">Custom Action</button>
+                </div>
+            </mdc-context-menu>
+        `)
+        await el.showAt(50, 50)
+        await el.updateComplete
+
+        expect(el.shadowRoot?.querySelector('[data-entry-id="cut"]')).toBeNull()
+        const slot = el.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="menu"]')
+        expect(slot?.assignedElements().length).toBe(1)
     })
 })

@@ -3,13 +3,34 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { computePosition, flip, offset, shift } from '@floating-ui/dom'
 import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { customElement, property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../utils/aria'
 import { composeMixin } from '../../utils/compose-mixin'
-import { OverlayController } from '../../utils/overlay'
+import {
+    MenuDefaultFocus,
+    MenuHoverIntentController,
+    MenuKeyboardController,
+    MenuSubmenuKeyActions,
+    MenuTypeaheadController,
+    MenuTypeaheadStrategies,
+    resolveSubmenuKeyAction,
+    type IMenuRovingItem,
+} from '../../utils/menu'
+import {
+    OverlayDismissReasons,
+    OverlayEscapeController,
+    OverlayFocusReturnController,
+    OverlayOutsideClickController,
+    OverlayPlacements,
+    OverlayPositioningController,
+    OverlayPresenceController,
+    OverlayPresencePhases,
+    OverlayScrollDismissController,
+    OverlayTreeController,
+    OverlayWaapiMotionController,
+} from '../../utils/overlay'
 import { TriggerController, TriggerKinds } from '../../utils/trigger'
 import '../elevation/elevation'
 import { mixinElevationOptions } from '../elevation/elevation-options.mixin'
@@ -35,17 +56,23 @@ import {
 } from './context-menu.interface'
 import { ContextMenuStyles } from './context-menu.style'
 import {
-    findEntryIndexByTypeahead,
+    findEntryById,
     isInteractiveEntry,
     resolveKeyboardTriggerCoordinates,
     resolveNextEntryIndex,
     toggleContextMenuEntry,
 } from './internal/context-menu-state'
 
+type ContextMenuKeyboardItem = ContextMenuEntry & IMenuRovingItem
+
 const ValidVariants: readonly string[] = Object.values(ContextMenuVariants)
 const ValidTriggerModes: readonly string[] = Object.values(ContextMenuTriggerModes)
 const TypeaheadResetMs = 500
 const ContextMenuOffsetPx = 2
+const SubmenuOffsetPx = 4
+
+const escapeSelectorValue = (value: string): string =>
+    typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(value) : value
 
 const resolveContextTriggerKinds = (mode: ContextMenuTriggerModes): ReadonlyArray<TriggerKinds> => {
     switch (mode) {
@@ -79,7 +106,7 @@ const mapTriggerKindToSource = (kind: TriggerKinds): ContextMenuTriggerSources =
  * global exclusivity.
  *
  * Separates Data/State (`internal/context-menu-state.ts`),
- * Behavior (`ContextTriggerController` + `PopoverBehaviorController`),
+ * Behavior (`TriggerController` + atomic `utils/overlay` & `utils/menu` controllers),
  * and UI (`context-menu.style.ts` + `context-menu.ts`).
  *
  * @element mdc-context-menu
@@ -145,16 +172,15 @@ export class MDCContextMenu extends composeMixin(
     @state()
     private hasCustomMenuSlot: boolean = false
 
-    @query('.target')
-    private readonly targetWrapperElement!: HTMLElement | null
-
     @query('.surface')
     private readonly surfaceElement!: HTMLElement | null
 
+    @query('slot[name="menu"]')
+    private readonly menuSlotElement!: HTMLSlotElement | null
+
     private lastTriggerSource: ContextMenuTriggerSources = ContextMenuTriggerSources.Programmatic
     private lastTriggerPoint: { x: number; y: number } | null = null
-    private typeaheadBuffer: string = ''
-    private typeaheadTimer: ReturnType<typeof setTimeout> | null = null
+    private targetSubmenuId: string | null = null
 
     private readonly triggerController = new TriggerController(this, {
         getKinds: () => resolveContextTriggerKinds(this.trigger),
@@ -172,22 +198,75 @@ export class MDCContextMenu extends composeMixin(
         },
     })
 
-    private readonly behavior = new OverlayController(this, {
+    private readonly overlayTree = new OverlayTreeController(this, {
+        exclusiveGroup: 'mdc-context-menu',
+        getSurfaceElement: () => this.surfaceElement,
+    })
+
+    private readonly positioning = new OverlayPositioningController(this, {
         getSurfaceElement: () => this.surfaceElement,
         getAnchorElement: () => this.resolveTargetElement(),
+        placement: () => this.placement,
+        offset: ContextMenuOffsetPx,
+        flip: true,
+    })
+
+    private readonly submenuPositioning = new OverlayPositioningController(this, {
+        getSurfaceElement: () => this.getActiveSubmenuSurfaceElement(),
+        getAnchorElement: () => this.getActiveSubmenuTriggerElement(),
+        placement: OverlayPlacements.RightStart,
+        offset: SubmenuOffsetPx,
+        flip: true,
+        shift: 8,
+    })
+
+    private readonly outsideClick = new OverlayOutsideClickController(this, {
+        getBoundaries: () => [
+            this.surfaceElement,
+            ...this.overlayTree.getOpenDescendantSurfaces(),
+        ],
+        onDismiss: (reason) => {
+            void this.hide(reason as PopoverDismissReasons)
+        },
+    })
+
+    private readonly escapeDismiss = new OverlayEscapeController(this, {
+        canDismiss: () => this.overlayTree.isDeepestLeaf(),
+        onDismiss: (reason) => {
+            void this.hide(reason as PopoverDismissReasons)
+        },
+    })
+
+    private readonly scrollDismiss = new OverlayScrollDismissController(this, {
+        isEnabled: () => this.closeOnScroll,
+        onDismiss: (reason) => {
+            void this.hide(reason as PopoverDismissReasons)
+        },
+    })
+
+    private readonly focusReturn = new OverlayFocusReturnController(this)
+
+    private readonly motion = new OverlayWaapiMotionController(this, {
+        getSurfaceElement: () => this.surfaceElement,
         getPlacement: () => this.placement,
-        getOffset: () => ContextMenuOffsetPx,
-        getDisableFlip: () => false,
-        getQuick: () => this.quick,
-        getCloseOnScroll: () => this.closeOnScroll,
-        exclusiveGroup: 'mdc-context-menu',
+        quick: () => this.quick,
+    })
+
+    private readonly presence = new OverlayPresenceController(this, {
+        tree: this.overlayTree,
+        positioning: this.positioning,
+        dismissals: [this.outsideClick, this.escapeDismiss, this.scrollDismiss],
+        focusReturn: this.focusReturn,
+        animator: this.motion,
+        deferOpenChangeOnClose: true,
         onOpenChange: (nextOpen) => {
             if (this.open !== nextOpen) {
                 this.open = nextOpen
             }
             if (!nextOpen) {
-                this.expandedSubmenuIds = []
+                this.closeAllSubmenus()
                 this.activeIndex = -1
+                this.typeahead.reset()
             }
         },
         onBeforeShow: () => this.dispatchLifecycleEvent(ContextMenuShowingEvent, true),
@@ -195,9 +274,63 @@ export class MDCContextMenu extends composeMixin(
             this.focusFirstItem()
             this.dispatchLifecycleEvent(ContextMenuOpenedEvent, false)
         },
-        onBeforeHide: (reason) => this.dispatchLifecycleEvent(ContextMenuHidingEvent, true, reason),
+        onBeforeHide: (reason) => this.dispatchLifecycleEvent(
+            ContextMenuHidingEvent,
+            true,
+            reason as PopoverDismissReasons,
+        ),
         onHidden: (reason) => {
-            this.dispatchLifecycleEvent(ContextMenuClosedEvent, false, reason)
+            this.dispatchLifecycleEvent(
+                ContextMenuClosedEvent,
+                false,
+                reason as PopoverDismissReasons,
+            )
+        },
+    })
+
+    private readonly typeahead = new MenuTypeaheadController<ContextMenuKeyboardItem>(this, {
+        getItems: () => this.items as ReadonlyArray<ContextMenuKeyboardItem>,
+        getLabel: (entry) => (isInteractiveEntry(entry) ? entry.label : ''),
+        isFocusable: isInteractiveEntry,
+        getDelay: () => TypeaheadResetMs,
+        getStrategy: () => MenuTypeaheadStrategies.FromCurrent,
+        getCurrentIndex: () => this.activeIndex,
+    })
+
+    private readonly keyboard = new MenuKeyboardController<ContextMenuKeyboardItem>(this, {
+        getItems: () => this.items as ReadonlyArray<ContextMenuKeyboardItem>,
+        isFocusable: isInteractiveEntry,
+        getCurrentIndex: () => this.activeIndex,
+        allowHorizontal: false,
+        getDefaultFocus: () => MenuDefaultFocus.FirstItem,
+        getRootElement: () => this.surfaceElement,
+        shouldHandleEvent: () => !this.hasCustomMenuSlot && this.items.length > 0,
+        focusItem: (_entry, index) => this.focusEntryAt(index),
+        typeahead: this.typeahead,
+    })
+
+    private readonly submenuHoverIntent = new MenuHoverIntentController(this, {
+        isOpen: () => this.targetSubmenuId !== null && this.expandedSubmenuIds.includes(this.targetSubmenuId),
+        isDisabled: () => {
+            if (!this.targetSubmenuId) {
+                return true
+            }
+            const entry = findEntryById(this.targetSubmenuId)(this.items)
+            return !entry || Boolean(entry.disabled)
+        },
+        getOpenDelay: () => 0,
+        getCloseDelay: () => 0,
+        toggleOnClick: true,
+        hasFocusWithin: () => this.hasActiveSubmenuFocusWithin(),
+        onOpen: () => {
+            if (this.targetSubmenuId) {
+                this.openSubmenu(this.targetSubmenuId)
+            }
+        },
+        onClose: () => {
+            if (this.targetSubmenuId) {
+                this.closeSubmenu(this.targetSubmenuId)
+            }
         },
     })
 
@@ -207,12 +340,22 @@ export class MDCContextMenu extends composeMixin(
     }
 
     public override disconnectedCallback(): void {
+        this.closeAllSubmenus()
         super.disconnectedCallback()
-        this.clearTypeaheadTimer()
     }
 
     protected override firstUpdated(): void {
         this.syncTriggerTarget()
+    }
+
+    protected override willUpdate(changedProperties: PropertyValues<this>): void {
+        super.willUpdate(changedProperties)
+        const hasSlotMenu = this.menuSlotElement
+            ? this.menuSlotElement.assignedNodes({ flatten: true }).length > 0
+            : this.querySelector('[slot="menu"]') !== null
+        if (this.hasCustomMenuSlot !== hasSlotMenu) {
+            this.hasCustomMenuSlot = hasSlotMenu
+        }
     }
 
     protected override updated(changedProperties: PropertyValues<this>): void {
@@ -230,10 +373,16 @@ export class MDCContextMenu extends composeMixin(
         }
 
         if (changedProperties.has('open')) {
-            if (this.open && !this.behavior.opened) {
+            if (this.open && !this.presence.opened) {
                 void this.show()
-            } else if (!this.open && this.behavior.opened) {
-                void this.behavior.hide(PopoverDismissReasons.Programmatic)
+            } else if (!this.open && this.presence.opened) {
+                void this.presence.hide(OverlayDismissReasons.Programmatic)
+            } else if (
+                this.open
+                && this.presence.phase === OverlayPresencePhases.Open
+                && !this.positioning.isTracking()
+            ) {
+                this.presence.syncOpenSideEffects(false)
             }
         }
     }
@@ -245,8 +394,8 @@ export class MDCContextMenu extends composeMixin(
     ): Promise<void> {
         this.lastTriggerSource = source
         this.lastTriggerPoint = { x, y }
-        this.expandedSubmenuIds = []
-        await this.behavior.showAt(x, y)
+        this.closeAllSubmenus()
+        await this.presence.showAt(x, y)
     }
 
     public async show(): Promise<void> {
@@ -258,11 +407,11 @@ export class MDCContextMenu extends composeMixin(
         }
         this.lastTriggerSource = ContextMenuTriggerSources.Programmatic
         this.lastTriggerPoint = null
-        await this.behavior.show()
+        await this.presence.show()
     }
 
     public async hide(reason: PopoverDismissReasons = PopoverDismissReasons.Programmatic): Promise<void> {
-        await this.behavior.hide(reason)
+        await this.presence.hide(reason)
     }
 
     protected override render(): TemplateResult {
@@ -303,7 +452,9 @@ export class MDCContextMenu extends composeMixin(
                     <div
                         class="submenu-row"
                         role="none"
-                        @pointerenter=${() => this.openSubmenu(entry.id)}
+                        @pointerenter=${() => this.handleSubmenuPointerEnter(entry.id)}
+                        @pointerleave=${() => this.handleSubmenuPointerLeave(entry.id)}
+                        @focusin=${this.submenuHoverIntent.handleFocusIn}
                     >
                         <button
                             type="button"
@@ -318,7 +469,7 @@ export class MDCContextMenu extends composeMixin(
                             aria-disabled=${entry.disabled ? 'true' : 'false'}
                             tabindex=${isActive ? '0' : '-1'}
                             data-entry-id=${entry.id}
-                            @click=${() => this.toggleSubmenu(entry.id)}
+                            @click=${(event: Event) => this.handleSubmenuTriggerClick(entry.id, event)}
                         >
                             <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer" ?disabled=${Boolean(entry.disabled)}></mdc-ripple>
                             <mdc-focus-ring part="focus-ring"></mdc-focus-ring>
@@ -369,8 +520,8 @@ export class MDCContextMenu extends composeMixin(
                     tabindex=${isActive ? '0' : '-1'}
                     data-entry-id=${entry.id}
                     @pointerenter=${() => {
-                        if (!isNested && this.expandedSubmenuIds.length > 0) {
-                            this.expandedSubmenuIds = []
+                        if (!isNested) {
+                            this.closeAllSubmenus()
                         }
                     }}
                     @click=${() => this.activateEntry(entry, index)}
@@ -428,6 +579,58 @@ export class MDCContextMenu extends composeMixin(
         }
     }
 
+    private get activeSubmenuId(): string | null {
+        return this.expandedSubmenuIds[0] ?? null
+    }
+
+    private getActiveSubmenuTriggerElement(): HTMLElement | null {
+        const id = this.activeSubmenuId
+        if (!id) {
+            return null
+        }
+        return this.shadowRoot?.querySelector<HTMLElement>(`[data-entry-id="${escapeSelectorValue(id)}"]`) ?? null
+    }
+
+    private getActiveSubmenuSurfaceElement(): HTMLElement | null {
+        const id = this.activeSubmenuId
+        if (!id) {
+            return null
+        }
+        return this.shadowRoot?.querySelector<HTMLElement>(`[data-submenu-for="${escapeSelectorValue(id)}"]`) ?? null
+    }
+
+    private hasActiveSubmenuFocusWithin(): boolean {
+        const active = this.shadowRoot?.activeElement ?? null
+        if (!active) {
+            return false
+        }
+        const trigger = this.getActiveSubmenuTriggerElement()
+        const surface = this.getActiveSubmenuSurfaceElement()
+        return Boolean((trigger && trigger.contains(active)) || (surface && surface.contains(active)))
+    }
+
+    private handleSubmenuPointerEnter(id: string): void {
+        if (this.targetSubmenuId !== id) {
+            this.submenuHoverIntent.cancel()
+            this.targetSubmenuId = id
+        }
+        this.submenuHoverIntent.handlePointerEnter()
+    }
+
+    private handleSubmenuPointerLeave(id: string): void {
+        if (this.targetSubmenuId === id) {
+            this.submenuHoverIntent.handlePointerLeave()
+        }
+    }
+
+    private handleSubmenuTriggerClick(id: string, event: Event): void {
+        if (this.targetSubmenuId !== id) {
+            this.submenuHoverIntent.cancel()
+            this.targetSubmenuId = id
+        }
+        this.submenuHoverIntent.handleTriggerClick(event)
+    }
+
     private openSubmenu(id: string): void {
         if (!this.expandedSubmenuIds.includes(id)) {
             this.expandedSubmenuIds = [id]
@@ -435,29 +638,32 @@ export class MDCContextMenu extends composeMixin(
         }
     }
 
-    private toggleSubmenu(id: string): void {
-        if (this.expandedSubmenuIds.includes(id)) {
-            this.expandedSubmenuIds = this.expandedSubmenuIds.filter((item) => item !== id)
-        } else {
-            this.expandedSubmenuIds = [id]
-            void this.positionSubmenu(id)
+    private closeSubmenu(id: string): void {
+        if (!this.expandedSubmenuIds.includes(id)) {
+            return
         }
+        this.expandedSubmenuIds = this.expandedSubmenuIds.filter((item) => item !== id)
+        if (this.expandedSubmenuIds.length === 0) {
+            this.submenuPositioning.stop()
+        }
+    }
+
+    private closeAllSubmenus(): void {
+        this.submenuHoverIntent.cancel()
+        this.targetSubmenuId = null
+        if (this.expandedSubmenuIds.length > 0) {
+            this.expandedSubmenuIds = []
+        }
+        this.submenuPositioning.stop()
     }
 
     private async positionSubmenu(id: string): Promise<void> {
         await this.updateComplete
-        if (typeof document === 'undefined') return
-        const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(id) : id
-        const trigger = this.shadowRoot?.querySelector<HTMLElement>(`[data-entry-id="${escaped}"]`)
-        const submenu = this.shadowRoot?.querySelector<HTMLElement>(`[data-submenu-for="${escaped}"]`)
-        if (!trigger || !submenu) return
-        const { x, y } = await computePosition(trigger, submenu, {
-            strategy: 'fixed',
-            placement: 'right-start',
-            middleware: [offset(4), flip(), shift({ padding: 8 })],
-        })
-        submenu.style.left = `${Math.round(x)}px`
-        submenu.style.top = `${Math.round(y)}px`
+        if (!this.isConnected || !this.open || this.activeSubmenuId !== id) {
+            return
+        }
+        this.submenuPositioning.start()
+        await this.submenuPositioning.update()
     }
 
     private handleMenuSlotChange = (event: Event): void => {
@@ -467,58 +673,27 @@ export class MDCContextMenu extends composeMixin(
 
     private handleMenuKeyDown = (event: KeyboardEvent): void => {
         if (this.hasCustomMenuSlot || this.items.length === 0) return
+        if (this.keyboard.handleKeydown(event)) {
+            return
+        }
 
-        switch (event.key) {
-            case 'ArrowDown': {
-                event.preventDefault()
-                const next = resolveNextEntryIndex('next', this.activeIndex)(this.items)
-                this.focusEntryAt(next)
-                return
-            }
-            case 'ArrowUp': {
-                event.preventDefault()
-                const prev = resolveNextEntryIndex('previous', this.activeIndex)(this.items)
-                this.focusEntryAt(prev)
-                return
-            }
-            case 'Home': {
-                event.preventDefault()
-                const first = resolveNextEntryIndex('first', this.activeIndex)(this.items)
-                this.focusEntryAt(first)
-                return
-            }
-            case 'End': {
-                event.preventDefault()
-                const last = resolveNextEntryIndex('last', this.activeIndex)(this.items)
-                this.focusEntryAt(last)
-                return
-            }
-            case 'ArrowRight': {
-                const current = this.items[this.activeIndex]
-                if (current && current.type === ContextMenuEntryTypes.Submenu && !current.disabled) {
-                    event.preventDefault()
-                    this.openSubmenu(current.id)
-                }
-                return
-            }
-            case 'ArrowLeft': {
-                const current = this.items[this.activeIndex]
-                if (current && current.type === ContextMenuEntryTypes.Submenu && this.expandedSubmenuIds.includes(current.id)) {
-                    event.preventDefault()
-                    this.expandedSubmenuIds = this.expandedSubmenuIds.filter((id) => id !== current.id)
-                }
-                return
-            }
-            default: {
-                if (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-                    this.typeaheadBuffer += event.key
-                    this.resetTypeaheadTimer()
-                    const match = findEntryIndexByTypeahead(this.typeaheadBuffer, this.activeIndex)(this.items)
-                    if (match !== -1) {
-                        this.focusEntryAt(match)
-                    }
-                }
-            }
+        const current = this.items[this.activeIndex]
+        if (!current || current.type !== ContextMenuEntryTypes.Submenu) {
+            return
+        }
+
+        const action = resolveSubmenuKeyAction(event.key, {
+            open: this.expandedSubmenuIds.includes(current.id),
+            disabled: Boolean(current.disabled),
+            isRtl: false,
+        })
+        if (action === MenuSubmenuKeyActions.Open && event.key === 'ArrowRight') {
+            event.preventDefault()
+            this.targetSubmenuId = current.id
+            this.openSubmenu(current.id)
+        } else if (action === MenuSubmenuKeyActions.Close && event.key === 'ArrowLeft') {
+            event.preventDefault()
+            this.closeSubmenu(current.id)
         }
     }
 
@@ -529,7 +704,7 @@ export class MDCContextMenu extends composeMixin(
         }
         const first = resolveNextEntryIndex('first', -1)(this.items)
         if (first !== -1) {
-            this.focusEntryAt(first)
+            this.keyboard.applyDefaultFocus()
         } else {
             this.surfaceElement?.focus()
         }
@@ -541,37 +716,16 @@ export class MDCContextMenu extends composeMixin(
         if (!isInteractiveEntry(entry)) return
         this.activeIndex = index
         void this.updateComplete.then(() => {
-            const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
-                ? CSS.escape(entry.id)
-                : entry.id
-            const el = this.shadowRoot?.querySelector<HTMLElement>(`[data-entry-id="${escaped}"]`)
+            const el = this.shadowRoot?.querySelector<HTMLElement>(`[data-entry-id="${escapeSelectorValue(entry.id)}"]`)
             el?.focus()
         })
-    }
-
-    private resetTypeaheadTimer(): void {
-        this.clearTypeaheadTimer()
-        this.typeaheadTimer = setTimeout(() => {
-            this.typeaheadBuffer = ''
-            this.typeaheadTimer = null
-        }, TypeaheadResetMs)
-    }
-
-    private clearTypeaheadTimer(): void {
-        if (this.typeaheadTimer !== null) {
-            clearTimeout(this.typeaheadTimer)
-            this.typeaheadTimer = null
-        }
     }
 
     private resolveTargetElement(): HTMLElement | null {
         if (typeof document !== 'undefined' && this.for) {
             const root = this.getRootNode()
             if (root instanceof Document || root instanceof ShadowRoot) {
-                const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
-                    ? CSS.escape(this.for)
-                    : this.for
-                const external = root.querySelector<HTMLElement>(`#${escaped}`)
+                const external = root.querySelector<HTMLElement>(`#${escapeSelectorValue(this.for)}`)
                 if (external) return external
             }
         }
