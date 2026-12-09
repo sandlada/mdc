@@ -6,10 +6,35 @@
  * @fileoverview
  * Internal base class for `mdc-legacy-menu` — the MD3 Baseline standard menu.
  */
-import { autoUpdate, computePosition, flip, offset, shift, type Middleware } from '@floating-ui/dom'
-import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
+import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
+import {
+    computeMenuStaggerDelays,
+    deselectSiblingMenuRadios,
+    isMenuUpwardPlacement,
+    MenuKeyboardController,
+    MenuRovingTabIndexController,
+    MenuSubmenuGroupController,
+    MenuTypeaheadController,
+    shouldCloseOnMenuItemSelect,
+    type IMenuSubmenuHandle,
+} from '../../../utils/menu'
+import {
+    OverlayCssAnimationController,
+    OverlayDismissReasons,
+    OverlayEscapeController,
+    OverlayFocusOutController,
+    OverlayFocusReturnController,
+    OverlayOutsideClickController,
+    OverlayPositioningController,
+    OverlayPresenceController,
+    OverlayPresencePhases,
+    OverlayTopLayerController,
+    OverlayTreeController,
+    type OverlayPlacements,
+} from '../../../utils/overlay'
+import { assertLegacyMenuLayout, assertLegacyMenuVariant } from '../legacy-menu.definition'
 import {
     LegacyMenuItemElement,
     LegacyMenuSubmenuElement,
@@ -21,7 +46,6 @@ import {
     type LegacyMenuLayout,
     type LegacyMenuPlacement,
 } from '../legacy-menu.interface'
-import { assertLegacyMenuLayout, assertLegacyMenuVariant } from '../legacy-menu.definition'
 import { LegacyMenuStyles } from '../legacy-menu.style'
 
 /** Gap in pixels between the anchor and the menu surface. */
@@ -35,9 +59,6 @@ const SiblingSubmenuCloseDelayMs = 250
 /** Menu enter / exit animation durations matching `legacy-menu.style.ts`. */
 const MenuEnterMs = 500
 const MenuExitMs = 250
-const RowEnterSpanMs = 250
-const RowExitLeadMs = 50
-const RowExitSpanMs = 80
 
 /** Legacy menu child as the container drives it. */
 type LegacyMenuChild = (IMDCLegacyMenuItem | IMDCLegacyMenuSubmenu) & {
@@ -53,9 +74,6 @@ const LegacyMenuRovingSelector = 'mdc-legacy-menu-item, mdc-legacy-menu-submenu'
 
 const isLegacyMenuSubmenuNode = (node: EventTarget): boolean =>
     typeof (node as Element).tagName === 'string' && (node as Element).tagName === 'MDC-LEGACY-MENU-SUBMENU'
-
-const isHTMLElement = (value: unknown): value is HTMLElement =>
-    typeof HTMLElement !== 'undefined' && value instanceof HTMLElement
 
 const escapeIdSelector = (id: string): string => {
     if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
@@ -173,18 +191,218 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
     private readonly surfaceElement!: HTMLElement | null
 
     private cachedItems: LegacyMenuChild[] = []
-
-    /** Generation guard: a stale show/hide never emits its completion event. */
-    private lifecycle = 0
     private isHiding = false
-    private cleanupAutoUpdate: (() => void) | null = null
-    private dismissAttached = false
-    private returnFocusElement: HTMLElement | null = null
-    private typeaheadBuffer = ''
-    private typeaheadTimer: ReturnType<typeof setTimeout> | null = null
-    private siblingSubmenuCloseTimer: ReturnType<typeof setTimeout> | null = null
-    private pendingAnimationResolve: (() => void) | null = null
-    private pendingAnimationTimer: ReturnType<typeof setTimeout> | null = null
+    private reopenOnClosing = false
+
+    private readonly overlayTreeController = new OverlayTreeController(this, {
+        getSurfaceElement: () => this.getSurfaceElement(),
+    })
+
+    private readonly topLayerController = new OverlayTopLayerController(this, {
+        getElement: () => this.getLayerElement(),
+    })
+
+    private readonly positioningController = new OverlayPositioningController(this, {
+        getSurfaceElement: () => this.getPositionTargetElement(),
+        getAnchorElement: () => this.getAnchorElement(),
+        placement: () => this.placement as OverlayPlacements,
+        anchorToViewportEdges: true,
+        offset: () => {
+            const isHorizontal = this.placement.startsWith('left') || this.placement.startsWith('right')
+            return {
+                mainAxis: isHorizontal ? PositionOffset + this.xOffset : PositionOffset + this.yOffset,
+                crossAxis: isHorizontal ? this.yOffset : this.xOffset,
+            }
+        },
+        flip: () => {
+            const isHorizontal = this.placement.startsWith('left') || this.placement.startsWith('right')
+            return {
+                mainAxis: isHorizontal ? !this.noHorizontalFlip : !this.noVerticalFlip,
+                crossAxis: isHorizontal ? !this.noVerticalFlip : !this.noHorizontalFlip,
+            }
+        },
+        shift: PositionShiftPadding,
+        onResolvedPlacementChange: (resolved) => {
+            this.resolvedPlacement = resolved as LegacyMenuPlacement
+        },
+    })
+
+    private readonly outsideClickController = new OverlayOutsideClickController(this, {
+        getBoundaries: () => [
+            this,
+            this.getSurfaceElement(),
+            this.getAnchorElement(),
+            ...this.overlayTreeController.getOpenDescendantSurfaces(),
+        ],
+        isEnabled: () => this.open && !this.stayOpenOnOutsideClick,
+        onDismiss: (reason) => {
+            void this.hideWithReason(reason)
+        },
+    })
+
+    private readonly escapeController = new OverlayEscapeController(this, {
+        canDismiss: (event) =>
+            this.open
+            && !this.isHiding
+            && !this.isEventFromOpenDescendant(event)
+            && (!this.overlayTreeController.manager || this.overlayTreeController.isDeepestLeaf()),
+        preventDefault: true,
+        onDismiss: (reason) => {
+            void this.hideWithReason(reason)
+        },
+    })
+
+    private readonly focusOutController = new OverlayFocusOutController(this, {
+        getBoundaries: () => [
+            this,
+            this.getSurfaceElement(),
+            this.getAnchorElement(),
+            ...this.overlayTreeController.getOpenDescendantSurfaces(),
+        ],
+        isEnabled: () => this.open && !this.stayOpenOnFocusout,
+        onDismiss: (reason) => {
+            void this.hideWithReason(reason)
+        },
+    })
+
+    private readonly focusReturnController = new OverlayFocusReturnController(this, {
+        shouldRestore: (reason) =>
+            !this.skipRestoreFocus
+            && (reason === OverlayDismissReasons.Escape || reason === OverlayDismissReasons.Programmatic),
+        preferAnchor: () => this.getAnchorElement(),
+    })
+
+    private readonly cssAnimationController = new OverlayCssAnimationController(this, {
+        getSurfaceElement: () => this.getSurfaceElement(),
+        quick: () => this.quick,
+        isReducedMotion: () => this.prefersReducedMotion(),
+        getTimeoutMs: (mode) => (mode === 'open' ? MenuEnterMs : MenuExitMs) + 40,
+    })
+
+    private readonly rovingController = new MenuRovingTabIndexController<LegacyMenuChild>(this, {
+        getItems: () => this.cachedItems,
+        getDefaultFocus: () => this.defaultFocus,
+    })
+
+    private readonly typeaheadController = new MenuTypeaheadController<LegacyMenuChild>(this, {
+        getItems: () => this.cachedItems,
+        getLabel: (item) => this.getItemLabel(item),
+        getDelay: () => this.typeaheadDelay,
+    })
+
+    private readonly keyboardController = new MenuKeyboardController<LegacyMenuChild>(this, {
+        getItems: () => this.cachedItems,
+        isRtl: () => this.isRtlContext(),
+        allowHorizontal: true,
+        getDefaultFocus: () => this.defaultFocus,
+        getRootElement: () => this.getSurfaceElement(),
+        roving: this.rovingController,
+        typeahead: this.typeaheadController,
+    })
+
+    private readonly submenuGroupController = new MenuSubmenuGroupController(this, {
+        getSubmenus: () => this.getSubmenus() as unknown as IMenuSubmenuHandle[],
+        submenuSelector: LegacyMenuSubmenuElement,
+        itemSelector: LegacyMenuItemElement,
+        isHostOpen: () => this.open,
+        isHostHiding: () => this.isHiding,
+        isOwnedItem: (item) => this.cachedItems.includes(item as unknown as LegacyMenuChild),
+        getSiblingCloseDelay: () => SiblingSubmenuCloseDelayMs,
+    })
+
+    private readonly presenceController: OverlayPresenceController = new OverlayPresenceController(this, {
+        tree: this.overlayTreeController,
+        topLayer: this.topLayerController,
+        positioning: this.positioningController,
+        dismissals: [this.outsideClickController, this.escapeController, this.focusOutController],
+        focusReturn: this.focusReturnController,
+        animator: {
+            shouldAnimate: () => !this.quick && !this.prefersReducedMotion(),
+            animate: (mode, context) => {
+                if (mode === 'close' && this.reopenOnClosing) {
+                    this.reopenOnClosing = false
+                    void this.presenceController.show()
+                    return Promise.resolve()
+                }
+                return this.animateSurface(mode, context?.generation ?? 0)
+            },
+            stop: () => this.cssAnimationController.stop(),
+        },
+        queueWhenDisconnected: false,
+        isHostOpen: () => this.open,
+        onOpenChange: (nextOpen) => {
+            if (!nextOpen && this.reopenOnClosing) {
+                return
+            }
+            this.open = nextOpen
+            if (nextOpen) {
+                this.resolvedPlacement = this.placement
+            }
+        },
+        onPhaseChange: (phase) => {
+            if (phase === OverlayPresencePhases.Closing && this.reopenOnClosing) {
+                return
+            }
+            this.mounted = phase !== OverlayPresencePhases.Closed
+            this.placed = (
+                phase === OverlayPresencePhases.Placed
+                || phase === OverlayPresencePhases.Entering
+                || phase === OverlayPresencePhases.Open
+                || phase === OverlayPresencePhases.Closing
+            )
+            this.entering = phase === OverlayPresencePhases.Entering
+            this.closing = phase === OverlayPresencePhases.Closing
+            if (phase === OverlayPresencePhases.Closed) {
+                this.isHiding = false
+                this.reopenOnClosing = false
+            }
+        },
+        onBeforeShow: () => {
+            const showing = new CustomEvent('showing', {
+                bubbles: true,
+                composed: true,
+                cancelable: true,
+            })
+            this.dispatchEvent(showing)
+            return !showing.defaultPrevented
+        },
+        onPlaced: () => {
+            this.syncItemMotionDelays()
+            this.applyDefaultFocus()
+            this.rovingController.sync()
+        },
+        onShown: () => {
+            this.dispatchEvent(new CustomEvent('opened', { bubbles: true, composed: true }))
+        },
+        beforeHideChildren: () => this.submenuGroupController.closeAll(),
+        onBeforeHide: () => {
+            const hiding = new CustomEvent('hiding', {
+                bubbles: true,
+                composed: true,
+                cancelable: true,
+            })
+            this.dispatchEvent(hiding)
+            if (hiding.defaultPrevented) {
+                return false
+            }
+            this.isHiding = true
+            this.submenuGroupController.cancelSiblingClose()
+            if (!this.getSubmenus().some((submenu) => submenu.open)) {
+                this.open = false
+                this.entering = false
+            }
+            return true
+        },
+        onHidden: () => {
+            this.isHiding = false
+            if (this.reopenOnClosing) {
+                this.reopenOnClosing = false
+                void this.presenceController.show()
+                return
+            }
+            this.dispatchEvent(new CustomEvent('closed', { bubbles: true, composed: true }))
+        },
+    })
 
     /** The slotted `mdc-legacy-menu-item` / `mdc-legacy-menu-submenu` children, flattened. */
     public get items(): IMDCLegacyMenuItem[] {
@@ -202,14 +420,11 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
             this.addEventListener('request-activation', this.handleRequestActivation)
             this.addEventListener('item-activated', this.handleItemActivated)
             this.addEventListener('focusin', this.handleFocusIn)
-            this.addEventListener('submenu-opened', this.handleSubmenuOpened)
-            this.addEventListener('pointerover', this.handleHostPointerOver)
+            this.addEventListener('submenu-opened', this.submenuGroupController.handleSubmenuOpened)
+            this.addEventListener('pointerover', this.submenuGroupController.handlePointerOver)
         }
-        if (this.open) {
-            this.mounted = true
-            this.syncOpenSideEffects(false)
-        } else {
-            this.closeOpenSubmenus()
+        if (!this.open) {
+            void this.submenuGroupController.closeAll()
         }
     }
 
@@ -219,16 +434,12 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
             this.removeEventListener('request-activation', this.handleRequestActivation)
             this.removeEventListener('item-activated', this.handleItemActivated)
             this.removeEventListener('focusin', this.handleFocusIn)
-            this.removeEventListener('submenu-opened', this.handleSubmenuOpened)
-            this.removeEventListener('pointerover', this.handleHostPointerOver)
+            this.removeEventListener('submenu-opened', this.submenuGroupController.handleSubmenuOpened)
+            this.removeEventListener('pointerover', this.submenuGroupController.handlePointerOver)
         }
-        this.clearPendingAnimation()
-        this.clearSiblingSubmenuCloseTimer()
-        this.closeOpenSubmenus()
-        this.stopPositionTracking()
-        this.hideLayer()
-        this.detachDismissListeners()
-        this.clearTypeaheadTimer()
+        this.isHiding = false
+        this.reopenOnClosing = false
+        void this.submenuGroupController.closeAll()
         super.disconnectedCallback()
     }
 
@@ -242,8 +453,10 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         }
         if (changedProperties.has('open')) {
             if (this.open) {
-                this.mounted = true
-                this.placed = true
+                if (this.presenceController.phase === OverlayPresencePhases.Closed) {
+                    this.mounted = true
+                    this.placed = true
+                }
             } else if (!this.isHiding) {
                 this.mounted = false
                 this.placed = false
@@ -268,16 +481,22 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         }
 
         const positionPropsChanged =
-            changedProperties.has('placement') ||
-            changedProperties.has('anchor') ||
-            changedProperties.has('anchorElement') ||
-            changedProperties.has('xOffset') ||
-            changedProperties.has('yOffset') ||
-            changedProperties.has('noHorizontalFlip') ||
-            changedProperties.has('noVerticalFlip')
+            changedProperties.has('placement')
+            || changedProperties.has('anchor')
+            || changedProperties.has('anchorElement')
+            || changedProperties.has('xOffset')
+            || changedProperties.has('yOffset')
+            || changedProperties.has('noHorizontalFlip')
+            || changedProperties.has('noVerticalFlip')
 
         if (changedProperties.has('open')) {
-            this.syncOpenSideEffects(false)
+            if (this.open || !this.isHiding) {
+                this.syncOpenSideEffects(false)
+                if (this.open && this.presenceController.phase === OverlayPresencePhases.Open) {
+                    this.applyDefaultFocus()
+                    this.rovingController.sync()
+                }
+            }
         } else if (positionPropsChanged && this.open) {
             this.syncOpenSideEffects(true)
         }
@@ -313,7 +532,7 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
             'has-overflow': this.hasOverflow,
             'is-entering': this.entering,
             'is-closing': this.closing,
-            'is-above': this.isBlockEndAnchored(this.resolvedPlacement),
+            'is-above': isMenuUpwardPlacement(this.resolvedPlacement),
         }
     }
 
@@ -360,63 +579,16 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         if (this.open && !this.isHiding) {
             return
         }
+        const wasHidingBeforeClosing =
+            this.isHiding && this.presenceController.phase === OverlayPresencePhases.Open
         this.isHiding = false
-        this.clearPendingAnimation()
-        const generation = ++this.lifecycle
-        const showing = new CustomEvent(
-            'showing',
-            {
-                bubbles: true,
-                composed: true,
-                cancelable: true,
-            },
-        )
-        this.dispatchEvent(showing)
-        if (showing.defaultPrevented) {
-            this.lifecycle--
+        if (wasHidingBeforeClosing) {
+            this.reopenOnClosing = true
+            this.open = true
             return
         }
-        this.rememberReturnFocus()
-        this.closing = false
-        this.entering = false
-        this.placed = false
-        this.mounted = true
-        this.resolvedPlacement = this.placement
-        this.open = true
-        if (this.isConnected) {
-            await this.updateComplete
-        }
-        if (generation !== this.lifecycle) {
-            return
-        }
-        this.showLayer()
-        this.startPositionTracking()
-        if (this.getAnchorElement() && this.getPositionTargetElement()) {
-            await this.updatePosition()
-            if (generation !== this.lifecycle) {
-                return
-            }
-        }
-        this.placed = true
-        this.syncItemMotionDelays()
-        this.attachDismissListeners()
-        this.applyDefaultFocus()
-        this.updateTabIndices()
-        if (!this.quick && !this.prefersReducedMotion()) {
-            this.entering = true
-            if (this.isConnected) {
-                await this.updateComplete
-            }
-            if (generation !== this.lifecycle) {
-                return
-            }
-            await this.animateSurface('open', generation)
-            if (generation !== this.lifecycle) {
-                return
-            }
-            this.entering = false
-        }
-        this.dispatchEvent(new CustomEvent('opened', { bubbles: true, composed: true }))
+        this.reopenOnClosing = false
+        await this.presenceController.show()
     }
 
     /**
@@ -425,63 +597,7 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
      * motion, unmounts top-layer popover, restores focus, emits `closed`.
      */
     public async hide(): Promise<void> {
-        if (!this.open || this.isHiding) {
-            return
-        }
-        this.isHiding = true
-        this.clearPendingAnimation()
-        this.clearSiblingSubmenuCloseTimer()
-        const generation = ++this.lifecycle
-        const hiding = new CustomEvent(
-            'hiding',
-            {
-                bubbles: true,
-                composed: true,
-                cancelable: true,
-            },
-        )
-        this.dispatchEvent(hiding)
-        if (hiding.defaultPrevented) {
-            this.isHiding = false
-            this.lifecycle--
-            return
-        }
-        const closingSubmenus = this.closeOpenSubmenus()
-        if (closingSubmenus.length > 0) {
-            await Promise.all(closingSubmenus)
-            if (generation !== this.lifecycle) {
-                return
-            }
-        }
-        this.open = false
-        this.entering = false
-        if (!this.quick && !this.prefersReducedMotion()) {
-            this.closing = true
-            if (this.isConnected) {
-                await this.updateComplete
-            }
-            if (generation !== this.lifecycle) {
-                return
-            }
-            await this.animateSurface('close', generation)
-            if (generation !== this.lifecycle) {
-                return
-            }
-        } else if (this.isConnected) {
-            await this.updateComplete
-            if (generation !== this.lifecycle) {
-                return
-            }
-        }
-        this.isHiding = false
-        this.closing = false
-        this.placed = false
-        this.mounted = false
-        this.hideLayer()
-        this.stopPositionTracking()
-        this.detachDismissListeners()
-        this.returnFocusToAnchor()
-        this.dispatchEvent(new CustomEvent('closed', { bubbles: true, composed: true }))
+        await this.hideWithReason(OverlayDismissReasons.Programmatic)
     }
 
     /** Closes the menu surface (alias to hide for @material/web parity). */
@@ -503,67 +619,17 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
 
     /** Focuses the next focusable item (wrap-around). */
     public activateNextItem(): void {
-        const target = this.activateRelativeItem(1)
-        if (target) {
-            target.focus()
-            this.updateTabIndices()
-        }
+        this.keyboardController.activateNext()
     }
 
     /** Focuses the previous focusable item (wrap-around). */
     public activatePreviousItem(): void {
-        const target = this.activateRelativeItem(-1)
-        if (target) {
-            target.focus()
-            this.updateTabIndices()
-        }
+        this.keyboardController.activatePrevious()
     }
 
-    /**
-     * Recomputes the floating-ui position of the surface against the anchor.
-     */
+    /** Recomputes the floating-ui position of the surface against the anchor. */
     public async updatePosition(): Promise<void> {
-        const anchor = this.getAnchorElement()
-        const target = this.getPositionTargetElement()
-        if (!anchor || !target) {
-            return
-        }
-        const { x, y, placement } = await computePosition(anchor, target, {
-            strategy: 'fixed',
-            placement: this.placement,
-            middleware: this.createPositionMiddleware(),
-        })
-        if (placement) {
-            this.resolvedPlacement = placement as LegacyMenuPlacement
-        }
-        const bounds = target.getBoundingClientRect?.()
-        if (placement?.startsWith('left')) {
-            const width = bounds?.width ?? 0
-            const viewportWidth = typeof window === 'undefined' ? 0 : window.innerWidth
-            target.style?.removeProperty('left')
-            target.style?.setProperty('right', `${viewportWidth - x - width}px`)
-        } else {
-            target.style?.removeProperty('right')
-            target.style?.setProperty('left', `${x}px`)
-        }
-        if (this.isBlockEndAnchored(placement)) {
-            const height = bounds?.height ?? 0
-            const viewportHeight = typeof window === 'undefined' ? 0 : window.innerHeight
-            target.style?.removeProperty('top')
-            target.style?.setProperty('bottom', `${viewportHeight - y - height}px`)
-            return
-        }
-        target.style?.removeProperty('bottom')
-        target.style?.setProperty('top', `${y}px`)
-    }
-
-    private isBlockEndAnchored(placement: string | undefined): boolean {
-        if (!placement) {
-            return false
-        }
-        return placement === 'top' ||
-            placement.startsWith('top-') ||
-            ((placement.startsWith('left') || placement.startsWith('right')) && placement.endsWith('-end'))
+        await this.positioningController.update()
     }
 
     /** Recomputes the floating-ui position (alias to updatePosition for @material/web parity). */
@@ -572,35 +638,11 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
     }
 
     /**
-     * The floating-ui middleware chain: gap offset, overflow flip, viewport
-     * shift. Split out so specs can assert the chain without DOM measurements.
-     */
-    protected createPositionMiddleware(): Middleware[] {
-        const isHorizontal = this.placement.startsWith('left') || this.placement.startsWith('right')
-        const mainAxisOffset = isHorizontal ? PositionOffset + this.xOffset : PositionOffset + this.yOffset
-        const crossAxisOffset = isHorizontal ? this.yOffset : this.xOffset
-        const checkMainAxis = isHorizontal ? !this.noHorizontalFlip : !this.noVerticalFlip
-        const checkCrossAxis = isHorizontal ? !this.noVerticalFlip : !this.noHorizontalFlip
-
-        return [
-            offset({
-                mainAxis: mainAxisOffset,
-                crossAxis: crossAxisOffset,
-            }),
-            flip({
-                mainAxis: checkMainAxis,
-                crossAxis: checkCrossAxis,
-            }),
-            shift({ padding: PositionShiftPadding }),
-        ]
-    }
-
-    /**
      * Motion hook: awaits live CSS animations or `animationend` on `.surface`.
      * `quick` and `prefers-reduced-motion` skip this hook at the logic level.
      */
-    protected async animateSurface(mode: 'open' | 'close', generation: number): Promise<void> {
-        await this.waitForAnimations(mode, generation)
+    protected async animateSurface(mode: 'open' | 'close', _generation?: number): Promise<void> {
+        await this.cssAnimationController.animate(mode)
     }
 
     /** Logic-level reduced-motion gate (mirrors the CSS media query). */
@@ -684,6 +726,24 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         return false
     }
 
+    protected applyDefaultFocus(): void {
+        this.keyboardController.applyDefaultFocus()
+    }
+
+    private async hideWithReason(reason: OverlayDismissReasons): Promise<void> {
+        if (!this.open || this.isHiding) {
+            return
+        }
+        if (this.presenceController.phase === OverlayPresencePhases.Closed) {
+            this.presenceController.syncOpenSideEffects(false)
+        }
+        await this.presenceController.hide(reason)
+    }
+
+    private syncOpenSideEffects(restart: boolean): void {
+        this.presenceController.syncOpenSideEffects(restart)
+    }
+
     private collectAssignedItems(): void {
         try {
             const items = this.assignedItems
@@ -703,184 +763,11 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         }
     }
 
-    private showLayer(): void {
-        const layer = this.getLayerElement()
-        if (!layer || typeof layer.showPopover !== 'function') {
-            return
-        }
-        if (layer.matches?.(':popover-open')) {
-            return
-        }
-        try {
-            layer.showPopover()
-        } catch {
-            // Ignore when element is detached or popover is unsupported in test environment.
-        }
-    }
-
-    private hideLayer(): void {
-        const layer = this.getLayerElement()
-        if (!layer || typeof layer.hidePopover !== 'function') {
-            return
-        }
-        if (!layer.matches?.(':popover-open')) {
-            return
-        }
-        try {
-            layer.hidePopover()
-        } catch {
-            // Ignore when element is already closed or detached.
-        }
-    }
-
-    private syncOpenSideEffects(restart: boolean): void {
-        if (!this.open) {
-            this.closeOpenSubmenus()
-            if (!this.isHiding) {
-                this.hideLayer()
-                this.stopPositionTracking()
-            }
-            this.detachDismissListeners()
-            return
-        }
-        if (restart || !this.isPositionTracking()) {
-            this.showLayer()
-            this.startPositionTracking()
-            this.applyDefaultFocus()
-        }
-        this.attachDismissListeners()
-        this.updateTabIndices()
-    }
-
-    private isPositionTracking(): boolean {
-        return this.cleanupAutoUpdate !== null
-    }
-
-    private startPositionTracking(): void {
-        this.stopPositionTracking()
-        const anchor = this.getAnchorElement()
-        const target = this.getPositionTargetElement()
-        if (!anchor || !target) {
-            return
-        }
-        target.style?.setProperty('position', 'fixed')
-        target.style?.setProperty('left', '0')
-        target.style?.setProperty('top', '0')
-        target.style?.removeProperty('right')
-        target.style?.removeProperty('bottom')
-        this.cleanupAutoUpdate = autoUpdate(anchor, target, () => {
-            void this.updatePosition()
-        })
-    }
-
-    private stopPositionTracking(): void {
-        this.cleanupAutoUpdate?.()
-        this.cleanupAutoUpdate = null
-        const target = this.getPositionTargetElement()
-        target?.style?.removeProperty('position')
-        target?.style?.removeProperty('left')
-        target?.style?.removeProperty('right')
-        target?.style?.removeProperty('top')
-        target?.style?.removeProperty('bottom')
-    }
-
-    private attachDismissListeners(): void {
-        if (this.dismissAttached || typeof document === 'undefined') {
-            return
-        }
-        document.addEventListener('pointerdown', this.handleDocumentPointerdown, true)
-        document.addEventListener('keydown', this.handleDocumentKeydown, true)
-        this.addEventListener('focusout', this.handleFocusout)
-        this.dismissAttached = true
-    }
-
-    private detachDismissListeners(): void {
-        if (!this.dismissAttached || typeof document === 'undefined') {
-            return
-        }
-        document.removeEventListener('pointerdown', this.handleDocumentPointerdown, true)
-        document.removeEventListener('keydown', this.handleDocumentKeydown, true)
-        this.removeEventListener('focusout', this.handleFocusout)
-        this.dismissAttached = false
-    }
-
-    private rememberReturnFocus(): void {
-        const active = typeof document === 'undefined' ? null : document.activeElement
-        this.returnFocusElement = isHTMLElement(active) ? active : null
-    }
-
-    private returnFocusToAnchor(): void {
-        if (this.skipRestoreFocus) {
-            this.returnFocusElement = null
-            return
-        }
-        const target = this.getAnchorElement() ?? this.returnFocusElement
-        target?.focus?.()
-        this.returnFocusElement = null
-    }
-
-    protected applyDefaultFocus(): void {
-        const focusables = this.cachedItems.filter((item) => this.isRovingFocusable(item))
-        if (this.defaultFocus === 'first-item') {
-            focusables[0]?.focus()
-        } else if (this.defaultFocus === 'last-item') {
-            focusables[focusables.length - 1]?.focus()
-        } else if (this.defaultFocus === 'root') {
-            this.getSurfaceElement()?.focus()
-        }
-    }
-
-    protected closeOpenSubmenus(): Promise<void>[] {
+    private getSubmenus(): (HTMLElement & IMDCLegacyMenuSubmenu)[] {
         if (typeof this.querySelectorAll !== 'function') {
             return []
         }
-        const submenus = Array.from(this.querySelectorAll(LegacyMenuSubmenuElement)) as unknown as IMDCLegacyMenuSubmenu[]
-        const closing: Promise<void>[] = []
-        for (const submenu of submenus) {
-            if (submenu.open) {
-                closing.push(submenu.hide())
-            }
-        }
-        return closing
-    }
-
-    private async waitForAnimations(mode: 'open' | 'close', generation: number): Promise<void> {
-        const surface = this.getSurfaceElement()
-        const animations = surface?.getAnimations?.({ subtree: true }) ?? []
-        if (animations.length === 0) {
-            return
-        }
-        const timeoutMs = (mode === 'open' ? MenuEnterMs : MenuExitMs) + 40
-        await Promise.race([
-            Promise.all(
-                animations.map((animation) =>
-                    animation.finished.catch(() => undefined),
-                ),
-            ),
-            new Promise<void>((resolve) => {
-                this.pendingAnimationResolve = resolve
-                this.pendingAnimationTimer = setTimeout(() => {
-                    this.pendingAnimationTimer = null
-                    this.pendingAnimationResolve = null
-                    resolve()
-                }, timeoutMs)
-            }),
-        ])
-        if (generation === this.lifecycle) {
-            this.clearPendingAnimation()
-        }
-    }
-
-    private clearPendingAnimation(): void {
-        if (this.pendingAnimationTimer !== null) {
-            clearTimeout(this.pendingAnimationTimer)
-            this.pendingAnimationTimer = null
-        }
-        if (this.pendingAnimationResolve !== null) {
-            const resolve = this.pendingAnimationResolve
-            this.pendingAnimationResolve = null
-            resolve()
-        }
+        return Array.from(this.querySelectorAll(LegacyMenuSubmenuElement)) as unknown as (HTMLElement & IMDCLegacyMenuSubmenu)[]
     }
 
     private readonly handleSurfaceAnimationEnd = (event: AnimationEvent): void => {
@@ -888,29 +775,17 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
             return
         }
         if (event.animationName === 'mdc-legacy-menu-enter') {
-            this.clearPendingAnimation()
-            this.repositionOpenSubmenus()
+            this.cssAnimationController.notifyAnimationEnd()
+            void this.submenuGroupController.repositionAll()
         } else if (event.animationName === 'mdc-legacy-menu-exit') {
-            this.clearPendingAnimation()
-        }
-    }
-
-    private repositionOpenSubmenus(): void {
-        if (typeof this.querySelectorAll !== 'function') {
-            return
-        }
-        const submenus = Array.from(this.querySelectorAll(LegacyMenuSubmenuElement)) as unknown as IMDCLegacyMenuSubmenu[]
-        for (const submenu of submenus) {
-            if (submenu.open) {
-                void submenu.reposition()
-            }
+            this.cssAnimationController.notifyAnimationEnd()
         }
     }
 
     private readonly handleSlotChange = (): void => {
         this.cachedItems = [...(this.assignedItems ?? [])] as LegacyMenuChild[]
         this.syncItemMotionDelays()
-        this.updateTabIndices()
+        this.rovingController.sync()
     }
 
     /**
@@ -923,75 +798,17 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         if (items.length === 0) {
             return
         }
-        const count = items.length
-        const upwards = this.isOpeningUpwards()
-        const openStep = RowEnterSpanMs / count
-        const closeStep = RowExitSpanMs / count
-        for (let index = 0; index < count; index++) {
+        const upwards = isMenuUpwardPlacement(this.resolvedPlacement ?? this.placement)
+        const delays = computeMenuStaggerDelays(upwards)(items.length)
+        for (let index = 0; index < items.length; index++) {
             const element = items[index] as unknown as HTMLElement
-            const openIndex = upwards ? count - 1 - index : index
-            const closeIndex = upwards ? index : count - 1 - index
-            element.style?.setProperty('--_menu-item-open-delay', `${openStep * openIndex}ms`)
-            element.style?.setProperty('--_menu-item-close-delay', `${RowExitLeadMs + closeStep * closeIndex}ms`)
+            element.style?.setProperty('--_menu-item-open-delay', `${delays[index].openDelayMs}ms`)
+            element.style?.setProperty('--_menu-item-close-delay', `${delays[index].closeDelayMs}ms`)
         }
     }
 
-    private isOpeningUpwards(): boolean {
-        return this.isBlockEndAnchored(this.resolvedPlacement ?? this.placement)
-    }
-
-    private readonly handleHostPointerOver = (event: Event): void => {
-        if (!this.open || this.isHiding) {
-            return
-        }
-        const target = event.target as HTMLElement | null
-        if (!target || typeof target.closest !== 'function') {
-            return
-        }
-        const submenu = target.closest(LegacyMenuSubmenuElement)
-        if (submenu) {
-            this.clearSiblingSubmenuCloseTimer()
-            return
-        }
-        const item = target.closest(LegacyMenuItemElement)
-        if (!item || !this.cachedItems.includes(item as unknown as LegacyMenuChild)) {
-            return
-        }
-        this.clearSiblingSubmenuCloseTimer()
-        if (this.hasOpenSubmenu()) {
-            this.siblingSubmenuCloseTimer = setTimeout(() => {
-                this.siblingSubmenuCloseTimer = null
-                if (typeof this.querySelectorAll !== 'function') {
-                    return
-                }
-                const submenus = Array.from(this.querySelectorAll(LegacyMenuSubmenuElement)) as unknown as (HTMLElement & IMDCLegacyMenuSubmenu)[]
-                for (const openSubmenu of submenus) {
-                    const focused = typeof openSubmenu.matches === 'function' && openSubmenu.matches(':focus-within')
-                    if (openSubmenu.open && !focused) {
-                        void openSubmenu.hide()
-                    }
-                }
-            }, SiblingSubmenuCloseDelayMs)
-        }
-    }
-
-    private hasOpenSubmenu(): boolean {
-        if (typeof this.querySelectorAll !== 'function') {
-            return false
-        }
-        const submenus = Array.from(this.querySelectorAll(LegacyMenuSubmenuElement)) as unknown as IMDCLegacyMenuSubmenu[]
-        return submenus.some((submenu) => submenu.open)
-    }
-
-    private clearSiblingSubmenuCloseTimer(): void {
-        if (this.siblingSubmenuCloseTimer !== null) {
-            clearTimeout(this.siblingSubmenuCloseTimer)
-            this.siblingSubmenuCloseTimer = null
-        }
-    }
-
-    private readonly handleFocusIn = (): void => {
-        this.updateTabIndices()
+    private readonly handleFocusIn = (event: Event): void => {
+        this.rovingController.handleFocusIn(event)
     }
 
     private readonly handleRequestActivation = (event: Event): void => {
@@ -1000,7 +817,7 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
             return
         }
         item.focus()
-        this.updateTabIndices()
+        this.rovingController.promote(item)
     }
 
     private readonly handleItemActivated = (event: Event): void => {
@@ -1009,26 +826,12 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
             return
         }
         if (item.radio) {
-            const itemSubmenu = (item as HTMLElement).closest?.(LegacyMenuSubmenuElement)
-            const itemContainer = itemSubmenu ?? this
-            if (typeof itemContainer.querySelectorAll === 'function') {
-                const radios = itemContainer.querySelectorAll<IMDCLegacyMenuItem>(LegacyMenuItemElement)
-                const itemRadioGroup = (item as { name?: string }).name ?? (item as HTMLElement).getAttribute?.('name') ?? ''
-                for (const radioItem of radios) {
-                    if (radioItem !== item && radioItem.radio) {
-                        if (typeof (radioItem as HTMLElement).closest === 'function') {
-                            const sibSubmenu = (radioItem as HTMLElement).closest(LegacyMenuSubmenuElement)
-                            if (itemSubmenu ? sibSubmenu !== itemSubmenu : Boolean(sibSubmenu)) {
-                                continue
-                            }
-                        }
-                        const sibRadioGroup = (radioItem as { name?: string }).name ?? (radioItem as HTMLElement).getAttribute?.('name') ?? ''
-                        if (itemRadioGroup === sibRadioGroup) {
-                            radioItem.selected = false
-                        }
-                    }
-                }
-            }
+            deselectSiblingMenuRadios(item, {
+                scopeSelector: LegacyMenuSubmenuElement,
+                itemSelector: LegacyMenuItemElement,
+                fallbackScope: this,
+                matchGroupName: true,
+            })
         }
         this.dispatchEvent(new CustomEvent<IMDCLegacyMenuSelectDetail>(
             'select',
@@ -1038,167 +841,24 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
                 composed: true,
             },
         ))
-        const keepOpen = item.keepOpen || item.checkable === true || item.radio === true
-        if (!keepOpen) {
-            void this.hide()
-        }
-    }
-
-    private readonly handleDocumentPointerdown = (event: Event): void => {
-        if (!this.open) {
-            return
-        }
-        const path = typeof event.composedPath === 'function' ? event.composedPath() : []
-        const anchor = this.getAnchorElement()
-        const target = event.target as Node | null
-        const isInsideThis = path.includes(this) || (Boolean(target) && typeof this.contains === 'function' && this.contains(target!))
-        const isInsideAnchor = Boolean(anchor && (path.includes(anchor) || (Boolean(target) && typeof anchor.contains === 'function' && anchor.contains(target!))))
-        if (isInsideThis || isInsideAnchor) {
-            return
-        }
-        if (this.stayOpenOnOutsideClick) {
-            return
-        }
-        void this.hide()
-    }
-
-    private readonly handleFocusout = (event: FocusEvent): void => {
-        if (!this.open || this.stayOpenOnFocusout) {
-            return
-        }
-        const related = event.relatedTarget as Node | null
-        if (!related) {
-            return
-        }
-        const anchor = this.getAnchorElement()
-        const containsRelated = typeof this.contains === 'function' && this.contains(related)
-        const anchorContainsRelated = Boolean(anchor && typeof anchor.contains === 'function' && anchor.contains(related))
-        if (containsRelated || anchorContainsRelated) {
-            return
-        }
-        void this.hide()
-    }
-
-    private readonly handleSubmenuOpened = (event: Event): void => {
-        const target = event.target as Node
-        if (typeof this.querySelectorAll !== 'function') {
-            return
-        }
-        const submenus = Array.from(this.querySelectorAll(LegacyMenuSubmenuElement)) as unknown as (HTMLElement & IMDCLegacyMenuSubmenu)[]
-        for (const submenu of submenus) {
-            if (submenu !== target && !submenu.contains(target) && submenu.open) {
-                void submenu.hide()
-            }
-        }
-    }
-
-    private readonly handleDocumentKeydown = (event: KeyboardEvent): void => {
-        if (event.key === 'Escape' && this.open) {
-            if (this.isEventFromOpenDescendant(event)) {
-                return
-            }
-            event.preventDefault()
+        if (shouldCloseOnMenuItemSelect({
+            keepOpen: item.keepOpen,
+            checkable: item.checkable === true,
+            radio: item.radio === true,
+        })) {
             void this.hide()
         }
     }
 
     private readonly handleKeydown = (event: KeyboardEvent): void => {
         if (event.key === 'Escape') {
-            if (this.open) {
-                if (this.isEventFromOpenDescendant(event)) {
-                    return
-                }
+            if (this.open && !this.isHiding && !this.isEventFromOpenDescendant(event)) {
                 event.preventDefault()
-                void this.hide()
+                void this.hideWithReason(OverlayDismissReasons.Escape)
             }
             return
         }
-        const items = this.cachedItems
-        if (items.length === 0) {
-            return
-        }
-        const target = event.target as LegacyMenuChild | null
-        if (target === null || !items.includes(target)) {
-            return
-        }
-
-        const isUp = event.key === 'ArrowUp'
-        const isDown = event.key === 'ArrowDown'
-        const isLeft = event.key === 'ArrowLeft'
-        const isRight = event.key === 'ArrowRight'
-        const isHome = event.key === 'Home'
-        const isEnd = event.key === 'End'
-        const isPrintable = event.key.length === 1 &&
-            !event.ctrlKey && !event.metaKey && !event.altKey &&
-            event.key !== ' '
-        if (!isUp && !isDown && !isLeft && !isRight && !isHome && !isEnd && !isPrintable) {
-            return
-        }
-        event.preventDefault()
-
-        if (isPrintable) {
-            this.handleTypeahead(event.key)
-            return
-        }
-
-        const isRtl = this.isRtlContext()
-        let nextItem: LegacyMenuChild | undefined
-        if (isHome || isEnd) {
-            nextItem = this.findNextFocusableItem(
-                isHome ? 0 : items.length - 1,
-                isHome ? 1 : -1,
-            )
-        } else {
-            let delta: 1 | -1 = 1
-            if (isUp) {
-                delta = -1
-            } else if (isDown) {
-                delta = 1
-            } else if (isLeft) {
-                delta = isRtl ? 1 : -1
-            } else {
-                delta = isRtl ? -1 : 1
-            }
-            nextItem = this.activateRelativeItem(delta)
-        }
-
-        if (nextItem) {
-            nextItem.focus()
-            this.updateTabIndices()
-        }
-    }
-
-    private handleTypeahead(char: string): void {
-        const next = `${this.typeaheadBuffer}${char.toLowerCase()}`
-        let match = this.findTypeaheadMatch(next)
-        let buffer = next
-        if (!match && next.length > 1) {
-            buffer = char.toLowerCase()
-            match = this.findTypeaheadMatch(buffer)
-        }
-        this.typeaheadBuffer = buffer
-        this.clearTypeaheadTimer()
-        if (typeof setTimeout === 'function') {
-            const timer = setTimeout(() => {
-                this.typeaheadBuffer = ''
-                this.typeaheadTimer = null
-            }, this.typeaheadDelay)
-            const withUnref = timer as unknown as { unref?: () => void }
-            if (typeof withUnref.unref === 'function') {
-                withUnref.unref()
-            }
-            this.typeaheadTimer = timer
-        }
-        if (match) {
-            match.focus()
-            this.updateTabIndices()
-        }
-    }
-
-    private findTypeaheadMatch(prefix: string): LegacyMenuChild | undefined {
-        return this.cachedItems.find((item) =>
-            this.isRovingFocusable(item) && this.getItemLabel(item).startsWith(prefix),
-        )
+        this.keyboardController.handleKeydown(event)
     }
 
     private getItemLabel(item: LegacyMenuChild): string {
@@ -1213,87 +873,11 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         return raw.trim().toLowerCase()
     }
 
-    private clearTypeaheadTimer(): void {
-        if (this.typeaheadTimer !== null) {
-            clearTimeout(this.typeaheadTimer)
-            this.typeaheadTimer = null
-        }
-    }
-
-    /** Walk from the focused item (or an edge when none is focused) by `delta`. */
-    private activateRelativeItem(delta: 1 | -1): LegacyMenuChild | undefined {
-        const items = this.cachedItems
-        if (items.length === 0) {
-            return undefined
-        }
-        const focusedIndex = items.findIndex((item) => this.isItemFocused(item))
-        const startIndex = focusedIndex === -1
-            ? (delta > 0 ? 0 : items.length - 1)
-            : focusedIndex + delta
-        return this.findNextFocusableItem(startIndex, delta > 0 ? 1 : -1)
-    }
-
-    /** Walk from `startIndex` in `step` direction (wrapping) for a focusable item. */
-    private findNextFocusableItem(startIndex: number, step: 1 | -1): LegacyMenuChild | undefined {
-        const items = this.cachedItems
-        for (let i = 0; i < items.length; i++) {
-            let index = startIndex + i * step
-            index = ((index % items.length) + items.length) % items.length
-            const item = items[index]
-            if (this.isRovingFocusable(item)) {
-                return item
-            }
-        }
-        return undefined
-    }
-
-    private isItemFocused(item: LegacyMenuChild): boolean {
-        const el = item as unknown as HTMLElement
-        if (el.isConnected === false) return false
-        return (typeof el.matches === 'function' && el.matches(':focus-within'))
-            || (el.isConnected === true && el === el.ownerDocument?.activeElement)
-    }
-
-    private isRovingFocusable(item: LegacyMenuChild): boolean {
-        const interactive = item.isInteractive ?? true
-        const disabled = item.isDisabled ?? item.disabled ?? false
-        return interactive && !disabled
-    }
-
     private isEventFromOpenDescendant(event: KeyboardEvent): boolean {
         if (typeof event.composedPath !== 'function') {
             return false
         }
         return event.composedPath().some((node) =>
             node !== this && isLegacyMenuSubmenuNode(node) && (node as IMDCLegacyMenuSubmenu).open)
-    }
-
-    private setRovingTabIndex(item: LegacyMenuChild, value: 0 | -1): void {
-        if ('listTabIndex' in item) {
-            item.listTabIndex = value
-        }
-    }
-
-    private updateTabIndices(): void {
-        const items = this.cachedItems
-        if (items.length === 0) {
-            return
-        }
-
-        const focusedItem = items.find((item) => this.isItemFocused(item))
-        const focusedIsFocusable = focusedItem !== undefined && this.isRovingFocusable(focusedItem)
-        let itemToFocus: LegacyMenuChild | undefined
-        if (focusedIsFocusable) {
-            itemToFocus = focusedItem
-        } else if (this.defaultFocus === 'last-item') {
-            const focusables = items.filter((item) => this.isRovingFocusable(item))
-            itemToFocus = focusables[focusables.length - 1]
-        } else {
-            itemToFocus = items.find((item) => this.isRovingFocusable(item))
-        }
-
-        for (const item of items) {
-            this.setRovingTabIndex(item, item === itemToFocus ? 0 : -1)
-        }
     }
 }

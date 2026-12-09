@@ -6,12 +6,32 @@
  * @fileoverview
  * Internal base class for `mdc-legacy-menu-submenu` — the MD3 Baseline submenu.
  */
-import { autoUpdate, computePosition, flip, offset, shift, type Middleware } from '@floating-ui/dom'
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin'
+import {
+    computeMenuStaggerDelays,
+    isMenuUpwardPlacement,
+    MenuHoverIntentController,
+    MenuKeyboardController,
+    MenuRovingTabIndexController,
+    MenuSubmenuGroupController,
+    MenuSubmenuKeyActions,
+    MenuTypeaheadController,
+    mirrorMenuSubmenuPlacement,
+    resolveSubmenuKeyAction,
+    type IMenuSubmenuHandle,
+} from '../../../utils/menu'
+import {
+    OverlayCssAnimationController,
+    OverlayPositioningController,
+    OverlayPresenceController,
+    OverlayPresencePhases,
+    OverlayTopLayerController,
+    type OverlayPlacements,
+} from '../../../utils/overlay'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../../ripple/ripple-options.mixin'
 import type { IMDCLegacyMenuSubmenu, LegacyMenuPlacement } from '../legacy-menu.interface'
@@ -27,9 +47,6 @@ const PositionShiftPadding = 8
 /** Menu enter / exit durations matching `legacy-menu-submenu.style.ts`. */
 const SubmenuEnterMs = 500
 const SubmenuExitMs = 250
-const RowEnterSpanMs = 250
-const RowExitLeadMs = 50
-const RowExitSpanMs = 80
 
 /** Selector matching the directly usable nested children (items + submenus). */
 const NestedChildSelector = 'mdc-legacy-menu-item, mdc-legacy-menu-submenu'
@@ -61,43 +78,24 @@ export interface LegacySubmenuKeyState {
 
 /**
  * Resolves an APG submenu key press to an open / close intent.
- * Right (Left in RTL) and Enter open; Left (Right in RTL) and Escape close.
+ * Right (Left in RTL), Enter, and Space open; Left (Right in RTL) and Escape close.
  * Returns `null` when the key carries no submenu intent in the given state.
  */
-export const resolveLegacySubmenuKeyAction = (key: string, state: LegacySubmenuKeyState): LegacySubmenuKeyAction | null => {
-    if (state.disabled) {
-        return null
-    }
-    const openKey = state.isRtl ? 'ArrowLeft' : 'ArrowRight'
-    const closeKey = state.isRtl ? 'ArrowRight' : 'ArrowLeft'
-    if (key === 'Enter' || key === ' ' || key === openKey) {
-        return state.open ? null : 'open'
-    }
-    if (key === 'Escape' || key === closeKey) {
-        return state.open ? 'close' : null
-    }
-    return null
-}
+export const resolveLegacySubmenuKeyAction = (
+    key: string,
+    state: LegacySubmenuKeyState,
+): LegacySubmenuKeyAction | null =>
+    resolveSubmenuKeyAction(key, {
+        ...state,
+        allowSpace: true,
+    })
 
 /**
  * Mirrors a submenu placement for RTL: `right*` becomes `left*` and vice
  * versa; vertical placements are unchanged.
  */
-export const mirrorLegacyMenuSubmenuPlacement = (placement: LegacyMenuPlacement): LegacyMenuPlacement => {
-    if (placement === 'right') {
-        return 'left'
-    }
-    if (placement === 'left') {
-        return 'right'
-    }
-    if (placement.startsWith('right-')) {
-        return placement.replace('right-', 'left-') as LegacyMenuPlacement
-    }
-    if (placement.startsWith('left-')) {
-        return placement.replace('left-', 'right-') as LegacyMenuPlacement
-    }
-    return placement
-}
+export const mirrorLegacyMenuSubmenuPlacement = (placement: LegacyMenuPlacement): LegacyMenuPlacement =>
+    mirrorMenuSubmenuPlacement(placement)
 
 const isLegacyMenuSubmenuNode = (node: EventTarget): boolean =>
     typeof (node as Element).tagName === 'string' && (node as Element).tagName === 'MDC-LEGACY-MENU-SUBMENU'
@@ -177,15 +175,146 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
     @queryAssignedElements({ slot: 'leading', flatten: true })
     private readonly assignedLeading!: HTMLElement[]
 
-    private lifecycle = 0
     private isHiding = false
-    private openTimer: ReturnType<typeof setTimeout> | undefined
-    private closeTimer: ReturnType<typeof setTimeout> | undefined
-    private cleanupAutoUpdate: (() => void) | null = null
-    private typeaheadBuffer = ''
-    private typeaheadTimer: ReturnType<typeof setTimeout> | null = null
-    private pendingAnimationResolve: (() => void) | null = null
-    private pendingAnimationTimer: ReturnType<typeof setTimeout> | null = null
+    private reopenOnClosing = false
+
+    private readonly topLayerController = new OverlayTopLayerController(this, {
+        getElement: () => this.getLayerElement(),
+    })
+
+    private readonly positioningController = new OverlayPositioningController(this, {
+        getSurfaceElement: () => this.getPositionTargetElement(),
+        getAnchorElement: () => this.getAnchorElement(),
+        placement: () => this.placement as OverlayPlacements,
+        mirrorForRtl: true,
+        isRtl: () => this.isRtl(),
+        anchorToViewportEdges: true,
+        offset: PositionOffset,
+        flip: true,
+        shift: PositionShiftPadding,
+        onResolvedPlacementChange: (resolved) => {
+            this.resolvedPlacement = resolved as LegacyMenuPlacement
+        },
+    })
+
+    private readonly cssAnimationController = new OverlayCssAnimationController(this, {
+        getSurfaceElement: () => this.getSurfaceElement(),
+        quick: () => this.quick,
+        isReducedMotion: () => this.prefersReducedMotion(),
+        getTimeoutMs: (mode) => (mode === 'open' ? SubmenuEnterMs : SubmenuExitMs) + 40,
+    })
+
+    private readonly submenuGroupController = new MenuSubmenuGroupController(this, {
+        getSubmenus: () => this.getNestedSubmenus() as unknown as IMenuSubmenuHandle[],
+    })
+
+    private readonly nestedRovingController = new MenuRovingTabIndexController<LegacyMenuSubmenuFocusableChild>(this, {
+        getItems: () => this.getNestedFocusableItems(),
+    })
+
+    private readonly nestedTypeaheadController = new MenuTypeaheadController<LegacyMenuSubmenuFocusableChild>(this, {
+        getItems: () => this.getNestedFocusableItems(),
+        getLabel: (item) => this.getNestedItemLabel(item),
+        getDelay: () => this.typeaheadDelay,
+    })
+
+    private readonly nestedKeyboardController = new MenuKeyboardController<LegacyMenuSubmenuFocusableChild>(this, {
+        getItems: () => this.getNestedFocusableItems(),
+        allowHorizontal: false,
+        stopPropagation: true,
+        shouldHandleEvent: (event) => this.canHandleNestedKeyboardEvent(event),
+        roving: this.nestedRovingController,
+        typeahead: this.nestedTypeaheadController,
+    })
+
+    private readonly hoverIntentController = new MenuHoverIntentController(this, {
+        isOpen: () => this.open,
+        isHiding: () => this.isHiding,
+        isDisabled: () => this.isDisabledOrSoftDisabled,
+        getOpenDelay: () => this.openDelay,
+        getCloseDelay: () => this.closeDelay,
+        hasFocusWithin: () => this.hasFocusWithin(),
+        toggleOnClick: false,
+        onOpen: () => this.show(),
+        onClose: () => this.hide(),
+    })
+
+    private readonly presenceController: OverlayPresenceController = new OverlayPresenceController(this, {
+        topLayer: this.topLayerController,
+        positioning: this.positioningController,
+        animator: {
+            shouldAnimate: () => !this.quick && !this.prefersReducedMotion(),
+            animate: (mode, context) => {
+                if (mode === 'close' && this.reopenOnClosing) {
+                    this.reopenOnClosing = false
+                    void this.presenceController.show()
+                    return Promise.resolve()
+                }
+                return this.animateSurface(mode, context?.generation)
+            },
+            stop: () => this.cssAnimationController.stop(),
+        },
+        queueWhenDisconnected: false,
+        isHostOpen: () => this.open,
+        onOpenChange: (nextOpen) => {
+            if (!nextOpen && this.reopenOnClosing) {
+                return
+            }
+            this.open = nextOpen
+            if (nextOpen) {
+                this.resolvedPlacement = this.getEffectivePlacement()
+                this.dispatchEvent(new CustomEvent<void>(
+                    'submenu-opened',
+                    {
+                        bubbles: true,
+                        composed: true,
+                    },
+                ))
+            }
+        },
+        onPhaseChange: (phase) => {
+            if (phase === OverlayPresencePhases.Closing && this.reopenOnClosing) {
+                return
+            }
+            this.mounted = phase !== OverlayPresencePhases.Closed
+            this.placed = (
+                phase === OverlayPresencePhases.Placed
+                || phase === OverlayPresencePhases.Entering
+                || phase === OverlayPresencePhases.Open
+                || phase === OverlayPresencePhases.Closing
+            )
+            this.entering = phase === OverlayPresencePhases.Entering
+            this.closing = phase === OverlayPresencePhases.Closing
+            if (phase === OverlayPresencePhases.Closed) {
+                this.isHiding = false
+            }
+        },
+        onBeforeShow: () => !this.isDisabledOrSoftDisabled,
+        onPlaced: () => {
+            this.syncNestedItemMotionDelays()
+        },
+        beforeHideChildren: () => this.submenuGroupController.closeAll(),
+        onBeforeHide: () => {
+            this.isHiding = true
+            this.open = false
+            this.entering = false
+            this.dispatchEvent(new CustomEvent<void>(
+                'submenu-closed',
+                {
+                    bubbles: true,
+                    composed: true,
+                },
+            ))
+            return true
+        },
+        onHidden: () => {
+            this.isHiding = false
+            if (this.reopenOnClosing) {
+                this.reopenOnClosing = false
+                void this.presenceController.show()
+            }
+        },
+    })
 
     public override get rippleControl(): HTMLElement | null {
         return this.isDisabledOrSoftDisabled ? null : this.triggerElement
@@ -205,27 +334,22 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
 
     public override connectedCallback(): void {
         super.connectedCallback()
-        if (this.open) {
-            this.mounted = true
-            this.startPositionTracking()
-        }
         this.addEventListener('pointerenter', this.handleHostPointerEnter)
         this.addEventListener('pointerleave', this.handleHostPointerLeave)
         this.addEventListener('focusin', this.handleHostFocusIn)
         this.addEventListener('keydown', this.handleHostKeydown)
+        this.addEventListener('submenu-opened', this.handleNestedSubmenuOpened)
     }
 
     public override disconnectedCallback(): void {
-        this.clearPendingAnimation()
-        this.cancelHoverTimers()
-        this.closeOpenDescendants()
-        this.stopPositionTracking()
-        this.hideLayer()
-        this.clearTypeaheadTimer()
+        this.isHiding = false
+        this.reopenOnClosing = false
+        void this.submenuGroupController.closeAll()
         this.removeEventListener('pointerenter', this.handleHostPointerEnter)
         this.removeEventListener('pointerleave', this.handleHostPointerLeave)
         this.removeEventListener('focusin', this.handleHostFocusIn)
         this.removeEventListener('keydown', this.handleHostKeydown)
+        this.removeEventListener('submenu-opened', this.handleNestedSubmenuOpened)
         super.disconnectedCallback()
     }
 
@@ -236,8 +360,10 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         }
         if (changedProperties.has('open')) {
             if (this.open) {
-                this.mounted = true
-                this.placed = true
+                if (this.presenceController.phase === OverlayPresencePhases.Closed) {
+                    this.mounted = true
+                    this.placed = true
+                }
             } else if (!this.isHiding) {
                 this.mounted = false
                 this.placed = false
@@ -260,12 +386,10 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         }
         if (changedProperties.has('open') || changedProperties.has('placement')) {
             if (this.open) {
-                this.showLayer()
-                this.startPositionTracking()
+                this.presenceController.syncOpenSideEffects(changedProperties.has('placement'))
                 this.syncNestedItemMotionDelays()
             } else if (!this.isHiding) {
-                this.hideLayer()
-                this.stopPositionTracking()
+                this.presenceController.syncOpenSideEffects(false)
             }
         }
         const hostClasses = this.getHostClasses()
@@ -311,7 +435,7 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
             'quick': this.quick,
             'is-entering': this.entering,
             'is-closing': this.closing,
-            'is-above': this.isBlockEndAnchored(this.resolvedPlacement),
+            'is-above': isMenuUpwardPlacement(this.resolvedPlacement),
         }
     }
 
@@ -325,7 +449,7 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
      * (`right-start` becomes `left-start`).
      */
     public getEffectivePlacement(): LegacyMenuPlacement {
-        return this.isRtl() ? mirrorLegacyMenuSubmenuPlacement(this.placement) : this.placement
+        return this.isRtl() ? mirrorMenuSubmenuPlacement(this.placement) : this.placement
     }
 
     protected override render(): TemplateResult {
@@ -388,53 +512,17 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         if (this.isDisabledOrSoftDisabled || (this.open && !this.isHiding)) {
             return
         }
+        this.hoverIntentController.cancel()
+        const wasHidingBeforeClosing =
+            this.isHiding && this.presenceController.phase === OverlayPresencePhases.Open
         this.isHiding = false
-        this.clearPendingAnimation()
-        const generation = ++this.lifecycle
-        this.cancelHoverTimers()
-        this.closing = false
-        this.entering = false
-        this.placed = false
-        this.mounted = true
-        this.resolvedPlacement = this.getEffectivePlacement()
-        this.open = true
-        this.dispatchEvent(new CustomEvent<void>(
-            'submenu-opened',
-            {
-                bubbles: true,
-                composed: true,
-            },
-        ))
-        if (this.isConnected) {
-            await this.updateComplete
-        }
-        if (generation !== this.lifecycle) {
+        if (wasHidingBeforeClosing) {
+            this.reopenOnClosing = true
+            this.open = true
             return
         }
-        this.showLayer()
-        this.startPositionTracking()
-        if (this.getAnchorElement() && this.getPositionTargetElement()) {
-            await this.updatePosition()
-            if (generation !== this.lifecycle) {
-                return
-            }
-        }
-        this.placed = true
-        this.syncNestedItemMotionDelays()
-        if (!this.quick && !this.prefersReducedMotion()) {
-            this.entering = true
-            if (this.isConnected) {
-                await this.updateComplete
-            }
-            if (generation !== this.lifecycle) {
-                return
-            }
-            await this.animateSurface('open', generation)
-            if (generation !== this.lifecycle) {
-                return
-            }
-            this.entering = false
-        }
+        this.reopenOnClosing = false
+        await this.presenceController.show()
     }
 
     /**
@@ -442,47 +530,14 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
      * (recursive cascade, no depth cap).
      */
     public async hide(): Promise<void> {
-        this.cancelHoverTimers()
+        this.hoverIntentController.cancel()
         if (!this.open || this.isHiding) {
             return
         }
-        this.isHiding = true
-        this.clearPendingAnimation()
-        const generation = ++this.lifecycle
-        this.closeOpenDescendants()
-        this.open = false
-        this.entering = false
-        this.dispatchEvent(new CustomEvent<void>(
-            'submenu-closed',
-            {
-                bubbles: true,
-                composed: true,
-            },
-        ))
-        if (!this.quick && !this.prefersReducedMotion()) {
-            this.closing = true
-            if (this.isConnected) {
-                await this.updateComplete
-            }
-            if (generation !== this.lifecycle) {
-                return
-            }
-            await this.animateSurface('close', generation)
-            if (generation !== this.lifecycle) {
-                return
-            }
-        } else if (this.isConnected) {
-            await this.updateComplete
-            if (generation !== this.lifecycle) {
-                return
-            }
+        if (this.presenceController.phase === OverlayPresencePhases.Closed) {
+            this.presenceController.syncOpenSideEffects(false)
         }
-        this.isHiding = false
-        this.closing = false
-        this.placed = false
-        this.mounted = false
-        this.hideLayer()
-        this.stopPositionTracking()
+        await this.presenceController.hide()
     }
 
     /** Closes the nested surface (alias to hide for @material/web parity). */
@@ -514,66 +569,14 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
      * trigger, with overflow flip / shift clamping.
      */
     public async updatePosition(): Promise<void> {
-        const anchor = this.getAnchorElement()
-        const target = this.getPositionTargetElement()
-        if (!anchor || !target) {
-            return
-        }
-        const { x, y, placement } = await computePosition(anchor, target, {
-            strategy: 'fixed',
-            placement: this.getEffectivePlacement(),
-            middleware: this.createPositionMiddleware(),
-        })
-        if (placement) {
-            this.resolvedPlacement = placement as LegacyMenuPlacement
-        }
-        const bounds = target.getBoundingClientRect?.()
-        if (placement?.startsWith('left')) {
-            const width = bounds?.width ?? 0
-            const viewportWidth = typeof window === 'undefined' ? 0 : window.innerWidth
-            target.style?.removeProperty('left')
-            target.style?.setProperty('right', `${viewportWidth - x - width}px`)
-        } else {
-            target.style?.removeProperty('right')
-            target.style?.setProperty('left', `${x}px`)
-        }
-        if (this.isBlockEndAnchored(placement)) {
-            const height = bounds?.height ?? 0
-            const viewportHeight = typeof window === 'undefined' ? 0 : window.innerHeight
-            target.style?.removeProperty('top')
-            target.style?.setProperty('bottom', `${viewportHeight - y - height}px`)
-            return
-        }
-        target.style?.removeProperty('bottom')
-        target.style?.setProperty('top', `${y}px`)
-    }
-
-    private isBlockEndAnchored(placement: string | undefined): boolean {
-        if (!placement) {
-            return false
-        }
-        return placement === 'top' ||
-            placement.startsWith('top-') ||
-            ((placement.startsWith('left') || placement.startsWith('right')) && placement.endsWith('-end'))
-    }
-
-    /**
-     * The floating-ui middleware chain: gap offset, overflow flip, viewport
-     * shift.
-     */
-    protected createPositionMiddleware(): Middleware[] {
-        return [
-            offset(PositionOffset),
-            flip(),
-            shift({ padding: PositionShiftPadding }),
-        ]
+        await this.positioningController.update()
     }
 
     /**
      * Motion hook: awaits live CSS animations or `animationend` on `.nested-surface`.
      */
-    protected async animateSurface(mode: 'open' | 'close', generation?: number): Promise<void> {
-        await this.waitForAnimations(mode, generation ?? this.lifecycle)
+    protected async animateSurface(mode: 'open' | 'close', _generation?: number): Promise<void> {
+        await this.cssAnimationController.animate(mode)
     }
 
     /** Logic-level reduced-motion gate (mirrors the CSS media query). */
@@ -605,22 +608,7 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
      * close and opens after `openDelay` ms. Blocked while disabled.
      */
     public scheduleOpen(): void {
-        if (this.isDisabledOrSoftDisabled) {
-            return
-        }
-        this.clearTimer(this.closeTimer)
-        this.closeTimer = undefined
-        if (this.isHiding) {
-            void this.show()
-            return
-        }
-        if (this.open || this.openTimer !== undefined) {
-            return
-        }
-        this.openTimer = setTimeout(() => {
-            this.openTimer = undefined
-            void this.show()
-        }, this.openDelay)
+        this.hoverIntentController.scheduleOpen()
     }
 
     /**
@@ -629,33 +617,18 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
      * the submenu (e.g. trigger focused/clicked or child item focused).
      */
     public scheduleClose(): void {
-        this.clearTimer(this.openTimer)
-        this.openTimer = undefined
-        if (!this.open || this.closeTimer !== undefined || this.hasFocusWithin()) {
-            return
-        }
-        this.closeTimer = setTimeout(() => {
-            this.closeTimer = undefined
-            if (!this.hasFocusWithin()) {
-                void this.hide()
-            }
-        }, this.closeDelay)
+        this.hoverIntentController.scheduleClose()
     }
 
     /** Cancels any pending hover-intent open / close timers. */
     public cancelHoverTimers(): void {
-        this.clearTimer(this.openTimer)
-        this.clearTimer(this.closeTimer)
-        this.openTimer = undefined
-        this.closeTimer = undefined
+        this.hoverIntentController.cancel()
     }
 
     /** Focuses the first interactive nested child (item or submenu). */
     public focusFirstItem(): void {
-        const target = this.getNestedFocusableItems().find((item) =>
-            (item.isInteractive ?? true) && !(item.isDisabled ?? item.disabled ?? false))
-        target?.focus()
-        this.updateNestedTabIndices()
+        this.nestedKeyboardController.applyDefaultFocus()
+        this.nestedRovingController.sync()
     }
 
     public override focus(): void {
@@ -679,14 +652,6 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         }
         const items = Array.from(this.querySelectorAll(NestedChildSelector)) as unknown as (HTMLElement & LegacyMenuSubmenuFocusableChild)[]
         return items.filter((el) => el.parentElement?.closest(LegacyMenuSubmenuElement) === (this as unknown))
-    }
-
-    protected closeOpenDescendants(): void {
-        for (const child of this.getNestedSubmenus()) {
-            if (child.open) {
-                void child.hide()
-            }
-        }
     }
 
     protected isRtl(): boolean {
@@ -726,21 +691,25 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
     }
 
     protected readonly handleHostPointerEnter = (): void => {
-        this.scheduleOpen()
+        this.hoverIntentController.handlePointerEnter()
     }
 
     protected readonly handleHostPointerLeave = (): void => {
-        this.scheduleClose()
+        this.hoverIntentController.handlePointerLeave()
     }
 
     protected readonly handleHostFocusIn = (): void => {
-        this.clearTimer(this.closeTimer)
-        this.closeTimer = undefined
+        this.hoverIntentController.handleFocusIn()
     }
 
     private readonly handleNestedPointerOver = (): void => {
-        this.clearTimer(this.closeTimer)
-        this.closeTimer = undefined
+        this.hoverIntentController.handleFocusIn()
+    }
+
+    private readonly handleNestedSubmenuOpened = (event: Event): void => {
+        if (event.target !== this) {
+            this.submenuGroupController.handleSubmenuOpened(event)
+        }
     }
 
     private readonly handleLeadingSlotChange = (): void => {
@@ -756,16 +725,12 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         if (items.length === 0) {
             return
         }
-        const count = items.length
-        const upwards = this.isBlockEndAnchored(this.resolvedPlacement || this.getEffectivePlacement())
-        const openStep = RowEnterSpanMs / count
-        const closeStep = RowExitSpanMs / count
-        for (let index = 0; index < count; index++) {
+        const upwards = isMenuUpwardPlacement(this.resolvedPlacement || this.getEffectivePlacement())
+        const delays = computeMenuStaggerDelays(upwards)(items.length)
+        for (let index = 0; index < items.length; index++) {
             const element = items[index] as unknown as HTMLElement
-            const openIndex = upwards ? count - 1 - index : index
-            const closeIndex = upwards ? index : count - 1 - index
-            element.style?.setProperty('--_menu-item-open-delay', `${openStep * openIndex}ms`)
-            element.style?.setProperty('--_menu-item-close-delay', `${RowExitLeadMs + closeStep * closeIndex}ms`)
+            element.style?.setProperty('--_menu-item-open-delay', `${delays[index].openDelayMs}ms`)
+            element.style?.setProperty('--_menu-item-close-delay', `${delays[index].closeDelayMs}ms`)
         }
     }
 
@@ -781,7 +746,7 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
             disabled: this.isDisabledOrSoftDisabled,
             isRtl: this.isRtl(),
         })
-        if (action === 'open') {
+        if (action === MenuSubmenuKeyActions.Open) {
             event.preventDefault()
             event.stopPropagation()
             void this.show().then(() => {
@@ -789,7 +754,7 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
             })
             return
         }
-        if (action === 'close') {
+        if (action === MenuSubmenuKeyActions.Close) {
             event.preventDefault()
             event.stopPropagation()
             void this.hide().then(() => {
@@ -797,145 +762,26 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
             })
             return
         }
-
         if (!this.open) {
             return
         }
-        const target = event.target as HTMLElement | null
-        if (!target || target === this.triggerElement) {
-            return
-        }
-        const surface = this.getSurfaceElement()
-        const path = typeof event.composedPath === 'function' ? event.composedPath() : []
-        const isFromNested = (typeof this.contains === 'function' && this.contains(target)) ||
-            (typeof surface?.contains === 'function' && surface.contains(target)) ||
-            path.includes(this)
-        if (!isFromNested) {
-            return
-        }
-
-        const isUp = event.key === 'ArrowUp'
-        const isDown = event.key === 'ArrowDown'
-        const isHome = event.key === 'Home'
-        const isEnd = event.key === 'End'
-        const isPrintable = event.key.length === 1 &&
-            !event.ctrlKey && !event.metaKey && !event.altKey &&
-            event.key !== ' '
-
-        if (!isUp && !isDown && !isHome && !isEnd && !isPrintable) {
-            return
-        }
-
-        event.preventDefault()
-        event.stopPropagation()
-
-        if (isPrintable) {
-            this.handleNestedTypeahead(event.key)
-            return
-        }
-
-        if (isHome) {
-            this.activateEdgeNestedItem(true)
-        } else if (isEnd) {
-            this.activateEdgeNestedItem(false)
-        } else if (isDown) {
-            this.activateRelativeNestedItem(1)
-        } else if (isUp) {
-            this.activateRelativeNestedItem(-1)
-        }
-    }
-
-    private isRovingFocusable(item: LegacyMenuSubmenuFocusableChild): boolean {
-        const interactive = item.isInteractive ?? true
-        const disabled = item.isDisabled ?? item.disabled ?? false
-        return interactive && !disabled
-    }
-
-    private isItemFocused(item: LegacyMenuSubmenuFocusableChild): boolean {
-        return typeof (item as unknown as HTMLElement).matches === 'function' &&
-            (item as unknown as HTMLElement).matches(':focus-within')
+        this.nestedKeyboardController.handleKeydown(event)
     }
 
     protected updateNestedTabIndices(): void {
-        const items = this.getNestedFocusableItems()
-        if (items.length === 0) {
-            return
-        }
-        const focusedItem = items.find((item) => this.isItemFocused(item))
-        const firstFocusable = items.find((item) => this.isRovingFocusable(item))
-        const itemToFocus = focusedItem && this.isRovingFocusable(focusedItem) ? focusedItem : firstFocusable
-
-        for (const item of items) {
-            if ('listTabIndex' in item) {
-                item.listTabIndex = item === itemToFocus ? 0 : -1
-            }
-        }
+        this.nestedRovingController.sync()
     }
 
-    private activateRelativeNestedItem(delta: 1 | -1): void {
-        const items = this.getNestedFocusableItems()
-        if (items.length === 0) {
-            return
+    private canHandleNestedKeyboardEvent(event: KeyboardEvent): boolean {
+        const target = event.target as HTMLElement | null
+        if (!target || target === this.triggerElement) {
+            return false
         }
-        const focusedIndex = items.findIndex((item) => this.isItemFocused(item))
-        const startIndex = focusedIndex === -1
-            ? (delta > 0 ? 0 : items.length - 1)
-            : focusedIndex + delta
-
-        for (let i = 0; i < items.length; i++) {
-            let index = startIndex + i * delta
-            index = ((index % items.length) + items.length) % items.length
-            const candidate = items[index]
-            if (this.isRovingFocusable(candidate)) {
-                candidate.focus()
-                this.updateNestedTabIndices()
-                return
-            }
-        }
-    }
-
-    private activateEdgeNestedItem(first: boolean): void {
-        const items = this.getNestedFocusableItems()
-        const target = first
-            ? items.find((item) => this.isRovingFocusable(item))
-            : [...items].reverse().find((item) => this.isRovingFocusable(item))
-        if (target) {
-            target.focus()
-            this.updateNestedTabIndices()
-        }
-    }
-
-    private handleNestedTypeahead(char: string): void {
-        const next = `${this.typeaheadBuffer}${char.toLowerCase()}`
-        let match = this.findNestedTypeaheadMatch(next)
-        let buffer = next
-        if (!match && next.length > 1) {
-            buffer = char.toLowerCase()
-            match = this.findNestedTypeaheadMatch(buffer)
-        }
-        this.typeaheadBuffer = buffer
-        this.clearTypeaheadTimer()
-        if (typeof setTimeout === 'function') {
-            const timer = setTimeout(() => {
-                this.typeaheadBuffer = ''
-                this.typeaheadTimer = null
-            }, this.typeaheadDelay)
-            const withUnref = timer as unknown as { unref?: () => void }
-            if (typeof withUnref.unref === 'function') {
-                withUnref.unref()
-            }
-            this.typeaheadTimer = timer
-        }
-        if (match) {
-            match.focus()
-            this.updateNestedTabIndices()
-        }
-    }
-
-    private findNestedTypeaheadMatch(prefix: string): LegacyMenuSubmenuFocusableChild | undefined {
-        return this.getNestedFocusableItems().find((item) =>
-            this.isRovingFocusable(item) && this.getNestedItemLabel(item).startsWith(prefix),
-        )
+        const surface = this.getSurfaceElement()
+        const path = typeof event.composedPath === 'function' ? event.composedPath() : []
+        return (typeof this.contains === 'function' && this.contains(target))
+            || (typeof surface?.contains === 'function' && surface.contains(target))
+            || path.includes(this)
     }
 
     private getNestedItemLabel(item: LegacyMenuSubmenuFocusableChild): string {
@@ -950,141 +796,19 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         return (raw ?? '').trim().toLowerCase()
     }
 
-    private clearTypeaheadTimer(): void {
-        if (this.typeaheadTimer !== null) {
-            clearTimeout(this.typeaheadTimer)
-            this.typeaheadTimer = null
-        }
-    }
-
-    private clearTimer(timer: ReturnType<typeof setTimeout> | undefined): void {
-        if (timer !== undefined) {
-            clearTimeout(timer)
-        }
-    }
-
-    private showLayer(): void {
-        const layer = this.getLayerElement()
-        if (!layer || typeof layer.showPopover !== 'function') {
-            return
-        }
-        if (layer.matches?.(':popover-open')) {
-            return
-        }
-        try {
-            layer.showPopover()
-        } catch {
-            // Ignore when element is detached or popover is unsupported.
-        }
-    }
-
-    private hideLayer(): void {
-        const layer = this.getLayerElement()
-        if (!layer || typeof layer.hidePopover !== 'function') {
-            return
-        }
-        if (!layer.matches?.(':popover-open')) {
-            return
-        }
-        try {
-            layer.hidePopover()
-        } catch {
-            // Ignore when element is detached or already closed.
-        }
-    }
-
-    private startPositionTracking(): void {
-        this.stopPositionTracking()
-        const anchor = this.getAnchorElement()
-        const target = this.getPositionTargetElement()
-        if (!anchor || !target) {
-            return
-        }
-        target.style?.setProperty('position', 'fixed')
-        target.style?.setProperty('left', '0')
-        target.style?.setProperty('top', '0')
-        target.style?.removeProperty('right')
-        target.style?.removeProperty('bottom')
-        this.cleanupAutoUpdate = autoUpdate(anchor, target, () => {
-            void this.updatePosition()
-        })
-    }
-
-    private stopPositionTracking(): void {
-        this.cleanupAutoUpdate?.()
-        this.cleanupAutoUpdate = null
-        const target = this.getPositionTargetElement()
-        target?.style?.removeProperty('position')
-        target?.style?.removeProperty('left')
-        target?.style?.removeProperty('right')
-        target?.style?.removeProperty('top')
-        target?.style?.removeProperty('bottom')
-    }
-
-    private async waitForAnimations(mode: 'open' | 'close', generation: number): Promise<void> {
-        const surface = this.getSurfaceElement()
-        const animations = surface?.getAnimations?.({ subtree: true }) ?? []
-        if (animations.length === 0) {
-            return
-        }
-        const timeoutMs = (mode === 'open' ? SubmenuEnterMs : SubmenuExitMs) + 40
-        await Promise.race([
-            Promise.all(
-                animations.map((animation) =>
-                    animation.finished.catch(() => undefined),
-                ),
-            ),
-            new Promise<void>((resolve) => {
-                this.pendingAnimationResolve = resolve
-                this.pendingAnimationTimer = setTimeout(() => {
-                    this.pendingAnimationTimer = null
-                    this.pendingAnimationResolve = null
-                    resolve()
-                }, timeoutMs)
-            }),
-        ])
-        if (generation === this.lifecycle) {
-            this.clearPendingAnimation()
-        }
-    }
-
-    private clearPendingAnimation(): void {
-        if (this.pendingAnimationTimer !== null) {
-            clearTimeout(this.pendingAnimationTimer)
-            this.pendingAnimationTimer = null
-        }
-        if (this.pendingAnimationResolve !== null) {
-            const resolve = this.pendingAnimationResolve
-            this.pendingAnimationResolve = null
-            resolve()
-        }
-    }
-
     private readonly handleSurfaceAnimationEnd = (event: AnimationEvent): void => {
         if (event.target !== this.getSurfaceElement()) {
             return
         }
         if (event.animationName === 'mdc-legacy-submenu-enter') {
-            this.clearPendingAnimation()
-            for (const child of this.getNestedSubmenus()) {
-                if (child.open) {
-                    void child.reposition?.()
-                }
-            }
+            this.cssAnimationController.notifyAnimationEnd()
+            void this.submenuGroupController.repositionAll()
         } else if (event.animationName === 'mdc-legacy-submenu-exit') {
-            this.clearPendingAnimation()
+            this.cssAnimationController.notifyAnimationEnd()
         }
     }
 
     private readonly handleTriggerClick = (event: Event): void => {
-        if (this.isDisabledOrSoftDisabled) {
-            event.preventDefault()
-            event.stopPropagation()
-            return
-        }
-        this.cancelHoverTimers()
-        if (!this.open || this.isHiding) {
-            void this.show()
-        }
+        this.hoverIntentController.handleTriggerClick(event)
     }
 }
