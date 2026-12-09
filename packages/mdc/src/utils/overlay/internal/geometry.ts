@@ -4,11 +4,26 @@
  * SPDX-License-Identifier: MIT
  */
 import type { VirtualElement } from '@floating-ui/dom'
-import type { OverlayDirection, OverlayPlacements } from '../overlay-types'
+import { OverlayPlacements, type OverlayDirection } from '../overlay-types'
 
 export interface IOverlayPoint {
     readonly x: number
     readonly y: number
+}
+
+const RtlMirrorMap: Record<OverlayPlacements, OverlayPlacements> = {
+    [OverlayPlacements.Top]: OverlayPlacements.Top,
+    [OverlayPlacements.TopStart]: OverlayPlacements.TopStart,
+    [OverlayPlacements.TopEnd]: OverlayPlacements.TopEnd,
+    [OverlayPlacements.Bottom]: OverlayPlacements.Bottom,
+    [OverlayPlacements.BottomStart]: OverlayPlacements.BottomStart,
+    [OverlayPlacements.BottomEnd]: OverlayPlacements.BottomEnd,
+    [OverlayPlacements.Left]: OverlayPlacements.Right,
+    [OverlayPlacements.LeftStart]: OverlayPlacements.RightStart,
+    [OverlayPlacements.LeftEnd]: OverlayPlacements.RightEnd,
+    [OverlayPlacements.Right]: OverlayPlacements.Left,
+    [OverlayPlacements.RightStart]: OverlayPlacements.LeftStart,
+    [OverlayPlacements.RightEnd]: OverlayPlacements.LeftEnd,
 }
 
 export const getDirectionFromPlacement = (placement: OverlayPlacements): OverlayDirection => {
@@ -17,6 +32,24 @@ export const getDirectionFromPlacement = (placement: OverlayPlacements): Overlay
         return primary
     }
     throw new Error(`Invalid overlay placement: "${placement}"`)
+}
+
+export const mirrorPlacementForRtl = (placement: OverlayPlacements): OverlayPlacements => {
+    if (!Object.prototype.hasOwnProperty.call(RtlMirrorMap, placement)) {
+        throw new Error(`Invalid overlay placement: "${placement}"`)
+    }
+    return RtlMirrorMap[placement]
+}
+
+export const isBlockEndAnchored = (placement: OverlayPlacements | undefined): boolean => {
+    if (placement === undefined) {
+        return false
+    }
+    const direction = getDirectionFromPlacement(placement)
+    if (direction === 'top') {
+        return true
+    }
+    return (direction === 'left' || direction === 'right') && placement.endsWith('-end')
 }
 
 export const assertValidOverlayPoint = (x: number, y: number): IOverlayPoint => {

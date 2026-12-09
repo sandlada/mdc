@@ -3,7 +3,12 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-export { listenForOverlayDismissal } from './dismissal'
-export { createVirtualPointElement, getDirectionFromPlacement } from './geometry'
-export { OverlayMotion } from './motion'
-export { OverlayPositioning } from './positioning'
+export {
+    assertValidOverlayPoint,
+    createVirtualPointElement,
+    getDirectionFromPlacement,
+    getPlacementSlideOffset,
+    isBlockEndAnchored,
+    mirrorPlacementForRtl,
+    type IOverlayPoint,
+} from './geometry'

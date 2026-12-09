@@ -4,6 +4,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
+import type { ReactiveControllerHost } from 'lit'
 import { ContextProvider } from '@lit/context'
 import { Duration, Easing } from '@sandlada/mdk'
 import { html } from 'lit'
@@ -18,7 +19,7 @@ import {
     resolveMotionToken,
     runScaleFadeTransition,
 } from './index'
-import { OverlayMotion } from '../overlay/internal/motion'
+import { OverlayPlacements, OverlayWaapiMotionController } from '../overlay'
 import '../../components/bottom-sheet/bottom-sheet'
 import type { BottomSheet } from '../../components/bottom-sheet/bottom-sheet'
 import '../../components/side-sheet/side-sheet'
@@ -132,32 +133,57 @@ describe('runScaleFadeTransition with MotionScheme', () => {
 })
 
 describe('Motion consumers MotionScheme integration', () => {
-    it('OverlayMotion resolves Expressive and Standard tokens and skips on reduced motion', async () => {
+    it('OverlayWaapiMotionController resolves Expressive and Standard tokens and skips on reduced motion', async () => {
         stubReducedMotion(false)
+        const host = document.createElement('div') as unknown as ReactiveControllerHost & HTMLElement
+        host.addController = vi.fn()
+        host.removeController = vi.fn()
+        host.requestUpdate = vi.fn()
+        Object.defineProperty(host, 'updateComplete', { value: Promise.resolve(true), configurable: true })
         const surface = document.createElement('div')
-        document.body.append(surface)
-        const animate = vi.fn(() => ({
+        document.body.append(host, surface)
+        const cancel = vi.fn()
+        const animate = vi.fn((_keyframes: Keyframe[] | PropertyIndexedKeyframes | null, _options?: number | KeyframeAnimationOptions) => ({
             finished: Promise.resolve(),
-            cancel: vi.fn(),
+            cancel,
         }))
         surface.animate = animate as unknown as typeof surface.animate
 
-        const motion = new OverlayMotion()
-        await motion.play(surface, 'open', 'bottom', 'expressive')
+        let scheme: 'expressive' | 'standard' = 'expressive'
+        const motion = new OverlayWaapiMotionController(host as never, {
+            getSurfaceElement: () => surface,
+            getPlacement: () => OverlayPlacements.Bottom,
+            motionScheme: () => scheme,
+        })
+
+        await motion.animate('open')
         expect(animate.mock.calls[0][1]).toMatchObject({
             duration: Duration.ExpressiveFastSpatial.Value,
             easing: Easing.ExpressiveFastSpatial.ToCSSValue(),
         })
 
-        await motion.play(surface, 'open', 'bottom', 'standard')
+        scheme = 'standard'
+        await motion.animate('open')
         expect(animate.mock.calls[1][1]).toMatchObject({
             duration: Duration.StandardFastSpatial.Value,
             easing: Easing.StandardFastSpatial.ToCSSValue(),
         })
 
         stubReducedMotion(true)
-        await motion.play(surface, 'open', 'bottom', 'standard')
+        await motion.animate('open')
         expect(animate).toHaveBeenCalledTimes(2)
+
+        stubReducedMotion(false)
+        const pending = Promise.withResolvers<void>()
+        animate.mockReturnValueOnce({
+            finished: pending.promise,
+            cancel,
+        })
+        const running = motion.animate('close')
+        motion.hostDisconnected()
+        expect(cancel).toHaveBeenCalledTimes(1)
+        pending.resolve()
+        await running
     })
 
     it('BottomSheet applies motionScheme to open/close animations and honors reduced motion', async () => {
