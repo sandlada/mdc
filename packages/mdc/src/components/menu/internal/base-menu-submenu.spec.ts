@@ -72,10 +72,6 @@ class TestMenuSubmenu extends MDCMenuSubmenu {
         this.animateCalls.push(mode)
     }
 
-    public middlewareNames(): string[] {
-        return this.createPositionMiddleware().map((entry) => entry.name)
-    }
-
     public renderClassState(): Record<string, boolean> {
         return this.getRenderClasses()
     }
@@ -393,9 +389,16 @@ describe('mirrorMenuSubmenuPlacement', () => {
 })
 
 describe('MDCMenuSubmenu positioning (floating-ui)', () => {
-    it('exposes the offset/flip/shift middleware chain', () => {
+    it('configures the offset/flip/shift middleware chain', async () => {
+        resetSubmenuPositionGlobals()
         const submenu = new TestMenuSubmenu()
-        expect(submenu.middlewareNames()).toEqual(['offset', 'flip', 'shift'])
+        submenu.stubAnchor = {} as unknown as HTMLElement
+        submenu.stubSurface = stubSurface() as unknown as HTMLElement
+        await submenu.updatePosition()
+        const afterUpdate = readSubmenuPositionGlobals()
+        expect(afterUpdate.computePositionCalls).toBe(1)
+        const middleware = (afterUpdate.computePositionArgs?.[2] as { middleware: Array<{ name: string }> }).middleware
+        expect(middleware.map((entry) => entry.name)).toEqual(['offset', 'flip', 'shift'])
     })
 
     it('tracks the trigger with autoUpdate and positions via computePosition', async () => {
@@ -411,11 +414,12 @@ describe('MDCMenuSubmenu positioning (floating-ui)', () => {
         expect(globals.autoUpdateCalls).toBe(1)
         expect(globals.autoUpdateArgs?.[0]).toBe(anchor)
         expect(globals.autoUpdateArgs?.[1]).toBe(surface)
+        expect(globals.computePositionCalls).toBe(1)
         const update = globals.autoUpdateArgs?.[2] as () => void
         update()
         await flush()
         const afterUpdate = readSubmenuPositionGlobals()
-        expect(afterUpdate.computePositionCalls).toBe(1)
+        expect(afterUpdate.computePositionCalls).toBe(2)
         expect(afterUpdate.computePositionArgs?.[0]).toBe(anchor)
         expect(afterUpdate.computePositionArgs?.[1]).toBe(surface)
         expect(afterUpdate.computePositionArgs?.[2]).toMatchObject({ placement: 'right-start' })
@@ -423,6 +427,18 @@ describe('MDCMenuSubmenu positioning (floating-ui)', () => {
         expect(middleware.map((entry) => entry.name)).toEqual(['offset', 'flip', 'shift'])
         expect(surface.style.setProperty).toHaveBeenCalledWith('left', '7px')
         expect(surface.style.setProperty).toHaveBeenCalledWith('top', '9px')
+    })
+
+    it('mirrors placement in RTL when positioning', async () => {
+        resetSubmenuPositionGlobals()
+        const submenu = new TestMenuSubmenu()
+        submenu.stubAnchor = {} as unknown as HTMLElement
+        submenu.stubSurface = stubSurface() as unknown as HTMLElement
+        submenu.placement = 'right-start'
+        ;(submenu as unknown as { isRtl: () => boolean }).isRtl = () => true
+        await submenu.updatePosition()
+        const afterUpdate = readSubmenuPositionGlobals()
+        expect(afterUpdate.computePositionArgs?.[2]).toMatchObject({ placement: 'left-start' })
     })
 
     it('updatePosition is a no-op without a trigger or surface', async () => {

@@ -94,7 +94,8 @@ const pressKey = (
 }
 
 const typeahead = (menu: TestMenu, char: string): void => {
-    ;(menu as unknown as { handleTypeahead(c: string): void })['handleTypeahead'](char)
+    const items = (menu as unknown as { cachedItems: MockMenuItem[] }).cachedItems
+    pressKey(menu, items[0], char)
 }
 
 const updateTabIndices = (menu: TestMenu): void => {
@@ -182,7 +183,7 @@ const fireRequestActivation = (menu: TestMenu, item: MockMenuItem): void => {
 const fireOutsidePointerdown = (menu: TestMenu, inside: boolean): void => {
     const target = inside ? menu : {}
     const event = { composedPath: (): unknown[] => [target] } as unknown as Event
-    ;(menu as unknown as { handleDocumentPointerdown(e: Event): void })['handleDocumentPointerdown'](event)
+    ;(menu as unknown as { outsideClick: { handlePointerDown(e: Event): void } }).outsideClick.handlePointerDown(event)
 }
 
 describe('BaseMenu defaults', () => {
@@ -533,9 +534,16 @@ describe('BaseMenu typeahead', () => {
 })
 
 describe('BaseMenu positioning (floating-ui)', () => {
-    it('exposes the offset/flip/shift middleware chain', () => {
+    it('configures the offset/flip/shift middleware chain', async () => {
+        resetPositionGlobals()
         const menu = makeMenu()
-        const middleware = (menu as unknown as { createPositionMiddleware(): Array<{ name: string }> }).createPositionMiddleware()
+        const style = { setProperty: vi.fn(), removeProperty: vi.fn() }
+        patchAnchor(menu, {} as unknown as { focus: ReturnType<typeof vi.fn> })
+        patchSurface(menu, { style })
+        await menu.updatePosition()
+        const afterUpdate = readPositionGlobals()
+        expect(afterUpdate.computePositionCalls).toBe(1)
+        const middleware = (afterUpdate.computePositionArgs?.[2] as { middleware: Array<{ name: string }> }).middleware
         expect(middleware.map((entry) => entry.name)).toEqual(['offset', 'flip', 'shift'])
     })
 
@@ -553,11 +561,12 @@ describe('BaseMenu positioning (floating-ui)', () => {
         expect(globals.autoUpdateCalls).toBe(1)
         expect(globals.autoUpdateArgs?.[0]).toBe(anchor)
         expect(globals.autoUpdateArgs?.[1]).toBe(surface)
+        expect(globals.computePositionCalls).toBe(1)
         const update = globals.autoUpdateArgs?.[2] as () => void
         update()
         await flush()
         const afterUpdate = readPositionGlobals()
-        expect(afterUpdate.computePositionCalls).toBe(1)
+        expect(afterUpdate.computePositionCalls).toBe(2)
         expect(afterUpdate.computePositionArgs?.[0]).toBe(anchor)
         expect(afterUpdate.computePositionArgs?.[1]).toBe(surface)
         expect(afterUpdate.computePositionArgs?.[2]).toMatchObject({ placement: 'top' })
@@ -713,7 +722,7 @@ describe('BaseMenu Escape hierarchy (F2)', () => {
             preventDefault: (): void => { prevented = true },
             composedPath: (): unknown[] => [items[0], openDescendant, menu],
         } as unknown as KeyboardEvent
-        ;(menu as unknown as { handleDocumentKeydown(e: KeyboardEvent): void })['handleDocumentKeydown'](event)
+        ;(menu as unknown as { escapeDismiss: { handleKeyDown(e: KeyboardEvent): void } }).escapeDismiss.handleKeyDown(event)
         ;(menu as unknown as { handleKeydown(e: KeyboardEvent): void })['handleKeydown'](event)
         await flush()
         expect(prevented).toBe(false)
@@ -737,7 +746,7 @@ describe('BaseMenu Escape hierarchy (F2)', () => {
             preventDefault: (): void => { prevented = true },
             composedPath: (): unknown[] => [items[0], closedDescendant, menu],
         } as unknown as KeyboardEvent
-        ;(menu as unknown as { handleDocumentKeydown(e: KeyboardEvent): void })['handleDocumentKeydown'](event)
+        ;(menu as unknown as { escapeDismiss: { handleKeyDown(e: KeyboardEvent): void } }).escapeDismiss.handleKeyDown(event)
         await flush()
         expect(prevented).toBe(true)
         expect(menu.open).toBe(false)
@@ -762,7 +771,7 @@ describe('BaseMenu Escape double-hiding (F8)', () => {
             preventDefault: (): void => { prevented = true },
             composedPath: (): unknown[] => [items[0], menu],
         } as unknown as KeyboardEvent
-        ;(menu as unknown as { handleDocumentKeydown(e: KeyboardEvent): void })['handleDocumentKeydown'](event)
+        ;(menu as unknown as { escapeDismiss: { handleKeyDown(e: KeyboardEvent): void } }).escapeDismiss.handleKeyDown(event)
         ;(menu as unknown as { handleKeydown(e: KeyboardEvent): void })['handleKeydown'](event)
         await flush()
         expect(prevented).toBe(true)

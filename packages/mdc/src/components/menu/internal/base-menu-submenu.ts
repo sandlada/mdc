@@ -13,22 +13,34 @@
  * `calc(100vh - 48px)` max-height with scroll). Placement defaults to
  * `right-start` and mirrors in RTL (logical CSS properties plus
  * `getEffectivePlacement()`); the nested surface is clamped to the viewport
- * with floating-ui offset / flip / shift (same values as the menu container,
- * tracked with autoUpdate). The `quick` prop skips the open / close animation
- * hooks (menu-container idiom). The hover-intent open / close delays
- * (120 / 220 defaults) drive the pointer hover-intent timers.
+ * via `OverlayPositioningController` (offset / flip / shift with RTL mirroring).
+ * The `quick` prop skips the open / close animation hooks (menu-container
+ * idiom). `MenuHoverIntentController` (120 / 220 defaults, `toggleOnClick: false`)
+ * drives pointer hover-intent timers and trigger clicks, and
+ * `MenuSubmenuGroupController` handles cascade close and sibling exclusivity.
  *
  * Right / Enter opens and focuses the first nested item, Left / Escape
  * closes and refocuses the trigger. Nested submenus compose recursively
  * with no depth cap; Escape closes the innermost open level first.
  */
-import { autoUpdate, computePosition, flip, offset, shift, type Middleware } from '@floating-ui/dom'
 import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, query, queryAssignedElements, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../../utils/aria'
 import { mixinDisabledCursor, mixinSoftDisabled } from '../../../utils/behaviors'
 import { composeMixin } from '../../../utils/compose-mixin'
+import {
+    MenuHoverIntentController,
+    MenuNavigationDirections,
+    MenuSubmenuGroupController,
+    mirrorMenuSubmenuPlacement,
+    resolveNextMenuIndex,
+    resolveSubmenuKeyAction,
+    type IMenuSubmenuHandle,
+    type ISubmenuKeyState,
+    type MenuSubmenuKeyActions,
+} from '../../../utils/menu'
+import { OverlayPositioningController } from '../../../utils/overlay'
 import { mixinElevationOptions } from '../../elevation/elevation-options.mixin'
 import { mixinFocusRingOptions } from '../../focus-ring/focus-ring-options.mixin'
 import { mixinRippleOptions } from '../../ripple/ripple-options.mixin'
@@ -63,53 +75,10 @@ export interface MenuSubmenuFocusableChild {
 }
 
 /** Keyboard intent resolved from a key press on the submenu trigger. */
-export type SubmenuKeyAction = 'open' | 'close'
+export type SubmenuKeyAction = MenuSubmenuKeyActions
+export type SubmenuKeyState = ISubmenuKeyState
 
-export interface SubmenuKeyState {
-    readonly open: boolean
-    readonly disabled: boolean
-    readonly isRtl: boolean
-}
-
-/**
- * Resolves an APG submenu key press to an open / close intent.
- * Right (Left in RTL) and Enter open; Left (Right in RTL) and Escape close.
- * Returns `null` when the key carries no submenu intent in the given state.
- */
-export const resolveSubmenuKeyAction = (key: string, state: SubmenuKeyState): SubmenuKeyAction | null => {
-    if (state.disabled) {
-        return null
-    }
-    const openKey = state.isRtl ? 'ArrowLeft' : 'ArrowRight'
-    const closeKey = state.isRtl ? 'ArrowRight' : 'ArrowLeft'
-    if (key === 'Enter' || key === openKey) {
-        return state.open ? null : 'open'
-    }
-    if (key === 'Escape' || key === closeKey) {
-        return state.open ? 'close' : null
-    }
-    return null
-}
-
-/**
- * Mirrors a submenu placement for RTL: `right*` becomes `left*` and vice
- * versa; vertical placements are unchanged.
- */
-export const mirrorMenuSubmenuPlacement = (placement: MenuPlacement): MenuPlacement => {
-    if (placement === 'right') {
-        return 'left'
-    }
-    if (placement === 'left') {
-        return 'right'
-    }
-    if (placement.startsWith('right-')) {
-        return placement.replace('right-', 'left-') as MenuPlacement
-    }
-    if (placement.startsWith('left-')) {
-        return placement.replace('left-', 'right-') as MenuPlacement
-    }
-    return placement
-}
+export { mirrorMenuSubmenuPlacement, resolveSubmenuKeyAction }
 
 const isMenuSubmenuNode = (node: EventTarget): boolean =>
     typeof (node as Element).tagName === 'string' && (node as Element).tagName === 'MDC-MENU-SUBMENU'
@@ -182,9 +151,37 @@ export abstract class BaseMenuSubmenu extends composeMixin(
     @queryAssignedElements({ flatten: true })
     private readonly defaultSlotElements!: HTMLElement[]
 
-    private openTimer: ReturnType<typeof setTimeout> | undefined
-    private closeTimer: ReturnType<typeof setTimeout> | undefined
-    private cleanupAutoUpdate: (() => void) | null = null
+    private readonly positioning = new OverlayPositioningController(this, {
+        getSurfaceElement: () => this.getSurfaceElement(),
+        getAnchorElement: () => this.getAnchorElement(),
+        placement: () => this.placement,
+        offset: PositionOffset,
+        flip: true,
+        shift: PositionShiftPadding,
+        mirrorForRtl: true,
+        isRtl: () => this.isRtl(),
+        preserveStylesOnStop: true,
+    })
+
+    private readonly hoverIntent = new MenuHoverIntentController(this, {
+        isOpen: () => this.open,
+        isDisabled: () => this.isDisabledOrSoftDisabled,
+        getOpenDelay: () => this.openDelay,
+        getCloseDelay: () => this.closeDelay,
+        hasFocusWithin: () => this.hasFocusWithin(),
+        toggleOnClick: false,
+        onOpen: () => this.show(),
+        onClose: () => this.hide(),
+    })
+
+    private readonly submenuGroup = new MenuSubmenuGroupController(this, {
+        getSubmenus: () => this.getNestedSubmenus() as unknown as IMenuSubmenuHandle[],
+        submenuSelector: MenuSubmenuElement,
+        itemSelector: 'mdc-menu-item',
+        isHostOpen: () => this.open,
+        isOwnedItem: (item) =>
+            this.getNestedFocusableItems().includes(item as unknown as MenuSubmenuFocusableChild),
+    })
 
     public override get rippleControl(): HTMLElement | null {
         return this.isDisabledOrSoftDisabled ? null : this.triggerElement
@@ -207,15 +204,17 @@ export abstract class BaseMenuSubmenu extends composeMixin(
         this.addEventListener('pointerleave', this.handleHostPointerLeave)
         this.addEventListener('focusin', this.handleHostFocusIn)
         this.addEventListener('keydown', this.handleHostKeydown)
+        this.addEventListener('submenu-opened', this.handleNestedSubmenuOpened)
+        this.addEventListener('pointerover', this.submenuGroup.handlePointerOver)
     }
 
     public override disconnectedCallback(): void {
-        this.cancelHoverTimers()
-        this.stopPositionTracking()
         this.removeEventListener('pointerenter', this.handleHostPointerEnter)
         this.removeEventListener('pointerleave', this.handleHostPointerLeave)
         this.removeEventListener('focusin', this.handleHostFocusIn)
         this.removeEventListener('keydown', this.handleHostKeydown)
+        this.removeEventListener('submenu-opened', this.handleNestedSubmenuOpened)
+        this.removeEventListener('pointerover', this.submenuGroup.handlePointerOver)
         super.disconnectedCallback()
     }
 
@@ -236,9 +235,12 @@ export abstract class BaseMenuSubmenu extends composeMixin(
         }
         if (changedProperties.has('open') || changedProperties.has('placement')) {
             if (this.open) {
-                this.startPositionTracking()
+                if (!this.positioning.isTracking() || changedProperties.has('placement')) {
+                    this.positioning.start()
+                    void this.positioning.update()
+                }
             } else {
-                this.stopPositionTracking()
+                this.positioning.stop()
             }
         }
         const hostClasses = this.getHostClasses()
@@ -338,9 +340,9 @@ export abstract class BaseMenuSubmenu extends composeMixin(
         if (this.isDisabledOrSoftDisabled || this.open) {
             return
         }
-        this.cancelHoverTimers()
+        this.hoverIntent.cancel()
         this.open = true
-        this.startPositionTracking()
+        this.positioning.start()
         this.dispatchEvent(new CustomEvent<IMDCMenuSubmenuOpenedDetail>(
             'submenu-opened',
             {
@@ -355,6 +357,13 @@ export abstract class BaseMenuSubmenu extends composeMixin(
         if (this.isConnected) {
             await this.updateComplete
         }
+        if (!this.open) {
+            return
+        }
+        await this.positioning.update()
+        if (!this.open) {
+            return
+        }
         if (!this.quick && !this.prefersReducedMotion()) {
             await this.animateSurface('open')
         }
@@ -365,13 +374,13 @@ export abstract class BaseMenuSubmenu extends composeMixin(
      * (recursive cascade, no depth cap).
      */
     public async hide(): Promise<void> {
-        this.cancelHoverTimers()
+        this.hoverIntent.cancel()
         if (!this.open) {
             return
         }
         this.closeOpenDescendants()
         this.open = false
-        this.stopPositionTracking()
+        this.positioning.stop()
         this.dispatchEvent(new CustomEvent<IMDCMenuSubmenuClosedDetail>(
             'submenu-closed',
             {
@@ -394,30 +403,7 @@ export abstract class BaseMenuSubmenu extends composeMixin(
      * motion can drive it without a full show cycle.
      */
     public async updatePosition(): Promise<void> {
-        const anchor = this.getAnchorElement()
-        const surface = this.getSurfaceElement()
-        if (!anchor || !surface) {
-            return
-        }
-        const { x, y } = await computePosition(anchor, surface, {
-            placement: this.getEffectivePlacement(),
-            middleware: this.createPositionMiddleware(),
-        })
-        surface.style?.setProperty('left', `${x}px`)
-        surface.style?.setProperty('top', `${y}px`)
-    }
-
-    /**
-     * The floating-ui middleware chain: gap offset, overflow flip, viewport
-     * shift. Same values as the menu container. Split out so specs can assert
-     * the chain without DOM measurements.
-     */
-    protected createPositionMiddleware(): Middleware[] {
-        return [
-            offset(PositionOffset),
-            flip(),
-            shift({ padding: PositionShiftPadding }),
-        ]
+        await this.positioning.update()
     }
 
     /**
@@ -455,18 +441,7 @@ export abstract class BaseMenuSubmenu extends composeMixin(
      * close and opens after `openDelay` ms. Blocked while disabled.
      */
     public scheduleOpen(): void {
-        if (this.isDisabledOrSoftDisabled) {
-            return
-        }
-        this.clearTimer(this.closeTimer)
-        this.closeTimer = undefined
-        if (this.open || this.openTimer !== undefined) {
-            return
-        }
-        this.openTimer = setTimeout(() => {
-            this.openTimer = undefined
-            void this.show()
-        }, this.openDelay)
+        this.hoverIntent.scheduleOpen()
     }
 
     /**
@@ -475,25 +450,12 @@ export abstract class BaseMenuSubmenu extends composeMixin(
      * the submenu (e.g. trigger clicked or child item focused).
      */
     public scheduleClose(): void {
-        this.clearTimer(this.openTimer)
-        this.openTimer = undefined
-        if (!this.open || this.closeTimer !== undefined || this.hasFocusWithin()) {
-            return
-        }
-        this.closeTimer = setTimeout(() => {
-            this.closeTimer = undefined
-            if (!this.hasFocusWithin()) {
-                void this.hide()
-            }
-        }, this.closeDelay)
+        this.hoverIntent.scheduleClose()
     }
 
     /** Cancels any pending hover-intent open / close timers. */
     public cancelHoverTimers(): void {
-        this.clearTimer(this.openTimer)
-        this.clearTimer(this.closeTimer)
-        this.openTimer = undefined
-        this.closeTimer = undefined
+        this.hoverIntent.cancel()
     }
 
     /** Focuses the first interactive nested child (item or submenu). */
@@ -528,11 +490,7 @@ export abstract class BaseMenuSubmenu extends composeMixin(
 
     /** Closes every open nested submenu descendant (recursive via `hide`). */
     protected closeOpenDescendants(): void {
-        for (const child of this.getNestedSubmenus()) {
-            if (child.open) {
-                void child.hide()
-            }
-        }
+        void this.submenuGroup.closeAll()
     }
 
     protected isRtl(): boolean {
@@ -576,16 +534,15 @@ export abstract class BaseMenuSubmenu extends composeMixin(
     }
 
     protected readonly handleHostPointerEnter = (): void => {
-        this.scheduleOpen()
+        this.hoverIntent.handlePointerEnter()
     }
 
     protected readonly handleHostPointerLeave = (): void => {
-        this.scheduleClose()
+        this.hoverIntent.handlePointerLeave()
     }
 
     protected readonly handleHostFocusIn = (): void => {
-        this.clearTimer(this.closeTimer)
-        this.closeTimer = undefined
+        this.hoverIntent.handleFocusIn()
     }
 
     protected readonly handleHostKeydown = (event: KeyboardEvent): void => {
@@ -642,73 +599,24 @@ export abstract class BaseMenuSubmenu extends composeMixin(
         }
         event.preventDefault()
         event.stopPropagation()
-        let nextItem: MenuSubmenuFocusableChild | undefined
+        const isFocusable = (item: MenuSubmenuFocusableChild): boolean => this.isNestedItemFocusable(item)
+        let nextIndex = -1
         if (isHome) {
-            nextItem = this.findNextFocusableItem(items, 0, 1)
+            nextIndex = resolveNextMenuIndex(MenuNavigationDirections.First, -1, isFocusable)(items)
         } else if (isEnd) {
-            nextItem = this.findNextFocusableItem(items, items.length - 1, -1)
+            nextIndex = resolveNextMenuIndex(MenuNavigationDirections.Last, -1, isFocusable)(items)
         } else {
             const focusedIndex = items.indexOf(target)
-            const delta: 1 | -1 = isUp ? -1 : 1
-            const startIndex = focusedIndex === -1
-                ? (delta > 0 ? 0 : items.length - 1)
-                : focusedIndex + delta
-            nextItem = this.findNextFocusableItem(items, startIndex, delta)
+            const direction = isUp ? MenuNavigationDirections.Previous : MenuNavigationDirections.Next
+            nextIndex = resolveNextMenuIndex(direction, focusedIndex, isFocusable)(items)
         }
-        nextItem?.focus()
+        if (nextIndex !== -1) {
+            items[nextIndex].focus()
+        }
     }
 
     private isNestedItemFocusable(item: MenuSubmenuFocusableChild): boolean {
         return (item.isInteractive ?? true) && !(item.isDisabled ?? item.disabled ?? false)
-    }
-
-    private findNextFocusableItem(
-        items: MenuSubmenuFocusableChild[],
-        startIndex: number,
-        step: 1 | -1,
-    ): MenuSubmenuFocusableChild | undefined {
-        for (let i = 0; i < items.length; i++) {
-            let index = startIndex + i * step
-            index = ((index % items.length) + items.length) % items.length
-            const item = items[index]
-            if (this.isNestedItemFocusable(item)) {
-                return item
-            }
-        }
-        return undefined
-    }
-
-    private clearTimer(timer: ReturnType<typeof setTimeout> | undefined): void {
-        if (timer !== undefined) {
-            clearTimeout(timer)
-        }
-    }
-
-    private startPositionTracking(): void {
-        this.stopPositionTracking()
-        const anchor = this.getAnchorElement()
-        const surface = this.getSurfaceElement()
-        if (!anchor || !surface) {
-            return
-        }
-        surface.style?.setProperty('position', 'fixed')
-        surface.style?.setProperty('left', '0')
-        surface.style?.setProperty('top', '0')
-        this.cleanupAutoUpdate = autoUpdate(anchor, surface, () => {
-            void this.updatePosition()
-        })
-    }
-
-    /**
-     * Stops the autoUpdate loop only. The inline `position` / `left` / `top`
-     * styles stay on the surface so the close fade runs in place
-     * (`allow-discrete` keeps the surface rendered until the transition
-     * ends; menu-container idiom). `startPositionTracking()` rewrites them
-     * on every open and they are inert under `display: none`.
-     */
-    private stopPositionTracking(): void {
-        this.cleanupAutoUpdate?.()
-        this.cleanupAutoUpdate = null
     }
 
     /**
@@ -738,6 +646,14 @@ export abstract class BaseMenuSubmenu extends composeMixin(
         )
     }
 
+    private readonly handleNestedSubmenuOpened = (event: Event): void => {
+        const detail = (event as CustomEvent<IMDCMenuSubmenuOpenedDetail>).detail
+        if (detail?.submenu === this || event.target === this) {
+            return
+        }
+        this.submenuGroup.handleSubmenuOpened(event)
+    }
+
     private readonly handleSlotChange = (): void => {
         this.propagateVariantToChildren()
     }
@@ -762,14 +678,6 @@ export abstract class BaseMenuSubmenu extends composeMixin(
     }
 
     private readonly handleTriggerClick = (event: Event): void => {
-        if (this.isDisabledOrSoftDisabled) {
-            event.preventDefault()
-            event.stopPropagation()
-            return
-        }
-        this.cancelHoverTimers()
-        if (!this.open) {
-            void this.show()
-        }
+        this.hoverIntent.handleTriggerClick(event)
     }
 }
