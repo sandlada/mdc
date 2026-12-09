@@ -207,4 +207,46 @@ describe('MDCLegacyMenu DOM integration', () => {
         expect(menu.open).toBe(false)
         expect(document.activeElement).toBe(trigger)
     })
+
+    it('closes sibling submenus on submenu-opened and closes on outside click unless stayOpenOnOutsideClick', async () => {
+        const host = mount(`
+            <div>
+                <button id="outside-btn" type="button">Outside</button>
+                <mdc-legacy-menu quick>
+                    <button slot="trigger" type="button">Open</button>
+                    <mdc-legacy-menu-submenu id="sub-a" quick label="Sub A">
+                        <mdc-legacy-menu-item label="A1"></mdc-legacy-menu-item>
+                    </mdc-legacy-menu-submenu>
+                    <mdc-legacy-menu-submenu id="sub-b" quick label="Sub B">
+                        <mdc-legacy-menu-item label="B1"></mdc-legacy-menu-item>
+                    </mdc-legacy-menu-submenu>
+                </mdc-legacy-menu>
+            </div>
+        `)
+        const menu = host.querySelector('mdc-legacy-menu') as MDCLegacyMenu
+        const subA = host.querySelector('#sub-a') as MDCLegacyMenuSubmenu
+        const subB = host.querySelector('#sub-b') as MDCLegacyMenuSubmenu
+        const outsideBtn = host.querySelector('#outside-btn') as HTMLButtonElement
+        await Promise.all([menu.updateComplete, subA.updateComplete, subB.updateComplete])
+
+        await menu.show()
+        await subA.show()
+        expect(subA.open).toBe(true)
+
+        await subB.show()
+        await new Promise((r) => setTimeout(r, 0))
+        expect(subB.open).toBe(true)
+        expect(subA.open).toBe(false)
+
+        menu.stayOpenOnOutsideClick = true
+        outsideBtn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))
+        await new Promise((r) => setTimeout(r, 0))
+        expect(menu.open).toBe(true)
+
+        menu.stayOpenOnOutsideClick = false
+        outsideBtn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, composed: true }))
+        await new Promise((r) => setTimeout(r, 0))
+        expect(menu.open).toBe(false)
+        expect(subB.open).toBe(false)
+    })
 })

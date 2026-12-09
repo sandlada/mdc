@@ -28,8 +28,9 @@ vi.mock('@floating-ui/dom', () => ({
         return { x: 7, y: 9 }
     },
     offset: (value: unknown) => ({ name: 'offset', options: value }),
-    flip: () => ({ name: 'flip' }),
+    flip: (value?: unknown) => ({ name: 'flip', options: value }),
     shift: (value: unknown) => ({ name: 'shift', options: value }),
+    arrow: (value?: unknown) => ({ name: 'arrow', options: value }),
 }))
 
 const stubItem = (focus: () => void, disabled = false): LegacyMenuSubmenuFocusableChild => ({
@@ -72,7 +73,10 @@ class TestLegacyMenuSubmenu extends MDCLegacyMenuSubmenu {
     }
 
     public middlewareNames(): string[] {
-        return this.createPositionMiddleware().map((entry) => entry.name)
+        const args = readLegacySubmenuPositionGlobals().computePositionArgs?.[2] as
+            | { middleware?: Array<{ name: string }> }
+            | undefined
+        return args?.middleware?.map((entry) => entry.name) ?? []
     }
 
     public renderClassState(): Record<string, boolean> {
@@ -98,8 +102,9 @@ class TestLegacyMenuSubmenu extends MDCLegacyMenuSubmenu {
 }
 
 const flush = async (): Promise<void> => {
-    await Promise.resolve()
-    await Promise.resolve()
+    for (let i = 0; i < 6; i++) {
+        await Promise.resolve()
+    }
 }
 
 type LegacySubmenuPositionGlobals = {
@@ -344,8 +349,12 @@ describe('mirrorLegacyMenuSubmenuPlacement', () => {
 })
 
 describe('MDCLegacyMenuSubmenu positioning (floating-ui)', () => {
-    it('exposes the offset/flip/shift middleware chain', () => {
+    it('exposes the offset/flip/shift middleware chain', async () => {
+        resetLegacySubmenuPositionGlobals()
         const submenu = new TestLegacyMenuSubmenu()
+        submenu.stubAnchor = {} as unknown as HTMLElement
+        submenu.stubSurface = stubSurface() as unknown as HTMLElement
+        await submenu.show()
         expect(submenu.middlewareNames()).toEqual(['offset', 'flip', 'shift'])
     })
 

@@ -23,8 +23,9 @@ vi.mock('@floating-ui/dom', () => ({
         return { x: 7, y: 9 }
     },
     offset: (value: unknown) => ({ name: 'offset', options: value }),
-    flip: () => ({ name: 'flip' }),
+    flip: (value?: unknown) => ({ name: 'flip', options: value }),
     shift: (value: unknown) => ({ name: 'shift', options: value }),
+    arrow: (value?: unknown) => ({ name: 'arrow', options: value }),
 }))
 
 class TestLegacyMenu extends BaseLegacyMenu {}
@@ -95,11 +96,12 @@ const pressKey = (
 }
 
 const typeahead = (menu: TestLegacyMenu, char: string): void => {
-    ;(menu as unknown as { handleTypeahead(c: string): void })['handleTypeahead'](char)
+    const items = (menu as unknown as { cachedItems: MockLegacyMenuItem[] }).cachedItems
+    pressKey(menu, items[0], char)
 }
 
 const updateTabIndices = (menu: TestLegacyMenu): void => {
-    ;(menu as unknown as { updateTabIndices(): void })['updateTabIndices']()
+    ;(menu as unknown as { rovingController: { sync(): void } }).rovingController.sync()
 }
 
 const patchAnchor = (menu: TestLegacyMenu, anchor: { focus: ReturnType<typeof vi.fn> }): void => {
@@ -183,7 +185,7 @@ const fireRequestActivation = (menu: TestLegacyMenu, item: MockLegacyMenuItem): 
 const fireOutsidePointerdown = (menu: TestLegacyMenu, inside: boolean): void => {
     const target = inside ? menu : {}
     const event = { composedPath: (): unknown[] => [target] } as unknown as Event
-    ;(menu as unknown as { handleDocumentPointerdown(e: Event): void })['handleDocumentPointerdown'](event)
+    ;(menu as unknown as { outsideClickController: { handlePointerDown(e: Event): void } }).outsideClickController.handlePointerDown(event)
 }
 
 describe('BaseLegacyMenu defaults', () => {
@@ -555,9 +557,13 @@ describe('BaseLegacyMenu typeahead', () => {
 })
 
 describe('BaseLegacyMenu positioning (floating-ui)', () => {
-    it('exposes the offset/flip/shift middleware chain', () => {
+    it('exposes the offset/flip/shift middleware chain', async () => {
+        resetPositionGlobals()
         const menu = makeMenu()
-        const middleware = (menu as unknown as { createPositionMiddleware(): Array<{ name: string }> }).createPositionMiddleware()
+        patchAnchor(menu, { focus: vi.fn() })
+        patchSurface(menu, { style: { setProperty: vi.fn(), removeProperty: vi.fn() } })
+        await menu.show()
+        const middleware = (readPositionGlobals().computePositionArgs?.[2] as { middleware: Array<{ name: string }> }).middleware
         expect(middleware.map((entry) => entry.name)).toEqual(['offset', 'flip', 'shift'])
     })
 
@@ -586,21 +592,23 @@ describe('BaseLegacyMenu positioning (floating-ui)', () => {
         const middleware = (afterUpdate.computePositionArgs?.[2] as { middleware: Array<{ name: string }> }).middleware
         expect(middleware.map((entry) => entry.name)).toEqual(['offset', 'flip', 'shift'])
         expect(style.setProperty).toHaveBeenCalledWith('left', '7px')
-        expect(style.setProperty).toHaveBeenCalledWith('top', '9px')
+        expect(style.setProperty).toHaveBeenCalledWith('bottom', '-9px')
     })
 
     it('anchors upward placements to the block-end edge', () => {
         const menu = makeMenu()
-        const isBlockEndAnchored = (menu as unknown as { isBlockEndAnchored(placement: string | undefined): boolean })
-            .isBlockEndAnchored
+        const setResolved = (placement: typeof menu.placement | undefined): boolean => {
+            ;(menu as unknown as { resolvedPlacement?: typeof menu.placement }).resolvedPlacement = placement
+            return (menu as unknown as { getRenderClasses(): Record<string, boolean> }).getRenderClasses()['is-above']
+        }
 
-        expect(isBlockEndAnchored('top')).toBe(true)
-        expect(isBlockEndAnchored('top-start')).toBe(true)
-        expect(isBlockEndAnchored('left-end')).toBe(true)
-        expect(isBlockEndAnchored('right-end')).toBe(true)
-        expect(isBlockEndAnchored('bottom-end')).toBe(false)
-        expect(isBlockEndAnchored('right-start')).toBe(false)
-        expect(isBlockEndAnchored(undefined)).toBe(false)
+        expect(setResolved('top')).toBe(true)
+        expect(setResolved('top-start')).toBe(true)
+        expect(setResolved('left-end')).toBe(true)
+        expect(setResolved('right-end')).toBe(true)
+        expect(setResolved('bottom-end')).toBe(false)
+        expect(setResolved('right-start')).toBe(false)
+        expect(setResolved(undefined)).toBe(false)
     })
 
     it('updatePosition is a no-op without an anchor or surface', async () => {
@@ -812,7 +820,7 @@ describe('BaseLegacyMenu Escape hierarchy (F2)', () => {
             preventDefault: (): void => { prevented = true },
             composedPath: (): unknown[] => [items[0], openDescendant, menu],
         } as unknown as KeyboardEvent
-        ;(menu as unknown as { handleDocumentKeydown(e: KeyboardEvent): void })['handleDocumentKeydown'](event)
+        ;(menu as unknown as { escapeController: { handleKeyDown(e: KeyboardEvent): void } }).escapeController.handleKeyDown(event)
         ;(menu as unknown as { handleKeydown(e: KeyboardEvent): void })['handleKeydown'](event)
         await flush()
         expect(prevented).toBe(false)
@@ -836,7 +844,7 @@ describe('BaseLegacyMenu Escape hierarchy (F2)', () => {
             preventDefault: (): void => { prevented = true },
             composedPath: (): unknown[] => [items[0], closedDescendant, menu],
         } as unknown as KeyboardEvent
-        ;(menu as unknown as { handleDocumentKeydown(e: KeyboardEvent): void })['handleDocumentKeydown'](event)
+        ;(menu as unknown as { escapeController: { handleKeyDown(e: KeyboardEvent): void } }).escapeController.handleKeyDown(event)
         await flush()
         expect(prevented).toBe(true)
         expect(menu.open).toBe(false)
@@ -861,7 +869,7 @@ describe('BaseLegacyMenu Escape double-hiding (F8)', () => {
             preventDefault: (): void => { prevented = true },
             composedPath: (): unknown[] => [items[0], menu],
         } as unknown as KeyboardEvent
-        ;(menu as unknown as { handleDocumentKeydown(e: KeyboardEvent): void })['handleDocumentKeydown'](event)
+        ;(menu as unknown as { escapeController: { handleKeyDown(e: KeyboardEvent): void } }).escapeController.handleKeyDown(event)
         ;(menu as unknown as { handleKeydown(e: KeyboardEvent): void })['handleKeydown'](event)
         await flush()
         expect(prevented).toBe(true)
@@ -938,7 +946,7 @@ describe('BaseLegacyMenu enterprise features & parity', () => {
         menu.anchorElement = anchor
         await menu.show()
         const event = { composedPath: (): unknown[] => [anchor] } as unknown as Event
-        ;(menu as unknown as { handleDocumentPointerdown(e: Event): void }).handleDocumentPointerdown(event)
+        ;(menu as unknown as { outsideClickController: { handlePointerDown(e: Event): void } }).outsideClickController.handlePointerDown(event)
         await flush()
         expect(menu.open).toBe(true)
     })
@@ -950,14 +958,14 @@ describe('BaseLegacyMenu enterprise features & parity', () => {
         // With stayOpenOnFocusout = false, moving focus to an outside element closes menu
         const outsideEl = { contains: () => false } as unknown as HTMLElement
         const focusoutEvent = { relatedTarget: outsideEl } as unknown as FocusEvent
-        ;(menu as unknown as { handleFocusout(e: FocusEvent): void }).handleFocusout(focusoutEvent)
+        ;(menu as unknown as { focusOutController: { handleFocusOut(e: FocusEvent): void } }).focusOutController.handleFocusOut(focusoutEvent)
         await flush()
         expect(menu.open).toBe(false)
 
         // With stayOpenOnFocusout = true, it stays open
         await menu.show()
         menu.stayOpenOnFocusout = true
-        ;(menu as unknown as { handleFocusout(e: FocusEvent): void }).handleFocusout(focusoutEvent)
+        ;(menu as unknown as { focusOutController: { handleFocusOut(e: FocusEvent): void } }).focusOutController.handleFocusOut(focusoutEvent)
         await flush()
         expect(menu.open).toBe(true)
     })
@@ -1007,18 +1015,27 @@ describe('BaseLegacyMenu enterprise features & parity', () => {
         expect((menu as unknown as { getRenderClasses(): Record<string, boolean> }).getRenderClasses()['has-overflow']).toBe(true)
     })
 
-    it('createPositionMiddleware respects xOffset, yOffset, and flip settings', () => {
+    it('positioning middleware respects xOffset, yOffset, and flip settings', async () => {
+        resetPositionGlobals()
         const menu = makeMenu()
+        patchAnchor(menu, { focus: vi.fn() })
+        patchSurface(menu, { style: { setProperty: vi.fn(), removeProperty: vi.fn() } })
         menu.xOffset = 15
         menu.yOffset = 25
         menu.noHorizontalFlip = true
         menu.noVerticalFlip = true
 
-        const middleware = (menu as unknown as { createPositionMiddleware(): Array<{ name: string; options?: unknown }> }).createPositionMiddleware()
+        await menu.show()
+        const middleware = (readPositionGlobals().computePositionArgs?.[2] as { middleware: Array<{ name: string; options?: unknown }> }).middleware
         const offsetEntry = middleware.find((m) => m.name === 'offset')
+        const flipEntry = middleware.find((m) => m.name === 'flip')
         expect(offsetEntry?.options).toEqual({
             mainAxis: 6 + 25,
             crossAxis: 15,
+        })
+        expect(flipEntry?.options).toEqual({
+            mainAxis: false,
+            crossAxis: false,
         })
     })
 
@@ -1081,7 +1098,7 @@ describe('BaseLegacyMenu enterprise features & parity', () => {
         }) as unknown as typeof menu.querySelectorAll
 
         const event = { target: targetSubmenu } as unknown as Event
-        ;(menu as unknown as { handleSubmenuOpened(e: Event): void }).handleSubmenuOpened(event)
+        ;(menu as unknown as { submenuGroupController: { handleSubmenuOpened(e: Event): void } }).submenuGroupController.handleSubmenuOpened(event)
         expect(siblingSubmenu.hide).toHaveBeenCalledTimes(1)
     })
 
