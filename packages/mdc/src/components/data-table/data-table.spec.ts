@@ -12,6 +12,23 @@ import {
     type IDataTableColumn,
 } from './data-table.interface'
 import {
+    findColumnIndex,
+    findRowIndex,
+    insertColumnAt,
+    insertRowsAt,
+    moveColumnByTarget,
+    moveRowByTarget,
+    pruneColumnSortState,
+    pruneColumnWidth,
+    pruneKeys,
+    removeColumnByTarget,
+    removeRowsByTargets,
+    replaceKey,
+    updateCellByTarget,
+    updateColumnByTarget,
+    updateRowByTarget,
+} from './internal/data-table-mutations'
+import {
     calculateVirtualRange,
     computeSelectAllState,
     filterRows,
@@ -284,6 +301,192 @@ describe('data-table pure functions', () => {
             expect(css).toContain('.footer[hidden]')
             const reducedBlock = css.match(/@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\}\s*\}/)?.[0] ?? ''
             expect(reducedBlock).toContain('.resize-handle::after')
+        })
+    })
+
+    describe('data-table mutations', () => {
+        interface Item {
+            id: string
+            name: string
+            calories: number
+            [key: string]: unknown
+        }
+
+        const baseColumns: IDataTableColumn<Item>[] = [
+            { key: 'name', label: 'Name', sortable: true },
+            { key: 'calories', label: 'Calories', numeric: true, sortable: true },
+            { key: 'fat', label: 'Fat' },
+        ]
+
+        const baseRows: Item[] = [
+            { id: '1', name: 'Frozen yogurt', calories: 159 },
+            { id: '2', name: 'Ice cream', calories: 237 },
+            { id: '3', name: 'Eclair', calories: 262 },
+        ]
+
+        it('finds row and column indices by key or index and returns -1 for invalid targets', () => {
+            expect(findRowIndex<Item>('2', 'id')(baseRows)).toBe(1)
+            expect(findRowIndex<Item>(0, 'id')(baseRows)).toBe(0)
+            expect(findRowIndex<Item>('missing', 'id')(baseRows)).toBe(-1)
+            expect(findRowIndex<Item>(99, 'id')(baseRows)).toBe(-1)
+            expect(findRowIndex<Item>(-1, 'id')(baseRows)).toBe(-1)
+            expect(findRowIndex<Item>('constructor', 'id')(baseRows)).toBe(-1)
+
+            expect(findColumnIndex<Item>('calories')(baseColumns)).toBe(1)
+            expect(findColumnIndex<Item>(2)(baseColumns)).toBe(2)
+            expect(findColumnIndex<Item>('toString')(baseColumns)).toBe(-1)
+            expect(findColumnIndex<Item>(1.5)(baseColumns)).toBe(-1)
+        })
+
+        it('inserts rows at end, index, before, and after without mutating source', () => {
+            const appended = insertRowsAt<Item>(
+                [{ id: '4', name: 'Cupcake', calories: 305 }],
+                undefined,
+                'id',
+            )(baseRows)
+            expect(appended.rows.map((r) => r.id)).toEqual(['1', '2', '3', '4'])
+            expect(appended.toIndex).toBe(3)
+            expect(appended.affectedKeys).toEqual(['4'])
+            expect(baseRows).toHaveLength(3)
+
+            const before = insertRowsAt<Item>(
+                [{ id: '4', name: 'Cupcake', calories: 305 }],
+                { before: '2' },
+                'id',
+            )(baseRows)
+            expect(before.rows.map((r) => r.id)).toEqual(['1', '4', '2', '3'])
+            expect(before.toIndex).toBe(1)
+
+            const after = insertRowsAt<Item>(
+                [{ id: '4', name: 'Cupcake', calories: 305 }],
+                { after: '2' },
+                'id',
+            )(baseRows)
+            expect(after.rows.map((r) => r.id)).toEqual(['1', '2', '4', '3'])
+            expect(after.toIndex).toBe(2)
+
+            const empty = insertRowsAt<Item>([], 0, 'id')(baseRows)
+            expect(empty.rows).toEqual(baseRows)
+            expect(empty.affectedKeys).toEqual([])
+        })
+
+        it('removes single, multiple, and deduplicated rows by key and index', () => {
+            const removed = removeRowsByTargets<Item>(['2', 0, '2'], 'id')(baseRows)
+            expect(removed.rows.map((r) => r.id)).toEqual(['3'])
+            expect(removed.affectedKeys).toEqual(['2', '1'])
+            expect(removed.fromIndex).toBe(0)
+            expect(baseRows).toHaveLength(3)
+
+            const empty = removeRowsByTargets<Item>([], 'id')(baseRows)
+            expect(empty.rows).toEqual(baseRows)
+            expect(empty.affectedKeys).toEqual([])
+        })
+
+        it('updates a row immutably via patch or updater and reports key changes', () => {
+            const patched = updateRowByTarget<Item>('2', { calories: 250 }, 'id')(baseRows)
+            expect(patched.rows[1]).toEqual({ id: '2', name: 'Ice cream', calories: 250 })
+            expect(patched.rows[1]).not.toBe(baseRows[1])
+            expect(baseRows[1].calories).toBe(237)
+            expect(patched.oldKey).toBe('2')
+            expect(patched.newKey).toBe('2')
+
+            const keyChanged = updateRowByTarget<Item>(
+                0,
+                (row) => ({ ...row, id: '10', name: `${row.name}!` }),
+                'id',
+            )(baseRows)
+            expect(keyChanged.oldKey).toBe('1')
+            expect(keyChanged.newKey).toBe('10')
+            expect(keyChanged.rows[0].name).toBe('Frozen yogurt!')
+        })
+
+        it('moves rows forward, backward, and treats self-move as no-op', () => {
+            const forward = moveRowByTarget<Item>('1', { before: '3' }, 'id')(baseRows)
+            expect(forward.moved).toBe(true)
+            expect(forward.fromIndex).toBe(0)
+            expect(forward.toIndex).toBe(1)
+            expect(forward.rows.map((r) => r.id)).toEqual(['2', '1', '3'])
+
+            const backward = moveRowByTarget<Item>('3', { before: '1' }, 'id')(baseRows)
+            expect(backward.moved).toBe(true)
+            expect(backward.fromIndex).toBe(2)
+            expect(backward.toIndex).toBe(0)
+            expect(backward.rows.map((r) => r.id)).toEqual(['3', '1', '2'])
+
+            const afterEnd = moveRowByTarget<Item>(0, { after: '3' }, 'id')(baseRows)
+            expect(afterEnd.rows.map((r) => r.id)).toEqual(['2', '3', '1'])
+
+            const selfMove = moveRowByTarget<Item>('2', { after: '2' }, 'id')(baseRows)
+            expect(selfMove.moved).toBe(false)
+            expect(selfMove.rows.map((r) => r.id)).toEqual(['1', '2', '3'])
+        })
+
+        it('inserts, removes, updates, and moves columns immutably', () => {
+            const inserted = insertColumnAt<Item>(
+                { key: 'protein', label: 'Protein' },
+                { after: 'name' },
+            )(baseColumns)
+            expect(inserted.columns.map((c) => c.key)).toEqual(['name', 'protein', 'calories', 'fat'])
+            expect(inserted.toIndex).toBe(1)
+
+            const removed = removeColumnByTarget<Item>('calories')(baseColumns)
+            expect(removed.columns.map((c) => c.key)).toEqual(['name', 'fat'])
+            expect(removed.affectedKeys).toEqual(['calories'])
+            expect(removed.fromIndex).toBe(1)
+
+            const updated = updateColumnByTarget<Item>(0, { label: 'Dessert' })(baseColumns)
+            expect(updated.columns[0].label).toBe('Dessert')
+            expect(baseColumns[0].label).toBe('Name')
+
+            const moved = moveColumnByTarget<Item>('fat', 0)(baseColumns)
+            expect(moved.moved).toBe(true)
+            expect(moved.columns.map((c) => c.key)).toEqual(['fat', 'name', 'calories'])
+        })
+
+        it('updates a single cell immutably and handles Object.is no-op', () => {
+            const updated = updateCellByTarget<Item>('2', 'calories', 999, baseColumns, 'id')(baseRows)
+            expect(updated.changed).toBe(true)
+            expect(updated.oldValue).toBe(237)
+            expect(updated.value).toBe(999)
+            expect(updated.rows[1].calories).toBe(999)
+            expect(baseRows[1].calories).toBe(237)
+
+            const noop = updateCellByTarget<Item>('2', 'calories', 237, baseColumns, 'id')(baseRows)
+            expect(noop.changed).toBe(false)
+
+            const nanRows: Item[] = [{ id: '1', name: 'A', calories: Number.NaN }]
+            const nanNoop = updateCellByTarget<Item>('1', 'calories', Number.NaN, baseColumns, 'id')(nanRows)
+            expect(nanNoop.changed).toBe(false)
+        })
+
+        it.each([
+            ['missing row key', () => removeRowsByTargets<Item>(['missing'], 'id')(baseRows), 'Target row "missing" not found'],
+            ['prototype key', () => removeRowsByTargets<Item>(['constructor'], 'id')(baseRows), 'Target row "constructor" not found'],
+            ['negative row index', () => removeRowsByTargets<Item>([-1], 'id')(baseRows), 'Invalid row index'],
+            ['out-of-bounds row index', () => removeRowsByTargets<Item>([3], 'id')(baseRows), 'Invalid row index'],
+            ['duplicate row key on insert', () => insertRowsAt<Item>([{ id: '1', name: 'Dup', calories: 1 }], undefined, 'id')(baseRows), 'Duplicate row key "1"'],
+            ['duplicate row key in batch', () => insertRowsAt<Item>([{ id: '9', name: 'A', calories: 1 }, { id: '9', name: 'B', calories: 2 }], undefined, 'id')(baseRows), 'Duplicate row key "9"'],
+            ['duplicate row key on update', () => updateRowByTarget<Item>('1', { id: '2' }, 'id')(baseRows), 'Duplicate row key "2"'],
+            ['invalid insert index', () => insertRowsAt<Item>([{ id: '4', name: 'D', calories: 1 }], 4, 'id')(baseRows), 'Invalid row insert index'],
+            ['conflicting position keys', () => insertRowsAt<Item>([{ id: '4', name: 'D', calories: 1 }], { before: '1', after: '2' } as never, 'id')(baseRows), 'specify exactly one of "before" or "after"'],
+            ['empty column key on insert', () => insertColumnAt<Item>({ key: '', label: 'Empty' })(baseColumns), 'Invalid column key'],
+            ['duplicate column key on insert', () => insertColumnAt<Item>({ key: 'name', label: 'Dup' })(baseColumns), 'Duplicate column key "name"'],
+            ['missing column on remove', () => removeColumnByTarget<Item>('toString')(baseColumns), 'Target column "toString" not found'],
+            ['changing column key on update', () => updateColumnByTarget<Item>('name', (col) => ({ ...col, key: 'other' }))(baseColumns), 'Cannot change column key'],
+            ['invalid move index', () => moveColumnByTarget<Item>('name', 3)(baseColumns), 'Invalid column move index'],
+        ])('throws fail-fast error for %s', (_label, fn, expectedMessage) => {
+            expect(fn).toThrow(expectedMessage)
+        })
+
+        it('synchronizes auxiliary state helpers immutably', () => {
+            expect(pruneKeys(['2', '4'])(['1', '2', '3'])).toEqual(['1', '3'])
+            expect(replaceKey('2', '20')(['1', '2', '3'])).toEqual(['1', '20', '3'])
+            expect(replaceKey('2', '1')(['1', '2', '3'])).toEqual(['1', '3'])
+            expect(pruneColumnWidth('calories')({ name: 120, calories: 100 })).toEqual({ name: 120 })
+            expect(pruneColumnSortState('calories')([
+                { key: 'calories', direction: DataTableSortDirection.Ascending },
+                { key: 'name', direction: DataTableSortDirection.Descending },
+            ])).toEqual([{ key: 'name', direction: DataTableSortDirection.Descending }])
         })
     })
 })

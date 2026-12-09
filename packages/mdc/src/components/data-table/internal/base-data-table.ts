@@ -25,15 +25,22 @@ import type {
 } from '../../pagination/pagination.interface'
 import '../../progress-indicator/progress-indicator'
 import {
+    DataTableCellChangeEvent,
     DataTableColumnResizeEvent,
+    DataTableColumnsChangeEvent,
     DataTableColumnVisibilityChangeEvent,
     DataTableExpandChangeEvent,
+    DataTableMutationOperation,
     DataTableRowClickEvent,
+    DataTableRowsChangeEvent,
     DataTableSelectionChangeEvent,
     DataTableSelectionMode,
     DataTableSortChangeEvent,
     DataTableSortDirection,
+    type DataTableColumnTarget,
+    type DataTablePosition,
     type DataTableRowRecord,
+    type DataTableRowTarget,
     type DataTableSize,
     type DataTableVariant,
     type IDataTableColumn,
@@ -41,12 +48,32 @@ import {
     type IDataTableColumnVisibilityChangeDetail,
     type IDataTableSortState,
     type IMDCDataTable,
+    type IMDCDataTableCellChangeDetail,
+    type IMDCDataTableColumnsChangeDetail,
     type IMDCDataTableExpandChangeDetail,
     type IMDCDataTableRowClickDetail,
+    type IMDCDataTableRowsChangeDetail,
     type IMDCDataTableSelectionChangeDetail,
     type IMDCDataTableSortChangeDetail,
 } from '../data-table.interface'
 import { DataTableStyles } from '../data-table.style'
+import {
+    findColumnIndex,
+    findRowIndex,
+    insertColumnAt,
+    insertRowsAt,
+    moveColumnByTarget,
+    moveRowByTarget,
+    pruneColumnSortState,
+    pruneColumnWidth,
+    pruneKeys,
+    removeColumnByTarget,
+    removeRowsByTargets,
+    replaceKey,
+    updateCellByTarget,
+    updateColumnByTarget,
+    updateRowByTarget,
+} from './data-table-mutations'
 import {
     calculateVirtualRange,
     clampColumnWidth,
@@ -426,6 +453,272 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
      */
     public toggleRowExpansion(key: string): void {
         this.commitExpansion(key)
+    }
+
+    /**
+     * Returns the row matching `target` (resolved key or 0-based index), or `undefined` if not found.
+     */
+    public getRow(target: DataTableRowTarget): T | undefined {
+        const index = this.getRowIndex(target)
+        return index >= 0 ? this.rows[index] : undefined
+    }
+
+    /**
+     * Returns the 0-based index in `rows` for `target`, or `-1` if not found.
+     */
+    public getRowIndex(target: DataTableRowTarget): number {
+        return findRowIndex<T>(target, this.rowKey)(this.rows)
+    }
+
+    /**
+     * Inserts a single row at `position` (defaults to the end of `rows`).
+     */
+    public insertRow(row: T, position?: DataTablePosition): boolean {
+        return this.insertRows([row], position)
+    }
+
+    /**
+     * Inserts multiple rows at `position` (defaults to the end of `rows`).
+     */
+    public insertRows(rows: readonly T[], position?: DataTablePosition): boolean {
+        const result = insertRowsAt<T>(rows, position, this.rowKey)(this.rows)
+        if (result.affectedKeys.length === 0) return false
+        return this.commitRowsMutation({
+            operation: DataTableMutationOperation.Insert,
+            rows: result.rows,
+            oldRows: this.rows,
+            affectedKeys: result.affectedKeys,
+            toIndex: result.toIndex,
+        })
+    }
+
+    /**
+     * Removes the row matching `target` and cleans up selection/expansion state.
+     */
+    public removeRow(target: DataTableRowTarget): boolean {
+        return this.removeRows([target])
+    }
+
+    /**
+     * Removes all rows matching `targets` and cleans up selection/expansion state.
+     */
+    public removeRows(targets: readonly DataTableRowTarget[]): boolean {
+        const result = removeRowsByTargets<T>(targets, this.rowKey)(this.rows)
+        if (result.affectedKeys.length === 0) return false
+        return this.commitRowsMutation(
+            {
+                operation: DataTableMutationOperation.Remove,
+                rows: result.rows,
+                oldRows: this.rows,
+                affectedKeys: result.affectedKeys,
+                fromIndex: result.fromIndex,
+            },
+            () => {
+                const nextSelected = pruneKeys(result.affectedKeys)(this.selectedKeys)
+                if (nextSelected.length !== this.selectedKeys.length) {
+                    this.selectedKeys = nextSelected
+                }
+                const nextExpanded = pruneKeys(result.affectedKeys)(this.expandedKeys)
+                if (nextExpanded.length !== this.expandedKeys.length) {
+                    this.expandedKeys = nextExpanded
+                }
+            },
+        )
+    }
+
+    /**
+     * Immutably updates the row matching `target` via a partial patch or updater function.
+     */
+    public updateRow(
+        target: DataTableRowTarget,
+        patch: Partial<T> | ((row: T, index: number) => T),
+    ): boolean {
+        const result = updateRowByTarget<T>(target, patch, this.rowKey)(this.rows)
+        return this.commitRowsMutation(
+            {
+                operation: DataTableMutationOperation.Update,
+                rows: result.rows,
+                oldRows: this.rows,
+                affectedKeys: [result.newKey],
+                fromIndex: result.index,
+                toIndex: result.index,
+            },
+            () => {
+                if (result.oldKey !== result.newKey) {
+                    this.selectedKeys = replaceKey(result.oldKey, result.newKey)(this.selectedKeys)
+                    this.expandedKeys = replaceKey(result.oldKey, result.newKey)(this.expandedKeys)
+                }
+            },
+        )
+    }
+
+    /**
+     * Moves a row from `from` to `to`.
+     */
+    public moveRow(from: DataTableRowTarget, to: DataTablePosition): boolean {
+        const result = moveRowByTarget<T>(from, to, this.rowKey)(this.rows)
+        if (!result.moved) return false
+        return this.commitRowsMutation({
+            operation: DataTableMutationOperation.Move,
+            rows: result.rows,
+            oldRows: this.rows,
+            affectedKeys: [result.key],
+            fromIndex: result.fromIndex,
+            toIndex: result.toIndex,
+        })
+    }
+
+    /**
+     * Returns the column definition matching `target`, or `undefined` if not found.
+     */
+    public getColumn(target: DataTableColumnTarget): IDataTableColumn<T> | undefined {
+        const index = this.getColumnIndex(target)
+        return index >= 0 ? this.columns[index] : undefined
+    }
+
+    /**
+     * Returns the 0-based index in `columns` for `target`, or `-1` if not found.
+     */
+    public getColumnIndex(target: DataTableColumnTarget): number {
+        return findColumnIndex<T>(target)(this.columns)
+    }
+
+    /**
+     * Inserts a column at `position` (defaults to the end of `columns`).
+     */
+    public insertColumn(column: IDataTableColumn<T>, position?: DataTablePosition): boolean {
+        const result = insertColumnAt<T>(column, position)(this.columns)
+        return this.commitColumnsMutation({
+            operation: DataTableMutationOperation.Insert,
+            columns: result.columns,
+            oldColumns: this.columns,
+            affectedKeys: result.affectedKeys,
+            toIndex: result.toIndex,
+        })
+    }
+
+    /**
+     * Removes the column matching `target` and cleans up visibility, width, and sort state.
+     */
+    public removeColumn(target: DataTableColumnTarget): boolean {
+        const result = removeColumnByTarget<T>(target)(this.columns)
+        const removedKey = result.affectedKeys[0]
+        return this.commitColumnsMutation(
+            {
+                operation: DataTableMutationOperation.Remove,
+                columns: result.columns,
+                oldColumns: this.columns,
+                affectedKeys: result.affectedKeys,
+                fromIndex: result.fromIndex,
+            },
+            () => {
+                const nextHidden = pruneKeys([removedKey])(this.hiddenColumnKeys)
+                if (nextHidden.length !== this.hiddenColumnKeys.length) {
+                    this.hiddenColumnKeys = nextHidden
+                }
+                if (Object.hasOwn(this.columnWidths, removedKey)) {
+                    this.columnWidths = pruneColumnWidth(removedKey)(this.columnWidths)
+                }
+                const nextSortState = pruneColumnSortState(removedKey)(this.sortState)
+                if (nextSortState.length !== this.sortState.length) {
+                    this.sortState = nextSortState
+                    const primary = nextSortState[0]
+                    this.sortBy = primary?.key ?? ''
+                    this.sortDirection = primary?.direction ?? DataTableSortDirection.None
+                } else if (this.sortBy === removedKey) {
+                    this.sortBy = ''
+                    this.sortDirection = DataTableSortDirection.None
+                }
+            },
+        )
+    }
+
+    /**
+     * Immutably updates the column matching `target` without changing `column.key`.
+     */
+    public updateColumn(
+        target: DataTableColumnTarget,
+        patch:
+            | Partial<Omit<IDataTableColumn<T>, 'key'>>
+            | ((column: IDataTableColumn<T>, index: number) => IDataTableColumn<T>),
+    ): boolean {
+        const result = updateColumnByTarget<T>(target, patch)(this.columns)
+        return this.commitColumnsMutation({
+            operation: DataTableMutationOperation.Update,
+            columns: result.columns,
+            oldColumns: this.columns,
+            affectedKeys: [result.key],
+            fromIndex: result.index,
+            toIndex: result.index,
+        })
+    }
+
+    /**
+     * Moves a column from `from` to `to`.
+     */
+    public moveColumn(from: DataTableColumnTarget, to: DataTablePosition): boolean {
+        const result = moveColumnByTarget<T>(from, to)(this.columns)
+        if (!result.moved) return false
+        return this.commitColumnsMutation({
+            operation: DataTableMutationOperation.Move,
+            columns: result.columns,
+            oldColumns: this.columns,
+            affectedKeys: [result.key],
+            fromIndex: result.fromIndex,
+            toIndex: result.toIndex,
+        })
+    }
+
+    /**
+     * Reads the value of the cell at `(rowTarget, columnTarget)`, or `undefined` if not found.
+     */
+    public getCell(rowTarget: DataTableRowTarget, columnTarget: DataTableColumnTarget): unknown {
+        const rowIndex = this.getRowIndex(rowTarget)
+        const columnIndex = this.getColumnIndex(columnTarget)
+        if (rowIndex < 0 || columnIndex < 0) return undefined
+        return this.rows[rowIndex][this.columns[columnIndex].key]
+    }
+
+    /**
+     * Immutably updates a single cell value and dispatches a cancelable `cell-change` event.
+     */
+    public updateCell(
+        rowTarget: DataTableRowTarget,
+        columnTarget: DataTableColumnTarget,
+        value: unknown,
+    ): boolean {
+        const result = updateCellByTarget<T>(
+            rowTarget,
+            columnTarget,
+            value,
+            this.columns,
+            this.rowKey,
+        )(this.rows)
+        if (!result.changed) return false
+
+        const detail: IMDCDataTableCellChangeDetail<T> = {
+            rowKey: result.rowKey,
+            rowIndex: result.rowIndex,
+            columnKey: result.columnKey,
+            oldValue: result.oldValue,
+            value: result.value,
+            oldRow: result.oldRow,
+            row: result.row,
+        }
+        const event = new CustomEvent<IMDCDataTableCellChangeDetail<T>>(DataTableCellChangeEvent, {
+            detail,
+            bubbles: true,
+            composed: true,
+            cancelable: true,
+        })
+        if (!this.dispatchEvent(event)) return false
+
+        this.rows = result.rows
+        if (result.rowKey !== result.newRowKey) {
+            this.selectedKeys = replaceKey(result.rowKey, result.newRowKey)(this.selectedKeys)
+            this.expandedKeys = replaceKey(result.rowKey, result.newRowKey)(this.expandedKeys)
+        }
+        return true
     }
 
     protected override render(): TemplateResult {
@@ -1243,6 +1536,38 @@ export abstract class BaseDataTable<T extends DataTableRowRecord = DataTableRowR
         })
         if (!this.dispatchEvent(event)) return false
         this.selectedKeys = nextKeys
+        return true
+    }
+
+    private commitRowsMutation(
+        detail: IMDCDataTableRowsChangeDetail<T>,
+        syncState?: () => void,
+    ): boolean {
+        const event = new CustomEvent<IMDCDataTableRowsChangeDetail<T>>(DataTableRowsChangeEvent, {
+            detail,
+            bubbles: true,
+            composed: true,
+            cancelable: true,
+        })
+        if (!this.dispatchEvent(event)) return false
+        this.rows = detail.rows
+        syncState?.()
+        return true
+    }
+
+    private commitColumnsMutation(
+        detail: IMDCDataTableColumnsChangeDetail<T>,
+        syncState?: () => void,
+    ): boolean {
+        const event = new CustomEvent<IMDCDataTableColumnsChangeDetail<T>>(DataTableColumnsChangeEvent, {
+            detail,
+            bubbles: true,
+            composed: true,
+            cancelable: true,
+        })
+        if (!this.dispatchEvent(event)) return false
+        this.columns = detail.columns
+        syncState?.()
         return true
     }
 

@@ -65,6 +65,38 @@ export const DataTableRowClickEvent = 'row-click'
 export const DataTableExpandChangeEvent = 'expand-change'
 export const DataTableColumnVisibilityChangeEvent = 'column-visibility-change'
 export const DataTableColumnResizeEvent = 'column-resize'
+export const DataTableRowsChangeEvent = 'rows-change'
+export const DataTableColumnsChangeEvent = 'columns-change'
+export const DataTableCellChangeEvent = 'cell-change'
+
+/**
+ * Programmatic mutation operation kind for `<mdc-data-table>`.
+ */
+export const DataTableMutationOperation = {
+    Insert: 'insert',
+    Remove: 'remove',
+    Update: 'update',
+    Move: 'move',
+} as const
+export type DataTableMutationOperation =
+    (typeof DataTableMutationOperation)[keyof typeof DataTableMutationOperation]
+
+/** Identifies a row by its resolved string row key or 0-based index in `rows`. */
+export type DataTableRowTarget = string | number
+
+/** Identifies a column by its `key` string or 0-based index in `columns`. */
+export type DataTableColumnTarget = string | number
+
+/**
+ * Insertion or move destination position.
+ * - `number`: 0-based index (`0..length` for insert, `0..length - 1` for move).
+ * - `{ before: string }`: immediately before the item matching the key.
+ * - `{ after: string }`: immediately after the item matching the key.
+ */
+export type DataTablePosition =
+    | number
+    | { before: string; after?: never }
+    | { after: string; before?: never }
 
 export type DataTableRowRecord = Record<string, unknown>
 
@@ -156,6 +188,34 @@ export interface IMDCDataTableExpandChangeDetail<T extends DataTableRowRecord = 
     expandedRows: T[]
     key: string
     expanded: boolean
+}
+
+export interface IMDCDataTableRowsChangeDetail<T extends DataTableRowRecord = DataTableRowRecord> {
+    operation: DataTableMutationOperation
+    rows: T[]
+    oldRows: T[]
+    affectedKeys: string[]
+    fromIndex?: number
+    toIndex?: number
+}
+
+export interface IMDCDataTableColumnsChangeDetail<T extends DataTableRowRecord = DataTableRowRecord> {
+    operation: DataTableMutationOperation
+    columns: IDataTableColumn<T>[]
+    oldColumns: IDataTableColumn<T>[]
+    affectedKeys: string[]
+    fromIndex?: number
+    toIndex?: number
+}
+
+export interface IMDCDataTableCellChangeDetail<T extends DataTableRowRecord = DataTableRowRecord> {
+    rowKey: string
+    rowIndex: number
+    columnKey: string
+    oldValue: unknown
+    value: unknown
+    oldRow: T
+    row: T
 }
 
 export interface IMDCDataTableAttributes<T extends DataTableRowRecord = DataTableRowRecord> {
@@ -258,6 +318,9 @@ export interface IMDCDataTableEvents<T extends DataTableRowRecord = DataTableRow
     'expand-change': CustomEvent<IMDCDataTableExpandChangeDetail<T>>
     'column-visibility-change': CustomEvent<IDataTableColumnVisibilityChangeDetail>
     'column-resize': CustomEvent<IDataTableColumnResizeDetail>
+    'rows-change': CustomEvent<IMDCDataTableRowsChangeDetail<T>>
+    'columns-change': CustomEvent<IMDCDataTableColumnsChangeDetail<T>>
+    'cell-change': CustomEvent<IMDCDataTableCellChangeDetail<T>>
     'page-change': CustomEvent<IMDCPaginationPageChangeDetail>
     'page-size-change': CustomEvent<IMDCPaginationPageSizeChangeDetail>
 }
@@ -270,4 +333,23 @@ export interface IMDCDataTable<T extends DataTableRowRecord = DataTableRowRecord
     expandRow(key: string): void
     collapseRow(key: string): void
     toggleRowExpansion(key: string): void
+    getRow(target: DataTableRowTarget): T | undefined
+    getRowIndex(target: DataTableRowTarget): number
+    insertRow(row: T, position?: DataTablePosition): boolean
+    insertRows(rows: readonly T[], position?: DataTablePosition): boolean
+    removeRow(target: DataTableRowTarget): boolean
+    removeRows(targets: readonly DataTableRowTarget[]): boolean
+    updateRow(target: DataTableRowTarget, patch: Partial<T> | ((row: T, index: number) => T)): boolean
+    moveRow(from: DataTableRowTarget, to: DataTablePosition): boolean
+    getColumn(target: DataTableColumnTarget): IDataTableColumn<T> | undefined
+    getColumnIndex(target: DataTableColumnTarget): number
+    insertColumn(column: IDataTableColumn<T>, position?: DataTablePosition): boolean
+    removeColumn(target: DataTableColumnTarget): boolean
+    updateColumn(
+        target: DataTableColumnTarget,
+        patch: Partial<Omit<IDataTableColumn<T>, 'key'>> | ((column: IDataTableColumn<T>, index: number) => IDataTableColumn<T>),
+    ): boolean
+    moveColumn(from: DataTableColumnTarget, to: DataTablePosition): boolean
+    getCell(rowTarget: DataTableRowTarget, columnTarget: DataTableColumnTarget): unknown
+    updateCell(rowTarget: DataTableRowTarget, columnTarget: DataTableColumnTarget, value: unknown): boolean
 }

@@ -31,6 +31,11 @@ declare global {
  * @fires selection-change - Cancelable event dispatched when row selection changes.
  * @fires row-click - Dispatched when a body row is clicked.
  * @fires expand-change - Cancelable event dispatched when a row is expanded or collapsed.
+ * @fires column-visibility-change - Cancelable event dispatched when a column's visibility is toggled.
+ * @fires column-resize - Cancelable event dispatched when a column is resized.
+ * @fires rows-change - Cancelable event dispatched when rows are inserted, removed, updated, or moved programmatically.
+ * @fires columns-change - Cancelable event dispatched when columns are inserted, removed, updated, or moved programmatically.
+ * @fires cell-change - Cancelable event dispatched when a single cell value is updated programmatically.
  * @fires page-change - Cancelable event dispatched when pagination page changes.
  * @fires page-size-change - Cancelable event dispatched when pagination page size changes.
  *

@@ -28,6 +28,32 @@ table.rows = [
 - **Column resizing**: set `resizable-columns` to drag a header edge or focus it and press `ArrowLeft` / `ArrowRight`. Widths are stored in `columnWidths` and emitted through `column-resize`.
 - **Row virtualization**: set `virtualized` with a positive `estimated-row-height` to render only the visible window plus `virtual-overscan` rows. Spacer rows preserve the full scroll height. Virtualization requires fixed row heights and is incompatible with `expandable` detail rows.
 
+## Programmatic Mutation API
+
+`<mdc-data-table>` supports immutable programmatic mutations and queries for rows, columns, and cells.
+
+- **Targets**: rows (`DataTableRowTarget`) and columns (`DataTableColumnTarget`) can be addressed either by string key (`rowKey` / `column.key`) or 0-based source index.
+- **Positions**: `insert*` and `move*` accept `DataTablePosition` (`number`, `{ before: key }`, or `{ after: key }`).
+- **State Sync & Cancelation**: all mutations dispatch cancelable `rows-change`, `columns-change`, or `cell-change` events and return `boolean` (`false` if prevented or no-op). Committing updates automatically synchronizes `selectedKeys`, `expandedKeys`, `hiddenColumnKeys`, `columnWidths`, `sortState`, `sortBy`, and `sortDirection`.
+
+```ts
+// Rows
+table.insertRow({ id: '3', name: 'Eclair', calories: 262, fat: 16 }, { after: '1' })
+table.moveRow('3', 0)
+table.updateRow('3', { calories: 280 })
+table.removeRow('3')
+
+// Columns
+table.insertColumn({ key: 'protein', label: 'Protein (g)', numeric: true }, { before: 'fat' })
+table.moveColumn('protein', 1)
+table.updateColumn('protein', { label: 'Protein' })
+table.removeColumn('protein')
+
+// Cells
+const calories = table.getCell('1', 'calories')
+table.updateCell('1', 'calories', 175)
+```
+
 ## Events
 
 | Event | Detail |
@@ -38,6 +64,9 @@ table.rows = [
 | `expand-change` | `{ expandedKeys, expandedRows, key, expanded }` |
 | `column-visibility-change` | `{ hiddenColumnKeys, visibleColumnKeys, key, visible }` |
 | `column-resize` | `{ key, oldWidth, width }` |
+| `rows-change` | `{ operation, rows, oldRows, affectedKeys, fromIndex?, toIndex? }` |
+| `columns-change` | `{ operation, columns, oldColumns, affectedKeys, fromIndex?, toIndex? }` |
+| `cell-change` | `{ rowKey, rowIndex, columnKey, oldValue, value, oldRow, row }` |
 | `page-change` / `page-size-change` | Forwarded from the compact pagination footer. |
 
 ## Slots

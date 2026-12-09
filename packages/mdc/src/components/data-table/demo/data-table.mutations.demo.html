@@ -1,0 +1,84 @@
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+    <mdc-button id="dt-mut-add-row" variant="tonal">Insert Row</mdc-button>
+    <mdc-button id="dt-mut-move-row" variant="outlined">Move First Row to End</mdc-button>
+    <mdc-button id="dt-mut-update-cell" variant="outlined">Boost First Calories +50</mdc-button>
+    <mdc-button id="dt-mut-remove-row" variant="outlined">Remove Selected Rows</mdc-button>
+    <mdc-button id="dt-mut-toggle-col" variant="outlined">Insert / Remove Protein Column</mdc-button>
+    <mdc-button id="dt-mut-move-col" variant="outlined">Move Calories First</mdc-button>
+    <mdc-button id="dt-mut-rename-col" variant="outlined">Rename Name Header</mdc-button>
+</div>
+<mdc-data-table
+    id="dt-mutations"
+    title="Programmatic Mutations"
+    selection-mode="multiple"
+    row-selectable
+></mdc-data-table>
+<script type="module">
+    const root = document.currentScript?.getRootNode?.() ?? document
+    const el = root.getElementById?.('dt-mutations') ?? document.getElementById('dt-mutations')
+    if (el) {
+        let nextId = 4
+        el.columns = [
+            { key: 'name', label: 'Dessert', sortable: true },
+            { key: 'calories', label: 'Calories', numeric: true, sortable: true },
+            { key: 'fat', label: 'Fat (g)', numeric: true, sortable: true },
+        ]
+        el.rows = [
+            { id: '1', name: 'Frozen yogurt', calories: 159, fat: 6 },
+            { id: '2', name: 'Ice cream sandwich', calories: 237, fat: 9 },
+            { id: '3', name: 'Eclair', calories: 262, fat: 16 },
+        ]
+
+        const bind = (id, handler) => {
+            const btn = root.getElementById?.(id) ?? document.getElementById(id)
+            btn?.addEventListener('click', handler)
+        }
+
+        bind('dt-mut-add-row', () => {
+            const id = String(nextId++)
+            el.insertRow({ id, name: `Treat #${id}`, calories: 120 + Number(id) * 15, fat: 4, protein: 5 }, 0)
+        })
+
+        bind('dt-mut-move-row', () => {
+            if (el.rows.length > 1) {
+                el.moveRow(0, el.rows.length - 1)
+            }
+        })
+
+        bind('dt-mut-update-cell', () => {
+            if (el.rows.length > 0) {
+                const current = Number(el.getCell(0, 'calories') ?? 0)
+                el.updateCell(0, 'calories', current + 50)
+            }
+        })
+
+        bind('dt-mut-remove-row', () => {
+            if (el.selectedKeys.length > 0) {
+                el.removeRows([...el.selectedKeys])
+            }
+        })
+
+        bind('dt-mut-toggle-col', () => {
+            if (el.getColumn('protein')) {
+                el.removeColumn('protein')
+            } else {
+                el.insertColumn({ key: 'protein', label: 'Protein (g)', numeric: true }, { after: 'calories' })
+            }
+        })
+
+        bind('dt-mut-move-col', () => {
+            if (el.getColumn('calories')) {
+                el.moveColumn('calories', 0)
+            }
+        })
+
+        bind('dt-mut-rename-col', () => {
+            const col = el.getColumn('name')
+            if (col) {
+                el.updateColumn('name', {
+                    label: col.label === 'Dessert' ? 'Sweet Treat' : 'Dessert',
+                })
+            }
+        })
+    }
+</script>

@@ -13,7 +13,10 @@ import './index'
 import type { MDCDataTable } from './data-table'
 import type {
     IDataTableColumn,
+    IMDCDataTableCellChangeDetail,
+    IMDCDataTableColumnsChangeDetail,
     IMDCDataTableExpandChangeDetail,
+    IMDCDataTableRowsChangeDetail,
     IMDCDataTableSelectionChangeDetail,
     IMDCDataTableSortChangeDetail,
 } from './data-table.interface'
@@ -469,5 +472,141 @@ describe('mdc-data-table (DOM)', () => {
         el.page = 2
         await el.updateComplete
         expect(getLiveText()).toBe('第 2 页，共 2 页')
+    })
+
+    it('inserts, updates, moves, and removes rows programmatically and syncs selection/expansion state', async () => {
+        const el = await fixture<MDCDataTable<Dessert>>(html`
+            <mdc-data-table
+                selection-mode="multiple"
+                expandable
+                .columns=${Columns}
+                .rows=${Rows}
+                .selectedKeys=${['1', '2']}
+                .expandedKeys=${['2']}
+            ></mdc-data-table>
+        `)
+        await el.updateComplete
+
+        expect(el.getRow('2')?.name).toBe('Ice cream sandwich')
+        expect(el.getRowIndex('2')).toBe(1)
+
+        const insertPromise = oneEvent<CustomEvent<IMDCDataTableRowsChangeDetail<Dessert>>>(el, 'rows-change')
+        expect(el.insertRow({ id: '5', name: 'Donut', calories: 452, fat: 25 }, { before: '2' })).toBe(true)
+        const insertEvent = await insertPromise
+        await el.updateComplete
+
+        expect(insertEvent.detail.operation).toBe('insert')
+        expect(insertEvent.detail.affectedKeys).toEqual(['5'])
+        expect(insertEvent.detail.toIndex).toBe(1)
+        const bodyNamesAfterInsert = Array.from(el.shadowRoot!.querySelectorAll('tbody tr:not(.expanded-row) td:nth-child(3)')).map((td) => td.textContent?.trim())
+        expect(bodyNamesAfterInsert).toEqual(['Frozen yogurt', 'Donut', 'Ice cream sandwich', 'Eclair', 'Cupcake'])
+
+        expect(el.moveRow('5', 0)).toBe(true)
+        await el.updateComplete
+        expect(el.rows[0].id).toBe('5')
+
+        expect(el.updateRow('2', { id: '20', name: 'Gelato' })).toBe(true)
+        await el.updateComplete
+        expect(el.selectedKeys).toEqual(['1', '20'])
+        expect(el.expandedKeys).toEqual(['20'])
+        expect(el.getRow('20')?.name).toBe('Gelato')
+
+        expect(el.removeRows(['1', '20'])).toBe(true)
+        await el.updateComplete
+        expect(el.selectedKeys).toEqual([])
+        expect(el.expandedKeys).toEqual([])
+        expect(el.getRow('1')).toBeUndefined()
+    })
+
+    it('inserts, updates, moves, and removes columns programmatically and cleans up column state', async () => {
+        const el = await fixture<MDCDataTable<Dessert>>(html`
+            <mdc-data-table
+                resizable-columns
+                sort-by="calories"
+                sort-direction="ascending"
+                .columns=${Columns}
+                .rows=${Rows}
+                .hiddenColumnKeys=${['fat']}
+                .columnWidths=${{ calories: 180, name: 140 }}
+            ></mdc-data-table>
+        `)
+        await el.updateComplete
+
+        expect(el.getColumn('calories')?.label).toBe('Calories')
+        expect(el.getColumnIndex('fat')).toBe(2)
+
+        const colInsertPromise = oneEvent<CustomEvent<IMDCDataTableColumnsChangeDetail<Dessert>>>(el, 'columns-change')
+        expect(el.insertColumn({ key: 'carbs' as keyof Dessert, label: 'Carbs', numeric: true }, { after: 'name' })).toBe(true)
+        const colInsertEvent = await colInsertPromise
+        await el.updateComplete
+        expect(colInsertEvent.detail.operation).toBe('insert')
+        expect(el.columns.map((c) => c.key)).toEqual(['name', 'carbs', 'calories', 'fat'])
+
+        expect(el.updateColumn('carbs', { label: 'Carbs (g)' })).toBe(true)
+        await el.updateComplete
+        expect(el.getColumn('carbs')?.label).toBe('Carbs (g)')
+
+        expect(el.moveColumn('carbs', 0)).toBe(true)
+        await el.updateComplete
+        expect(el.columns[0].key).toBe('carbs')
+
+        expect(el.removeColumn('calories')).toBe(true)
+        await el.updateComplete
+        expect(el.sortBy).toBe('')
+        expect(el.sortDirection).toBe('none')
+        expect(el.sortState).toEqual([])
+        expect(el.columnWidths).toEqual({ name: 140 })
+
+        expect(el.removeColumn('fat')).toBe(true)
+        await el.updateComplete
+        expect(el.hiddenColumnKeys).toEqual([])
+
+        const headerLabels = Array.from(el.shadowRoot!.querySelectorAll('thead th')).map((th) => th.textContent?.trim())
+        expect(headerLabels).toEqual(['Carbs (g)', 'Dessert'])
+    })
+
+    it('reads and updates individual cells with cancelable cell-change event', async () => {
+        const el = await fixture<MDCDataTable<Dessert>>(html`
+            <mdc-data-table .columns=${Columns} .rows=${Rows}></mdc-data-table>
+        `)
+        await el.updateComplete
+
+        expect(el.getCell('2', 'calories')).toBe(237)
+        expect(el.getCell('missing', 'calories')).toBeUndefined()
+
+        const cellPromise = oneEvent<CustomEvent<IMDCDataTableCellChangeDetail<Dessert>>>(el, 'cell-change')
+        expect(el.updateCell('2', 'calories', 999)).toBe(true)
+        const cellEvent = await cellPromise
+        await el.updateComplete
+
+        expect(cellEvent.detail.rowKey).toBe('2')
+        expect(cellEvent.detail.columnKey).toBe('calories')
+        expect(cellEvent.detail.oldValue).toBe(237)
+        expect(cellEvent.detail.value).toBe(999)
+        expect(el.getCell('2', 'calories')).toBe(999)
+
+        const secondRowCaloriesCell = el.shadowRoot!.querySelector('tbody tr:nth-child(2) td:nth-child(2)')
+        expect(secondRowCaloriesCell?.textContent?.trim()).toBe('999')
+
+        expect(el.updateCell('2', 'calories', 999)).toBe(false)
+    })
+
+    it('aborts mutations when rows-change, columns-change, or cell-change is prevented', async () => {
+        const el = await fixture<MDCDataTable<Dessert>>(html`
+            <mdc-data-table .columns=${Columns} .rows=${Rows}></mdc-data-table>
+        `)
+        await el.updateComplete
+
+        el.addEventListener('rows-change', (e) => e.preventDefault(), { once: true })
+        expect(el.removeRow('1')).toBe(false)
+        expect(el.rows).toHaveLength(4)
+
+        el.addEventListener('columns-change', (e) => e.preventDefault(), { once: true })
+        expect(el.removeColumn('fat')).toBe(false)
+        expect(el.columns).toHaveLength(3)
+
+        el.addEventListener('cell-change', (e) => e.preventDefault(), { once: true })
+        expect(el.updateCell('1', 'calories', 500)).toBe(false)
+        expect(el.getCell('1', 'calories')).toBe(159)
     })
 })
