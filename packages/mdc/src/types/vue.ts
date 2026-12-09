@@ -24,7 +24,7 @@ import type { MDCCheckbox } from '../components/checkbox/index.js'
 import type { IMDCChipCloseEventDetail, IMDCChipNavigateEventDetail, IMDCChipSetSelectionEventDetail, IMDCChipToggleEventDetail, MDCChip, MDCChipSet } from '../components/chip/index.js'
 import type { IMDCComboboxMenuEventDetail, IMDCComboboxQueryEventDetail, MDCCombobox } from '../components/combobox/index.js'
 import type { IMDCContextMenuLifecycleDetail, IMDCContextMenuSelectDetail, MDCContextMenu } from '../components/context-menu/index.js'
-import type { IDataTableColumnResizeDetail, IDataTableColumnVisibilityChangeDetail, IMDCDataTableExpandChangeDetail, IMDCDataTableRowClickDetail, IMDCDataTableSelectionChangeDetail, IMDCDataTableSortChangeDetail, MDCDataTable } from '../components/data-table/index.js'
+import type { IDataTableColumnResizeDetail, IDataTableColumnVisibilityChangeDetail, IMDCDataTableCellChangeDetail, IMDCDataTableColumnsChangeDetail, IMDCDataTableExpandChangeDetail, IMDCDataTableRowClickDetail, IMDCDataTableRowsChangeDetail, IMDCDataTableSelectionChangeDetail, IMDCDataTableSortChangeDetail, MDCDataTable } from '../components/data-table/index.js'
 import type { DatePicker } from '../components/date-picker/index.js'
 import type { BasicDialog, FullscreenDialog } from '../components/dialog/index.js'
 import type { Divider } from '../components/divider/index.js'
@@ -936,10 +936,22 @@ export interface MDCDataTableVueOwnProps {
     virtualOverscan?: MDCDataTable['virtualOverscan']
     virtualized?: MDCDataTable['virtualized']
     onDataTableRowClickEvent?: (event: CustomEvent) => void
+    /** Cancelable event dispatched when a single cell value is updated programmatically. */
+    'onCell-change'?: (event: CustomEvent<IMDCDataTableCellChangeDetail>) => void
+    /** Cancelable event dispatched when a single cell value is updated programmatically. */
+    'oncell-change'?: (event: CustomEvent<IMDCDataTableCellChangeDetail>) => void
+    /** Cancelable event dispatched when a column is resized. */
     'onColumn-resize'?: (event: CustomEvent<IDataTableColumnResizeDetail>) => void
+    /** Cancelable event dispatched when a column is resized. */
     'oncolumn-resize'?: (event: CustomEvent<IDataTableColumnResizeDetail>) => void
+    /** Cancelable event dispatched when a column's visibility is toggled. */
     'onColumn-visibility-change'?: (event: CustomEvent<IDataTableColumnVisibilityChangeDetail>) => void
+    /** Cancelable event dispatched when a column's visibility is toggled. */
     'oncolumn-visibility-change'?: (event: CustomEvent<IDataTableColumnVisibilityChangeDetail>) => void
+    /** Cancelable event dispatched when columns are inserted, removed, updated, or moved programmatically. */
+    'onColumns-change'?: (event: CustomEvent<IMDCDataTableColumnsChangeDetail>) => void
+    /** Cancelable event dispatched when columns are inserted, removed, updated, or moved programmatically. */
+    'oncolumns-change'?: (event: CustomEvent<IMDCDataTableColumnsChangeDetail>) => void
     /** Cancelable event dispatched when a row is expanded or collapsed. */
     'onExpand-change'?: (event: CustomEvent<IMDCDataTableExpandChangeDetail>) => void
     /** Cancelable event dispatched when a row is expanded or collapsed. */
@@ -956,6 +968,10 @@ export interface MDCDataTableVueOwnProps {
     'onRow-click'?: (event: CustomEvent<IMDCDataTableRowClickDetail>) => void
     /** Dispatched when a body row is clicked. */
     'onrow-click'?: (event: CustomEvent<IMDCDataTableRowClickDetail>) => void
+    /** Cancelable event dispatched when rows are inserted, removed, updated, or moved programmatically. */
+    'onRows-change'?: (event: CustomEvent<IMDCDataTableRowsChangeDetail>) => void
+    /** Cancelable event dispatched when rows are inserted, removed, updated, or moved programmatically. */
+    'onrows-change'?: (event: CustomEvent<IMDCDataTableRowsChangeDetail>) => void
     /** Cancelable event dispatched when row selection changes. */
     'onSelection-change'?: (event: CustomEvent<IMDCDataTableSelectionChangeDetail>) => void
     /** Cancelable event dispatched when row selection changes. */
@@ -998,14 +1014,22 @@ export interface DatePickerVueOwnProps {
     rangeEnd?: DatePicker['rangeEnd']
     rangeStart?: DatePicker['rangeStart']
     required?: DatePicker['required']
+    selectableDates?: DatePicker['selectableDates']
     selection?: DatePicker['selection']
+    'show-clear-button'?: DatePicker['showClearButton']
     'show-mode-toggle'?: DatePicker['showModeToggle']
+    showClearButton?: DatePicker['showClearButton']
     showModeToggle?: DatePicker['showModeToggle']
     softDisabled?: DatePicker['softDisabled']
+    'stacked-month-count'?: DatePicker['stackedMonthCount']
+    stackedMonthCount?: DatePicker['stackedMonthCount']
     'supporting-text'?: DatePicker['supportingText']
     supportingText?: DatePicker['supportingText']
     value?: DatePicker['value']
     variant?: DatePicker['variant']
+    yearRange?: DatePicker['yearRange']
+    onClear?: (event: CustomEvent) => void
+    onclear?: (event: CustomEvent) => void
     onClose?: (event: CustomEvent<Record<string, never>>) => void
     onclose?: (event: CustomEvent<Record<string, never>>) => void
     onClosed?: (event: CustomEvent) => void
@@ -1016,6 +1040,10 @@ export interface DatePickerVueOwnProps {
     'ondate-change'?: (event: CustomEvent) => void
     onDismiss?: (event: CustomEvent) => void
     ondismiss?: (event: CustomEvent) => void
+    'onDisplay-mode-change'?: (event: CustomEvent) => void
+    'ondisplay-mode-change'?: (event: CustomEvent) => void
+    'onDisplayed-month-change'?: (event: CustomEvent) => void
+    'ondisplayed-month-change'?: (event: CustomEvent) => void
     onOpen?: (event: CustomEvent<Record<string, never>>) => void
     onopen?: (event: CustomEvent<Record<string, never>>) => void
     onOpened?: (event: CustomEvent) => void
@@ -2335,11 +2363,6 @@ export interface MDCOtpInputVueOwnProps {
     autocomplete?: MDCOtpInput['autocomplete']
     disabled?: MDCOtpInput['disabled']
     error?: MDCOtpInput['error']
-    'error-text'?: MDCOtpInput['errorText']
-    errorText?: MDCOtpInput['errorText']
-    'group-size'?: MDCOtpInput['groupSize']
-    groupSize?: MDCOtpInput['groupSize']
-    label?: MDCOtpInput['label']
     length?: MDCOtpInput['length']
     locale?: MDCOtpInput['locale']
     masked?: MDCOtpInput['masked']
@@ -2348,10 +2371,7 @@ export interface MDCOtpInputVueOwnProps {
     readOnly?: MDCOtpInput['readOnly']
     readonly?: MDCOtpInput['readOnly']
     required?: MDCOtpInput['required']
-    'supporting-text'?: MDCOtpInput['supportingText']
-    supportingText?: MDCOtpInput['supportingText']
     value?: MDCOtpInput['value']
-    variant?: MDCOtpInput['variant']
     onChange?: (event: Event) => void
     onchange?: (event: Event) => void
     onInput?: (event: Event) => void
@@ -3264,6 +3284,7 @@ export interface MDCSnackbarVueOwnProps {
     locale?: MDCSnackbar['locale']
     multiline?: MDCSnackbar['multiline']
     open?: MDCSnackbar['open']
+    placement?: MDCSnackbar['placement']
     'swipe-to-dismiss'?: MDCSnackbar['swipeToDismiss']
     swipeToDismiss?: MDCSnackbar['swipeToDismiss']
     variant?: MDCSnackbar['variant']
@@ -3663,6 +3684,8 @@ export interface MDCTextFieldVueOwnProps {
 }
 
 export interface TimePickerVueOwnProps {
+    'auto-switch-to-minute'?: TimePicker['autoSwitchToMinute']
+    autoSwitchToMinute?: TimePicker['autoSwitchToMinute']
     'confirm-label'?: TimePicker['confirmLabel']
     confirmLabel?: TimePicker['confirmLabel']
     'disable-elevation'?: TimePicker['disableElevation']
@@ -3686,7 +3709,10 @@ export interface TimePickerVueOwnProps {
     period?: TimePicker['period']
     quick?: TimePicker['quick']
     selection?: TimePicker['selection']
+    'show-mode-toggle'?: TimePicker['showModeToggle']
+    showModeToggle?: TimePicker['showModeToggle']
     softDisabled?: TimePicker['softDisabled']
+    value?: TimePicker['value']
     variant?: TimePicker['variant']
     onClose?: (event: CustomEvent<Record<string, never>>) => void
     onclose?: (event: CustomEvent<Record<string, never>>) => void
@@ -3702,6 +3728,10 @@ export interface TimePickerVueOwnProps {
     onopen?: (event: CustomEvent<Record<string, never>>) => void
     onOpened?: (event: CustomEvent) => void
     onopened?: (event: CustomEvent) => void
+    'onPeriod-change'?: (event: CustomEvent) => void
+    'onperiod-change'?: (event: CustomEvent) => void
+    'onSelection-change'?: (event: CustomEvent) => void
+    'onselection-change'?: (event: CustomEvent) => void
     'onTime-change'?: (event: CustomEvent) => void
     'ontime-change'?: (event: CustomEvent) => void
 }

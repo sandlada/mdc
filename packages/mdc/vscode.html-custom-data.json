@@ -694,7 +694,7 @@
             ],
             "description": {
                 "kind": "markdown",
-                "value": "**Slots**\n- *(default)*: The banner message / supporting text.\n- `actions`: Optional container slot for arbitrary custom action controls.\n- `headline`: Optional short headline above the message.\n- `icon`: Optional leading icon (or illustration).\n- `primary-action`: Optional custom primary action element (e.g. `<mdc-button>`).\n- `secondary-action`: Optional custom secondary action element (e.g. `<mdc-button>`).\n\n**Events**\n- `BannerClosedEvent` (`CustomEvent`)\n- `BannerClosingEvent` (`CustomEvent`)\n- `BannerOpenedEvent` (`Event`)\n- `BannerOpeningEvent` (`Event`)\n- `banner-closed` (`CustomEvent<IMDCBannerCloseEventDetail>`): Dispatched when the banner finishes closing (`detail.reason`).\n- `banner-closing` (`CustomEvent<IMDCBannerCloseEventDetail>`): Dispatched when the banner starts closing (`detail.reason`).\n- `banner-opened` (`Event`): Dispatched when the banner finishes opening.\n- `banner-opening` (`Event`): Dispatched when the banner starts opening.\n- `banner-primary-action` (`Event`): Dispatched when the built-in primary action button is clicked (cancelable).\n- `banner-secondary-action` (`Event`): Dispatched when the built-in secondary action button is clicked (cancelable).\n\n**CSS Shadow Parts**\n- `::part(actions)`\n- `::part(body)`\n- `::part(content)`\n- `::part(headline)`\n- `::part(icon)`\n- `::part(icon-container)`\n- `::part(primary-action)`\n- `::part(secondary-action)`\n- `::part(supporting-text)`\n- `::part(surface)`"
+                "value": "**Slots**\n- *(default)*: The banner message / supporting text.\n- `actions`: Optional container slot for arbitrary custom action controls.\n- `headline`: Optional short headline above the message.\n- `icon`: Optional leading icon (or illustration).\n- `primary-action`: Optional custom primary action element (e.g. `<mdc-button>`).\n- `secondary-action`: Optional custom secondary action element (e.g. `<mdc-button>`).\n\n**Events**\n- `BannerClosedEvent` (`CustomEvent`)\n- `BannerClosingEvent` (`CustomEvent`)\n- `BannerOpenedEvent` (`Event`)\n- `BannerOpeningEvent` (`Event`)\n- `banner-closed` (`CustomEvent<IMDCBannerCloseEventDetail>`): Dispatched when the banner finishes closing (`detail.reason`).\n- `banner-closing` (`CustomEvent<IMDCBannerCloseEventDetail>`): Dispatched when the banner starts closing (`detail.reason`).\n- `banner-opened` (`Event`): Dispatched when the banner finishes opening.\n- `banner-opening` (`Event`): Dispatched when the banner starts opening.\n- `banner-primary-action` (`Event`): Dispatched when the built-in primary action button is clicked (cancelable).\n- `banner-secondary-action` (`Event`): Dispatched when the built-in secondary action button is clicked (cancelable).\n\n**CSS Shadow Parts**\n- `::part(actions)`\n- `::part(body)`\n- `::part(content)`\n- `::part(headline)`\n- `::part(icon)`\n- `::part(icon-container)`\n- `::part(primary-action)`\n- `::part(primary-action-container)`\n- `::part(primary-action-label)`\n- `::part(secondary-action)`\n- `::part(secondary-action-container)`\n- `::part(secondary-action-label)`\n- `::part(supporting-text)`\n- `::part(surface)`"
             }
         },
         {
@@ -2431,7 +2431,7 @@
             ],
             "description": {
                 "kind": "markdown",
-                "value": "Material Design 3 Data Table (`<mdc-data-table>`).\n\nDisplays structured tabular data with sorting, single/multiple row selection,\ncontextual selection bar, loading progress indicator, sticky headers, and\nintegrated `<mdc-pagination variant=\"compact\">` footer.\n\n**Slots**\n- `empty`: Custom empty-state content when `rows` is empty.\n- `footer`: Custom footer content placed before the pagination control.\n- `header`: Custom leading content in the table toolbar when no rows are selected.\n- `header-actions`: Trailing actions in the table toolbar when no rows are selected.\n- `selection-actions`: Contextual actions shown in the selection bar when rows are selected.\n\n**Events**\n- `DataTableRowClickEvent` (`CustomEvent`)\n- `column-resize` (`CustomEvent<IDataTableColumnResizeDetail>`)\n- `column-visibility-change` (`CustomEvent<IDataTableColumnVisibilityChangeDetail>`)\n- `expand-change` (`CustomEvent<IMDCDataTableExpandChangeDetail<T>>`): Cancelable event dispatched when a row is expanded or collapsed.\n- `page-change` (`CustomEvent<IMDCPaginationPageChangeDetail>`): Cancelable event dispatched when pagination page changes.\n- `page-size-change` (`CustomEvent<IMDCPaginationPageSizeChangeDetail>`): Cancelable event dispatched when pagination page size changes.\n- `row-click` (`CustomEvent<IMDCDataTableRowClickDetail<T>>`): Dispatched when a body row is clicked.\n- `selection-change` (`CustomEvent<IMDCDataTableSelectionChangeDetail<T>>`): Cancelable event dispatched when row selection changes.\n- `sort-change` (`CustomEvent<IMDCDataTableSortChangeDetail>`): Cancelable event dispatched when a sortable column header is clicked.\n\n**CSS Shadow Parts**\n- `::part(actions)`\n- `::part(body)`\n- `::part(checkbox)`\n- `::part(checkbox-background)`\n- `::part(checkbox-container)`\n- `::part(checkbox-focus-ring)`\n- `::part(checkbox-icon)`\n- `::part(checkbox-input)`\n- `::part(checkbox-outline)`\n- `::part(checkbox-ripple)`\n- `::part(close-button)`\n- `::part(close-button-container)`\n- `::part(colgroup)`\n- `::part(column-menu)`\n- `::part(column-menu-button)`\n- `::part(column-menu-list)`\n- `::part(column-menu-surface)`\n- `::part(column-menu-trigger)`\n- `::part(container)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(expand-button)`\n- `::part(expand-button-container)`\n- `::part(footer)`\n- `::part(header)`\n- `::part(headline)`\n- `::part(label)`\n- `::part(pagination)`\n- `::part(pagination-control-button)`\n- `::part(pagination-list)`\n- `::part(pagination-nav)`\n- `::part(pagination-page-button)`\n- `::part(pagination-page-size)`\n- `::part(pagination-range)`\n- `::part(pagination-select)`\n- `::part(progress-container)`\n- `::part(progress-indicator)`\n- `::part(progress-indicator-bar)`\n- `::part(progress-track)`\n- `::part(resize-handle)`\n- `::part(sort-button)`\n- `::part(sort-icon)`\n- `::part(sort-icon-container)`\n- `::part(sort-priority)`\n- `::part(table)`\n- `::part(table-body)`\n- `::part(table-head)`\n- `::part(toolbar)`"
+                "value": "Material Design 3 Data Table (`<mdc-data-table>`).\n\nDisplays structured tabular data with sorting, single/multiple row selection,\ncontextual selection bar, loading progress indicator, sticky headers, and\nintegrated `<mdc-pagination variant=\"compact\">` footer.\n\n**Slots**\n- `empty`: Custom empty-state content when `rows` is empty.\n- `footer`: Custom footer content placed before the pagination control.\n- `header`: Custom leading content in the table toolbar when no rows are selected.\n- `header-actions`: Trailing actions in the table toolbar when no rows are selected.\n- `selection-actions`: Contextual actions shown in the selection bar when rows are selected.\n\n**Events**\n- `DataTableRowClickEvent` (`CustomEvent`)\n- `cell-change` (`CustomEvent<IMDCDataTableCellChangeDetail<T>>`): Cancelable event dispatched when a single cell value is updated programmatically.\n- `column-resize` (`CustomEvent<IDataTableColumnResizeDetail>`): Cancelable event dispatched when a column is resized.\n- `column-visibility-change` (`CustomEvent<IDataTableColumnVisibilityChangeDetail>`): Cancelable event dispatched when a column's visibility is toggled.\n- `columns-change` (`CustomEvent<IMDCDataTableColumnsChangeDetail<T>>`): Cancelable event dispatched when columns are inserted, removed, updated, or moved programmatically.\n- `expand-change` (`CustomEvent<IMDCDataTableExpandChangeDetail<T>>`): Cancelable event dispatched when a row is expanded or collapsed.\n- `page-change` (`CustomEvent<IMDCPaginationPageChangeDetail>`): Cancelable event dispatched when pagination page changes.\n- `page-size-change` (`CustomEvent<IMDCPaginationPageSizeChangeDetail>`): Cancelable event dispatched when pagination page size changes.\n- `row-click` (`CustomEvent<IMDCDataTableRowClickDetail<T>>`): Dispatched when a body row is clicked.\n- `rows-change` (`CustomEvent<IMDCDataTableRowsChangeDetail<T>>`): Cancelable event dispatched when rows are inserted, removed, updated, or moved programmatically.\n- `selection-change` (`CustomEvent<IMDCDataTableSelectionChangeDetail<T>>`): Cancelable event dispatched when row selection changes.\n- `sort-change` (`CustomEvent<IMDCDataTableSortChangeDetail>`): Cancelable event dispatched when a sortable column header is clicked.\n\n**CSS Shadow Parts**\n- `::part(actions)`\n- `::part(body)`\n- `::part(checkbox)`\n- `::part(checkbox-background)`\n- `::part(checkbox-container)`\n- `::part(checkbox-focus-ring)`\n- `::part(checkbox-icon)`\n- `::part(checkbox-input)`\n- `::part(checkbox-outline)`\n- `::part(checkbox-ripple)`\n- `::part(close-button)`\n- `::part(close-button-container)`\n- `::part(colgroup)`\n- `::part(column-menu)`\n- `::part(column-menu-button)`\n- `::part(column-menu-list)`\n- `::part(column-menu-surface)`\n- `::part(column-menu-trigger)`\n- `::part(container)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(expand-button)`\n- `::part(expand-button-container)`\n- `::part(footer)`\n- `::part(header)`\n- `::part(headline)`\n- `::part(label)`\n- `::part(pagination)`\n- `::part(pagination-control-button)`\n- `::part(pagination-list)`\n- `::part(pagination-nav)`\n- `::part(pagination-page-button)`\n- `::part(pagination-page-size)`\n- `::part(pagination-range)`\n- `::part(pagination-select)`\n- `::part(progress-container)`\n- `::part(progress-indicator)`\n- `::part(progress-indicator-bar)`\n- `::part(progress-track)`\n- `::part(resize-handle)`\n- `::part(sort-button)`\n- `::part(sort-icon)`\n- `::part(sort-icon-container)`\n- `::part(sort-priority)`\n- `::part(table)`\n- `::part(table-body)`\n- `::part(table-head)`\n- `::part(toolbar)`"
             }
         },
         {
@@ -2584,12 +2584,27 @@
                     "valueSet": "mdc-date-picker-selection"
                 },
                 {
+                    "name": "show-clear-button",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `true`"
+                    },
+                    "valueSet": "v"
+                },
+                {
                     "name": "show-mode-toggle",
                     "description": {
                         "kind": "markdown",
                         "value": "Default: `true`"
                     },
                     "valueSet": "v"
+                },
+                {
+                    "name": "stacked-month-count",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Type: `number`\n\nDefault: `12`"
+                    }
                 },
                 {
                     "name": "supporting-text",
@@ -2622,7 +2637,7 @@
             ],
             "description": {
                 "kind": "markdown",
-                "value": "**Events**\n- `close` (`CustomEvent<Record<string, never>>`)\n- `closed` (`CustomEvent`)\n- `confirm` (`CustomEvent`)\n- `date-change` (`CustomEvent`)\n- `dismiss` (`CustomEvent`)\n- `open` (`CustomEvent<Record<string, never>>`)\n- `opened` (`CustomEvent`)\n- `range-change` (`CustomEvent`)\n\n**CSS Shadow Parts**\n- `::part(action-button)`\n- `::part(action-button-container)`\n- `::part(action-button-label)`\n- `::part(actions)`\n- `::part(body)`\n- `::part(close-button)`\n- `::part(close-button-container)`\n- `::part(container)`\n- `::part(control)`\n- `::part(day)`\n- `::part(dialog)`\n- `::part(divider)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(field)`\n- `::part(focus-state-layer)`\n- `::part(grid)`\n- `::part(header)`\n- `::part(headline)`\n- `::part(hover-state-layer)`\n- `::part(input)`\n- `::part(label)`\n- `::part(listbox)`\n- `::part(menu)`\n- `::part(menu-button)`\n- `::part(menu-button-container)`\n- `::part(menu-button-icon)`\n- `::part(menu-button-label)`\n- `::part(mode-button)`\n- `::part(mode-button-container)`\n- `::part(nav)`\n- `::part(nav-button)`\n- `::part(nav-button-container)`\n- `::part(option)`\n- `::part(press-state-layer)`\n- `::part(ripple)`\n- `::part(ripple-surface)`\n- `::part(scrim)`\n- `::part(supporting-text)`\n- `::part(surface)`\n- `::part(trailing-icon)`\n- `::part(value)`\n- `::part(weekdays)`\n- `::part(year)`\n- `::part(years)`"
+                "value": "**Events**\n- `clear` (`CustomEvent`)\n- `close` (`CustomEvent<Record<string, never>>`)\n- `closed` (`CustomEvent`)\n- `confirm` (`CustomEvent`)\n- `date-change` (`CustomEvent`)\n- `dismiss` (`CustomEvent`)\n- `display-mode-change` (`CustomEvent`)\n- `displayed-month-change` (`CustomEvent`)\n- `open` (`CustomEvent<Record<string, never>>`)\n- `opened` (`CustomEvent`)\n- `range-change` (`CustomEvent`)\n\n**CSS Shadow Parts**\n- `::part(action-button)`\n- `::part(action-button-container)`\n- `::part(action-button-label)`\n- `::part(actions)`\n- `::part(body)`\n- `::part(close-button)`\n- `::part(close-button-container)`\n- `::part(container)`\n- `::part(control)`\n- `::part(day)`\n- `::part(dialog)`\n- `::part(divider)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(error-text)`\n- `::part(field)`\n- `::part(focus-state-layer)`\n- `::part(grid)`\n- `::part(header)`\n- `::part(headline)`\n- `::part(hover-state-layer)`\n- `::part(input)`\n- `::part(label)`\n- `::part(listbox)`\n- `::part(menu)`\n- `::part(menu-button)`\n- `::part(menu-button-container)`\n- `::part(menu-button-icon)`\n- `::part(menu-button-label)`\n- `::part(mode-button)`\n- `::part(mode-button-container)`\n- `::part(nav)`\n- `::part(nav-button)`\n- `::part(nav-button-container)`\n- `::part(option)`\n- `::part(press-state-layer)`\n- `::part(ripple)`\n- `::part(ripple-surface)`\n- `::part(scrim)`\n- `::part(supporting-text)`\n- `::part(surface)`\n- `::part(trailing-icon)`\n- `::part(trailing-icon-container)`\n- `::part(weekdays)`\n- `::part(year)`\n- `::part(years)`"
             }
         },
         {
@@ -6013,27 +6028,6 @@
                     "valueSet": "v"
                 },
                 {
-                    "name": "error-text",
-                    "description": {
-                        "kind": "markdown",
-                        "value": "Type: `string`\n\nDefault: `''`"
-                    }
-                },
-                {
-                    "name": "group-size",
-                    "description": {
-                        "kind": "markdown",
-                        "value": "Type: `number`\n\nDefault: `0`"
-                    }
-                },
-                {
-                    "name": "label",
-                    "description": {
-                        "kind": "markdown",
-                        "value": "Type: `string`\n\nDefault: `''`"
-                    }
-                },
-                {
                     "name": "length",
                     "description": {
                         "kind": "markdown",
@@ -6080,26 +6074,11 @@
                     "valueSet": "v"
                 },
                 {
-                    "name": "supporting-text",
-                    "description": {
-                        "kind": "markdown",
-                        "value": "Type: `string`\n\nDefault: `''`"
-                    }
-                },
-                {
                     "name": "value",
                     "description": {
                         "kind": "markdown",
                         "value": "Type: `string`\n\nDefault: `''`"
                     }
-                },
-                {
-                    "name": "variant",
-                    "description": {
-                        "kind": "markdown",
-                        "value": "Default: `'filled'`"
-                    },
-                    "valueSet": "mdc-combobox-variant"
                 }
             ],
             "references": [
@@ -8498,6 +8477,14 @@
                     "valueSet": "v"
                 },
                 {
+                    "name": "placement",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `''`"
+                    },
+                    "valueSet": "mdc-snackbar-placement"
+                },
+                {
                     "name": "swipe-to-dismiss",
                     "description": {
                         "kind": "markdown",
@@ -9618,6 +9605,14 @@
             "name": "mdc-time-picker",
             "attributes": [
                 {
+                    "name": "auto-switch-to-minute",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `true`"
+                    },
+                    "valueSet": "v"
+                },
+                {
                     "name": "confirm-label",
                     "description": {
                         "kind": "markdown",
@@ -9733,6 +9728,14 @@
                     "valueSet": "mdc-time-picker-selection"
                 },
                 {
+                    "name": "show-mode-toggle",
+                    "description": {
+                        "kind": "markdown",
+                        "value": "Default: `true`"
+                    },
+                    "valueSet": "v"
+                },
+                {
                     "name": "variant",
                     "description": {
                         "kind": "markdown",
@@ -9749,7 +9752,7 @@
             ],
             "description": {
                 "kind": "markdown",
-                "value": "**Events**\n- `close` (`CustomEvent<Record<string, never>>`)\n- `closed` (`CustomEvent`)\n- `confirm` (`CustomEvent`)\n- `dismiss` (`CustomEvent`)\n- `entry-mode-change` (`CustomEvent`)\n- `open` (`CustomEvent<Record<string, never>>`)\n- `opened` (`CustomEvent`)\n- `time-change` (`CustomEvent`)\n\n**CSS Shadow Parts**\n- `::part(action-button)`\n- `::part(action-button-container)`\n- `::part(action-button-label)`\n- `::part(actions)`\n- `::part(body)`\n- `::part(control)`\n- `::part(dial)`\n- `::part(dialog)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(field)`\n- `::part(focus-state-layer)`\n- `::part(handle)`\n- `::part(headline)`\n- `::part(hover-state-layer)`\n- `::part(indicator)`\n- `::part(input)`\n- `::part(label)`\n- `::part(mode-button)`\n- `::part(mode-button-container)`\n- `::part(option)`\n- `::part(period)`\n- `::part(period-button)`\n- `::part(press-state-layer)`\n- `::part(ripple)`\n- `::part(ripple-surface)`\n- `::part(scrim)`\n- `::part(selectors)`\n- `::part(surface)`\n- `::part(track)`"
+                "value": "**Events**\n- `close` (`CustomEvent<Record<string, never>>`)\n- `closed` (`CustomEvent`)\n- `confirm` (`CustomEvent`)\n- `dismiss` (`CustomEvent`)\n- `entry-mode-change` (`CustomEvent`)\n- `open` (`CustomEvent<Record<string, never>>`)\n- `opened` (`CustomEvent`)\n- `period-change` (`CustomEvent`)\n- `selection-change` (`CustomEvent`)\n- `time-change` (`CustomEvent`)\n\n**CSS Shadow Parts**\n- `::part(action-button)`\n- `::part(action-button-container)`\n- `::part(action-button-label)`\n- `::part(actions)`\n- `::part(body)`\n- `::part(control)`\n- `::part(dial)`\n- `::part(dialog)`\n- `::part(elevation)`\n- `::part(elevation-surface)`\n- `::part(error-text)`\n- `::part(field)`\n- `::part(focus-state-layer)`\n- `::part(handle)`\n- `::part(headline)`\n- `::part(hover-state-layer)`\n- `::part(indicator)`\n- `::part(input)`\n- `::part(label)`\n- `::part(mode-button)`\n- `::part(mode-button-container)`\n- `::part(option)`\n- `::part(period)`\n- `::part(period-button)`\n- `::part(press-state-layer)`\n- `::part(ripple)`\n- `::part(ripple-surface)`\n- `::part(scrim)`\n- `::part(selectors)`\n- `::part(surface)`\n- `::part(track)`"
             }
         },
         {
@@ -12131,6 +12134,32 @@
         {
             "name": "mdc-snackbar-host-placement",
             "values": [
+                {
+                    "name": "bottom-center"
+                },
+                {
+                    "name": "bottom-end"
+                },
+                {
+                    "name": "bottom-start"
+                },
+                {
+                    "name": "top-center"
+                },
+                {
+                    "name": "top-end"
+                },
+                {
+                    "name": "top-start"
+                }
+            ]
+        },
+        {
+            "name": "mdc-snackbar-placement",
+            "values": [
+                {
+                    "name": ""
+                },
                 {
                     "name": "bottom-center"
                 },

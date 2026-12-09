@@ -307,7 +307,18 @@ const CuratedPresets: Record<string, CuratedPreset> = {
         ].join('\n'),
     },
     'otp-input': {
-        initialAttrs: { label: 'Verification code', length: 6, 'group-size': 3 },
+        initialAttrs: { 'aria-label': 'Verification code', length: 6 },
+        slotContent: [
+            '<div style="display:flex;align-items:center;gap:8px;">',
+            '  <div data-otp-slot style="display:grid;place-items:center;inline-size:44px;block-size:52px;border:1px solid var(--md-sys-color-outline,#79747e);border-radius:12px;font-size:20px;font-weight:500;"></div>',
+            '  <div data-otp-slot style="display:grid;place-items:center;inline-size:44px;block-size:52px;border:1px solid var(--md-sys-color-outline,#79747e);border-radius:12px;font-size:20px;font-weight:500;"></div>',
+            '  <div data-otp-slot style="display:grid;place-items:center;inline-size:44px;block-size:52px;border:1px solid var(--md-sys-color-outline,#79747e);border-radius:12px;font-size:20px;font-weight:500;"></div>',
+            '  <span aria-hidden="true">-</span>',
+            '  <div data-otp-slot style="display:grid;place-items:center;inline-size:44px;block-size:52px;border:1px solid var(--md-sys-color-outline,#79747e);border-radius:12px;font-size:20px;font-weight:500;"></div>',
+            '  <div data-otp-slot style="display:grid;place-items:center;inline-size:44px;block-size:52px;border:1px solid var(--md-sys-color-outline,#79747e);border-radius:12px;font-size:20px;font-weight:500;"></div>',
+            '  <div data-otp-slot style="display:grid;place-items:center;inline-size:44px;block-size:52px;border:1px solid var(--md-sys-color-outline,#79747e);border-radius:12px;font-size:20px;font-weight:500;"></div>',
+            '</div>',
+        ].join('\n'),
     },
     pagination: {
         initialAttrs: { variant: 'dots', page: 1, 'total-pages': 5 },

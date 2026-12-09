@@ -1,13 +1,79 @@
-<div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
-    <span style="font-size: 13px; color: var(--md-sys-color-on-surface-variant, #49454f);">Masked cells use one native password input.</span>
-    <mdc-otp-input id="otp-masked" label="Masked PIN" masked length="6" value="123"></mdc-otp-input>
-    <mdc-otp-input id="otp-unmasked" label="Visible code" length="6" value="123"></mdc-otp-input>
-</div>
-<script>
-    const root = document.currentScript?.getRootNode?.() ?? document
-    const byId = (id) => root.getElementById?.(id) ?? document.getElementById(id)
-    for (const id of ['otp-masked', 'otp-unmasked']) {
-        const el = byId(id)
-        if (el) el.numeric = true
+<style>
+    .otp-filled-group {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        width: 100%;
     }
-</script>
+
+    .otp-filled-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .otp-filled-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--md-sys-color-on-surface-variant, #49454f);
+    }
+
+    .otp-filled-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .otp-filled-cell {
+        display: grid;
+        place-items: center;
+        inline-size: 48px;
+        block-size: 56px;
+        border-radius: 14px;
+        background: var(--md-sys-color-surface-container-highest, #e6e0e9);
+        color: var(--md-sys-color-on-surface, #1d1b20);
+        font-size: 22px;
+        font-weight: 600;
+        border: 2px solid transparent;
+        transition: border-color 150ms ease, background-color 150ms ease;
+    }
+
+    .otp-filled-cell[data-active] {
+        border-color: var(--md-sys-color-primary, #6750a4);
+        background: var(--md-sys-color-surface-container-low, #f7f2fa);
+    }
+
+    .otp-filled-cell[data-caret]::after {
+        content: '';
+        inline-size: 2px;
+        block-size: 22px;
+        border-radius: 1px;
+        background: var(--md-sys-color-primary, #6750a4);
+    }
+</style>
+
+<div class="otp-filled-group">
+    <div class="otp-filled-field">
+        <span class="otp-filled-label">Masked PIN (default bullet)</span>
+        <mdc-otp-input aria-label="Masked PIN" masked length="4" value="12">
+            <div class="otp-filled-row">
+                <div class="otp-filled-cell" data-otp-slot></div>
+                <div class="otp-filled-cell" data-otp-slot></div>
+                <div class="otp-filled-cell" data-otp-slot></div>
+                <div class="otp-filled-cell" data-otp-slot></div>
+            </div>
+        </mdc-otp-input>
+    </div>
+
+    <div class="otp-filled-field">
+        <span class="otp-filled-label">Custom mask-char="*"</span>
+        <mdc-otp-input aria-label="Masked asterisk PIN" masked mask-char="*" length="4" value="98">
+            <div class="otp-filled-row">
+                <div class="otp-filled-cell" data-otp-slot></div>
+                <div class="otp-filled-cell" data-otp-slot></div>
+                <div class="otp-filled-cell" data-otp-slot></div>
+                <div class="otp-filled-cell" data-otp-slot></div>
+            </div>
+        </mdc-otp-input>
+    </div>
+</div>

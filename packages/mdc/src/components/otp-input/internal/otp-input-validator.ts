@@ -4,12 +4,14 @@
  * SPDX-License-Identifier: MIT
  */
 import { Validator, type IValidityAndMessage } from '../../../utils/behaviors/validators/validator'
+import { compileOtpPattern } from './otp-input-utils'
 
 export interface IOtpInputState {
     readonly value: string
     readonly required: boolean
     readonly length: number
     readonly numeric: boolean
+    readonly pattern: string
 }
 
 /**
@@ -17,7 +19,7 @@ export interface IOtpInputState {
  */
 export class OtpInputValidator extends Validator<IOtpInputState> {
     protected override computeValidity(state: IOtpInputState): IValidityAndMessage {
-        const { value, required, length, numeric } = state
+        const { value, required, length, numeric, pattern } = state
 
         if (value.length === 0) {
             return required
@@ -28,7 +30,16 @@ export class OtpInputValidator extends Validator<IOtpInputState> {
                 : { validity: {}, validationMessage: '' }
         }
 
-        if (numeric && !/^[0-9]+$/.test(value)) {
+        const compiled = compileOtpPattern(pattern)
+        if (compiled) {
+            const hasInvalid = Array.from(value).some((ch) => !compiled.test(ch))
+            if (hasInvalid) {
+                return {
+                    validity: { badInput: true },
+                    validationMessage: 'Please enter valid characters.',
+                }
+            }
+        } else if (numeric && !/^[0-9]+$/.test(value)) {
             return {
                 validity: { badInput: true },
                 validationMessage: 'Please enter only digits.',
@@ -56,7 +67,8 @@ export class OtpInputValidator extends Validator<IOtpInputState> {
         return prev.value === next.value &&
             prev.required === next.required &&
             prev.length === next.length &&
-            prev.numeric === next.numeric
+            prev.numeric === next.numeric &&
+            prev.pattern === next.pattern
     }
 
     protected override copy(state: IOtpInputState): IOtpInputState {

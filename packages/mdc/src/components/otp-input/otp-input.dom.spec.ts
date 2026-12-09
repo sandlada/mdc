@@ -5,20 +5,29 @@
  * SPDX-License-Identifier: MIT
  */
 import { html } from 'lit'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CreateValidator } from '../../utils/behaviors'
 import { GetFormValue } from '../../utils/form'
 import { fixture } from '../../utils/testing/fixture'
 import './otp-input'
 import type { MDCOtpInput } from './otp-input'
+import type { IMDCOtpInputCompleteDetail, IMDCOtpInputStateDetail } from './otp-input.interface'
 
-const createInput = async (): Promise<MDCOtpInput> => fixture<MDCOtpInput>(html`
+const createSlottedInput = async (): Promise<MDCOtpInput> => fixture<MDCOtpInput>(html`
     <mdc-otp-input
         name="code"
-        label="Verification code"
+        aria-label="Verification code"
         .value=${'123'}
         .length=${6}
-    ></mdc-otp-input>
+    >
+        <div data-otp-slot></div>
+        <div data-otp-slot></div>
+        <div data-otp-slot></div>
+        <span aria-hidden="true">-</span>
+        <div data-otp-slot></div>
+        <div data-otp-slot></div>
+        <div data-otp-slot></div>
+    </mdc-otp-input>
 `)
 
 afterEach(() => {
@@ -27,10 +36,14 @@ afterEach(() => {
 
 const getValidity = (el: MDCOtpInput) => el[CreateValidator]().getValidity().validity
 
-describe('mdc-otp-input (DOM)', () => {
-    it('renders one native input over six visual cells', async () => {
-        const el = await createInput()
+describe('mdc-otp-input (DOM headless)', () => {
+    it('renders only a single native input and default slot with zero built-in UI chrome', async () => {
+        const el = await createSlottedInput()
         await el.updateComplete
+
+        expect(el.shadowRoot!.querySelector('mdc-field')).toBeNull()
+        expect(el.shadowRoot!.querySelector('.cell')).toBeNull()
+        expect(el.shadowRoot!.querySelector('slot')).not.toBeNull()
 
         const input = el.shadowRoot!.querySelector('input')!
         expect(el.shadowRoot!.querySelectorAll('input')).toHaveLength(1)
@@ -38,46 +51,98 @@ describe('mdc-otp-input (DOM)', () => {
         expect(input.getAttribute('inputmode')).toBe('numeric')
         expect(input.getAttribute('autocomplete')).toBe('one-time-code')
         expect(input.getAttribute('maxlength')).toBe('6')
-        expect(el.shadowRoot!.querySelectorAll('.cell')).toHaveLength(6)
-
-        const cells = Array.from(el.shadowRoot!.querySelectorAll('.cell'))
-        expect(cells[0]?.textContent?.trim()).toBe('1')
-        expect(cells[2]?.textContent?.trim()).toBe('3')
-        expect(cells[3]?.textContent?.trim()).toBe('')
+        expect(input.getAttribute('aria-label')).toBe('Verification code')
         expect(el[GetFormValue]()).toBe('123')
     })
 
-    it('sanitizes pasted values, advances the active cell, and reports completion', async () => {
-        const el = await createInput()
+    it('projects per-slot data attributes and display characters onto slotted [data-otp-slot] elements', async () => {
+        const el = await createSlottedInput()
         await el.updateComplete
-        const input = el.shadowRoot!.querySelector('input')!
 
-        input.value = '12a456789'
-        input.selectionStart = 6
+        const slots = Array.from(el.querySelectorAll<HTMLElement>('[data-otp-slot]'))
+        expect(slots).toHaveLength(6)
+        expect(slots[0].getAttribute('data-index')).toBe('0')
+        expect(slots[0].getAttribute('data-char')).toBe('1')
+        expect(slots[0].textContent).toBe('1')
+        expect(slots[0].hasAttribute('data-filled')).toBe(true)
+        expect(slots[0].getAttribute('aria-hidden')).toBe('true')
+        expect(slots[3].hasAttribute('data-filled')).toBe(false)
+        expect(slots[3].textContent).toBe('')
+
+        const input = el.shadowRoot!.querySelector('input')!
+        input.dispatchEvent(new FocusEvent('focus'))
+        await el.updateComplete
+
+        expect(el.hasAttribute('data-focused')).toBe(true)
+        expect(slots[3].hasAttribute('data-active')).toBe(true)
+        expect(slots[3].hasAttribute('data-caret')).toBe(true)
+        expect(el.activeIndex).toBe(3)
+    })
+
+    it('supports nested [data-otp-char] targets and data-otp-manual opt-out', async () => {
+        const el = await fixture<MDCOtpInput>(html`
+            <mdc-otp-input .length=${2} .value=${'45'}>
+                <div data-otp-slot>
+                    <span data-otp-char></span>
+                    <i class="caret"></i>
+                </div>
+                <div data-otp-slot data-otp-manual>custom</div>
+            </mdc-otp-input>
+        `)
+        await el.updateComplete
+
+        const slots = Array.from(el.querySelectorAll<HTMLElement>('[data-otp-slot]'))
+        expect(slots[0].querySelector('[data-otp-char]')?.textContent).toBe('4')
+        expect(slots[1].getAttribute('data-char')).toBe('5')
+        expect(slots[1].textContent).toBe('custom')
+    })
+
+    it('dispatches complete and otp-state-change events and exposes immutable slots snapshot', async () => {
+        const el = await fixture<MDCOtpInput>(html`<mdc-otp-input .length=${4}></mdc-otp-input>`)
+        await el.updateComplete
+
+        const onComplete = vi.fn<(e: CustomEvent<IMDCOtpInputCompleteDetail>) => void>()
+        const onStateChange = vi.fn<(e: CustomEvent<IMDCOtpInputStateDetail>) => void>()
+        el.addEventListener('complete', onComplete as EventListener)
+        el.addEventListener('otp-state-change', onStateChange as EventListener)
+
+        const input = el.shadowRoot!.querySelector('input')!
+        input.value = '12a34'
+        input.selectionStart = 5
+        input.selectionEnd = 5
         input.dispatchEvent(new Event('input', { bubbles: true, composed: true }))
         await el.updateComplete
 
-        expect(el.value).toBe('124567')
+        expect(el.value).toBe('1234')
         expect(el.isComplete).toBe(true)
-        const activeCell = el.shadowRoot!.querySelector('.cell.active')
-        expect(activeCell?.textContent?.trim()).toBe('7')
+        expect(el.hasAttribute('data-complete')).toBe(true)
+        expect(el.slots.map((s) => s.char)).toEqual(['1', '2', '3', '4'])
+        expect(onComplete).toHaveBeenCalledTimes(1)
+        expect(onComplete.mock.calls[0][0].detail).toEqual({ value: '1234' })
+        expect(onStateChange).toHaveBeenCalled()
     })
 
-    it('masks cell contents while keeping one native password input', async () => {
-        const el = await createInput()
+    it('supports masked mode with custom mask-char and custom regex pattern', async () => {
+        const el = await createSlottedInput()
         el.masked = true
+        el.maskChar = '*'
+        el.pattern = '[0-9A-F]'
+        el.value = '1A9Z'
         await el.updateComplete
 
         const input = el.shadowRoot!.querySelector('input')!
         expect(input.type).toBe('password')
-        const cells = Array.from(el.shadowRoot!.querySelectorAll('.cell'))
-        expect(cells[0]?.textContent?.trim()).toBe('•')
-        expect(cells[1]?.textContent?.trim()).toBe('•')
-        expect(cells[3]?.textContent?.trim()).toBe('')
+        expect(el.value).toBe('1A9')
+
+        const slots = Array.from(el.querySelectorAll<HTMLElement>('[data-otp-slot]'))
+        expect(slots[0].textContent).toBe('*')
+        expect(slots[1].textContent).toBe('*')
+        expect(slots[3].textContent).toBe('')
     })
 
-    it('validates required and incomplete codes', async () => {
-        const el = await createInput()
+    it('validates required, incomplete, and form lifecycle callbacks', async () => {
+        const el = await createSlottedInput()
+        el.setAttribute('value', '12')
 
         el.required = true
         el.value = ''
@@ -91,12 +156,23 @@ describe('mdc-otp-input (DOM)', () => {
 
         el.value = '123456'
         await el.updateComplete
-        const validity = getValidity(el)
-        expect(Object.values(validity).every((flag) => !flag)).toBe(true)
+        expect(Object.values(getValidity(el)).every((flag) => !flag)).toBe(true)
+
+        el.select()
+        await el.updateComplete
+        expect(el.slots.every((slot) => slot.isSelected)).toBe(true)
+
+        el.formDisabledCallback(true)
+        expect(el.disabled).toBe(true)
+        el.formDisabledCallback(false)
+        el.formStateRestoreCallback('987654')
+        expect(el.value).toBe('987654')
+        el.formResetCallback()
+        expect(el.value).toBe('12')
     })
 
     it('clears rejected characters from native input even when sanitized value is unchanged', async () => {
-        const el = await createInput()
+        const el = await createSlottedInput()
         await el.updateComplete
         const input = el.shadowRoot!.querySelector('input')!
 
@@ -107,40 +183,5 @@ describe('mdc-otp-input (DOM)', () => {
 
         expect(el.value).toBe('123')
         expect(input.value).toBe('123')
-    })
-
-    it('supports groupSize dividers, focus caret state, dynamic length/numeric sanitization, and form callbacks', async () => {
-        const el = await createInput()
-        el.setAttribute('value', '12')
-        el.groupSize = 2
-        el.numeric = false
-        el.value = 'A1B2C3'
-        await el.updateComplete
-
-        const cells = Array.from(el.shadowRoot!.querySelectorAll('.cell'))
-        expect(cells[1]?.classList.contains('group-end')).toBe(true)
-        expect(cells[5]?.classList.contains('group-end')).toBe(false)
-
-        el.numeric = true
-        el.length = 2
-        await el.updateComplete
-        expect(el.value).toBe('12')
-
-        const input = el.shadowRoot!.querySelector('input')!
-        input.dispatchEvent(new FocusEvent('focus'))
-        await el.updateComplete
-        expect(el.shadowRoot!.querySelector('.cells')?.classList.contains('focused')).toBe(true)
-
-        input.dispatchEvent(new FocusEvent('blur'))
-        await el.updateComplete
-        expect(el.shadowRoot!.querySelector('.cells')?.classList.contains('focused')).toBe(false)
-
-        el.formDisabledCallback(true)
-        expect(el.disabled).toBe(true)
-        el.formDisabledCallback(false)
-        el.formStateRestoreCallback('98')
-        expect(el.value).toBe('98')
-        el.formResetCallback()
-        expect(el.value).toBe('12')
     })
 })

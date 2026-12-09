@@ -2845,7 +2845,19 @@
                                 "name": "primary-action"
                             },
                             {
+                                "name": "primary-action-container"
+                            },
+                            {
+                                "name": "primary-action-label"
+                            },
+                            {
                                 "name": "secondary-action"
+                            },
+                            {
+                                "name": "secondary-action-container"
+                            },
+                            {
+                                "name": "secondary-action-label"
                             },
                             {
                                 "name": "supporting-text"
@@ -11162,12 +11174,24 @@
                                 "type": "CustomEvent"
                             },
                             {
+                                "name": "cell-change",
+                                "description": "Cancelable event dispatched when a single cell value is updated programmatically.",
+                                "type": "CustomEvent<IMDCDataTableCellChangeDetail>"
+                            },
+                            {
                                 "name": "column-resize",
+                                "description": "Cancelable event dispatched when a column is resized.",
                                 "type": "CustomEvent<IDataTableColumnResizeDetail>"
                             },
                             {
                                 "name": "column-visibility-change",
+                                "description": "Cancelable event dispatched when a column's visibility is toggled.",
                                 "type": "CustomEvent<IDataTableColumnVisibilityChangeDetail>"
+                            },
+                            {
+                                "name": "columns-change",
+                                "description": "Cancelable event dispatched when columns are inserted, removed, updated, or moved programmatically.",
+                                "type": "CustomEvent<IMDCDataTableColumnsChangeDetail>"
                             },
                             {
                                 "name": "expand-change",
@@ -11188,6 +11212,11 @@
                                 "name": "row-click",
                                 "description": "Dispatched when a body row is clicked.",
                                 "type": "CustomEvent<IMDCDataTableRowClickDetail>"
+                            },
+                            {
+                                "name": "rows-change",
+                                "description": "Cancelable event dispatched when rows are inserted, removed, updated, or moved programmatically.",
+                                "type": "CustomEvent<IMDCDataTableRowsChangeDetail>"
                             },
                             {
                                 "name": "selection-change",
@@ -11840,11 +11869,27 @@
                             }
                         },
                         {
+                            "name": "show-clear-button",
+                            "default": "true",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
                             "name": "show-mode-toggle",
                             "default": "true",
                             "value": {
                                 "kind": "no-value",
                                 "type": "boolean"
+                            }
+                        },
+                        {
+                            "name": "stacked-month-count",
+                            "default": "12",
+                            "value": {
+                                "kind": "plain",
+                                "type": "number"
                             }
                         },
                         {
@@ -11873,6 +11918,11 @@
                     ],
                     "js": {
                         "properties": [
+                            {
+                                "name": "bounds",
+                                "type": "IDateBounds",
+                                "read-only": true
+                            },
                             {
                                 "name": "clearLabel",
                                 "type": "string"
@@ -11904,8 +11954,23 @@
                                 "default": "null"
                             },
                             {
+                                "name": "effectiveLocale",
+                                "type": "string",
+                                "read-only": true
+                            },
+                            {
+                                "name": "errorText",
+                                "type": "string",
+                                "read-only": true
+                            },
+                            {
                                 "name": "firstDayOfWeek",
                                 "type": "number"
+                            },
+                            {
+                                "name": "hasOpenSubMenu",
+                                "type": "boolean",
+                                "read-only": true
                             },
                             {
                                 "name": "headline",
@@ -11914,6 +11979,11 @@
                             },
                             {
                                 "name": "ignoreGlobalConfig"
+                            },
+                            {
+                                "name": "isDockedOpen",
+                                "type": "boolean",
+                                "read-only": true
                             },
                             {
                                 "name": "locale",
@@ -11966,9 +12036,18 @@
                                 "default": "false"
                             },
                             {
+                                "name": "selectableDates",
+                                "type": "ISelectableDates | undefined"
+                            },
+                            {
                                 "name": "selection",
                                 "type": "DateSelectionMode",
                                 "default": "'single'"
+                            },
+                            {
+                                "name": "showClearButton",
+                                "type": "boolean",
+                                "default": "true"
                             },
                             {
                                 "name": "showModeToggle",
@@ -11978,6 +12057,11 @@
                             {
                                 "name": "softDisabled",
                                 "type": "boolean | undefined"
+                            },
+                            {
+                                "name": "stackedMonthCount",
+                                "type": "number",
+                                "default": "12"
                             },
                             {
                                 "name": "supportingText",
@@ -11992,9 +12076,18 @@
                                 "name": "variant",
                                 "type": "DatePickerVariant",
                                 "default": "'modal'"
+                            },
+                            {
+                                "name": "yearRange",
+                                "type": "IYearBounds",
+                                "default": "{ ...DefaultYearBounds }"
                             }
                         ],
                         "events": [
+                            {
+                                "name": "clear",
+                                "type": "CustomEvent"
+                            },
                             {
                                 "name": "close",
                                 "type": "CustomEvent<Record<string, never>>"
@@ -12013,6 +12106,14 @@
                             },
                             {
                                 "name": "dismiss",
+                                "type": "CustomEvent"
+                            },
+                            {
+                                "name": "display-mode-change",
+                                "type": "CustomEvent"
+                            },
+                            {
+                                "name": "displayed-month-change",
                                 "type": "CustomEvent"
                             },
                             {
@@ -12072,6 +12173,9 @@
                             },
                             {
                                 "name": "elevation-surface"
+                            },
+                            {
+                                "name": "error-text"
                             },
                             {
                                 "name": "field"
@@ -12155,7 +12259,7 @@
                                 "name": "trailing-icon"
                             },
                             {
-                                "name": "value"
+                                "name": "trailing-icon-container"
                             },
                             {
                                 "name": "weekdays"
@@ -12269,12 +12373,20 @@
                                 "default": "var(--md-sys-color-outline-variant, light-dark(#bccabc, #3d4a3f))"
                             },
                             {
+                                "name": "--mdc-date-picker-enabled-error-color",
+                                "default": "var(--md-sys-color-error, light-dark(#ba1a1a, #ffb4ab))"
+                            },
+                            {
                                 "name": "--mdc-date-picker-enabled-field-icon-color",
                                 "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
                             },
                             {
                                 "name": "--mdc-date-picker-enabled-field-label-color",
                                 "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-date-picker-enabled-field-notch-surface-color",
+                                "default": "var(--md-sys-color-surface, light-dark(#f4fbf1, #0e150f))"
                             },
                             {
                                 "name": "--mdc-date-picker-enabled-field-outline-color",
@@ -12318,7 +12430,11 @@
                             },
                             {
                                 "name": "--mdc-date-picker-enabled-outside-month-day-label-color",
-                                "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
+                                "name": "--mdc-date-picker-enabled-outside-month-day-label-opacity",
+                                "default": "var(--md-sys-state-disabled-state-layer-opacity, 0.38)"
                             },
                             {
                                 "name": "--mdc-date-picker-enabled-range-container-color",
@@ -12358,15 +12474,19 @@
                             },
                             {
                                 "name": "--mdc-date-picker-enabled-weekday-label-color",
-                                "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
                             },
                             {
                                 "name": "--mdc-date-picker-enabled-year-label-color",
-                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                                "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
                             },
                             {
                                 "name": "--mdc-date-picker-field-container-height",
                                 "default": "56px"
+                            },
+                            {
+                                "name": "--mdc-date-picker-field-container-min-width",
+                                "default": "312px"
                             },
                             {
                                 "name": "--mdc-date-picker-field-container-shape",
@@ -12425,6 +12545,10 @@
                                 "default": "var(--md-sys-state-focused-state-layer-opacity, 0.1)"
                             },
                             {
+                                "name": "--mdc-date-picker-focused-field-outline-color",
+                                "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                            },
+                            {
                                 "name": "--mdc-date-picker-focused-input-outline-color",
                                 "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
                             },
@@ -12450,7 +12574,7 @@
                             },
                             {
                                 "name": "--mdc-date-picker-header-container-padding-block-end",
-                                "default": "20px"
+                                "default": "12px"
                             },
                             {
                                 "name": "--mdc-date-picker-header-container-padding-block-start",
@@ -12458,7 +12582,7 @@
                             },
                             {
                                 "name": "--mdc-date-picker-header-container-padding-inline-end",
-                                "default": "24px"
+                                "default": "12px"
                             },
                             {
                                 "name": "--mdc-date-picker-header-container-padding-inline-start",
@@ -12550,11 +12674,11 @@
                             },
                             {
                                 "name": "--mdc-date-picker-menu-container-padding-block-end",
-                                "default": "8px"
+                                "default": "4px"
                             },
                             {
                                 "name": "--mdc-date-picker-menu-container-padding-block-start",
-                                "default": "8px"
+                                "default": "0px"
                             },
                             {
                                 "name": "--mdc-date-picker-menu-item-label-font",
@@ -12605,24 +12729,28 @@
                                 "default": "var(--md-sys-state-pressed-state-layer-opacity, 0.1)"
                             },
                             {
+                                "name": "--mdc-date-picker-scrim-color",
+                                "default": "var(--md-sys-color-scrim, light-dark(#000000, #000000))"
+                            },
+                            {
                                 "name": "--mdc-date-picker-supporting-text-label-font",
                                 "default": "var(--md-ref-typeface-font-plain, Roboto)"
                             },
                             {
                                 "name": "--mdc-date-picker-supporting-text-label-leading",
-                                "default": "var(--md-sys-typescale-label-medium-font-line-height, 16px)"
+                                "default": "var(--md-sys-typescale-label-large-font-line-height, 20px)"
                             },
                             {
                                 "name": "--mdc-date-picker-supporting-text-label-size",
-                                "default": "var(--md-sys-typescale-label-medium-font-size, 12px)"
+                                "default": "var(--md-sys-typescale-label-large-font-size, 14px)"
                             },
                             {
                                 "name": "--mdc-date-picker-supporting-text-label-tracking",
-                                "default": "var(--md-sys-typescale-label-medium-font-tracking, 0.1px)"
+                                "default": "var(--md-sys-typescale-label-large-font-tracking, 0px)"
                             },
                             {
                                 "name": "--mdc-date-picker-supporting-text-label-weight",
-                                "default": "var(--md-ref-typeface-weight-bold, 700)"
+                                "default": "var(--md-ref-typeface-weight-medium, 500)"
                             },
                             {
                                 "name": "--mdc-date-picker-today-day-container-outline-color",
@@ -12634,11 +12762,11 @@
                             },
                             {
                                 "name": "--mdc-date-picker-top-bar-container-padding-block-end",
-                                "default": "4px"
+                                "default": "0px"
                             },
                             {
                                 "name": "--mdc-date-picker-top-bar-container-padding-block-start",
-                                "default": "20px"
+                                "default": "12px"
                             },
                             {
                                 "name": "--mdc-date-picker-weekday-label-font",
@@ -12646,23 +12774,27 @@
                             },
                             {
                                 "name": "--mdc-date-picker-weekday-label-leading",
-                                "default": "var(--md-sys-typescale-label-medium-font-line-height, 16px)"
+                                "default": "var(--md-sys-typescale-body-large-font-line-height, 24px)"
                             },
                             {
                                 "name": "--mdc-date-picker-weekday-label-size",
-                                "default": "var(--md-sys-typescale-label-medium-font-size, 12px)"
+                                "default": "var(--md-sys-typescale-body-large-font-size, 16px)"
                             },
                             {
                                 "name": "--mdc-date-picker-weekday-label-tracking",
-                                "default": "var(--md-sys-typescale-label-medium-font-tracking, 0.1px)"
+                                "default": "var(--md-sys-typescale-body-large-font-tracking, 0px)"
                             },
                             {
                                 "name": "--mdc-date-picker-weekday-label-weight",
-                                "default": "var(--md-ref-typeface-weight-bold, 700)"
+                                "default": "var(--md-ref-typeface-weight-regular, 400)"
+                            },
+                            {
+                                "name": "--mdc-date-picker-year-cell-height",
+                                "default": "52px"
                             },
                             {
                                 "name": "--mdc-date-picker-year-container-height",
-                                "default": "40px"
+                                "default": "36px"
                             },
                             {
                                 "name": "--mdc-date-picker-year-container-shape",
@@ -29040,30 +29172,6 @@
                             }
                         },
                         {
-                            "name": "error-text",
-                            "default": "''",
-                            "value": {
-                                "kind": "plain",
-                                "type": "string"
-                            }
-                        },
-                        {
-                            "name": "group-size",
-                            "default": "0",
-                            "value": {
-                                "kind": "plain",
-                                "type": "number"
-                            }
-                        },
-                        {
-                            "name": "label",
-                            "default": "''",
-                            "value": {
-                                "kind": "plain",
-                                "type": "string"
-                            }
-                        },
-                        {
                             "name": "length",
                             "default": "6",
                             "value": {
@@ -29112,27 +29220,11 @@
                             }
                         },
                         {
-                            "name": "supporting-text",
-                            "default": "''",
-                            "value": {
-                                "kind": "plain",
-                                "type": "string"
-                            }
-                        },
-                        {
                             "name": "value",
                             "default": "''",
                             "value": {
                                 "kind": "plain",
                                 "type": "string"
-                            }
-                        },
-                        {
-                            "name": "variant",
-                            "default": "'filled'",
-                            "value": {
-                                "kind": "plain",
-                                "type": "'filled' | 'outlined'"
                             }
                         }
                     ],
@@ -29153,24 +29245,9 @@
                                 "default": "false"
                             },
                             {
-                                "name": "errorText",
-                                "type": "string",
-                                "default": "''"
-                            },
-                            {
-                                "name": "groupSize",
-                                "type": "number",
-                                "default": "0"
-                            },
-                            {
                                 "name": "isComplete",
                                 "type": "boolean",
                                 "read-only": true
-                            },
-                            {
-                                "name": "label",
-                                "type": "string",
-                                "default": "''"
                             },
                             {
                                 "name": "length",
@@ -29207,19 +29284,9 @@
                                 "default": "false"
                             },
                             {
-                                "name": "supportingText",
-                                "type": "string",
-                                "default": "''"
-                            },
-                            {
                                 "name": "value",
                                 "type": "string",
                                 "default": "''"
-                            },
-                            {
-                                "name": "variant",
-                                "type": "FieldVariant",
-                                "default": "'filled'"
                             }
                         ],
                         "events": [
@@ -38470,6 +38537,14 @@
                             }
                         },
                         {
+                            "name": "placement",
+                            "default": "''",
+                            "value": {
+                                "kind": "plain",
+                                "type": "'' | 'bottom-center' | 'bottom-end' | 'bottom-start' | 'top-center' | 'top-end' | 'top-start'"
+                            }
+                        },
+                        {
                             "name": "swipe-to-dismiss",
                             "default": "true",
                             "value": {
@@ -38529,6 +38604,11 @@
                                 "name": "open",
                                 "type": "boolean",
                                 "default": "false"
+                            },
+                            {
+                                "name": "placement",
+                                "type": "SnackbarPlacement | ''",
+                                "default": "''"
                             },
                             {
                                 "name": "swipeToDismiss",
@@ -43608,6 +43688,14 @@
                     },
                     "attributes": [
                         {
+                            "name": "auto-switch-to-minute",
+                            "default": "true",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
                             "name": "confirm-label",
                             "value": {
                                 "kind": "plain",
@@ -43730,6 +43818,14 @@
                             }
                         },
                         {
+                            "name": "show-mode-toggle",
+                            "default": "true",
+                            "value": {
+                                "kind": "no-value",
+                                "type": "boolean"
+                            }
+                        },
+                        {
                             "name": "variant",
                             "default": "'dial'",
                             "value": {
@@ -43740,6 +43836,11 @@
                     ],
                     "js": {
                         "properties": [
+                            {
+                                "name": "autoSwitchToMinute",
+                                "type": "boolean",
+                                "default": "true"
+                            },
                             {
                                 "name": "confirmLabel",
                                 "type": "string"
@@ -43755,6 +43856,11 @@
                             {
                                 "name": "dismissLabel",
                                 "type": "string"
+                            },
+                            {
+                                "name": "errorText",
+                                "type": "string",
+                                "read-only": true
                             },
                             {
                                 "name": "headline",
@@ -43803,6 +43909,11 @@
                                 "default": "'vertical'"
                             },
                             {
+                                "name": "pendingTime",
+                                "type": "ITimeOfDay",
+                                "read-only": true
+                            },
+                            {
                                 "name": "period",
                                 "type": "DayPeriod",
                                 "default": "'am'"
@@ -43818,8 +43929,17 @@
                                 "default": "'hour'"
                             },
                             {
+                                "name": "showModeToggle",
+                                "type": "boolean",
+                                "default": "true"
+                            },
+                            {
                                 "name": "softDisabled",
                                 "type": "boolean | undefined"
+                            },
+                            {
+                                "name": "value",
+                                "type": "string"
                             },
                             {
                                 "name": "variant",
@@ -43854,6 +43974,14 @@
                             },
                             {
                                 "name": "opened",
+                                "type": "CustomEvent"
+                            },
+                            {
+                                "name": "period-change",
+                                "type": "CustomEvent"
+                            },
+                            {
+                                "name": "selection-change",
                                 "type": "CustomEvent"
                             },
                             {
@@ -43893,6 +44021,9 @@
                             },
                             {
                                 "name": "elevation-surface"
+                            },
+                            {
+                                "name": "error-text"
                             },
                             {
                                 "name": "field"
@@ -43958,7 +44089,7 @@
                         "properties": [
                             {
                                 "name": "--mdc-time-picker-container-padding-block-end",
-                                "default": "24px"
+                                "default": "20px"
                             },
                             {
                                 "name": "--mdc-time-picker-container-padding-block-start",
@@ -44053,6 +44184,10 @@
                                 "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
                             },
                             {
+                                "name": "--mdc-time-picker-enabled-error-color",
+                                "default": "var(--md-sys-color-error, light-dark(#ba1a1a, #ffb4ab))"
+                            },
+                            {
                                 "name": "--mdc-time-picker-enabled-headline-label-color",
                                 "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
                             },
@@ -44073,6 +44208,10 @@
                                 "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
                             },
                             {
+                                "name": "--mdc-time-picker-enabled-input-text-color",
+                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                            },
+                            {
                                 "name": "--mdc-time-picker-enabled-period-selector-outline-color",
                                 "default": "var(--md-sys-color-outline, light-dark(#6d7a6e, #879487))"
                             },
@@ -44090,7 +44229,7 @@
                             },
                             {
                                 "name": "--mdc-time-picker-enabled-period-selector-unselected-label-color",
-                                "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                                "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
                             },
                             {
                                 "name": "--mdc-time-picker-enabled-time-selector-selected-container-color",
@@ -44129,6 +44268,10 @@
                                 "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
                             },
                             {
+                                "name": "--mdc-time-picker-focused-input-text-color",
+                                "default": "var(--md-sys-color-on-primary-container, light-dark(#00592c, #00592c))"
+                            },
+                            {
                                 "name": "--mdc-time-picker-focused-period-state-layer-color",
                                 "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
                             },
@@ -44150,19 +44293,19 @@
                             },
                             {
                                 "name": "--mdc-time-picker-headline-label-leading",
-                                "default": "var(--md-sys-typescale-label-large-font-line-height, 20px)"
+                                "default": "var(--md-sys-typescale-label-medium-font-line-height, 16px)"
                             },
                             {
                                 "name": "--mdc-time-picker-headline-label-size",
-                                "default": "var(--md-sys-typescale-label-large-font-size, 14px)"
+                                "default": "var(--md-sys-typescale-label-medium-font-size, 12px)"
                             },
                             {
                                 "name": "--mdc-time-picker-headline-label-tracking",
-                                "default": "var(--md-sys-typescale-label-large-font-tracking, 0px)"
+                                "default": "var(--md-sys-typescale-label-medium-font-tracking, 0.1px)"
                             },
                             {
                                 "name": "--mdc-time-picker-headline-label-weight",
-                                "default": "var(--md-ref-typeface-weight-medium, 500)"
+                                "default": "var(--md-ref-typeface-weight-bold, 700)"
                             },
                             {
                                 "name": "--mdc-time-picker-hovered-dial-state-layer-color",
@@ -44194,19 +44337,55 @@
                             },
                             {
                                 "name": "--mdc-time-picker-input-container-shape",
-                                "default": "var(--md-sys-shape-corner-large, 16px)"
+                                "default": "var(--md-sys-shape-corner-small, 8px)"
                             },
                             {
                                 "name": "--mdc-time-picker-input-container-width",
                                 "default": "96px"
                             },
                             {
-                                "name": "--mdc-time-picker-period-selector-container-height",
-                                "default": "72px"
+                                "name": "--mdc-time-picker-input-supporting-label-font",
+                                "default": "var(--md-ref-typeface-font-plain, Roboto)"
                             },
                             {
-                                "name": "--mdc-time-picker-period-selector-container-width",
-                                "default": "52px"
+                                "name": "--mdc-time-picker-input-supporting-label-leading",
+                                "default": "var(--md-sys-typescale-body-small-font-line-height, 16px)"
+                            },
+                            {
+                                "name": "--mdc-time-picker-input-supporting-label-size",
+                                "default": "var(--md-sys-typescale-body-small-font-size, 12px)"
+                            },
+                            {
+                                "name": "--mdc-time-picker-input-supporting-label-tracking",
+                                "default": "var(--md-sys-typescale-body-small-font-tracking, 0.1px)"
+                            },
+                            {
+                                "name": "--mdc-time-picker-input-supporting-label-weight",
+                                "default": "var(--md-ref-typeface-weight-regular, 400)"
+                            },
+                            {
+                                "name": "--mdc-time-picker-input-text-font",
+                                "default": "var(--md-ref-typeface-font-brand, Roboto)"
+                            },
+                            {
+                                "name": "--mdc-time-picker-input-text-leading",
+                                "default": "var(--md-sys-typescale-display-medium-font-line-height, 52px)"
+                            },
+                            {
+                                "name": "--mdc-time-picker-input-text-size",
+                                "default": "var(--md-sys-typescale-display-medium-font-size, 45px)"
+                            },
+                            {
+                                "name": "--mdc-time-picker-input-text-tracking",
+                                "default": "var(--md-sys-typescale-display-medium-font-tracking, 0px)"
+                            },
+                            {
+                                "name": "--mdc-time-picker-input-text-weight",
+                                "default": "var(--md-ref-typeface-weight-regular, 400)"
+                            },
+                            {
+                                "name": "--mdc-time-picker-period-selector-container-shape",
+                                "default": "var(--md-sys-shape-corner-small, 8px)"
                             },
                             {
                                 "name": "--mdc-time-picker-period-selector-horizontal-container-height",
@@ -44269,24 +44448,28 @@
                                 "default": "var(--md-sys-state-pressed-state-layer-opacity, 0.1)"
                             },
                             {
+                                "name": "--mdc-time-picker-scrim-color",
+                                "default": "var(--md-sys-color-scrim, light-dark(#000000, #000000))"
+                            },
+                            {
                                 "name": "--mdc-time-picker-time-selector-container-height",
                                 "default": "80px"
                             },
                             {
                                 "name": "--mdc-time-picker-time-selector-container-shape-end-end",
-                                "default": "var(--md-sys-shape-corner-medium, 12px)"
+                                "default": "var(--md-sys-shape-corner-small, 8px)"
                             },
                             {
                                 "name": "--mdc-time-picker-time-selector-container-shape-end-start",
-                                "default": "var(--md-sys-shape-corner-medium, 12px)"
+                                "default": "var(--md-sys-shape-corner-small, 8px)"
                             },
                             {
                                 "name": "--mdc-time-picker-time-selector-container-shape-start-end",
-                                "default": "var(--md-sys-shape-corner-medium, 12px)"
+                                "default": "var(--md-sys-shape-corner-small, 8px)"
                             },
                             {
                                 "name": "--mdc-time-picker-time-selector-container-shape-start-start",
-                                "default": "var(--md-sys-shape-corner-medium, 12px)"
+                                "default": "var(--md-sys-shape-corner-small, 8px)"
                             },
                             {
                                 "name": "--mdc-time-picker-time-selector-container-width",
@@ -49572,6 +49755,9 @@
                     "name": "end-rail"
                 },
                 {
+                    "name": "error-text"
+                },
+                {
                     "name": "expand-button"
                 },
                 {
@@ -49901,6 +50087,12 @@
                     "name": "primary-action"
                 },
                 {
+                    "name": "primary-action-container"
+                },
+                {
+                    "name": "primary-action-label"
+                },
+                {
                     "name": "progress-container"
                 },
                 {
@@ -49971,6 +50163,12 @@
                 },
                 {
                     "name": "secondary-action"
+                },
+                {
+                    "name": "secondary-action-container"
+                },
+                {
+                    "name": "secondary-action-label"
                 },
                 {
                     "name": "select"
@@ -50174,6 +50372,9 @@
                 },
                 {
                     "name": "trailing-icon"
+                },
+                {
+                    "name": "trailing-icon-container"
                 },
                 {
                     "name": "trailing-label"
@@ -55473,12 +55674,20 @@
                     "default": "var(--md-sys-color-outline-variant, light-dark(#bccabc, #3d4a3f))"
                 },
                 {
+                    "name": "--mdc-date-picker-enabled-error-color",
+                    "default": "var(--md-sys-color-error, light-dark(#ba1a1a, #ffb4ab))"
+                },
+                {
                     "name": "--mdc-date-picker-enabled-field-icon-color",
                     "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
                 },
                 {
                     "name": "--mdc-date-picker-enabled-field-label-color",
                     "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-date-picker-enabled-field-notch-surface-color",
+                    "default": "var(--md-sys-color-surface, light-dark(#f4fbf1, #0e150f))"
                 },
                 {
                     "name": "--mdc-date-picker-enabled-field-outline-color",
@@ -55522,7 +55731,11 @@
                 },
                 {
                     "name": "--mdc-date-picker-enabled-outside-month-day-label-color",
-                    "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
+                    "name": "--mdc-date-picker-enabled-outside-month-day-label-opacity",
+                    "default": "var(--md-sys-state-disabled-state-layer-opacity, 0.38)"
                 },
                 {
                     "name": "--mdc-date-picker-enabled-range-container-color",
@@ -55562,15 +55775,19 @@
                 },
                 {
                     "name": "--mdc-date-picker-enabled-weekday-label-color",
-                    "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
                 },
                 {
                     "name": "--mdc-date-picker-enabled-year-label-color",
-                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                    "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
                 },
                 {
                     "name": "--mdc-date-picker-field-container-height",
                     "default": "56px"
+                },
+                {
+                    "name": "--mdc-date-picker-field-container-min-width",
+                    "default": "312px"
                 },
                 {
                     "name": "--mdc-date-picker-field-container-shape",
@@ -55629,6 +55846,10 @@
                     "default": "var(--md-sys-state-focused-state-layer-opacity, 0.1)"
                 },
                 {
+                    "name": "--mdc-date-picker-focused-field-outline-color",
+                    "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
+                },
+                {
                     "name": "--mdc-date-picker-focused-input-outline-color",
                     "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
                 },
@@ -55654,7 +55875,7 @@
                 },
                 {
                     "name": "--mdc-date-picker-header-container-padding-block-end",
-                    "default": "20px"
+                    "default": "12px"
                 },
                 {
                     "name": "--mdc-date-picker-header-container-padding-block-start",
@@ -55662,7 +55883,7 @@
                 },
                 {
                     "name": "--mdc-date-picker-header-container-padding-inline-end",
-                    "default": "24px"
+                    "default": "12px"
                 },
                 {
                     "name": "--mdc-date-picker-header-container-padding-inline-start",
@@ -55754,11 +55975,11 @@
                 },
                 {
                     "name": "--mdc-date-picker-menu-container-padding-block-end",
-                    "default": "8px"
+                    "default": "4px"
                 },
                 {
                     "name": "--mdc-date-picker-menu-container-padding-block-start",
-                    "default": "8px"
+                    "default": "0px"
                 },
                 {
                     "name": "--mdc-date-picker-menu-item-label-font",
@@ -55809,24 +56030,28 @@
                     "default": "var(--md-sys-state-pressed-state-layer-opacity, 0.1)"
                 },
                 {
+                    "name": "--mdc-date-picker-scrim-color",
+                    "default": "var(--md-sys-color-scrim, light-dark(#000000, #000000))"
+                },
+                {
                     "name": "--mdc-date-picker-supporting-text-label-font",
                     "default": "var(--md-ref-typeface-font-plain, Roboto)"
                 },
                 {
                     "name": "--mdc-date-picker-supporting-text-label-leading",
-                    "default": "var(--md-sys-typescale-label-medium-font-line-height, 16px)"
+                    "default": "var(--md-sys-typescale-label-large-font-line-height, 20px)"
                 },
                 {
                     "name": "--mdc-date-picker-supporting-text-label-size",
-                    "default": "var(--md-sys-typescale-label-medium-font-size, 12px)"
+                    "default": "var(--md-sys-typescale-label-large-font-size, 14px)"
                 },
                 {
                     "name": "--mdc-date-picker-supporting-text-label-tracking",
-                    "default": "var(--md-sys-typescale-label-medium-font-tracking, 0.1px)"
+                    "default": "var(--md-sys-typescale-label-large-font-tracking, 0px)"
                 },
                 {
                     "name": "--mdc-date-picker-supporting-text-label-weight",
-                    "default": "var(--md-ref-typeface-weight-bold, 700)"
+                    "default": "var(--md-ref-typeface-weight-medium, 500)"
                 },
                 {
                     "name": "--mdc-date-picker-today-day-container-outline-color",
@@ -55838,11 +56063,11 @@
                 },
                 {
                     "name": "--mdc-date-picker-top-bar-container-padding-block-end",
-                    "default": "4px"
+                    "default": "0px"
                 },
                 {
                     "name": "--mdc-date-picker-top-bar-container-padding-block-start",
-                    "default": "20px"
+                    "default": "12px"
                 },
                 {
                     "name": "--mdc-date-picker-weekday-label-font",
@@ -55850,23 +56075,27 @@
                 },
                 {
                     "name": "--mdc-date-picker-weekday-label-leading",
-                    "default": "var(--md-sys-typescale-label-medium-font-line-height, 16px)"
+                    "default": "var(--md-sys-typescale-body-large-font-line-height, 24px)"
                 },
                 {
                     "name": "--mdc-date-picker-weekday-label-size",
-                    "default": "var(--md-sys-typescale-label-medium-font-size, 12px)"
+                    "default": "var(--md-sys-typescale-body-large-font-size, 16px)"
                 },
                 {
                     "name": "--mdc-date-picker-weekday-label-tracking",
-                    "default": "var(--md-sys-typescale-label-medium-font-tracking, 0.1px)"
+                    "default": "var(--md-sys-typescale-body-large-font-tracking, 0px)"
                 },
                 {
                     "name": "--mdc-date-picker-weekday-label-weight",
-                    "default": "var(--md-ref-typeface-weight-bold, 700)"
+                    "default": "var(--md-ref-typeface-weight-regular, 400)"
+                },
+                {
+                    "name": "--mdc-date-picker-year-cell-height",
+                    "default": "52px"
                 },
                 {
                     "name": "--mdc-date-picker-year-container-height",
-                    "default": "40px"
+                    "default": "36px"
                 },
                 {
                     "name": "--mdc-date-picker-year-container-shape",
@@ -69191,7 +69420,7 @@
                 },
                 {
                     "name": "--mdc-time-picker-container-padding-block-end",
-                    "default": "24px"
+                    "default": "20px"
                 },
                 {
                     "name": "--mdc-time-picker-container-padding-block-start",
@@ -69286,6 +69515,10 @@
                     "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
                 },
                 {
+                    "name": "--mdc-time-picker-enabled-error-color",
+                    "default": "var(--md-sys-color-error, light-dark(#ba1a1a, #ffb4ab))"
+                },
+                {
                     "name": "--mdc-time-picker-enabled-headline-label-color",
                     "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
                 },
@@ -69306,6 +69539,10 @@
                     "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
                 },
                 {
+                    "name": "--mdc-time-picker-enabled-input-text-color",
+                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                },
+                {
                     "name": "--mdc-time-picker-enabled-period-selector-outline-color",
                     "default": "var(--md-sys-color-outline, light-dark(#6d7a6e, #879487))"
                 },
@@ -69323,7 +69560,7 @@
                 },
                 {
                     "name": "--mdc-time-picker-enabled-period-selector-unselected-label-color",
-                    "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
+                    "default": "var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))"
                 },
                 {
                     "name": "--mdc-time-picker-enabled-time-selector-selected-container-color",
@@ -69362,6 +69599,10 @@
                     "default": "var(--md-sys-color-primary, light-dark(#006d38, #76f29e))"
                 },
                 {
+                    "name": "--mdc-time-picker-focused-input-text-color",
+                    "default": "var(--md-sys-color-on-primary-container, light-dark(#00592c, #00592c))"
+                },
+                {
                     "name": "--mdc-time-picker-focused-period-state-layer-color",
                     "default": "var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))"
                 },
@@ -69383,19 +69624,19 @@
                 },
                 {
                     "name": "--mdc-time-picker-headline-label-leading",
-                    "default": "var(--md-sys-typescale-label-large-font-line-height, 20px)"
+                    "default": "var(--md-sys-typescale-label-medium-font-line-height, 16px)"
                 },
                 {
                     "name": "--mdc-time-picker-headline-label-size",
-                    "default": "var(--md-sys-typescale-label-large-font-size, 14px)"
+                    "default": "var(--md-sys-typescale-label-medium-font-size, 12px)"
                 },
                 {
                     "name": "--mdc-time-picker-headline-label-tracking",
-                    "default": "var(--md-sys-typescale-label-large-font-tracking, 0px)"
+                    "default": "var(--md-sys-typescale-label-medium-font-tracking, 0.1px)"
                 },
                 {
                     "name": "--mdc-time-picker-headline-label-weight",
-                    "default": "var(--md-ref-typeface-weight-medium, 500)"
+                    "default": "var(--md-ref-typeface-weight-bold, 700)"
                 },
                 {
                     "name": "--mdc-time-picker-hovered-dial-state-layer-color",
@@ -69427,19 +69668,55 @@
                 },
                 {
                     "name": "--mdc-time-picker-input-container-shape",
-                    "default": "var(--md-sys-shape-corner-large, 16px)"
+                    "default": "var(--md-sys-shape-corner-small, 8px)"
                 },
                 {
                     "name": "--mdc-time-picker-input-container-width",
                     "default": "96px"
                 },
                 {
-                    "name": "--mdc-time-picker-period-selector-container-height",
-                    "default": "72px"
+                    "name": "--mdc-time-picker-input-supporting-label-font",
+                    "default": "var(--md-ref-typeface-font-plain, Roboto)"
                 },
                 {
-                    "name": "--mdc-time-picker-period-selector-container-width",
-                    "default": "52px"
+                    "name": "--mdc-time-picker-input-supporting-label-leading",
+                    "default": "var(--md-sys-typescale-body-small-font-line-height, 16px)"
+                },
+                {
+                    "name": "--mdc-time-picker-input-supporting-label-size",
+                    "default": "var(--md-sys-typescale-body-small-font-size, 12px)"
+                },
+                {
+                    "name": "--mdc-time-picker-input-supporting-label-tracking",
+                    "default": "var(--md-sys-typescale-body-small-font-tracking, 0.1px)"
+                },
+                {
+                    "name": "--mdc-time-picker-input-supporting-label-weight",
+                    "default": "var(--md-ref-typeface-weight-regular, 400)"
+                },
+                {
+                    "name": "--mdc-time-picker-input-text-font",
+                    "default": "var(--md-ref-typeface-font-brand, Roboto)"
+                },
+                {
+                    "name": "--mdc-time-picker-input-text-leading",
+                    "default": "var(--md-sys-typescale-display-medium-font-line-height, 52px)"
+                },
+                {
+                    "name": "--mdc-time-picker-input-text-size",
+                    "default": "var(--md-sys-typescale-display-medium-font-size, 45px)"
+                },
+                {
+                    "name": "--mdc-time-picker-input-text-tracking",
+                    "default": "var(--md-sys-typescale-display-medium-font-tracking, 0px)"
+                },
+                {
+                    "name": "--mdc-time-picker-input-text-weight",
+                    "default": "var(--md-ref-typeface-weight-regular, 400)"
+                },
+                {
+                    "name": "--mdc-time-picker-period-selector-container-shape",
+                    "default": "var(--md-sys-shape-corner-small, 8px)"
                 },
                 {
                     "name": "--mdc-time-picker-period-selector-horizontal-container-height",
@@ -69502,24 +69779,28 @@
                     "default": "var(--md-sys-state-pressed-state-layer-opacity, 0.1)"
                 },
                 {
+                    "name": "--mdc-time-picker-scrim-color",
+                    "default": "var(--md-sys-color-scrim, light-dark(#000000, #000000))"
+                },
+                {
                     "name": "--mdc-time-picker-time-selector-container-height",
                     "default": "80px"
                 },
                 {
                     "name": "--mdc-time-picker-time-selector-container-shape-end-end",
-                    "default": "var(--md-sys-shape-corner-medium, 12px)"
+                    "default": "var(--md-sys-shape-corner-small, 8px)"
                 },
                 {
                     "name": "--mdc-time-picker-time-selector-container-shape-end-start",
-                    "default": "var(--md-sys-shape-corner-medium, 12px)"
+                    "default": "var(--md-sys-shape-corner-small, 8px)"
                 },
                 {
                     "name": "--mdc-time-picker-time-selector-container-shape-start-end",
-                    "default": "var(--md-sys-shape-corner-medium, 12px)"
+                    "default": "var(--md-sys-shape-corner-small, 8px)"
                 },
                 {
                     "name": "--mdc-time-picker-time-selector-container-shape-start-start",
-                    "default": "var(--md-sys-shape-corner-medium, 12px)"
+                    "default": "var(--md-sys-shape-corner-small, 8px)"
                 },
                 {
                     "name": "--mdc-time-picker-time-selector-container-width",

@@ -5,30 +5,60 @@
  */
 import type { LitElement } from 'lit'
 import type { IMixinDisabledCursorAttributes, IMixinSoftDisabledAttributes } from '../../utils/behaviors'
-import type { FieldVariant } from '../field/field.interface'
 
-/** Input attributes for `mdc-otp-input`. */
+/** Snapshot of a single OTP character slot. */
+export interface IOtpSlotState {
+    /** Zero-based slot index (`0 .. length - 1`). */
+    readonly index: number
+    /** Raw character at this slot (`''` when empty). */
+    readonly char: string
+    /** Character to display (equals `maskChar` when `masked` and non-empty). */
+    readonly displayChar: string
+    /** Whether this slot holds a character. */
+    readonly isFilled: boolean
+    /** Whether this slot currently owns the caret or active focus target. */
+    readonly isActive: boolean
+    /** Whether this slot should render a blinking fake caret. */
+    readonly hasFakeCaret: boolean
+    /** Whether this slot is inside a multi-character text selection range. */
+    readonly isSelected: boolean
+}
+
+/** Detail payload for the `otp-state-change` event. */
+export interface IMDCOtpInputStateDetail {
+    readonly value: string
+    readonly isComplete: boolean
+    readonly isFocused: boolean
+    readonly isInvalid: boolean
+    readonly activeIndex: number
+    readonly selectionStart: number
+    readonly selectionEnd: number
+    readonly slots: readonly IOtpSlotState[]
+}
+
+/** Detail payload for the `complete` event. */
+export interface IMDCOtpInputCompleteDetail {
+    readonly value: string
+}
+
+/** Input attributes for headless `mdc-otp-input`. */
 export interface IMDCOtpInputAttributes {
-    /** Field chrome variant (`filled` | `outlined`). */
-    variant: FieldVariant
     /** Current OTP value. Partial values are allowed while typing. */
     value: string
-    /** Accessible label and floating field label. */
-    label: string
-    /** Helper text below the field. */
-    supportingText: string
-    /** Error text shown while invalid. */
-    errorText: string
-    /** Manual invalid state override. */
-    error: boolean
     /** Number of OTP characters. */
     length: number
-    /** Whether only digits are accepted. */
+    /** Whether only digits are accepted when `pattern` is not set. */
     numeric: boolean
-    /** Whether visual cells mask entered characters. */
+    /** Optional single-character regex pattern (e.g. `'[0-9A-Fa-f]'`). */
+    pattern: string
+    /** Native `inputmode` override. Defaults to `'numeric'` when `numeric` is true, else `'text'`. */
+    inputMode: string
+    /** Whether slot contents are masked. */
     masked: boolean
-    /** Adds a visual divider after every N characters (`0` disables dividers). */
-    groupSize: number
+    /** Character used when `masked` is true. Defaults to `'•'`. */
+    maskChar: string
+    /** Manual invalid state override. */
+    error: boolean
     /** Whether the control is required. */
     required: boolean
     /** Whether the control is read-only. */
@@ -43,9 +73,11 @@ export interface IMDCOtpInputAttributes {
 export interface IMDCOtpInputEvents {
     'input': Event
     'change': Event
+    'complete': CustomEvent<IMDCOtpInputCompleteDetail>
+    'otp-state-change': CustomEvent<IMDCOtpInputStateDetail>
 }
 
-/** OTP input component contract. */
+/** Headless OTP input component contract. */
 export interface IMDCOtpInput
     extends LitElement,
         IMDCOtpInputAttributes,
@@ -54,11 +86,20 @@ export interface IMDCOtpInput
     /** Whether `value` has exactly `length` characters. */
     readonly isComplete: boolean
 
+    /** Zero-based index of the active slot (`-1` when unfocused). */
+    readonly activeIndex: number
+
+    /** Immutable per-slot state snapshot for declarative or JS rendering. */
+    readonly slots: readonly IOtpSlotState[]
+
     /** Focuses the single native OTP input. */
     focus(options?: FocusOptions): void
 
     /** Blurs the single native OTP input. */
     blur(): void
+
+    /** Selects the entire OTP value in the native input. */
+    select(): void
 
     /** Resets to the initial `value` attribute. */
     reset(): void

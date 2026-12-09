@@ -1,13 +1,102 @@
-<div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
-    <mdc-otp-input id="otp-length-4" label="4-digit PIN" length="4"></mdc-otp-input>
-    <mdc-otp-input id="otp-length-6" label="6-digit code" length="6"></mdc-otp-input>
-    <mdc-otp-input id="otp-length-8" label="8-digit backup code" length="8"></mdc-otp-input>
-</div>
-<script>
-    const root = document.currentScript?.getRootNode?.() ?? document
-    const byId = (id) => root.getElementById?.(id) ?? document.getElementById(id)
-    for (const id of ['otp-length-4', 'otp-length-6', 'otp-length-8']) {
-        const el = byId(id)
-        if (el) el.numeric = true
+<style>
+    .otp-demo-group {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        width: 100%;
     }
-</script>
+
+    .otp-demo-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .otp-demo-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--md-sys-color-on-surface-variant, #49454f);
+    }
+
+    .otp-outlined-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .otp-outlined-sep {
+        color: var(--md-sys-color-outline, #79747e);
+        font-size: 18px;
+        font-weight: 500;
+        padding-inline: 2px;
+    }
+
+    .otp-outlined-cell {
+        position: relative;
+        display: grid;
+        place-items: center;
+        inline-size: 46px;
+        block-size: 54px;
+        border: 1px solid var(--md-sys-color-outline, #79747e);
+        border-radius: 12px;
+        background: var(--md-sys-color-surface, #fff);
+        color: var(--md-sys-color-on-surface, #1d1b20);
+        font-size: 22px;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+        transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .otp-outlined-cell[data-active] {
+        border-color: var(--md-sys-color-primary, #6750a4);
+        box-shadow: 0 0 0 1px var(--md-sys-color-primary, #6750a4);
+    }
+
+    .otp-outlined-cell[data-selected] {
+        background: var(--md-sys-color-primary-container, #eaddff);
+        color: var(--md-sys-color-on-primary-container, #21005d);
+    }
+
+    .otp-outlined-cell[data-caret]::after {
+        content: '';
+        inline-size: 2px;
+        block-size: 22px;
+        border-radius: 1px;
+        background: var(--md-sys-color-primary, #6750a4);
+        animation: otp-demo-blink 1s steps(2, start) infinite;
+    }
+
+    @keyframes otp-demo-blink {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0; }
+    }
+</style>
+
+<div class="otp-demo-group">
+    <div class="otp-demo-field">
+        <span class="otp-demo-label">4-digit PIN (Outlined)</span>
+        <mdc-otp-input aria-label="4-digit PIN" length="4">
+            <div class="otp-outlined-row">
+                <div class="otp-outlined-cell" data-otp-slot></div>
+                <div class="otp-outlined-cell" data-otp-slot></div>
+                <div class="otp-outlined-cell" data-otp-slot></div>
+                <div class="otp-outlined-cell" data-otp-slot></div>
+            </div>
+        </mdc-otp-input>
+    </div>
+
+    <div class="otp-demo-field">
+        <span class="otp-demo-label">6-digit code with separator (3 + 3)</span>
+        <mdc-otp-input aria-label="6-digit verification code" length="6">
+            <div class="otp-outlined-row">
+                <div class="otp-outlined-cell" data-otp-slot></div>
+                <div class="otp-outlined-cell" data-otp-slot></div>
+                <div class="otp-outlined-cell" data-otp-slot></div>
+                <span class="otp-outlined-sep" aria-hidden="true">-</span>
+                <div class="otp-outlined-cell" data-otp-slot></div>
+                <div class="otp-outlined-cell" data-otp-slot></div>
+                <div class="otp-outlined-cell" data-otp-slot></div>
+            </div>
+        </mdc-otp-input>
+    </div>
+</div>

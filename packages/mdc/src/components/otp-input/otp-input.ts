@@ -4,7 +4,9 @@
  * SPDX-License-Identifier: MIT
  *
  * @fileoverview
- * Material Design 3 one-time passcode input with segmented visual cells.
+ * Headless one-time passcode input container. Preserves a single native input
+ * for WebOTP, autofill, paste, and form validation while delegating all visual
+ * UI to the default slot.
  *
  * @version
  * Material Design 3

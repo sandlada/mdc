@@ -1,0 +1,77 @@
+<style>
+    .otp-custom-group {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        width: 100%;
+    }
+
+    .otp-custom-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .otp-custom-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--md-sys-color-on-surface-variant, #49454f);
+    }
+
+    .otp-underline-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .otp-underline-cell {
+        display: grid;
+        place-items: center;
+        inline-size: 40px;
+        block-size: 48px;
+        border-block-end: 2px solid var(--md-sys-color-outline, #79747e);
+        font-size: 24px;
+        font-weight: 600;
+        color: var(--md-sys-color-on-surface, #1d1b20);
+        transition: border-color 150ms ease;
+    }
+
+    .otp-underline-cell[data-active] {
+        border-block-end-color: var(--md-sys-color-primary, #6750a4);
+    }
+
+    .otp-underline-cell[data-invalid] {
+        border-block-end-color: var(--md-sys-color-error, #b3261e);
+        color: var(--md-sys-color-error, #b3261e);
+    }
+
+    .otp-underline-cell[data-disabled] {
+        opacity: 0.38;
+    }
+</style>
+
+<div class="otp-custom-group">
+    <div class="otp-custom-field">
+        <span class="otp-custom-label">Underlined PIN with error state</span>
+        <mdc-otp-input aria-label="Invalid underlined PIN" length="4" value="12" error>
+            <div class="otp-underline-row">
+                <div class="otp-underline-cell" data-otp-slot></div>
+                <div class="otp-underline-cell" data-otp-slot></div>
+                <div class="otp-underline-cell" data-otp-slot></div>
+                <div class="otp-underline-cell" data-otp-slot></div>
+            </div>
+        </mdc-otp-input>
+    </div>
+
+    <div class="otp-custom-field">
+        <span class="otp-custom-label">Disabled underlined PIN</span>
+        <mdc-otp-input aria-label="Disabled underlined PIN" length="4" value="42" disabled>
+            <div class="otp-underline-row">
+                <div class="otp-underline-cell" data-otp-slot></div>
+                <div class="otp-underline-cell" data-otp-slot></div>
+                <div class="otp-underline-cell" data-otp-slot></div>
+                <div class="otp-underline-cell" data-otp-slot></div>
+            </div>
+        </mdc-otp-input>
+    </div>
+</div>

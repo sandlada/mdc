@@ -13,7 +13,6 @@ import { FieldStyles } from '../../components/field/field.style'
 import { IconButtonStyles } from '../../components/icon-button/icon-button.style'
 import { ListItemStyles } from '../../components/list/list-item.style'
 import { NumberFieldStyles } from '../../components/number-field/number-field.style'
-import { OtpInputStyles } from '../../components/otp-input/otp-input.style'
 import { RatingStyles } from '../../components/rating/rating.style'
 import { StepperStyles } from '../../components/stepper/stepper.style'
 import { TabStyles } from '../../components/tabs/tab.style'
@@ -37,7 +36,6 @@ const TargetStyleEntries = [
     { name: 'TabStyles', styles: TabStyles, hasTouchTarget: false, hasForcedColors: true },
     { name: 'ChipStyles', styles: ChipStyles, hasTouchTarget: true, hasForcedColors: true },
     { name: 'NumberFieldStyles', styles: NumberFieldStyles, hasTouchTarget: false, hasForcedColors: true },
-    { name: 'OtpInputStyles', styles: OtpInputStyles, hasTouchTarget: false, hasForcedColors: true },
     { name: 'RatingStyles', styles: RatingStyles, hasTouchTarget: false, hasForcedColors: true },
     { name: 'StepperStyles', styles: StepperStyles, hasTouchTarget: false, hasForcedColors: true },
     { name: 'TreeItemStyles', styles: TreeItemStyles, hasTouchTarget: false, hasForcedColors: true },

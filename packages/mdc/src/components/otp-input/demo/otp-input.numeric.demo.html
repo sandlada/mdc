@@ -1,15 +1,94 @@
-<div style="display: flex; flex-direction: column; gap: 16px; width: 100%;">
-    <mdc-otp-input id="otp-numeric" label="Numeric SMS code" numeric length="6"></mdc-otp-input>
-    <mdc-otp-input id="otp-alphanumeric" label="Alphanumeric code" length="8"></mdc-otp-input>
+<style>
+    .otp-mode-group {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        width: 100%;
+    }
+
+    .otp-mode-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .otp-mode-label {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--md-sys-color-on-surface-variant, #49454f);
+    }
+
+    .otp-mode-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .otp-mode-cell {
+        display: grid;
+        place-items: center;
+        inline-size: 44px;
+        block-size: 50px;
+        border: 1px solid var(--md-sys-color-outline, #79747e);
+        border-radius: 10px;
+        font-size: 20px;
+        font-weight: 500;
+        color: var(--md-sys-color-on-surface, #1d1b20);
+    }
+
+    .otp-mode-cell[data-active] {
+        border-color: var(--md-sys-color-primary, #6750a4);
+        box-shadow: 0 0 0 1px var(--md-sys-color-primary, #6750a4);
+    }
+
+    .otp-mode-status {
+        font-size: 12px;
+        color: var(--md-sys-color-primary, #6750a4);
+    }
+</style>
+
+<div class="otp-mode-group">
+    <div class="otp-mode-field">
+        <span class="otp-mode-label">Numeric SMS code (autocomplete="one-time-code")</span>
+        <mdc-otp-input id="otp-demo-numeric" aria-label="Numeric SMS code" length="6">
+            <div class="otp-mode-row">
+                <div class="otp-mode-cell" data-otp-slot></div>
+                <div class="otp-mode-cell" data-otp-slot></div>
+                <div class="otp-mode-cell" data-otp-slot></div>
+                <div class="otp-mode-cell" data-otp-slot></div>
+                <div class="otp-mode-cell" data-otp-slot></div>
+                <div class="otp-mode-cell" data-otp-slot></div>
+            </div>
+        </mdc-otp-input>
+        <span id="otp-demo-status" class="otp-mode-status">Enter 6 digits to trigger complete event.</span>
+    </div>
+
+    <div class="otp-mode-field">
+        <span class="otp-mode-label">Hex recovery code (pattern="[0-9A-Fa-f]")</span>
+        <mdc-otp-input id="otp-demo-hex" aria-label="Hex recovery code" length="4" pattern="[0-9A-Fa-f]" autocomplete="off">
+            <div class="otp-mode-row">
+                <div class="otp-mode-cell" data-otp-slot></div>
+                <div class="otp-mode-cell" data-otp-slot></div>
+                <div class="otp-mode-cell" data-otp-slot></div>
+                <div class="otp-mode-cell" data-otp-slot></div>
+            </div>
+        </mdc-otp-input>
+    </div>
 </div>
+
 <script>
     const root = document.currentScript?.getRootNode?.() ?? document
     const byId = (id) => root.getElementById?.(id) ?? document.getElementById(id)
-    const numeric = byId('otp-numeric')
-    const alphanumeric = byId('otp-alphanumeric')
-    if (numeric) numeric.autocomplete = 'one-time-code'
-    if (alphanumeric) {
-        alphanumeric.numeric = false
-        alphanumeric.autocomplete = 'off'
+    const numericEl = byId('otp-demo-numeric')
+    const hexEl = byId('otp-demo-hex')
+    const statusEl = byId('otp-demo-status')
+
+    if (hexEl) {
+        hexEl.numeric = false
+    }
+    if (numericEl && statusEl) {
+        numericEl.addEventListener('complete', (event) => {
+            statusEl.textContent = `Completed: ${event.detail.value}`
+        })
     }
 </script>

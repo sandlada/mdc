@@ -6,35 +6,35 @@
             "name": "--md-ref-typeface-font-brand",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-large-headline-font`, `--mdc-appbar-enabled-medium-headline-font`, `--mdc-appbar-enabled-small-headline-font`, `--mdc-avatar-extra-large-label-font`, `--mdc-avatar-group-extra-large-overflow-label-font` (+25 more).\n\nDefault: `Roboto`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-basic-dialog (+13 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-large-headline-font`, `--mdc-appbar-enabled-medium-headline-font`, `--mdc-appbar-enabled-small-headline-font`, `--mdc-avatar-extra-large-label-font`, `--mdc-avatar-group-extra-large-overflow-label-font` (+26 more).\n\nDefault: `Roboto`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-basic-dialog (+13 more)"
             }
         },
         {
             "name": "--md-ref-typeface-font-plain",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-search-text-font`, `--mdc-appbar-enabled-subtitle-font`, `--mdc-avatar-extra-small-label-font`, `--mdc-avatar-group-extra-small-overflow-label-font`, `--mdc-avatar-group-large-overflow-label-font` (+143 more).\n\nDefault: `Roboto`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-badge (+54 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-search-text-font`, `--mdc-appbar-enabled-subtitle-font`, `--mdc-avatar-extra-small-label-font`, `--mdc-avatar-group-extra-small-overflow-label-font`, `--mdc-avatar-group-large-overflow-label-font` (+144 more).\n\nDefault: `Roboto`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-badge (+54 more)"
             }
         },
         {
             "name": "--md-ref-typeface-weight-bold",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-extra-small-label-weight`, `--mdc-avatar-group-extra-small-overflow-label-weight`, `--mdc-avatar-group-small-overflow-label-weight`, `--mdc-badge-label-weight`, `--mdc-breadcrumbs-small-item-label-weight` (+37 more).\n\nDefault: `700`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-badge, mdc-breadcrumb-item (+15 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-extra-small-label-weight`, `--mdc-avatar-group-extra-small-overflow-label-weight`, `--mdc-avatar-group-small-overflow-label-weight`, `--mdc-badge-label-weight`, `--mdc-breadcrumbs-small-item-label-weight` (+36 more).\n\nDefault: `700`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-badge, mdc-breadcrumb-item (+15 more)"
             }
         },
         {
             "name": "--md-ref-typeface-weight-medium",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-group-large-overflow-label-weight`, `--mdc-avatar-group-medium-overflow-label-weight`, `--mdc-avatar-medium-label-weight`, `--mdc-avatar-small-label-weight`, `--mdc-banner-action-weight` (+56 more).\n\nDefault: `500`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-banner, mdc-basic-dialog (+34 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-group-large-overflow-label-weight`, `--mdc-avatar-group-medium-overflow-label-weight`, `--mdc-avatar-medium-label-weight`, `--mdc-avatar-small-label-weight`, `--mdc-banner-action-weight` (+56 more).\n\nDefault: `500`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-banner, mdc-basic-dialog (+35 more)"
             }
         },
         {
             "name": "--md-ref-typeface-weight-regular",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-large-headline-weight`, `--mdc-appbar-enabled-medium-headline-weight`, `--mdc-appbar-enabled-search-text-weight`, `--mdc-appbar-enabled-small-headline-weight`, `--mdc-appbar-enabled-subtitle-weight` (+71 more).\n\nDefault: `400`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-banner (+34 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-large-headline-weight`, `--mdc-appbar-enabled-medium-headline-weight`, `--mdc-appbar-enabled-search-text-weight`, `--mdc-appbar-enabled-small-headline-weight`, `--mdc-appbar-enabled-subtitle-weight` (+74 more).\n\nDefault: `400`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-banner (+34 more)"
             }
         },
         {
@@ -48,7 +48,7 @@
             "name": "--md-sys-color-error",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-badge-container-color`, `--mdc-checkbox-enabled-error-container-color-selected`, `--mdc-checkbox-enabled-error-outline-color-unselected`, `--mdc-checkbox-focused-error-outline-color-selected`, `--mdc-checkbox-focused-error-outline-color-unselected` (+24 more).\n\nDefault: `light-dark(#ba1a1a, #ffb4ab)`\n\nUsed by: mdc-badge, mdc-checkbox, mdc-combobox, mdc-context-menu (+8 more)"
+                "value": "Material Design token referenced by `--mdc-badge-container-color`, `--mdc-checkbox-enabled-error-container-color-selected`, `--mdc-checkbox-enabled-error-outline-color-unselected`, `--mdc-checkbox-focused-error-outline-color-selected`, `--mdc-checkbox-focused-error-outline-color-unselected` (+26 more).\n\nDefault: `light-dark(#ba1a1a, #ffb4ab)`\n\nUsed by: mdc-badge, mdc-checkbox, mdc-combobox, mdc-context-menu (+10 more)"
             }
         },
         {
@@ -111,7 +111,7 @@
             "name": "--md-sys-color-on-primary-container",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-auto-color-0-label`, `--mdc-banner-enabled-icon-container-icon-color`, `--mdc-combobox-selection-color`, `--mdc-date-picker-enabled-range-label-color`, `--mdc-docked-toolbar-action-enabled-vibrant-icon-color` (+38 more).\n\nDefault: `light-dark(#00592c, #00592c)`\n\nUsed by: mdc-avatar, mdc-banner, mdc-combobox, mdc-date-picker (+12 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-auto-color-0-label`, `--mdc-banner-enabled-icon-container-icon-color`, `--mdc-combobox-selection-color`, `--mdc-date-picker-enabled-range-label-color`, `--mdc-docked-toolbar-action-enabled-vibrant-icon-color` (+39 more).\n\nDefault: `light-dark(#00592c, #00592c)`\n\nUsed by: mdc-avatar, mdc-banner, mdc-combobox, mdc-date-picker (+12 more)"
             }
         },
         {
@@ -132,7 +132,7 @@
             "name": "--md-sys-color-on-surface",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-headline-color`, `--mdc-appbar-enabled-leading-icon-color`, `--mdc-appbar-enabled-search-box-text-color`, `--mdc-appbar-hovered-search-box-state-layer-color`, `--mdc-appbar-pressed-search-box-state-layer-color` (+314 more).\n\nDefault: `light-dark(#171d17, #dde4db)`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-basic-dialog, mdc-breadcrumb-item (+56 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-headline-color`, `--mdc-appbar-enabled-leading-icon-color`, `--mdc-appbar-enabled-search-box-text-color`, `--mdc-appbar-hovered-search-box-state-layer-color`, `--mdc-appbar-pressed-search-box-state-layer-color` (+315 more).\n\nDefault: `light-dark(#171d17, #dde4db)`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-basic-dialog, mdc-breadcrumb-item (+56 more)"
             }
         },
         {
@@ -174,7 +174,7 @@
             "name": "--md-sys-color-primary",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-auto-color-3-container`, `--mdc-avatar-enabled-filled-container-color`, `--mdc-banner-focused-action-state-layer-color`, `--mdc-banner-hovered-action-state-layer-color`, `--mdc-banner-pressed-action-state-layer-color` (+187 more).\n\nDefault: `light-dark(#006d38, #76f29e)`\n\nUsed by: mdc-avatar, mdc-banner, mdc-basic-dialog, mdc-button (+38 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-auto-color-3-container`, `--mdc-avatar-enabled-filled-container-color`, `--mdc-banner-focused-action-state-layer-color`, `--mdc-banner-hovered-action-state-layer-color`, `--mdc-banner-pressed-action-state-layer-color` (+188 more).\n\nDefault: `light-dark(#006d38, #76f29e)`\n\nUsed by: mdc-avatar, mdc-banner, mdc-basic-dialog, mdc-button (+38 more)"
             }
         },
         {
@@ -188,7 +188,7 @@
             "name": "--md-sys-color-scrim",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-backdrop-enabled-scrim-color`, `--mdc-basic-dialog-scrim-color`, `--mdc-bottom-sheet-enabled-container-color-modal`, `--mdc-navigation-drawer-scrim-color`, `--mdc-navigation-rail-scrim-color` (+3 more).\n\nDefault: `light-dark(#000000, #000000)`\n\nUsed by: mdc-backdrop, mdc-basic-dialog, mdc-bottom-sheet, mdc-navigation-drawer (+4 more)"
+                "value": "Material Design token referenced by `--mdc-backdrop-enabled-scrim-color`, `--mdc-basic-dialog-scrim-color`, `--mdc-bottom-sheet-enabled-container-color-modal`, `--mdc-date-picker-scrim-color`, `--mdc-navigation-drawer-scrim-color` (+5 more).\n\nDefault: `light-dark(#000000, #000000)`\n\nUsed by: mdc-backdrop, mdc-basic-dialog, mdc-bottom-sheet, mdc-date-picker (+6 more)"
             }
         },
         {
@@ -216,7 +216,7 @@
             "name": "--md-sys-color-surface",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-container-color`, `--mdc-avatar-enabled-outlined-container-color`, `--mdc-avatar-group-ring-color`, `--mdc-bottom-sheet-enabled-container-color`, `--mdc-checkbox-disabled-icon-color-selected` (+14 more).\n\nDefault: `light-dark(#f4fbf1, #0e150f)`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-bottom-sheet (+9 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-container-color`, `--mdc-avatar-enabled-outlined-container-color`, `--mdc-avatar-group-ring-color`, `--mdc-bottom-sheet-enabled-container-color`, `--mdc-checkbox-disabled-icon-color-selected` (+15 more).\n\nDefault: `light-dark(#f4fbf1, #0e150f)`\n\nUsed by: mdc-appbar, mdc-avatar, mdc-avatar-group, mdc-bottom-sheet (+10 more)"
             }
         },
         {
@@ -517,7 +517,7 @@
             "name": "--md-sys-shape-corner-large",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-group-large-square-overflow-shape-end-end`, `--mdc-avatar-group-large-square-overflow-shape-end-start`, `--mdc-avatar-group-large-square-overflow-shape-start-end`, `--mdc-avatar-group-large-square-overflow-shape-start-start`, `--mdc-avatar-large-square-container-shape-end-end` (+110 more).\n\nDefault: `16px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-button, mdc-context-menu (+12 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-group-large-square-overflow-shape-end-end`, `--mdc-avatar-group-large-square-overflow-shape-end-start`, `--mdc-avatar-group-large-square-overflow-shape-start-end`, `--mdc-avatar-group-large-square-overflow-shape-start-start`, `--mdc-avatar-large-square-container-shape-end-end` (+109 more).\n\nDefault: `16px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-button, mdc-context-menu (+11 more)"
             }
         },
         {
@@ -531,7 +531,7 @@
             "name": "--md-sys-shape-corner-medium",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-group-medium-square-overflow-shape-end-end`, `--mdc-avatar-group-medium-square-overflow-shape-end-start`, `--mdc-avatar-group-medium-square-overflow-shape-start-end`, `--mdc-avatar-group-medium-square-overflow-shape-start-start`, `--mdc-avatar-medium-square-container-shape-end-end` (+119 more).\n\nDefault: `12px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs (+14 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-group-medium-square-overflow-shape-end-end`, `--mdc-avatar-group-medium-square-overflow-shape-end-start`, `--mdc-avatar-group-medium-square-overflow-shape-start-end`, `--mdc-avatar-group-medium-square-overflow-shape-start-start`, `--mdc-avatar-medium-square-container-shape-end-end` (+115 more).\n\nDefault: `12px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs (+13 more)"
             }
         },
         {
@@ -545,14 +545,14 @@
             "name": "--md-sys-shape-corner-small",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-group-small-square-overflow-shape-end-end`, `--mdc-avatar-group-small-square-overflow-shape-end-start`, `--mdc-avatar-group-small-square-overflow-shape-start-end`, `--mdc-avatar-group-small-square-overflow-shape-start-start`, `--mdc-avatar-small-square-container-shape-end-end` (+63 more).\n\nDefault: `8px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs (+11 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-group-small-square-overflow-shape-end-end`, `--mdc-avatar-group-small-square-overflow-shape-end-start`, `--mdc-avatar-group-small-square-overflow-shape-start-end`, `--mdc-avatar-group-small-square-overflow-shape-start-start`, `--mdc-avatar-small-square-container-shape-end-end` (+69 more).\n\nDefault: `8px`\n\nUsed by: mdc-avatar, mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs (+12 more)"
             }
         },
         {
             "name": "--md-sys-state-disabled-state-layer-opacity",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-date-picker-disabled-field-label-opacity`, `--mdc-date-picker-enabled-disabled-day-label-opacity`, `--mdc-legacy-menu-item-disabled-label-opacity`, `--mdc-legacy-menu-item-disabled-leading-icon-opacity`, `--mdc-legacy-menu-item-disabled-shortcut-label-opacity` (+7 more).\n\nDefault: `0.38`\n\nUsed by: mdc-date-picker, mdc-legacy-menu-item, mdc-legacy-menu-submenu, mdc-navigation-tab"
+                "value": "Material Design token referenced by `--mdc-date-picker-disabled-field-label-opacity`, `--mdc-date-picker-enabled-disabled-day-label-opacity`, `--mdc-date-picker-enabled-outside-month-day-label-opacity`, `--mdc-legacy-menu-item-disabled-label-opacity`, `--mdc-legacy-menu-item-disabled-leading-icon-opacity` (+8 more).\n\nDefault: `0.38`\n\nUsed by: mdc-date-picker, mdc-legacy-menu-item, mdc-legacy-menu-submenu, mdc-navigation-tab"
             }
         },
         {
@@ -601,21 +601,21 @@
             "name": "--md-sys-typescale-body-large-font-line-height",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-search-text-leading`, `--mdc-combobox-input-text-leading`, `--mdc-date-picker-day-label-leading`, `--mdc-date-picker-field-label-leading`, `--mdc-date-picker-input-text-leading` (+15 more).\n\nDefault: `24px`\n\nUsed by: mdc-appbar, mdc-combobox, mdc-date-picker, mdc-field (+9 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-search-text-leading`, `--mdc-combobox-input-text-leading`, `--mdc-date-picker-day-label-leading`, `--mdc-date-picker-field-label-leading`, `--mdc-date-picker-input-text-leading` (+16 more).\n\nDefault: `24px`\n\nUsed by: mdc-appbar, mdc-combobox, mdc-date-picker, mdc-field (+9 more)"
             }
         },
         {
             "name": "--md-sys-typescale-body-large-font-size",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-search-text-size`, `--mdc-combobox-input-text-size`, `--mdc-date-picker-day-label-size`, `--mdc-date-picker-field-label-size`, `--mdc-date-picker-input-text-size` (+14 more).\n\nDefault: `16px`\n\nUsed by: mdc-appbar, mdc-combobox, mdc-date-picker, mdc-field (+9 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-search-text-size`, `--mdc-combobox-input-text-size`, `--mdc-date-picker-day-label-size`, `--mdc-date-picker-field-label-size`, `--mdc-date-picker-input-text-size` (+15 more).\n\nDefault: `16px`\n\nUsed by: mdc-appbar, mdc-combobox, mdc-date-picker, mdc-field (+9 more)"
             }
         },
         {
             "name": "--md-sys-typescale-body-large-font-tracking",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-appbar-enabled-search-text-tracking`, `--mdc-combobox-input-text-tracking`, `--mdc-date-picker-day-label-tracking`, `--mdc-date-picker-field-label-tracking`, `--mdc-date-picker-input-text-tracking` (+14 more).\n\nDefault: `0px`\n\nUsed by: mdc-appbar, mdc-combobox, mdc-date-picker, mdc-field (+9 more)"
+                "value": "Material Design token referenced by `--mdc-appbar-enabled-search-text-tracking`, `--mdc-combobox-input-text-tracking`, `--mdc-date-picker-day-label-tracking`, `--mdc-date-picker-field-label-tracking`, `--mdc-date-picker-input-text-tracking` (+15 more).\n\nDefault: `0px`\n\nUsed by: mdc-appbar, mdc-combobox, mdc-date-picker, mdc-field (+9 more)"
             }
         },
         {
@@ -643,21 +643,21 @@
             "name": "--md-sys-typescale-body-small-font-line-height",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-date-picker-field-supporting-label-leading`, `--mdc-date-picker-input-label-leading`, `--mdc-field-counter-leading`, `--mdc-field-floating-label-leading`, `--mdc-field-supporting-text-leading` (+5 more).\n\nDefault: `16px`\n\nUsed by: mdc-date-picker, mdc-field, mdc-legacy-menu-item, mdc-menu-item (+3 more)"
+                "value": "Material Design token referenced by `--mdc-date-picker-field-supporting-label-leading`, `--mdc-date-picker-input-label-leading`, `--mdc-field-counter-leading`, `--mdc-field-floating-label-leading`, `--mdc-field-supporting-text-leading` (+6 more).\n\nDefault: `16px`\n\nUsed by: mdc-date-picker, mdc-field, mdc-legacy-menu-item, mdc-menu-item (+4 more)"
             }
         },
         {
             "name": "--md-sys-typescale-body-small-font-size",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-date-picker-field-supporting-label-size`, `--mdc-date-picker-input-label-size`, `--mdc-field-counter-size`, `--mdc-field-supporting-text-size`, `--mdc-legacy-menu-item-enabled-supporting-text-size` (+4 more).\n\nDefault: `12px`\n\nUsed by: mdc-date-picker, mdc-field, mdc-legacy-menu-item, mdc-menu-item (+3 more)"
+                "value": "Material Design token referenced by `--mdc-date-picker-field-supporting-label-size`, `--mdc-date-picker-input-label-size`, `--mdc-field-counter-size`, `--mdc-field-supporting-text-size`, `--mdc-legacy-menu-item-enabled-supporting-text-size` (+5 more).\n\nDefault: `12px`\n\nUsed by: mdc-date-picker, mdc-field, mdc-legacy-menu-item, mdc-menu-item (+4 more)"
             }
         },
         {
             "name": "--md-sys-typescale-body-small-font-tracking",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-date-picker-field-supporting-label-tracking`, `--mdc-date-picker-input-label-tracking`, `--mdc-field-counter-tracking`, `--mdc-field-supporting-text-tracking`, `--mdc-legacy-menu-item-enabled-supporting-text-tracking` (+4 more).\n\nDefault: `0.1px`\n\nUsed by: mdc-date-picker, mdc-field, mdc-legacy-menu-item, mdc-menu-item (+3 more)"
+                "value": "Material Design token referenced by `--mdc-date-picker-field-supporting-label-tracking`, `--mdc-date-picker-input-label-tracking`, `--mdc-field-counter-tracking`, `--mdc-field-supporting-text-tracking`, `--mdc-legacy-menu-item-enabled-supporting-text-tracking` (+5 more).\n\nDefault: `0.1px`\n\nUsed by: mdc-date-picker, mdc-field, mdc-legacy-menu-item, mdc-menu-item (+4 more)"
             }
         },
         {
@@ -685,21 +685,21 @@
             "name": "--md-sys-typescale-display-medium-font-line-height",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-typography-display-medium-regular-leading`.\n\nDefault: `52px`\n\nUsed by: mdc-typography"
+                "value": "Material Design token referenced by `--mdc-time-picker-input-text-leading`, `--mdc-typography-display-medium-regular-leading`.\n\nDefault: `52px`\n\nUsed by: mdc-time-picker, mdc-typography"
             }
         },
         {
             "name": "--md-sys-typescale-display-medium-font-size",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-typography-display-medium-regular-size`.\n\nDefault: `45px`\n\nUsed by: mdc-typography"
+                "value": "Material Design token referenced by `--mdc-time-picker-input-text-size`, `--mdc-typography-display-medium-regular-size`.\n\nDefault: `45px`\n\nUsed by: mdc-time-picker, mdc-typography"
             }
         },
         {
             "name": "--md-sys-typescale-display-medium-font-tracking",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-typography-display-medium-regular-tracking`.\n\nDefault: `0px`\n\nUsed by: mdc-typography"
+                "value": "Material Design token referenced by `--mdc-time-picker-input-text-tracking`, `--mdc-typography-display-medium-regular-tracking`.\n\nDefault: `0px`\n\nUsed by: mdc-time-picker, mdc-typography"
             }
         },
         {
@@ -1126,21 +1126,21 @@
             "name": "--md-sys-typescale-label-medium-font-line-height",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-group-small-overflow-label-leading`, `--mdc-breadcrumbs-small-item-label-leading`, `--mdc-context-menu-enabled-item-shortcut-leading`, `--mdc-date-picker-supporting-text-label-leading`, `--mdc-date-picker-weekday-label-leading` (+15 more).\n\nDefault: `16px`\n\nUsed by: mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-context-menu (+7 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-group-small-overflow-label-leading`, `--mdc-breadcrumbs-small-item-label-leading`, `--mdc-context-menu-enabled-item-shortcut-leading`, `--mdc-legacy-slider-label-text-leading`, `--mdc-navigation-tab-disabled-selected-label-leading` (+14 more).\n\nDefault: `16px`\n\nUsed by: mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-context-menu (+7 more)"
             }
         },
         {
             "name": "--md-sys-typescale-label-medium-font-size",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-group-small-overflow-label-size`, `--mdc-breadcrumbs-small-item-label-size`, `--mdc-context-menu-enabled-item-shortcut-size`, `--mdc-date-picker-supporting-text-label-size`, `--mdc-date-picker-weekday-label-size` (+15 more).\n\nDefault: `12px`\n\nUsed by: mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-context-menu (+7 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-group-small-overflow-label-size`, `--mdc-breadcrumbs-small-item-label-size`, `--mdc-context-menu-enabled-item-shortcut-size`, `--mdc-legacy-slider-label-text-size`, `--mdc-navigation-tab-disabled-selected-label-size` (+14 more).\n\nDefault: `12px`\n\nUsed by: mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-context-menu (+7 more)"
             }
         },
         {
             "name": "--md-sys-typescale-label-medium-font-tracking",
             "description": {
                 "kind": "markdown",
-                "value": "Material Design token referenced by `--mdc-avatar-group-small-overflow-label-tracking`, `--mdc-breadcrumbs-small-item-label-tracking`, `--mdc-context-menu-enabled-item-shortcut-tracking`, `--mdc-date-picker-supporting-text-label-tracking`, `--mdc-date-picker-weekday-label-tracking` (+15 more).\n\nDefault: `0.1px`\n\nUsed by: mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-context-menu (+7 more)"
+                "value": "Material Design token referenced by `--mdc-avatar-group-small-overflow-label-tracking`, `--mdc-breadcrumbs-small-item-label-tracking`, `--mdc-context-menu-enabled-item-shortcut-tracking`, `--mdc-legacy-slider-label-text-tracking`, `--mdc-navigation-tab-disabled-selected-label-tracking` (+14 more).\n\nDefault: `0.1px`\n\nUsed by: mdc-avatar-group, mdc-breadcrumb-item, mdc-breadcrumbs, mdc-context-menu (+7 more)"
             }
         },
         {
@@ -10468,6 +10468,13 @@
             }
         },
         {
+            "name": "--mdc-date-picker-enabled-error-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-error, light-dark(#ba1a1a, #ffb4ab))`\n\nUsed by: mdc-date-picker"
+            }
+        },
+        {
             "name": "--mdc-date-picker-enabled-field-icon-color",
             "description": {
                 "kind": "markdown",
@@ -10479,6 +10486,13 @@
             "description": {
                 "kind": "markdown",
                 "value": "Default: `var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))`\n\nUsed by: mdc-date-picker"
+            }
+        },
+        {
+            "name": "--mdc-date-picker-enabled-field-notch-surface-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-surface, light-dark(#f4fbf1, #0e150f))`\n\nUsed by: mdc-date-picker"
             }
         },
         {
@@ -10555,7 +10569,14 @@
             "name": "--mdc-date-picker-enabled-outside-month-day-label-color",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))`\n\nUsed by: mdc-date-picker"
+            }
+        },
+        {
+            "name": "--mdc-date-picker-enabled-outside-month-day-label-opacity",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-state-disabled-state-layer-opacity, 0.38)`\n\nUsed by: mdc-date-picker"
             }
         },
         {
@@ -10625,14 +10646,14 @@
             "name": "--mdc-date-picker-enabled-weekday-label-color",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))`\n\nUsed by: mdc-date-picker"
             }
         },
         {
             "name": "--mdc-date-picker-enabled-year-label-color",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))`\n\nUsed by: mdc-date-picker"
             }
         },
         {
@@ -10640,6 +10661,13 @@
             "description": {
                 "kind": "markdown",
                 "value": "Default: `56px`\n\nUsed by: mdc-date-picker"
+            }
+        },
+        {
+            "name": "--mdc-date-picker-field-container-min-width",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `312px`\n\nUsed by: mdc-date-picker"
             }
         },
         {
@@ -10741,6 +10769,13 @@
             }
         },
         {
+            "name": "--mdc-date-picker-focused-field-outline-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-primary, light-dark(#006d38, #76f29e))`\n\nUsed by: mdc-date-picker"
+            }
+        },
+        {
             "name": "--mdc-date-picker-focused-input-outline-color",
             "description": {
                 "kind": "markdown",
@@ -10786,7 +10821,7 @@
             "name": "--mdc-date-picker-header-container-padding-block-end",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `20px`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `12px`\n\nUsed by: mdc-date-picker"
             }
         },
         {
@@ -10800,7 +10835,7 @@
             "name": "--mdc-date-picker-header-container-padding-inline-end",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `24px`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `12px`\n\nUsed by: mdc-date-picker"
             }
         },
         {
@@ -10961,14 +10996,14 @@
             "name": "--mdc-date-picker-menu-container-padding-block-end",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `8px`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `4px`\n\nUsed by: mdc-date-picker"
             }
         },
         {
             "name": "--mdc-date-picker-menu-container-padding-block-start",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `8px`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `0px`\n\nUsed by: mdc-date-picker"
             }
         },
         {
@@ -11056,6 +11091,13 @@
             }
         },
         {
+            "name": "--mdc-date-picker-scrim-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-scrim, light-dark(#000000, #000000))`\n\nUsed by: mdc-date-picker"
+            }
+        },
+        {
             "name": "--mdc-date-picker-supporting-text-label-font",
             "description": {
                 "kind": "markdown",
@@ -11066,28 +11108,28 @@
             "name": "--mdc-date-picker-supporting-text-label-leading",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-typescale-label-medium-font-line-height, 16px)`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `var(--md-sys-typescale-label-large-font-line-height, 20px)`\n\nUsed by: mdc-date-picker"
             }
         },
         {
             "name": "--mdc-date-picker-supporting-text-label-size",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-typescale-label-medium-font-size, 12px)`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `var(--md-sys-typescale-label-large-font-size, 14px)`\n\nUsed by: mdc-date-picker"
             }
         },
         {
             "name": "--mdc-date-picker-supporting-text-label-tracking",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-typescale-label-medium-font-tracking, 0.1px)`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `var(--md-sys-typescale-label-large-font-tracking, 0px)`\n\nUsed by: mdc-date-picker"
             }
         },
         {
             "name": "--mdc-date-picker-supporting-text-label-weight",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-ref-typeface-weight-bold, 700)`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `var(--md-ref-typeface-weight-medium, 500)`\n\nUsed by: mdc-date-picker"
             }
         },
         {
@@ -11108,14 +11150,14 @@
             "name": "--mdc-date-picker-top-bar-container-padding-block-end",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `4px`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `0px`\n\nUsed by: mdc-date-picker"
             }
         },
         {
             "name": "--mdc-date-picker-top-bar-container-padding-block-start",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `20px`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `12px`\n\nUsed by: mdc-date-picker"
             }
         },
         {
@@ -11129,35 +11171,42 @@
             "name": "--mdc-date-picker-weekday-label-leading",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-typescale-label-medium-font-line-height, 16px)`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `var(--md-sys-typescale-body-large-font-line-height, 24px)`\n\nUsed by: mdc-date-picker"
             }
         },
         {
             "name": "--mdc-date-picker-weekday-label-size",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-typescale-label-medium-font-size, 12px)`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `var(--md-sys-typescale-body-large-font-size, 16px)`\n\nUsed by: mdc-date-picker"
             }
         },
         {
             "name": "--mdc-date-picker-weekday-label-tracking",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-typescale-label-medium-font-tracking, 0.1px)`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `var(--md-sys-typescale-body-large-font-tracking, 0px)`\n\nUsed by: mdc-date-picker"
             }
         },
         {
             "name": "--mdc-date-picker-weekday-label-weight",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-ref-typeface-weight-bold, 700)`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `var(--md-ref-typeface-weight-regular, 400)`\n\nUsed by: mdc-date-picker"
+            }
+        },
+        {
+            "name": "--mdc-date-picker-year-cell-height",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `52px`\n\nUsed by: mdc-date-picker"
             }
         },
         {
             "name": "--mdc-date-picker-year-container-height",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `40px`\n\nUsed by: mdc-date-picker"
+                "value": "Default: `36px`\n\nUsed by: mdc-date-picker"
             }
         },
         {
@@ -34614,7 +34663,7 @@
             "name": "--mdc-time-picker-container-padding-block-end",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `24px`\n\nUsed by: mdc-time-picker"
+                "value": "Default: `20px`\n\nUsed by: mdc-time-picker"
             }
         },
         {
@@ -34779,6 +34828,13 @@
             }
         },
         {
+            "name": "--mdc-time-picker-enabled-error-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-error, light-dark(#ba1a1a, #ffb4ab))`\n\nUsed by: mdc-time-picker"
+            }
+        },
+        {
             "name": "--mdc-time-picker-enabled-headline-label-color",
             "description": {
                 "kind": "markdown",
@@ -34814,6 +34870,13 @@
             }
         },
         {
+            "name": "--mdc-time-picker-enabled-input-text-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))`\n\nUsed by: mdc-time-picker"
+            }
+        },
+        {
             "name": "--mdc-time-picker-enabled-period-selector-outline-color",
             "description": {
                 "kind": "markdown",
@@ -34845,7 +34908,7 @@
             "name": "--mdc-time-picker-enabled-period-selector-unselected-label-color",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-color-on-surface, light-dark(#171d17, #dde4db))`\n\nUsed by: mdc-time-picker"
+                "value": "Default: `var(--md-sys-color-on-surface-variant, light-dark(#3d4a3f, #bccabc))`\n\nUsed by: mdc-time-picker"
             }
         },
         {
@@ -34912,6 +34975,13 @@
             }
         },
         {
+            "name": "--mdc-time-picker-focused-input-text-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-on-primary-container, light-dark(#00592c, #00592c))`\n\nUsed by: mdc-time-picker"
+            }
+        },
+        {
             "name": "--mdc-time-picker-focused-period-state-layer-color",
             "description": {
                 "kind": "markdown",
@@ -34950,28 +35020,28 @@
             "name": "--mdc-time-picker-headline-label-leading",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-typescale-label-large-font-line-height, 20px)`\n\nUsed by: mdc-time-picker"
+                "value": "Default: `var(--md-sys-typescale-label-medium-font-line-height, 16px)`\n\nUsed by: mdc-time-picker"
             }
         },
         {
             "name": "--mdc-time-picker-headline-label-size",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-typescale-label-large-font-size, 14px)`\n\nUsed by: mdc-time-picker"
+                "value": "Default: `var(--md-sys-typescale-label-medium-font-size, 12px)`\n\nUsed by: mdc-time-picker"
             }
         },
         {
             "name": "--mdc-time-picker-headline-label-tracking",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-typescale-label-large-font-tracking, 0px)`\n\nUsed by: mdc-time-picker"
+                "value": "Default: `var(--md-sys-typescale-label-medium-font-tracking, 0.1px)`\n\nUsed by: mdc-time-picker"
             }
         },
         {
             "name": "--mdc-time-picker-headline-label-weight",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-ref-typeface-weight-medium, 500)`\n\nUsed by: mdc-time-picker"
+                "value": "Default: `var(--md-ref-typeface-weight-bold, 700)`\n\nUsed by: mdc-time-picker"
             }
         },
         {
@@ -35027,7 +35097,7 @@
             "name": "--mdc-time-picker-input-container-shape",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-shape-corner-large, 16px)`\n\nUsed by: mdc-time-picker"
+                "value": "Default: `var(--md-sys-shape-corner-small, 8px)`\n\nUsed by: mdc-time-picker"
             }
         },
         {
@@ -35038,17 +35108,80 @@
             }
         },
         {
-            "name": "--mdc-time-picker-period-selector-container-height",
+            "name": "--mdc-time-picker-input-supporting-label-font",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `72px`\n\nUsed by: mdc-time-picker"
+                "value": "Default: `var(--md-ref-typeface-font-plain, Roboto)`\n\nUsed by: mdc-time-picker"
             }
         },
         {
-            "name": "--mdc-time-picker-period-selector-container-width",
+            "name": "--mdc-time-picker-input-supporting-label-leading",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `52px`\n\nUsed by: mdc-time-picker"
+                "value": "Default: `var(--md-sys-typescale-body-small-font-line-height, 16px)`\n\nUsed by: mdc-time-picker"
+            }
+        },
+        {
+            "name": "--mdc-time-picker-input-supporting-label-size",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-typescale-body-small-font-size, 12px)`\n\nUsed by: mdc-time-picker"
+            }
+        },
+        {
+            "name": "--mdc-time-picker-input-supporting-label-tracking",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-typescale-body-small-font-tracking, 0.1px)`\n\nUsed by: mdc-time-picker"
+            }
+        },
+        {
+            "name": "--mdc-time-picker-input-supporting-label-weight",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-ref-typeface-weight-regular, 400)`\n\nUsed by: mdc-time-picker"
+            }
+        },
+        {
+            "name": "--mdc-time-picker-input-text-font",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-ref-typeface-font-brand, Roboto)`\n\nUsed by: mdc-time-picker"
+            }
+        },
+        {
+            "name": "--mdc-time-picker-input-text-leading",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-typescale-display-medium-font-line-height, 52px)`\n\nUsed by: mdc-time-picker"
+            }
+        },
+        {
+            "name": "--mdc-time-picker-input-text-size",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-typescale-display-medium-font-size, 45px)`\n\nUsed by: mdc-time-picker"
+            }
+        },
+        {
+            "name": "--mdc-time-picker-input-text-tracking",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-typescale-display-medium-font-tracking, 0px)`\n\nUsed by: mdc-time-picker"
+            }
+        },
+        {
+            "name": "--mdc-time-picker-input-text-weight",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-ref-typeface-weight-regular, 400)`\n\nUsed by: mdc-time-picker"
+            }
+        },
+        {
+            "name": "--mdc-time-picker-period-selector-container-shape",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-shape-corner-small, 8px)`\n\nUsed by: mdc-time-picker"
             }
         },
         {
@@ -35157,6 +35290,13 @@
             }
         },
         {
+            "name": "--mdc-time-picker-scrim-color",
+            "description": {
+                "kind": "markdown",
+                "value": "Default: `var(--md-sys-color-scrim, light-dark(#000000, #000000))`\n\nUsed by: mdc-time-picker"
+            }
+        },
+        {
             "name": "--mdc-time-picker-time-selector-container-height",
             "description": {
                 "kind": "markdown",
@@ -35167,28 +35307,28 @@
             "name": "--mdc-time-picker-time-selector-container-shape-end-end",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-shape-corner-medium, 12px)`\n\nUsed by: mdc-time-picker"
+                "value": "Default: `var(--md-sys-shape-corner-small, 8px)`\n\nUsed by: mdc-time-picker"
             }
         },
         {
             "name": "--mdc-time-picker-time-selector-container-shape-end-start",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-shape-corner-medium, 12px)`\n\nUsed by: mdc-time-picker"
+                "value": "Default: `var(--md-sys-shape-corner-small, 8px)`\n\nUsed by: mdc-time-picker"
             }
         },
         {
             "name": "--mdc-time-picker-time-selector-container-shape-start-end",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-shape-corner-medium, 12px)`\n\nUsed by: mdc-time-picker"
+                "value": "Default: `var(--md-sys-shape-corner-small, 8px)`\n\nUsed by: mdc-time-picker"
             }
         },
         {
             "name": "--mdc-time-picker-time-selector-container-shape-start-start",
             "description": {
                 "kind": "markdown",
-                "value": "Default: `var(--md-sys-shape-corner-medium, 12px)`\n\nUsed by: mdc-time-picker"
+                "value": "Default: `var(--md-sys-shape-corner-small, 8px)`\n\nUsed by: mdc-time-picker"
             }
         },
         {
@@ -40374,6 +40514,13 @@
             }
         },
         {
+            "name": "::part(error-text)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `error-text`.\n\nExposed by: mdc-date-picker, mdc-time-picker"
+            }
+        },
+        {
             "name": "::part(expand-button)",
             "description": {
                 "kind": "markdown",
@@ -41116,6 +41263,20 @@
             }
         },
         {
+            "name": "::part(primary-action-container)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `primary-action-container`.\n\nExposed by: mdc-banner"
+            }
+        },
+        {
+            "name": "::part(primary-action-label)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `primary-action-label`.\n\nExposed by: mdc-banner"
+            }
+        },
+        {
             "name": "::part(progress-container)",
             "description": {
                 "kind": "markdown",
@@ -41274,6 +41435,20 @@
             "description": {
                 "kind": "markdown",
                 "value": "CSS shadow part `secondary-action`.\n\nExposed by: mdc-banner"
+            }
+        },
+        {
+            "name": "::part(secondary-action-container)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `secondary-action-container`.\n\nExposed by: mdc-banner"
+            }
+        },
+        {
+            "name": "::part(secondary-action-label)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `secondary-action-label`.\n\nExposed by: mdc-banner"
             }
         },
         {
@@ -41739,6 +41914,13 @@
             }
         },
         {
+            "name": "::part(trailing-icon-container)",
+            "description": {
+                "kind": "markdown",
+                "value": "CSS shadow part `trailing-icon-container`.\n\nExposed by: mdc-date-picker"
+            }
+        },
+        {
             "name": "::part(trailing-label)",
             "description": {
                 "kind": "markdown",
@@ -41798,7 +41980,7 @@
             "name": "::part(value)",
             "description": {
                 "kind": "markdown",
-                "value": "CSS shadow part `value`.\n\nExposed by: mdc-date-picker, mdc-select"
+                "value": "CSS shadow part `value`.\n\nExposed by: mdc-select"
             }
         },
         {
