@@ -91,22 +91,47 @@ describe('mdc-context-menu (DOM)', () => {
         await el.updateComplete
         expect(el.shadowRoot?.activeElement?.getAttribute('data-entry-id')).toBe('share')
 
-        // ArrowRight opens submenu
+        // ArrowRight opens submenu and moves focus to its first nested item
         menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
         await el.updateComplete
+        await el.updateComplete
         expect(el.shadowRoot?.querySelector('[data-entry-id="share"]')?.getAttribute('aria-expanded')).toBe('true')
+        expect(el.shadowRoot?.activeElement?.getAttribute('data-entry-id')).toBe('email')
 
-        // ArrowLeft closes submenu
+        // ArrowDown inside submenu navigates nested items ('email' -> 'slack')
+        menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+        await el.updateComplete
+        await el.updateComplete
+        expect(el.shadowRoot?.activeElement?.getAttribute('data-entry-id')).toBe('slack')
+
+        // Escape when submenu is open closes only the submenu and refocuses trigger
+        const slackBtn = el.shadowRoot?.activeElement as HTMLElement
+        slackBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+        await el.updateComplete
+        await el.updateComplete
+        expect(el.open).toBe(true)
+        expect(el.shadowRoot?.querySelector('[data-entry-id="share"]')?.getAttribute('aria-expanded')).toBe('false')
+        expect(el.shadowRoot?.activeElement?.getAttribute('data-entry-id')).toBe('share')
+
+        // ArrowRight reopens submenu -> ArrowLeft closes submenu and refocuses trigger
+        menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+        await el.updateComplete
+        await el.updateComplete
+        expect(el.shadowRoot?.activeElement?.getAttribute('data-entry-id')).toBe('email')
+
         menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
         await el.updateComplete
+        await el.updateComplete
         expect(el.shadowRoot?.querySelector('[data-entry-id="share"]')?.getAttribute('aria-expanded')).toBe('false')
+        expect(el.shadowRoot?.activeElement?.getAttribute('data-entry-id')).toBe('share')
 
         // Home -> 'cut'
         menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
         await el.updateComplete
+        await el.updateComplete
         expect(el.shadowRoot?.activeElement?.getAttribute('data-entry-id')).toBe('cut')
 
-        // Escape closes menu
+        // Escape closes menu when no submenu is open
         el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
         await new Promise((r) => setTimeout(r, 0))
         await el.updateComplete
@@ -142,7 +167,7 @@ describe('mdc-context-menu (DOM)', () => {
         expect(el.shadowRoot?.activeElement?.getAttribute('data-entry-id')).toBe('share')
     })
 
-    it('toggles submenu on trigger click and opens/closes submenu via hover intent', async () => {
+    it('matches mdc-menu submenu trigger click (non-toggling), hover-intent open delay (120ms), and sibling close delay (250ms)', async () => {
         const el = await fixture<MDCContextMenu>(html`
             <mdc-context-menu quick .items=${SampleItems}>
                 <div>Target</div>
@@ -157,22 +182,37 @@ describe('mdc-context-menu (DOM)', () => {
         expect(shareBtn.getAttribute('aria-expanded')).toBe('true')
         expect(el.shadowRoot?.querySelector('.submenu-surface')).not.toBeNull()
 
-        // toggleOnClick: true closes submenu when trigger is clicked again
+        // Pitfall #13 / mdc-menu parity: clicking an open submenu trigger stays open
         shareBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
         await el.updateComplete
-        expect(shareBtn.getAttribute('aria-expanded')).toBe('false')
-        expect(el.shadowRoot?.querySelector('.submenu-surface')).toBeNull()
+        expect(shareBtn.getAttribute('aria-expanded')).toBe('true')
+        expect(el.shadowRoot?.querySelector('.submenu-surface')).not.toBeNull()
 
-        // Hover intent opens submenu (openDelay: 0)
+        // Close submenu via Escape before testing hover intent
+        shareBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+        await el.updateComplete
+        expect(shareBtn.getAttribute('aria-expanded')).toBe('false')
+
+        // Hover intent waits openDelay (120ms) before opening
         const submenuRow = shareBtn.closest('.submenu-row')!
         submenuRow.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }))
-        await new Promise((r) => setTimeout(r, 15))
+        await new Promise((r) => setTimeout(r, 40))
+        await el.updateComplete
+        expect(shareBtn.getAttribute('aria-expanded')).toBe('false')
+
+        await new Promise((r) => setTimeout(r, 110))
         await el.updateComplete
         expect(shareBtn.getAttribute('aria-expanded')).toBe('true')
 
-        // Hovering a regular sibling item closes the open submenu
+        // Move focus away from share before testing sibling-hover close delay (250ms)
         const cutBtn = el.shadowRoot?.querySelector<HTMLButtonElement>('[data-entry-id="cut"]')!
-        cutBtn.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true }))
+        cutBtn.focus()
+        cutBtn.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))
+        await new Promise((r) => setTimeout(r, 80))
+        await el.updateComplete
+        expect(shareBtn.getAttribute('aria-expanded')).toBe('true')
+
+        await new Promise((r) => setTimeout(r, 220))
         await el.updateComplete
         expect(shareBtn.getAttribute('aria-expanded')).toBe('false')
     })
@@ -230,5 +270,116 @@ describe('mdc-context-menu (DOM)', () => {
         expect(el.shadowRoot?.querySelector('[data-entry-id="cut"]')).toBeNull()
         const slot = el.shadowRoot?.querySelector<HTMLSlotElement>('slot[name="menu"]')
         expect(slot?.assignedElements().length).toBe(1)
+    })
+
+    it('promotes surface and submenu-surface to popover top layer and uses inward focus rings', async () => {
+        const el = await fixture<MDCContextMenu>(html`
+            <mdc-context-menu quick .items=${SampleItems}>
+                <div>Target</div>
+            </mdc-context-menu>
+        `)
+
+        const surface = el.shadowRoot?.querySelector<HTMLElement>('.surface')!
+        expect(surface.getAttribute('popover')).toBe('manual')
+
+        let popoverOpen = false
+        let showCalls = 0
+        let hideCalls = 0
+        surface.showPopover = () => {
+            showCalls++
+            popoverOpen = true
+        }
+        surface.hidePopover = () => {
+            hideCalls++
+            popoverOpen = false
+        }
+        const origMatches = surface.matches.bind(surface)
+        surface.matches = (selector: string) => selector === ':popover-open' ? popoverOpen : origMatches(selector)
+
+        await el.showAt(80, 80)
+        await el.updateComplete
+        expect(showCalls).toBe(1)
+
+        const enabledRing = el.shadowRoot?.querySelector('[data-entry-id="cut"] mdc-focus-ring')
+        const disabledRing = el.shadowRoot?.querySelector('[data-entry-id="copy"] mdc-focus-ring')
+        const submenuTriggerRing = el.shadowRoot?.querySelector('[data-entry-id="share"] mdc-focus-ring')
+        expect(enabledRing?.hasAttribute('inward')).toBe(true)
+        expect(enabledRing?.hasAttribute('disabled')).toBe(false)
+        expect(disabledRing?.hasAttribute('inward')).toBe(true)
+        expect(disabledRing?.hasAttribute('disabled')).toBe(true)
+        expect(submenuTriggerRing?.hasAttribute('inward')).toBe(true)
+
+        const shareBtn = el.shadowRoot?.querySelector<HTMLButtonElement>('[data-entry-id="share"]')!
+        shareBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+        await el.updateComplete
+        const submenuSurface = el.shadowRoot?.querySelector<HTMLElement>('.submenu-surface')!
+        expect(submenuSurface.getAttribute('popover')).toBe('manual')
+
+        await el.hide()
+        await el.updateComplete
+        expect(hideCalls).toBe(1)
+    })
+
+    it('plays WAAPI enter and exit animations on submenu-surface when quick is false', async () => {
+        const el = await fixture<MDCContextMenu>(html`
+            <mdc-context-menu .items=${SampleItems}>
+                <div>Target</div>
+            </mdc-context-menu>
+        `)
+
+        const origMatchMedia = window.matchMedia
+        window.matchMedia = ((query: string) => ({
+            matches: false,
+            media: query,
+            onchange: null,
+            addListener: () => {},
+            removeListener: () => {},
+            addEventListener: () => {},
+            removeEventListener: () => {},
+            dispatchEvent: () => false,
+        })) as unknown as typeof window.matchMedia
+
+        const animateCalls: Array<{ target: string; firstOpacity: unknown; secondOpacity: unknown }> = []
+        const proto = HTMLElement.prototype
+        const origAnimate = proto.animate
+        proto.animate = function (this: HTMLElement, keyframes: Keyframe[] | PropertyIndexedKeyframes | null) {
+            const frames = Array.isArray(keyframes) ? keyframes : []
+            animateCalls.push({
+                target: this.className,
+                firstOpacity: frames[0]?.['opacity'],
+                secondOpacity: frames[frames.length - 1]?.['opacity'],
+            })
+            return {
+                finished: Promise.resolve(),
+                cancel: () => {},
+            } as unknown as Animation
+        }
+
+        try {
+            await el.showAt(80, 80)
+            await el.updateComplete
+
+            const shareBtn = el.shadowRoot?.querySelector<HTMLButtonElement>('[data-entry-id="share"]')!
+            shareBtn.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }))
+            await el.updateComplete
+            await new Promise((r) => setTimeout(r, 20))
+
+            const submenuOpenAnim = animateCalls.find(
+                (entry) => entry.target.includes('submenu-surface') && entry.firstOpacity === 0 && entry.secondOpacity === 1,
+            )
+            expect(submenuOpenAnim).toBeDefined()
+
+            shareBtn.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+            await el.updateComplete
+            await new Promise((r) => setTimeout(r, 20))
+
+            const submenuCloseAnim = animateCalls.find(
+                (entry) => entry.target.includes('submenu-surface') && entry.firstOpacity === 1 && entry.secondOpacity === 0,
+            )
+            expect(submenuCloseAnim).toBeDefined()
+        } finally {
+            proto.animate = origAnimate
+            window.matchMedia = origMatchMedia
+        }
     })
 })

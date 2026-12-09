@@ -550,5 +550,183 @@ test.describe('Real-browser keyboard & focus traversal', () => {
             })
             expect(popOpen).toBe(true)
         })
+
+        test('mdc-context-menu renders in top layer, shows full inward focus ring, and does not scroll', async ({ page }) => {
+            await mountFixture(
+                page,
+                `
+                <div style="padding: 40px;">
+                    <mdc-context-menu id="ctx-menu" quick>
+                        <div id="ctx-target" tabindex="0" style="width: 300px; height: 72px;">
+                            <mdc-card variant="outlined" style="width: 100%; height: 100%;">
+                                Target Surface
+                            </mdc-card>
+                        </div>
+                    </mdc-context-menu>
+                    <mdc-card id="overlapping-card" variant="filled" style="position: relative; z-index: 100; width: 320px; height: 220px; margin-top: 8px;">
+                        Later High Z-Index Content
+                    </mdc-card>
+                </div>
+                `,
+            )
+
+            await page.evaluate(async () => {
+                const menu = document.getElementById('ctx-menu') as HTMLElement & {
+                    items: unknown[]
+                }
+                menu.items = [
+                    { id: 'open', label: 'Open preview', icon: 'visibility', shortcut: 'Enter' },
+                    { id: 'copy', label: 'Copy link', icon: 'content_copy', shortcut: 'Ctrl+C' },
+                    { id: 'delete', label: 'Move to trash', icon: 'delete', destructive: true },
+                ]
+                await (menu as unknown as { updateComplete: Promise<boolean> }).updateComplete
+            })
+
+            await page.locator('#ctx-target').focus()
+            await page.keyboard.press('Shift+F10')
+            await page.waitForTimeout(80)
+
+            const metrics = await page.evaluate(() => {
+                const menu = document.getElementById('ctx-menu') as HTMLElement & { open: boolean }
+                const surface = menu.shadowRoot!.querySelector<HTMLElement>('.surface')!
+                const list = menu.shadowRoot!.querySelector<HTMLElement>('.list')!
+                const firstItem = menu.shadowRoot!.querySelector<HTMLElement>('[data-entry-id="open"]')!
+                const ring = firstItem.querySelector<HTMLElement>('mdc-focus-ring')!
+
+                const surfaceRect = surface.getBoundingClientRect()
+                const listRect = list.getBoundingClientRect()
+                const itemRect = firstItem.getBoundingClientRect()
+                const ringRect = ring.getBoundingClientRect()
+                const hitAtSurfaceCenter = document.elementFromPoint(
+                    surfaceRect.left + surfaceRect.width / 2,
+                    surfaceRect.top + surfaceRect.height / 2,
+                )
+
+                return {
+                    open: menu.open,
+                    isPopoverOpen: surface.matches(':popover-open'),
+                    hitTag: hitAtSurfaceCenter?.id ?? hitAtSurfaceCenter?.tagName.toLowerCase(),
+                    ringFocused: ring.hasAttribute('focused'),
+                    ringInward: ring.hasAttribute('inward'),
+                    scrollWidth: list.scrollWidth,
+                    clientWidth: list.clientWidth,
+                    scrollHeight: list.scrollHeight,
+                    clientHeight: list.clientHeight,
+                    ringInsideItem:
+                        ringRect.left >= itemRect.left - 0.5
+                        && ringRect.top >= itemRect.top - 0.5
+                        && ringRect.right <= itemRect.right + 0.5
+                        && ringRect.bottom <= itemRect.bottom + 0.5,
+                    ringInsideList:
+                        ringRect.left >= listRect.left - 0.5
+                        && ringRect.top >= listRect.top - 0.5
+                        && ringRect.right <= listRect.right + 0.5
+                        && ringRect.bottom <= listRect.bottom + 0.5,
+                }
+            })
+
+            expect(metrics.open).toBe(true)
+            expect(metrics.isPopoverOpen).toBe(true)
+            expect(metrics.hitTag).toBe('ctx-menu')
+            expect(metrics.ringFocused).toBe(true)
+            expect(metrics.ringInward).toBe(true)
+            expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth)
+            expect(metrics.scrollHeight).toBeLessThanOrEqual(metrics.clientHeight)
+            expect(metrics.ringInsideItem).toBe(true)
+            expect(metrics.ringInsideList).toBe(true)
+        })
+
+        test('mdc-context-menu submenu plays WAAPI animation when opening', async ({ page }) => {
+            await mountFixture(
+                page,
+                `
+                <div style="padding: 40px;">
+                    <mdc-context-menu id="ctx-animated">
+                        <div id="ctx-animated-target" tabindex="0" style="width: 240px; height: 64px;">Target</div>
+                    </mdc-context-menu>
+                </div>
+                `,
+            )
+
+            await page.evaluate(async () => {
+                const menu = document.getElementById('ctx-animated') as HTMLElement & {
+                    items: unknown[]
+                    showAt: (x: number, y: number) => Promise<void>
+                }
+                menu.items = [
+                    { id: 'open', label: 'Open preview' },
+                    {
+                        id: 'more',
+                        type: 'submenu',
+                        label: 'More options',
+                        children: [
+                            { id: 'inspect', label: 'Inspect tokens' },
+                        ],
+                    },
+                ]
+                await menu.showAt(80, 80)
+                await (menu as unknown as { updateComplete: Promise<boolean> }).updateComplete
+
+                const trigger = menu.shadowRoot!.querySelector<HTMLElement>('[data-entry-id="more"]')!
+                trigger.focus()
+                trigger.click()
+            })
+
+            await page.waitForFunction(() => {
+                const menu = document.getElementById('ctx-animated')
+                const submenu = menu?.shadowRoot?.querySelector<HTMLElement>('.submenu-surface')
+                return Boolean(submenu && submenu.getAnimations().length > 0)
+            }, { timeout: 2000 })
+
+            const submenuMetrics = await page.evaluate(() => {
+                const menu = document.getElementById('ctx-animated')!
+                const submenu = menu.shadowRoot!.querySelector<HTMLElement>('.submenu-surface')!
+                return {
+                    isPopoverOpen: submenu.matches(':popover-open'),
+                    animationCount: submenu.getAnimations().length,
+                    placement: submenu.dataset['placement'],
+                }
+            })
+
+            expect(submenuMetrics.isPopoverOpen).toBe(true)
+            expect(submenuMetrics.animationCount).toBeGreaterThan(0)
+            expect(submenuMetrics.placement).toBe('right-start')
+
+            // Clicking open submenu trigger keeps it open (consistent with mdc-menu)
+            await page.evaluate(() => {
+                const menu = document.getElementById('ctx-animated')!
+                menu.shadowRoot!.querySelector<HTMLElement>('[data-entry-id="more"]')!.click()
+            })
+            await page.waitForTimeout(40)
+            const staysOpenOnReclick = await page.evaluate(() => {
+                const menu = document.getElementById('ctx-animated')!
+                return menu.shadowRoot!.querySelector('[data-entry-id="more"]')?.getAttribute('aria-expanded') === 'true'
+            })
+            expect(staysOpenOnReclick).toBe(true)
+
+            // Pressing Escape while submenu trigger/item has focus closes only the submenu, keeping parent menu open
+            await page.keyboard.press('Escape')
+            await page.waitForTimeout(40)
+            const afterFirstEscape = await page.evaluate(() => {
+                const menu = document.getElementById('ctx-animated') as HTMLElement & { open: boolean }
+                return {
+                    menuOpen: menu.open,
+                    submenuExpanded: menu.shadowRoot!.querySelector('[data-entry-id="more"]')?.getAttribute('aria-expanded'),
+                    activeEntryId: menu.shadowRoot!.activeElement?.getAttribute('data-entry-id'),
+                }
+            })
+            expect(afterFirstEscape.menuOpen).toBe(true)
+            expect(afterFirstEscape.submenuExpanded).toBe('false')
+            expect(afterFirstEscape.activeEntryId).toBe('more')
+
+            // Pressing Escape again closes the parent context menu
+            await page.keyboard.press('Escape')
+            await page.waitForTimeout(250)
+            const afterSecondEscape = await page.evaluate(() => {
+                const menu = document.getElementById('ctx-animated') as HTMLElement & { open: boolean }
+                return menu.open
+            })
+            expect(afterSecondEscape).toBe(false)
+        })
     })
 })

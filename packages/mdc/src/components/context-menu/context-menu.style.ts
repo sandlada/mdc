@@ -58,12 +58,16 @@ const ComponentPart = css`
         .surface,
         .submenu-surface {
             position: fixed;
+            inset: auto;
             top: 0;
             left: 0;
             z-index: 1;
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
+            margin: 0;
+            border: 0;
+            overflow: visible;
             min-width: var(--_enabled-container-min-width);
             max-width: var(--_enabled-container-max-width);
             max-height: var(--_enabled-container-max-height);
@@ -76,6 +80,7 @@ const ComponentPart = css`
             border-end-end-radius: var(--_enabled-container-shape-end-end);
             border-end-start-radius: var(--_enabled-container-shape-end-start);
             background-color: var(--_enabled-container-color);
+            color: var(--_enabled-item-label-color);
             outline: none;
         }
 
@@ -148,10 +153,12 @@ const ComponentPart = css`
 
         .menu-item mdc-ripple {
             border-radius: inherit;
+            z-index: 0;
         }
 
         .menu-item mdc-focus-ring {
             border-radius: inherit;
+            z-index: 1;
         }
 
         .menu-item[aria-checked='true'] {
@@ -213,6 +220,10 @@ const ComponentPart = css`
 
         .submenu-row {
             position: relative;
+        }
+
+        .submenu-surface.closing {
+            pointer-events: none;
         }
     }
 `
