@@ -196,4 +196,36 @@ describe('mdc-tabs (DOM)', () => {
         expect(tabs[0].active).toBe(true)
         expect(tabs[1].active).toBe(false)
     })
+
+    it('sets no host attributes in constructor so document.createElement complies with Custom Elements spec', async () => {
+        const tabs = document.createElement('mdc-tabs')
+        const tab = document.createElement('mdc-tab') as LitElementLike & { active: boolean }
+
+        expect(tabs.attributes.length).toBe(0)
+        expect(tab.attributes.length).toBe(0)
+
+        try {
+            document.body.appendChild(tab)
+            await tab.updateComplete
+            expect(tab.getAttribute('role')).toBe('tab')
+            expect(tab.getAttribute('aria-selected')).toBe('false')
+        } finally {
+            tab.remove()
+        }
+    })
+
+    it('preserves consumer-supplied role and reflects active state on connect', async () => {
+        const tab = document.createElement('mdc-tab') as LitElementLike & { active: boolean }
+        tab.setAttribute('role', 'menuitem')
+        tab.active = true
+
+        try {
+            document.body.appendChild(tab)
+            await tab.updateComplete
+            expect(tab.getAttribute('role')).toBe('menuitem')
+            expect(tab.getAttribute('aria-selected')).toBe('true')
+        } finally {
+            tab.remove()
+        }
+    })
 })

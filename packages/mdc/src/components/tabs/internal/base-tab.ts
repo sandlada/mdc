@@ -140,9 +140,16 @@ export abstract class BaseTab
     public constructor() {
         super()
         if (isServer) return
-        this.role = 'tab'
-        this.setAttribute('aria-selected', String(this.active))
         this.addEventListener('keydown', this.handleKeydown)
+    }
+
+    public override connectedCallback(): void {
+        super.connectedCallback()
+        if (isServer) return
+        if (!this.hasAttribute('role')) {
+            this.setAttribute('role', 'tab')
+        }
+        this.setAttribute('aria-selected', String(this.active))
     }
 
     protected getContentClasses() {
