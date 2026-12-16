@@ -87,11 +87,15 @@ export abstract class BaseOnThisPage extends composeMixin(
 
     private items: BaseOnThisPageItem[] = []
     private resizeObserver: ResizeObserver | null = null
+    private childObserver: MutationObserver | null = null
+    private headingObserver: MutationObserver | null = null
+    private activeScrollContainer: Window | HTMLElement | null = null
     private isManualScrolling: boolean = false
     private manualScrollTimeout: number | null = null
     private isAnimatingIndicator: boolean = false
     private indicatorAnimationTimeout: number | null = null
     private rafId: number | null = null
+    private appliedActiveIndex: number | null = null
 
     public constructor() {
         super()
@@ -106,13 +110,16 @@ export abstract class BaseOnThisPage extends composeMixin(
 
         this.setupScrollListener()
         this.setupResizeObserver()
+        this.setupChildObserver()
 
         if (this.autoDiscover || this.contentSelector) {
             this.discoverHeadings()
+            this.setupHeadingObserver()
         }
 
         // Defer initial layout & indicator alignment
-        requestAnimationFrame(() => {
+        this.rafId = requestAnimationFrame(() => {
+            this.rafId = null
             this.syncItems()
             this.handleScroll()
             void this.updateIndicatorPosition(false)
@@ -125,6 +132,14 @@ export abstract class BaseOnThisPage extends composeMixin(
         if (this.resizeObserver) {
             this.resizeObserver.disconnect()
             this.resizeObserver = null
+        }
+        if (this.childObserver) {
+            this.childObserver.disconnect()
+            this.childObserver = null
+        }
+        if (this.headingObserver) {
+            this.headingObserver.disconnect()
+            this.headingObserver = null
         }
         if (this.rafId !== null) {
             cancelAnimationFrame(this.rafId)
@@ -140,22 +155,52 @@ export abstract class BaseOnThisPage extends composeMixin(
         }
     }
 
+    protected override willUpdate(changedProperties: PropertyValues<this>): void {
+        super.willUpdate(changedProperties)
+        if (isServer) return
+
+        if (changedProperties.has('contentSelector') || changedProperties.has('autoDiscover')) {
+            if (this.autoDiscover || this.contentSelector) {
+                this.discoverHeadings()
+                this.setupHeadingObserver()
+            } else {
+                this.discoveredItems = []
+                this.headingObserver?.disconnect()
+                this.headingObserver = null
+            }
+        }
+
+        // Reconcile light-DOM slotted items before render so frame 1 is complete in happy-dom & browsers
+        this.syncSlottedItems()
+    }
+
+    protected override firstUpdated(changedProperties: PropertyValues<this>): void {
+        super.firstUpdated(changedProperties)
+        if (isServer) return
+        if (this.resizeObserver && this.itemsContainerElement) {
+            this.resizeObserver.observe(this.itemsContainerElement)
+        }
+        this.syncItems()
+    }
+
     protected override updated(changedProperties: PropertyValues<this>): void {
         super.updated(changedProperties)
+        if (isServer) return
 
         if (changedProperties.has('scrollTarget')) {
             this.cleanupScrollListener()
             this.setupScrollListener()
         }
 
-        if (changedProperties.has('contentSelector') || changedProperties.has('autoDiscover')) {
-            if (this.autoDiscover || this.contentSelector) {
-                this.discoverHeadings()
-            }
+        if (changedProperties.has('discoveredItems' as keyof BaseOnThisPage)) {
+            this.syncItems()
         }
 
         if (changedProperties.has('activeIndex') || changedProperties.has('indicatorFit')) {
-            this.applyActiveState(this.activeIndex, false)
+            if (changedProperties.has('activeIndex') && this.appliedActiveIndex !== this.activeIndex) {
+                this.applyActiveState(this.activeIndex, false)
+            }
+            this.appliedActiveIndex = null
             void this.updateIndicatorPosition(true)
         }
     }
@@ -291,17 +336,31 @@ export abstract class BaseOnThisPage extends composeMixin(
         void this.updateIndicatorPosition(false)
     }
 
+    private syncSlottedItems(): void {
+        const slotted = Array.from(this.querySelectorAll<BaseOnThisPageItem>(ItemSelector))
+        if (slotted.length === 0) {
+            return
+        }
+        this.applySyncedItems(slotted)
+    }
+
     private syncItems(): void {
-        const slotted = this.assignedItems
+        const slotted = this.assignedItems.length > 0
+            ? this.assignedItems
+            : Array.from(this.querySelectorAll<BaseOnThisPageItem>(ItemSelector))
         if (slotted.length > 0) {
-            this.items = slotted
+            this.applySyncedItems(slotted)
         } else {
             // Query internal rendered elements if auto-discovered
             const internal = Array.from(
                 this.renderRoot.querySelectorAll<BaseOnThisPageItem>(ItemSelector)
             )
-            this.items = internal
+            this.applySyncedItems(internal)
         }
+    }
+
+    private applySyncedItems(collected: BaseOnThisPageItem[]): void {
+        this.items = collected
 
         for (const [index, item] of this.items.entries()) {
             item.index = index
@@ -323,6 +382,7 @@ export abstract class BaseOnThisPage extends composeMixin(
     }
 
     private applyActiveState(newIndex: number, userInitiated: boolean): void {
+        this.appliedActiveIndex = newIndex
         for (const [index, item] of this.items.entries()) {
             item.active = index === newIndex
         }
@@ -421,12 +481,46 @@ export abstract class BaseOnThisPage extends composeMixin(
 
     private setupScrollListener(): void {
         const container = this.getScrollContainer()
+        this.activeScrollContainer = container
         container.addEventListener('scroll', this.onScrollThrottled, { passive: true })
     }
 
     private cleanupScrollListener(): void {
-        const container = this.getScrollContainer()
+        const container = this.activeScrollContainer ?? this.getScrollContainer()
         container.removeEventListener('scroll', this.onScrollThrottled)
+        this.activeScrollContainer = null
+    }
+
+    private setupChildObserver(): void {
+        if (typeof MutationObserver === 'undefined') return
+        this.childObserver?.disconnect()
+        this.childObserver = new MutationObserver(() => {
+            this.syncItems()
+            void this.updateIndicatorPosition(false)
+        })
+        this.childObserver.observe(this, { childList: true, subtree: true })
+    }
+
+    private setupHeadingObserver(): void {
+        if (typeof MutationObserver === 'undefined') return
+        this.headingObserver?.disconnect()
+        const root = this.contentSelector
+            ? document.querySelector(this.contentSelector)
+            : document.querySelector('main, article, [role="main"]')
+        if (!root) {
+            this.headingObserver = null
+            return
+        }
+        this.headingObserver = new MutationObserver(() => {
+            this.discoverHeadings()
+        })
+        this.headingObserver.observe(root, {
+            childList: true,
+            subtree: true,
+            characterData: true,
+            attributes: true,
+            attributeFilter: ['id'],
+        })
     }
 
     private setupResizeObserver(): void {
@@ -462,22 +556,22 @@ export abstract class BaseOnThisPage extends composeMixin(
             ? document.documentElement.scrollHeight
             : (scrollContainer as HTMLElement).scrollHeight
 
-        // Near bottom of document: activate the last item
-        if (scrollY + clientHeight >= scrollHeight - 30) {
-            const lastIndex = this.items.length - 1
-            if (this.activeIndex !== lastIndex) {
-                this.activeIndex = lastIndex
-                this.applyActiveState(lastIndex, false)
-                void this.updateIndicatorPosition(true)
-            }
-            return
-        }
-
         // Near top of document: activate the first item
         if (scrollY <= 10) {
             if (this.activeIndex !== 0) {
                 this.activeIndex = 0
                 this.applyActiveState(0, false)
+                void this.updateIndicatorPosition(true)
+            }
+            return
+        }
+
+        // Near bottom of scrollable document: activate the last item
+        if (scrollHeight > clientHeight && scrollY + clientHeight >= scrollHeight - 30) {
+            const lastIndex = this.items.length - 1
+            if (this.activeIndex !== lastIndex) {
+                this.activeIndex = lastIndex
+                this.applyActiveState(lastIndex, false)
                 void this.updateIndicatorPosition(true)
             }
             return

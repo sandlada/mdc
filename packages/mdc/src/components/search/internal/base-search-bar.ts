@@ -266,8 +266,8 @@ export abstract class BaseSearchBar extends composeMixin(
     private resolveForTarget(): void {
         if (!this.for || isServer) return
         const root = this.getRootNode()
-        const target = root instanceof Document || root instanceof ShadowRoot
-            ? root.getElementById(this.for)
+        const target = typeof (root as Document).getElementById === 'function'
+            ? (root as Document).getElementById(this.for)
             : null
         if (target && 'setupWithSearchBar' in target && typeof (target as IMDCSearchView).setupWithSearchBar === 'function') {
             this.searchView = target as IMDCSearchView

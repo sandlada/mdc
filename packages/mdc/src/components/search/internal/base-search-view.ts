@@ -134,13 +134,19 @@ export abstract class BaseSearchView extends LitElement implements IMDCSearchVie
 
     public override connectedCallback(): void {
         super.connectedCallback()
-        if (!isServer && this.for && !this.searchBarValue) {
-            queueMicrotask(() => this.resolveForTarget())
+        if (!isServer) {
+            this.addEventListener('keydown', this.handleDialogKeydown)
+            if (this.for && !this.searchBarValue) {
+                queueMicrotask(() => this.resolveForTarget())
+            }
         }
     }
 
     public override disconnectedCallback(): void {
         super.disconnectedCallback()
+        if (!isServer) {
+            this.removeEventListener('keydown', this.handleDialogKeydown)
+        }
         this.cancelActiveAnimation()
         this.detachViewportListeners()
     }
@@ -184,7 +190,6 @@ export abstract class BaseSearchView extends LitElement implements IMDCSearchVie
                 aria-label=${this.supportingText}
                 @cancel=${this.handleDialogCancel}
                 @click=${this.handleDialogClick}
-                @keydown=${this.handleDialogKeydown}
             >
                 <mdc-elevation part="elevation" exportparts="surface: elevation-surface"></mdc-elevation>
                 <div class="surface" part="surface">
@@ -247,8 +252,8 @@ export abstract class BaseSearchView extends LitElement implements IMDCSearchVie
     private resolveForTarget(): void {
         if (!this.for || isServer) return
         const root = this.getRootNode()
-        const target = root instanceof Document || root instanceof ShadowRoot
-            ? root.getElementById(this.for)
+        const target = typeof (root as Document).getElementById === 'function'
+            ? (root as Document).getElementById(this.for)
             : null
         if (target && 'syncFromSearchView' in target) {
             this.setupWithSearchBar(target as IMDCSearchBar)
@@ -497,8 +502,8 @@ export abstract class BaseSearchView extends LitElement implements IMDCSearchVie
         }
     }
 
-    private handleDialogKeydown(e: KeyboardEvent): void {
-        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') {
+    private readonly handleDialogKeydown = (e: KeyboardEvent): void => {
+        if (!this.open || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) {
             return
         }
         const items = this.getSuggestionItems()
@@ -538,6 +543,7 @@ export abstract class BaseSearchView extends LitElement implements IMDCSearchVie
             const items = this.getSuggestionItems()
             if (items.length > 0) {
                 e.preventDefault()
+                e.stopPropagation()
                 items[0].focus()
             }
             return
