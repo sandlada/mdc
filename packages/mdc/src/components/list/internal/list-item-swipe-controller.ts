@@ -107,6 +107,7 @@ export class ListItemSwipeController implements ReactiveController {
             this.dragActiveSide = null
             this.suppressNextClick = false
             this.clearDragStyles()
+            this.syncAttributes()
         }
     }
 
@@ -200,6 +201,11 @@ export class ListItemSwipeController implements ReactiveController {
 
     public readonly handleSwipeEndSlotChange = (): void => {
         this.handleSwipeSlotChange('end')
+    }
+
+    public readonly handleHostClick = (event: Event): void => {
+        this.handleSwipeActionsClick('start', event)
+        this.handleSwipeActionsClick('end', event)
     }
 
     public readonly handleSwipeActionsClick = (side: ListSwipeSide, event: Event): void => {

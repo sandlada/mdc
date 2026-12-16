@@ -207,10 +207,6 @@ export abstract class BaseListItem extends composeMixin(
         this.expansionController.setChildItems(items)
     }
 
-    private readonly handleSwipeActionsClick = (side: ListSwipeSide, event: Event): void => {
-        this.swipeController.handleSwipeActionsClick(side, event)
-    }
-
     /** Slotted child `mdc-list-item` elements in the `children` slot. */
     public get childItems(): IMDCListItem[] {
         return this.expansionController.childItems
@@ -264,6 +260,7 @@ export abstract class BaseListItem extends composeMixin(
         // The focus ring sits just inside the container for list items.
         this.focusRingInward = true
         this.addEventListener('keydown', this.handleHostKeydown)
+        this.addEventListener('click', this.swipeController.handleHostClick)
     }
 
     protected override willUpdate(changedProperties: PropertyValues<this>): void {
@@ -273,6 +270,29 @@ export abstract class BaseListItem extends composeMixin(
             this.type = 'link'
         } else if (this.isExpandable && this.type === 'text') {
             this.type = 'button'
+        }
+    }
+
+    protected override firstUpdated(changedProperties: PropertyValues<this>): void {
+        super.firstUpdated(changedProperties)
+        if (isServer) {
+            return
+        }
+        this.hasControl = this.assignedControls.length > 0
+        this.hasStart = this.assignedStarts.length > 0
+        this.hasOverline = this.assignedOverlines.length > 0
+        this.hasSupportingText = this.assignedSupportingTexts.length > 0
+        this.hasTrailingSupportingText = this.assignedTrailingSupportingTexts.length > 0
+        this.hasEnd = this.assignedEnds.length > 0
+        this.hasHeadline = this.assignedHeadlines.length > 0 || this.assignedDefaultNodes.length > 0
+        if (this.assignedChildren.length > 0 && !this.hasChildren) {
+            this.expansionController.handleChildrenSlotChange()
+        }
+        if (this.assignedSwipeStarts.length > 0 && !this.hasSwipeStart) {
+            this.swipeController.handleSwipeStartSlotChange()
+        }
+        if (this.assignedSwipeEnds.length > 0 && !this.hasSwipeEnd) {
+            this.swipeController.handleSwipeEndSlotChange()
         }
     }
 
@@ -498,7 +518,6 @@ export abstract class BaseListItem extends composeMixin(
                 part="actions"
                 ?inert=${!isOpen || !hasSlot}
                 aria-hidden=${isOpen && hasSlot ? 'false' : 'true'}
-                @click=${(event: Event) => this.swipeController.handleSwipeActionsClick(side, event)}
             >
                 <div class="swipe-actions-track">
                     <slot

@@ -6,7 +6,7 @@
  * @fileoverview
  * Public `mdc-carousel-item` element — a morphing cell of an `mdc-carousel`.
  */
-import { html, LitElement, nothing, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { customElement, property, queryAssignedNodes, state } from 'lit/decorators.js'
 import { CarouselItemSize, type IMDCCarouselItem } from './carousel.interface'
 import { CarouselItemStyles } from './carousel-item.style'
@@ -60,6 +60,13 @@ export class CarouselItem extends LitElement implements IMDCCarouselItem {
                 </div>
             </div>
         `
+    }
+
+    protected override firstUpdated(changedProperties: PropertyValues<this>): void {
+        super.firstUpdated(changedProperties)
+        if (!isServer && !this.hasCaption) {
+            this.handleCaptionSlotChange()
+        }
     }
 
     private readonly handleCaptionSlotChange = (): void => {

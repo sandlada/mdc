@@ -143,6 +143,9 @@ export abstract class BaseCarousel extends LitElement implements IMDCCarousel {
         this.cancelDragFollow()
         this.cancelScrollAnimation()
         this.cleanupDragListeners()
+        this.pointerDown = false
+        this.pointerDragging = false
+        this.removeAttribute('data-dragging')
     }
 
     /**
