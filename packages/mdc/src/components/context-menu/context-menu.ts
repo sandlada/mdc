@@ -3,7 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { customElement, property, query, state } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { mixinDelegatesAria } from '../../utils/aria'
@@ -415,6 +415,7 @@ export class MDCContextMenu extends composeMixin(
 
     protected override willUpdate(changedProperties: PropertyValues<this>): void {
         super.willUpdate(changedProperties)
+        if (isServer) return
         const hasSlotMenu = this.menuSlotElement
             ? this.menuSlotElement.assignedNodes({ flatten: true }).length > 0
             : this.querySelector('[slot="menu"]') !== null

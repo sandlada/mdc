@@ -3,7 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
-import { html, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
+import { html, isServer, LitElement, nothing, type PropertyValues, type TemplateResult } from 'lit'
 import { property, state } from 'lit/decorators.js'
 import {
     SpatialPanelShape,
@@ -104,6 +104,7 @@ export class BaseSpatialPanel extends LitElement implements IMDCSpatialPanel {
 
     protected override willUpdate(changedProperties: PropertyValues<this>): void {
         super.willUpdate(changedProperties)
+        if (isServer) return
         this.reconcileOrbiterPresence()
 
         if (changedProperties.has('x') || changedProperties.has('y')) {
@@ -204,6 +205,7 @@ export class BaseSpatialPanel extends LitElement implements IMDCSpatialPanel {
     }
 
     private reconcileOrbiterPresence(): void {
+        if (isServer) return
         let top = false
         let bottom = false
         let start = false
