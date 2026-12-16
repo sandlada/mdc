@@ -6,10 +6,12 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit'
 import type { DayPeriod, ITimeOfDay, TimeValidationErrorReason } from '../time-picker.interface'
 import {
+    formatTimeInputTexts,
+    restoreTimeFormState,
+    serializeTimeFormValue,
+} from './time-picker-logic'
+import {
     assertTimeOfDay,
-    hourOfPeriod,
-    pad2,
-    parseTimeValue,
     periodOf,
     validateTimeInputs,
     withPeriod,
@@ -52,10 +54,9 @@ export class TimeStateController implements ReactiveController {
     }
 
     public syncTexts(): void {
-        this.hourText = this.host.is24Hour
-            ? pad2(this.pendingHour)
-            : pad2(hourOfPeriod(this.pendingHour))
-        this.minuteText = pad2(this.pendingMinute)
+        const texts = formatTimeInputTexts({ hour: this.pendingHour, minute: this.pendingMinute })(this.host.is24Hour)
+        this.hourText = texts.hourText
+        this.minuteText = texts.minuteText
         this.clearError()
     }
 
@@ -117,16 +118,13 @@ export class TimeStateController implements ReactiveController {
     }
 
     public serializeFormValue(time: ITimeOfDay): string {
-        return `${pad2(time.hour)}:${pad2(time.minute)}`
+        return serializeTimeFormValue(time)
     }
 
     public restoreFormState(state: string): ITimeOfDay | null {
-        try {
-            const parsed = parseTimeValue(state)
-            this.initialize(parsed)
-            return parsed
-        } catch {
-            return null
-        }
+        const parsed = restoreTimeFormState(state)
+        if (!parsed) return null
+        this.initialize(parsed)
+        return parsed
     }
 }

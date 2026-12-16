@@ -6,14 +6,14 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit'
 import type { ITimeOfDay, TimeSelection } from '../time-picker.interface'
 import {
-    angleForHour,
-    angleForMinute,
-    angleFromOffset,
+    resolveDialPointerTime,
+    resolveDialTrackLength,
+    resolveShortestHandAngle,
+    resolveTargetHandAngle,
+    stepDialTime,
+} from './time-picker-logic'
+import {
     DefaultDialGeometry,
-    hourFromAngle,
-    isInnerRing24Hour,
-    minuteFromAngle,
-    withHourOfPeriod,
     type IDialGeometry,
 } from './time-utils'
 
@@ -48,26 +48,23 @@ export class DialInteractionController implements ReactiveController {
     }
 
     public resolveHandAngle(): number {
-        const { hour, minute } = this.host.pendingTime
-        const target = this.host.selection === 'minute'
-            ? angleForMinute(minute)
-            : angleForHour(hour)(this.host.is24Hour)
-        if (this.runningHandAngle === null) {
-            this.runningHandAngle = target
-            return target
-        }
-        let delta = (target - this.runningHandAngle) % 360
-        if (delta > 180) delta -= 360
-        if (delta < -180) delta += 360
-        this.runningHandAngle += delta
-        return this.runningHandAngle
+        const target = resolveTargetHandAngle({
+            time: this.host.pendingTime,
+            selection: this.host.selection,
+            is24Hour: this.host.is24Hour,
+        })
+        const next = resolveShortestHandAngle(this.runningHandAngle, target)
+        this.runningHandAngle = next
+        return next
     }
 
     public resolveTrackLength(): number {
-        const isInner = this.host.is24Hour
-            && this.host.selection === 'hour'
-            && isInnerRing24Hour(this.host.pendingTime.hour)
-        return isInner ? this.geometry.innerRadius : this.geometry.outerRadius
+        return resolveDialTrackLength({
+            geometry: this.geometry,
+            is24Hour: this.host.is24Hour,
+            selection: this.host.selection,
+            hour: this.host.pendingTime.hour,
+        })
     }
 
     public handlePointerDown(event: PointerEvent): void {
@@ -96,47 +93,31 @@ export class DialInteractionController implements ReactiveController {
 
     public handleKeydown(event: KeyboardEvent): void {
         if (this.host.isDisabledOrSoftDisabled) return
-        const { hour, minute } = this.host.pendingTime
-        const step = event.shiftKey ? 5 : 1
-        if (this.host.selection === 'minute') {
-            if (event.key === 'ArrowUp' || event.key === 'ArrowRight') {
-                event.preventDefault()
-                this.host.onDialTimeChange({ hour, minute: (minute + step) % 60 })
-            } else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') {
-                event.preventDefault()
-                this.host.onDialTimeChange({ hour, minute: (minute - step + 60) % 60 })
-            }
-            return
-        }
-        if (event.key === 'ArrowUp' || event.key === 'ArrowRight') {
-            event.preventDefault()
-            this.host.onDialTimeChange({ hour: (hour + 1) % 24, minute })
-        } else if (event.key === 'ArrowDown' || event.key === 'ArrowLeft') {
-            event.preventDefault()
-            this.host.onDialTimeChange({ hour: (hour + 23) % 24, minute })
-        }
+        const next = stepDialTime({
+            currentTime: this.host.pendingTime,
+            selection: this.host.selection,
+            key: event.key,
+            shiftKey: event.shiftKey,
+        })
+        if (!next) return
+        event.preventDefault()
+        this.host.onDialTimeChange(next)
     }
 
     private updateFromPointer(event: PointerEvent): void {
         const dial = this.host.getDialElement()
         if (!dial || this.host.isDisabledOrSoftDisabled) return
         const rect = dial.getBoundingClientRect()
-        const x = event.clientX - (rect.left + rect.width / 2)
-        const y = event.clientY - (rect.top + rect.height / 2)
-        const angle = angleFromOffset(x)(y)
-        const dist = Math.hypot(x, y)
-        const current = this.host.pendingTime
-        if (this.host.selection === 'minute') {
-            this.host.onDialTimeChange({ hour: current.hour, minute: minuteFromAngle(angle) })
-            return
-        }
-        if (this.host.is24Hour) {
-            const isInner = dist < this.geometry.innerThreshold
-            this.host.onDialTimeChange({ hour: hourFromAngle(angle)(true, isInner), minute: current.minute })
-            return
-        }
-        const hour12 = hourFromAngle(angle)(false, false)
-        const nextHour = withHourOfPeriod(current)(hour12).hour
-        this.host.onDialTimeChange({ hour: nextHour, minute: current.minute })
+        const offsetX = event.clientX - (rect.left + rect.width / 2)
+        const offsetY = event.clientY - (rect.top + rect.height / 2)
+        const next = resolveDialPointerTime({
+            offsetX,
+            offsetY,
+            geometry: this.geometry,
+            is24Hour: this.host.is24Hour,
+            selection: this.host.selection,
+            currentTime: this.host.pendingTime,
+        })
+        this.host.onDialTimeChange(next)
     }
 }

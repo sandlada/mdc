@@ -6,11 +6,14 @@
 import type { ReactiveController, ReactiveControllerHost } from 'lit'
 import type { DateSelectionMode, DateValidationErrorReason, IDateBounds, IDateRange, ISelectableDates } from '../date-picker.interface'
 import {
+    applyRangeDaySelection,
+    parseDateFormState,
+    serializeDateFormValue,
+} from './date-picker-logic'
+import {
     firstDayOfMonthMillis,
-    formatISODate,
     formatLocaleDate,
     isDateSelectable,
-    parseISODate,
     todayUTCMidnight,
     validateDateInput,
     validateDateRangeInput,
@@ -97,17 +100,9 @@ export class DateSelectionController implements ReactiveController {
         if (this.isDayDisabled(millis)) return null
         this.clearError()
         if (this.host.selection === 'range') {
-            if (this.pendingStart === null || (this.pendingStart !== null && this.pendingEnd !== null)) {
-                this.pendingStart = millis
-                this.pendingEnd = null
-            } else if (millis === this.pendingStart) {
-                this.pendingStart = null
-            } else if (millis < this.pendingStart) {
-                this.pendingEnd = this.pendingStart
-                this.pendingStart = millis
-            } else {
-                this.pendingEnd = millis
-            }
+            const nextRange = applyRangeDaySelection({ start: this.pendingStart, end: this.pendingEnd })(millis)
+            this.pendingStart = nextRange.start
+            this.pendingEnd = nextRange.end
             this.syncInputText()
             this.host.requestUpdate()
             return 'range'
@@ -179,33 +174,22 @@ export class DateSelectionController implements ReactiveController {
     }
 
     public serializeFormValue(committed: { value: number | null, range: IDateRange }): string | null {
-        if (this.host.selection === 'range') {
-            if (committed.range.start !== null && committed.range.end !== null) {
-                return `${formatISODate(committed.range.start)},${formatISODate(committed.range.end)}`
-            }
-            return null
-        }
-        return committed.value !== null ? formatISODate(committed.value) : null
+        return serializeDateFormValue(this.host.selection)(committed)
     }
 
     public restoreFormState(state: string): { value: number | null, range: IDateRange } | null {
-        try {
-            const parts = state.split(',')
-            if (this.host.selection === 'range' && parts.length === 2 && parts[0] !== undefined && parts[1] !== undefined) {
-                const start = parseISODate(parts[0])
-                const end = parseISODate(parts[1])
-                if (start > end) return null
-                this.pendingStart = start
-                this.pendingEnd = end
-                this.syncInputText()
-                return { value: null, range: { start, end } }
-            }
-            const millis = parseISODate(parts[0] ?? '')
-            this.pendingValue = millis
+        const restored = parseDateFormState(this.host.selection)(state)
+        if (!restored) return null
+        if (this.host.selection === 'range' && restored.range.start !== null && restored.range.end !== null) {
+            this.pendingStart = restored.range.start
+            this.pendingEnd = restored.range.end
             this.syncInputText()
-            return { value: millis, range: { start: null, end: null } }
-        } catch {
-            return null
+            return restored
         }
+        if (restored.value !== null) {
+            this.pendingValue = restored.value
+            this.syncInputText()
+        }
+        return restored
     }
 }

@@ -29,6 +29,18 @@ import type {
 } from '../date-picker.interface'
 import { DateSelectionController, type IDateSelectionHost } from './date-selection-controller'
 import {
+    buildStackedMonthList,
+    computeDayCellState,
+    formatAnnouncementDate,
+    formatDateHeadline,
+    formatInputHeadline,
+    formatLongMonthName,
+    formatShortMonthName,
+    resolveGridNavigation,
+    resolveVisibleMonthWeeks,
+    shouldShowClearButton,
+} from './date-picker-logic'
+import {
     addMonths,
     buildMonthGrid,
     buildYearRange,
@@ -36,9 +48,7 @@ import {
     DefaultYearBounds,
     firstDayOfMonthMillis,
     fromUTCMidnight,
-    isDateSelectable,
     isYearSelectable,
-    MillisPerDay,
     resolveYearBounds,
     todayUTCMidnight,
     toUTCMidnight,
@@ -650,56 +660,45 @@ export abstract class BaseDatePicker extends composeMixin(
         const current = Number(millisAttr)
         if (!Number.isInteger(current)) return
 
-        if (event.key === 'Enter' || event.key === ' ') {
-            this.handleDayClick(current)
+        const nav = resolveGridNavigation({
+            currentMillis: current,
+            key: event.key,
+            shiftKey: event.shiftKey,
+            firstDayOfWeek: this.firstDayOfWeek,
+            selectability: { bounds: this.bounds, selectableDates: this.selectableDates },
+        })
+
+        if (nav.type === 'select') {
+            this.handleDayClick(nav.millis)
             event.preventDefault()
             return
         }
 
-        if (event.key === 'PageUp' || event.key === 'PageDown') {
-            const delta = (event.key === 'PageUp' ? -1 : 1) * (event.shiftKey ? 12 : 1)
-            const targetMillis = addMonths(current)(delta)
-            this.setDisplayedMonth(targetMillis)
+        if (nav.type === 'page') {
+            this.setDisplayedMonth(nav.targetMillis)
             event.preventDefault()
             void this.updateComplete.then(() => {
-                const cell = this.shadowRoot?.querySelector<HTMLElement>(`[data-millis="${targetMillis}"]:not([disabled])`)
+                const cell = this.shadowRoot?.querySelector<HTMLElement>(`[data-millis="${nav.targetMillis}"]:not([disabled])`)
                     ?? this.shadowRoot?.querySelector<HTMLElement>('.day:not([disabled])')
                 cell?.focus()
             })
             return
         }
 
-        const dayOfWeekOffset = (new Date(current).getUTCDay() - this.firstDayOfWeek + 7) % 7
-        let next: number | null = null
-        switch (event.key) {
-            case 'ArrowLeft': next = current - MillisPerDay; break
-            case 'ArrowRight': next = current + MillisPerDay; break
-            case 'ArrowUp': next = current - 7 * MillisPerDay; break
-            case 'ArrowDown': next = current + 7 * MillisPerDay; break
-            case 'Home': next = current - dayOfWeekOffset * MillisPerDay; break
-            case 'End': next = current + (6 - dayOfWeekOffset) * MillisPerDay; break
-            default: return
+        if (nav.type === 'move') {
+            event.preventDefault()
+            const nextMonthStart = firstDayOfMonthMillis(nav.targetMillis)
+            if (nextMonthStart !== this.selectionController.pendingMonth && this.variant !== 'fullscreen') {
+                this.setDisplayedMonth(nextMonthStart)
+            }
+            void this.updateComplete.then(() => {
+                this.shadowRoot?.querySelector<HTMLElement>(`[data-millis="${nav.targetMillis}"]`)?.focus()
+            })
         }
-
-        if (!isDateSelectable({ bounds: this.bounds, selectableDates: this.selectableDates })(next)) return
-        event.preventDefault()
-
-        const nextMonthStart = firstDayOfMonthMillis(next)
-        if (nextMonthStart !== this.selectionController.pendingMonth && this.variant !== 'fullscreen') {
-            this.setDisplayedMonth(nextMonthStart)
-        }
-        void this.updateComplete.then(() => {
-            this.shadowRoot?.querySelector<HTMLElement>(`[data-millis="${next}"]`)?.focus()
-        })
     }
 
     private formatAnnouncementDate(millis: number): string {
-        return new Intl.DateTimeFormat(this.effectiveLocale, {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-            timeZone: 'UTC',
-        }).format(new Date(millis))
+        return formatAnnouncementDate(this.effectiveLocale)(millis)
     }
 
     private announcePendingSelection(): void {
@@ -733,43 +732,40 @@ export abstract class BaseDatePicker extends composeMixin(
     }
 
     protected shortMonthName(monthMillis: number): string {
-        const parts = fromUTCMidnight(monthMillis)
-        return new Date(Date.UTC(parts.year, parts.month - 1, 1)).toLocaleDateString(this.effectiveLocale, { month: 'short', timeZone: 'UTC' })
+        return formatShortMonthName(this.effectiveLocale)(monthMillis)
     }
 
     protected longMonthName(monthMillis: number): string {
-        const parts = fromUTCMidnight(monthMillis)
-        return new Date(Date.UTC(parts.year, parts.month - 1, 1)).toLocaleDateString(this.effectiveLocale, { month: 'long', year: 'numeric', timeZone: 'UTC' })
+        return formatLongMonthName(this.effectiveLocale)(monthMillis)
     }
 
     protected renderHeadlineText(): string {
-        if (this.headline !== '') return this.headline
-        const locale = this.effectiveLocale
-        if (this.selection === 'range') {
-            const short = (millis: number): string => new Date(millis).toLocaleDateString(locale, { month: 'short', day: 'numeric', timeZone: 'UTC' })
-            const start = this.selectionController.pendingStart
-            const end = this.selectionController.pendingEnd
-            if (start !== null && end !== null) return `${short(start)} – ${short(end)}`
-            if (start !== null) return `${short(start)} – …`
-            return fromUTCMidnight(this.selectionController.pendingMonth).year.toString()
-        }
-        const val = this.selectionController.pendingValue
-        if (val !== null) {
-            return new Date(val).toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
-        }
-        const monthParts = fromUTCMidnight(this.selectionController.pendingMonth)
-        return new Date(Date.UTC(monthParts.year, monthParts.month - 1, 1)).toLocaleDateString(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' })
+        return formatDateHeadline({
+            headline: this.headline,
+            selection: this.selection,
+            locale: this.effectiveLocale,
+            pendingValue: this.selectionController.pendingValue,
+            pendingStart: this.selectionController.pendingStart,
+            pendingEnd: this.selectionController.pendingEnd,
+            pendingMonth: this.selectionController.pendingMonth,
+        })
     }
 
     protected renderInputHeadlineText(): string {
-        if (this.headline !== '') return this.headline
-        return this.selection === 'range'
-            ? this.localeController.message('datePicker', 'enterDates')
-            : this.localeController.message('datePicker', 'enterDate')
+        return formatInputHeadline({
+            headline: this.headline,
+            selection: this.selection,
+            enterDateLabel: this.localeController.message('datePicker', 'enterDate'),
+            enterDatesLabel: this.localeController.message('datePicker', 'enterDates'),
+        })
     }
 
     protected shouldShowClear(): boolean {
-        return this.showClearButton && this.variant !== 'docked' && this.displayMode !== 'input'
+        return shouldShowClearButton({
+            showClearButton: this.showClearButton,
+            variant: this.variant,
+            displayMode: this.displayMode,
+        })
     }
 
     protected renderModalNav(): unknown {
@@ -909,9 +905,7 @@ export abstract class BaseDatePicker extends composeMixin(
         const pendingEnd = this.selectionController.pendingEnd
 
         // Drop trailing all-outside week in modal/fullscreen so 5-week months match Figma's exact height.
-        const visibleWeeks = showOutsideDays
-            ? weeks
-            : weeks.filter((week) => week.some((cell) => cell.inMonth))
+        const visibleWeeks = resolveVisibleMonthWeeks(weeks, showOutsideDays)
 
         return html`
             <div class="grid" part="grid" role="grid" aria-label=${label} @keydown=${this.handleGridKeydown}>
@@ -919,32 +913,31 @@ export abstract class BaseDatePicker extends composeMixin(
                     if (!cell.inMonth && !showOutsideDays) {
                         return html`<span class="day-null" aria-hidden="true"></span>`
                     }
-                    const parts = fromUTCMidnight(cell.millis)
-                    const column = (new Date(cell.millis).getUTCDay() - this.firstDayOfWeek + 7) % 7
-                    const isSelected = this.selection === 'single'
-                        ? pendingValue === cell.millis
-                        : cell.millis === pendingStart || cell.millis === pendingEnd
-                    const inRange = this.selection === 'range' && pendingStart !== null && pendingEnd !== null && cell.millis > pendingStart && cell.millis < pendingEnd
-                    const isStart = this.selection === 'range' && cell.millis === pendingStart
-                    const isEnd = this.selection === 'range' && cell.millis === pendingEnd
-                    const rangePending = this.selection === 'range' && pendingStart !== null && pendingEnd === null
-                    const isFocusable = isSelected || cell.millis === todayMillis || (cell.inMonth && parts.day === 1)
+                    const state = computeDayCellState({
+                        cell,
+                        selection: this.selection,
+                        firstDayOfWeek: this.firstDayOfWeek,
+                        todayMillis,
+                        pendingValue,
+                        pendingStart,
+                        pendingEnd,
+                    })
                     const classes = {
                         'day': true,
                         'outside': !cell.inMonth,
-                        'selected': isSelected,
-                        'today': cell.millis === todayMillis,
-                        'in-range': inRange,
-                        'range-start': isStart,
-                        'range-end': isEnd,
-                        'range-pending': rangePending,
-                        'col-first': column === 0,
-                        'col-last': column === 6,
+                        'selected': state.isSelected,
+                        'today': state.isToday,
+                        'in-range': state.inRange,
+                        'range-start': state.isStart,
+                        'range-end': state.isEnd,
+                        'range-pending': state.rangePending,
+                        'col-first': state.column === 0,
+                        'col-last': state.column === 6,
                     }
                     return html`
-                        <button class=${classMap(classes)} part="day" data-millis=${cell.millis} ?disabled=${cell.disabled} @click=${() => this.handleDayClick(cell.millis)} role="gridcell" aria-selected=${isSelected ? 'true' : 'false'} aria-label=${dayAriaFormatter.format(new Date(cell.millis))} tabindex=${isFocusable ? '0' : '-1'}>
+                        <button class=${classMap(classes)} part="day" data-millis=${cell.millis} ?disabled=${cell.disabled} @click=${() => this.handleDayClick(cell.millis)} role="gridcell" aria-selected=${state.isSelected ? 'true' : 'false'} aria-label=${dayAriaFormatter.format(new Date(cell.millis))} tabindex=${state.isFocusable ? '0' : '-1'}>
                             <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
-                            <span class="day-inner">${parts.day}</span>
+                            <span class="day-inner">${state.dayOfMonth}</span>
                         </button>
                     `
                 }))}
@@ -972,9 +965,7 @@ export abstract class BaseDatePicker extends composeMixin(
     }
 
     protected renderStackedMonths(): unknown {
-        const count = Math.max(1, Math.floor(this.stackedMonthCount))
-        const months: number[] = []
-        for (let i = 0; i < count; i++) months.push(addMonths(this.selectionController.pendingMonth)(i))
+        const months = buildStackedMonthList(this.selectionController.pendingMonth, this.stackedMonthCount)
         return html`
             ${months.map((month) => html`
                 <p class="stack-month-label">${this.longMonthName(month)}</p>

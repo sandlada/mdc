@@ -5,6 +5,7 @@
  */
 import { Shape } from '@sandlada/mdk'
 import { describe, expect, it } from 'vitest'
+import { serializeTimeFormValue } from './internal/time-picker-logic'
 import { TimePicker } from './time-picker'
 import { TimePickerDialDefinition, TimePickerInputDefinition } from './time-picker.definition'
 import { TimePickerStyles } from './time-picker.style'
@@ -35,23 +36,27 @@ describe('mdc-time-picker component', () => {
     it('rejects confirm when disabled', async () => {
         const el = new TimePicker()
         el.disabled = true
-        await expect(el.confirm()).rejects.toThrowError()
+        await expect(el.confirm()).rejects.toThrowError('Time picker is disabled')
     })
 
     it('participates in form association with HH:MM submit value', () => {
-        expect((TimePicker as unknown as { formAssociated: boolean }).formAssociated).toBe(true)
+        expect(TimePicker.formAssociated).toBe(true)
         const el = new TimePicker()
         expect(el.name).toBe('')
         el.hour = 9
         el.minute = 5
-        expect((el as unknown as { getSubmitValue: () => string }).getSubmitValue()).toBe('09:05')
+        expect(el.value).toBe('09:05')
+        expect(serializeTimeFormValue({ hour: el.hour, minute: el.minute })).toBe('09:05')
     })
 
-    it('renders elevation and traps tab focus', () => {
+    it('supports disabling elevation and focus trap options', () => {
         const el = new TimePicker()
-        expect(typeof (el as unknown as Record<string, unknown>)['renderElevation']).toBe('function')
-        expect(typeof (el as unknown as Record<string, unknown>)['handleDialogKeydown']).toBe('function')
         expect(el.disableElevation).toBe(false)
+        el.disableElevation = true
+        expect(el.disableElevation).toBe(true)
+        expect(el.noFocusTrap).toBe(false)
+        el.noFocusTrap = true
+        expect(el.noFocusTrap).toBe(true)
     })
 
     it('enforces zero CSS var() fallbacks in TimePickerStyles component layer', () => {
@@ -83,5 +88,7 @@ describe('mdc-time-picker component', () => {
         el.value = '20:15'
         expect(el.hour).toBe(20)
         expect(el.minute).toBe(15)
+        expect(() => el.setTime(24, 0)).toThrowError('Hour must be 0..23')
+        expect(() => el.setTime(10, 60)).toThrowError('Minute must be 0..59')
     })
 })

@@ -24,18 +24,14 @@ import type {
 import { DialInteractionController, type IDialInteractionHost } from './dial-interaction-controller'
 import { TimeStateController, type ITimeStateHost } from './time-state-controller'
 import {
-    angleForHour,
-    angleForMinute,
+    buildDialOptions,
+    formatDefaultDialUnitAria,
+    formatTimeSelectorLabels,
+    resolveTimeHeadline,
+} from './time-picker-logic'
+import {
     assertTimeOfDay,
-    Hours12,
-    hourOfPeriod,
-    InnerHours24,
-    OuterHours24,
-    pad2,
     parseTimeValue,
-    periodOf,
-    positionOnDial,
-    withHourOfPeriod,
 } from './time-utils'
 import '../../button/index'
 import '../../icon-button/index'
@@ -120,10 +116,12 @@ export abstract class BaseTimePicker extends composeMixin(
         converter: { fromAttribute: (v: string | null) => (v === null ? undefined : v) },
     })
     public get headline(): string {
-        if (this._headline !== undefined) return this._headline
-        return this.variant === 'input'
-            ? this.localeController.message('timePicker', 'inputHeadline')
-            : this.localeController.message('timePicker', 'headline')
+        return resolveTimeHeadline({
+            customHeadline: this._headline,
+            variant: this.variant,
+            dialHeadline: this.localeController.message('timePicker', 'headline'),
+            inputHeadline: this.localeController.message('timePicker', 'inputHeadline'),
+        })
     }
     public set headline(value: string | undefined) {
         const old = this._headline
@@ -414,24 +412,21 @@ export abstract class BaseTimePicker extends composeMixin(
         if (this.localeController.hasOverride('timePicker', 'minuteOptionLabel')) {
             return this.localeController.format('timePicker', 'minuteOptionLabel', { minute })
         }
-        return new Intl.NumberFormat(this.effectiveLocale, { style: 'unit', unit: 'minute', unitDisplay: 'long' }).format(minute)
+        return formatDefaultDialUnitAria({ locale: this.effectiveLocale, unit: 'minute', value: minute })
     }
 
     private formatHour24DialAria(hour: number): string {
         if (this.localeController.hasOverride('timePicker', 'hourOptionLabel')) {
             return this.localeController.format('timePicker', 'hourOptionLabel', { hour })
         }
-        return new Intl.NumberFormat(this.effectiveLocale, { style: 'unit', unit: 'hour', unitDisplay: 'long' }).format(hour)
+        return formatDefaultDialUnitAria({ locale: this.effectiveLocale, unit: 'hour', value: hour })
     }
 
     private formatHour12DialAria(hour: number): string {
         if (this.localeController.hasOverride('timePicker', 'oclockOptionLabel')) {
             return this.localeController.format('timePicker', 'oclockOptionLabel', { hour })
         }
-        if (this.effectiveLocale.toLowerCase().startsWith('en')) {
-            return `${hour} o'clock`
-        }
-        return new Intl.NumberFormat(this.effectiveLocale, { style: 'unit', unit: 'hour', unitDisplay: 'long' }).format(hour)
+        return formatDefaultDialUnitAria({ locale: this.effectiveLocale, unit: 'hour', value: hour, is12HourOclock: true })
     }
 
     private handleDialHourClick(nextHour24: number): void {
@@ -446,56 +441,27 @@ export abstract class BaseTimePicker extends composeMixin(
     }
 
     protected renderDialLabels(): unknown {
-        const { handleSize, outerRadius, innerRadius } = this.dialController.geometry
-        const { hour: pendingHour, minute: pendingMinute } = this.pendingTime
+        const { handleSize } = this.dialController.geometry
+        const options = buildDialOptions({
+            selection: this.selection,
+            is24Hour: this.is24Hour,
+            geometry: this.dialController.geometry,
+            pendingTime: this.pendingTime,
+        })
 
-        if (this.selection === 'minute') {
-            const labels = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]
-            return labels.map((m) => {
-                const pos = positionOnDial({ angle: angleForMinute(m), radius: outerRadius })
-                const selected = m === pendingMinute
-                return html`
-                    <button class=${classMap({ 'dial-label': true, 'selected': selected })} part="option" style=${styleMap({ left: `calc(50% + ${pos.x}px - ${handleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${handleSize / 2}px)` })} @click=${() => this.handleDialMinuteClick(m)} aria-label=${this.formatMinuteDialAria(m)} aria-pressed=${selected ? 'true' : 'false'}>
-                        <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
-                        ${pad2(m)}
-                    </button>
-                `
-            })
-        }
-
-        if (this.is24Hour) {
+        return options.map((opt) => {
+            const ariaLabel = this.selection === 'minute'
+                ? this.formatMinuteDialAria(opt.displayValue)
+                : this.is24Hour
+                    ? this.formatHour24DialAria(opt.displayValue)
+                    : this.formatHour12DialAria(opt.displayValue)
+            const onClick = this.selection === 'minute'
+                ? () => this.handleDialMinuteClick(opt.value)
+                : () => this.handleDialHourClick(opt.value)
             return html`
-                ${OuterHours24.map((h) => {
-                    const pos = positionOnDial({ angle: angleForHour(h)(true, false), radius: outerRadius })
-                    const selected = h === pendingHour
-                    return html`
-                        <button class=${classMap({ 'dial-label': true, 'selected': selected })} part="option" style=${styleMap({ left: `calc(50% + ${pos.x}px - ${handleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${handleSize / 2}px)` })} @click=${() => this.handleDialHourClick(h)} aria-label=${this.formatHour24DialAria(h)} aria-pressed=${selected ? 'true' : 'false'}>
-                            <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
-                            ${h}
-                        </button>
-                    `
-                })}
-                ${InnerHours24.map((h) => {
-                    const pos = positionOnDial({ angle: angleForHour(h)(true, true), radius: innerRadius })
-                    const selected = h === pendingHour
-                    return html`
-                        <button class=${classMap({ 'dial-label': true, 'inner': true, 'selected': selected })} part="option" style=${styleMap({ left: `calc(50% + ${pos.x}px - ${handleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${handleSize / 2}px)` })} @click=${() => this.handleDialHourClick(h)} aria-label=${this.formatHour24DialAria(h)} aria-pressed=${selected ? 'true' : 'false'}>
-                            <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
-                            ${h === 0 ? '00' : h}
-                        </button>
-                    `
-                })}
-            `
-        }
-
-        return Hours12.map((h) => {
-            const pos = positionOnDial({ angle: angleForHour(h)(false), radius: outerRadius })
-            const selected = hourOfPeriod(pendingHour) === h
-            const targetHour24 = withHourOfPeriod(this.pendingTime)(h).hour
-            return html`
-                <button class=${classMap({ 'dial-label': true, 'selected': selected })} part="option" style=${styleMap({ left: `calc(50% + ${pos.x}px - ${handleSize / 2}px)`, top: `calc(50% + ${pos.y}px - ${handleSize / 2}px)` })} @click=${() => this.handleDialHourClick(targetHour24)} aria-label=${this.formatHour12DialAria(h)} aria-pressed=${selected ? 'true' : 'false'}>
+                <button class=${classMap({ 'dial-label': true, 'inner': opt.isInner, 'selected': opt.selected })} part="option" style=${styleMap({ left: `calc(50% + ${opt.x}px - ${handleSize / 2}px)`, top: `calc(50% + ${opt.y}px - ${handleSize / 2}px)` })} @click=${onClick} aria-label=${ariaLabel} aria-pressed=${opt.selected ? 'true' : 'false'}>
                     <mdc-ripple part="ripple" exportparts="surface: ripple-surface, hover-state-layer, focus-state-layer, press-state-layer"></mdc-ripple>
-                    ${h}
+                    ${opt.label}
                 </button>
             `
         })
@@ -543,9 +509,7 @@ export abstract class BaseTimePicker extends composeMixin(
     }
 
     protected renderSelectors(): unknown {
-        const { hour, minute } = this.pendingTime
-        const hourLabel = this.is24Hour ? pad2(hour) : pad2(hourOfPeriod(hour))
-        const minuteLabel = pad2(minute)
+        const { hourLabel, minuteLabel } = formatTimeSelectorLabels(this.pendingTime)(this.is24Hour)
         return html`
             <div class="selectors" part="selectors">
                 <div class="time-selectors">
