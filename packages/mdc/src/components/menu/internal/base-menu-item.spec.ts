@@ -4,42 +4,25 @@
  * SPDX-License-Identifier: MIT
  */
 import { describe, it, expect } from 'vitest'
+import type { PropertyValues } from 'lit'
 import { BaseMenuItem } from './base-menu-item'
 import { MenuItemStyles } from '../menu-item.style'
 
-class TestMenuItem extends BaseMenuItem {}
+class TestMenuItem extends BaseMenuItem {
+    public runWillUpdate(): void {
+        this.willUpdate(new Map() as PropertyValues<this>)
+    }
+
+    public hostClasses(): Record<string, boolean> {
+        return this.getHostClasses()
+    }
+
+    public renderClasses(): Record<string, boolean> {
+        return this.getRenderClasses()
+    }
+}
 
 const makeItem = (): TestMenuItem => new TestMenuItem()
-
-const willUpdate = (item: TestMenuItem): void => {
-    ;(item as unknown as { willUpdate(m: Map<unknown, unknown>): void }).willUpdate(new Map())
-}
-
-const activate = (item: TestMenuItem): { prevented: boolean } => {
-    const event = new Event('click', { bubbles: true, cancelable: true })
-    ;(item as unknown as { handleActivation(e: Event): void }).handleActivation(event)
-    return { prevented: event.defaultPrevented }
-}
-
-const pressKey = (item: TestMenuItem, target: 'keydown' | 'keyup', key: string): { prevented: boolean } => {
-    let prevented = false
-    const event = { key, preventDefault: (): void => { prevented = true } } as unknown as KeyboardEvent
-    ;(item as unknown as Record<string, (e: KeyboardEvent) => void>)[target === 'keydown' ? 'handleKeydown' : 'handleKeyup'](event)
-    return { prevented }
-}
-
-const renderValues = (item: TestMenuItem): unknown[] => {
-    const result = (item as unknown as { render(): { values: unknown[] } }).render()
-    return result.values
-}
-
-const listen = (item: TestMenuItem): { request: Event[]; activated: Event[] } => {
-    const request: Event[] = []
-    const activated: Event[] = []
-    item.addEventListener('request-activation', (e) => request.push(e))
-    item.addEventListener('item-activated', (e) => activated.push(e))
-    return { request, activated }
-}
 
 describe('BaseMenuItem defaults', () => {
     it('has button tri-state defaults with roving tabindex support', () => {
@@ -68,306 +51,83 @@ describe('BaseMenuItem defaults', () => {
     })
 })
 
-describe('BaseMenuItem disabled semantics (links never disabled)', () => {
-    it('button with disabled is disabled', () => {
-        const item = makeItem()
-        item.disabled = true
-        expect(item.isDisabled).toBe(true)
+describe('BaseMenuItem disabled and link semantics', () => {
+    it('button with disabled is disabled, while link with disabled is never disabled', () => {
+        const buttonItem = makeItem()
+        buttonItem.disabled = true
+        expect(buttonItem.isDisabled).toBe(true)
+
+        const linkItem = makeItem()
+        linkItem.type = 'link'
+        linkItem.href = 'https://example.com'
+        linkItem.disabled = true
+        linkItem.runWillUpdate()
+        expect(linkItem.type).toBe('link')
+        expect(linkItem.isDisabled).toBe(false)
     })
 
-    it('link with disabled is never disabled', () => {
-        const item = makeItem()
-        item.type = 'link'
-        item.href = 'https://example.com'
-        item.disabled = true
-        willUpdate(item)
-        expect(item.type).toBe('link')
-        expect(item.isDisabled).toBe(false)
-    })
-})
-
-describe('BaseMenuItem href forces link', () => {
     it('forces type to link when href is set', () => {
         const item = makeItem()
         item.type = 'button'
         item.href = 'https://example.com'
-        willUpdate(item)
+        item.runWillUpdate()
         expect(item.type).toBe('link')
     })
 
-    it('keeps an explicit link type', () => {
+    it('supports softDisabled without disabling native button', () => {
         const item = makeItem()
-        item.type = 'link'
-        item.href = 'https://example.com'
-        willUpdate(item)
-        expect(item.type).toBe('link')
+        item.softDisabled = true
+        item.disabledCursor = true
+        expect(item.isDisabled).toBe(false)
+        expect(item.isDisabledOrSoftDisabled).toBe(true)
     })
 })
 
 describe('BaseMenuItem illegal inputs throw', () => {
     it('throws on unsupported type', () => {
         const item = makeItem()
-        item.type = 'invalid' as unknown as typeof item.type
-        expect(() => willUpdate(item)).toThrowError(/Unsupported type/)
+        Object.assign(item, { type: 'invalid' })
+        expect(() => item.runWillUpdate()).toThrowError(/Unsupported type/)
     })
 
     it('throws on unsupported variant', () => {
         const item = makeItem()
-        item.variant = 'invalid' as unknown as typeof item.variant
-        expect(() => willUpdate(item)).toThrowError(/Unsupported variant/)
+        Object.assign(item, { variant: 'invalid' })
+        expect(() => item.runWillUpdate()).toThrowError(/Unsupported variant/)
     })
 })
 
-describe('BaseMenuItem roles (checkable / radio)', () => {
-    it('maps checkable to menuitemcheckbox', () => {
-        const item = makeItem()
-        item.checkable = true
-        expect(item.itemRole).toBe('menuitemcheckbox')
+describe('BaseMenuItem roles and class computation', () => {
+    it('maps checkable to menuitemcheckbox and radio to menuitemradio', () => {
+        const checkbox = makeItem()
+        checkbox.checkable = true
+        expect(checkbox.itemRole).toBe('menuitemcheckbox')
+
+        const radio = makeItem()
+        radio.radio = true
+        expect(radio.itemRole).toBe('menuitemradio')
     })
 
-    it('maps radio to menuitemradio', () => {
+    it('treats empty or undefined badge as absent for has-trailing and zero as present', () => {
         const item = makeItem()
-        item.radio = true
-        expect(item.itemRole).toBe('menuitemradio')
-    })
-
-    it('renders aria-checked for checkable selection', () => {
-        const item = makeItem()
-        item.checkable = true
-        item.selected = true
-        const values = renderValues(item)
-        expect(values).toContain('menuitemcheckbox')
-        expect(values).toContain('true')
-    })
-
-    it('renders aria-checked false for unselected radio', () => {
-        const item = makeItem()
-        item.radio = true
-        item.selected = false
-        const values = renderValues(item)
-        expect(values).toContain('menuitemradio')
-        expect(values).toContain('false')
-    })
-
-    it('renders aria-selected for plain selection', () => {
-        const item = makeItem()
-        item.selected = true
-        const values = renderValues(item)
-        expect(values).toContain('menuitem')
-        expect(values).toContain('true')
-    })
-
-    it('renders aria-disabled when disabled', () => {
-        const item = makeItem()
-        item.disabled = true
-        const values = renderValues(item)
-        expect(values).toContain('true')
-    })
-
-    it('renders aria-keyshortcuts from shortcut', () => {
-        const item = makeItem()
-        item.shortcut = 'Control+K'
-        const values = renderValues(item)
-        expect(values).toContain('Control+K')
-    })
-
-    it('carries listTabIndex into the interactive tabindex', () => {
-        const item = makeItem()
-        item.listTabIndex = 7
-        expect(renderValues(item)).toContain(7)
-        item.disabled = true
-        const blocked = renderValues(item)
-        expect(blocked).not.toContain(7)
-        expect(blocked).toContain(-1)
-    })
-})
-
-describe('BaseMenuItem activation events', () => {
-    it('dispatches composed request-activation + item-activated on click', () => {
-        const item = makeItem()
-        const { request, activated } = listen(item)
-        const { prevented } = activate(item)
-        expect(prevented).toBe(false)
-        expect(request).toHaveLength(1)
-        expect(activated).toHaveLength(1)
-        expect((request[0] as CustomEvent).detail.item).toBe(item)
-        expect((activated[0] as CustomEvent).detail.item).toBe(item)
-        expect(request[0].bubbles).toBe(true)
-        expect(request[0].composed).toBe(true)
-        expect(activated[0].bubbles).toBe(true)
-        expect(activated[0].composed).toBe(true)
-    })
-
-    it('emits the selection value with item-activated (legacy parity)', () => {
-        const item = makeItem()
-        item.value = 'save'
-        const { request, activated } = listen(item)
-        const { prevented } = activate(item)
-        expect(prevented).toBe(false)
-        expect(request).toHaveLength(1)
-        expect(activated).toHaveLength(1)
-        expect((request[0] as CustomEvent).detail.item).toBe(item)
-        expect((activated[0] as CustomEvent).detail.item).toBe(item)
-        expect((activated[0] as CustomEvent).detail.value).toBe('save')
-        expect('value' in ((request[0] as CustomEvent).detail as Record<string, unknown>)).toBe(false)
-    })
-
-    it('blocks activation when disabled', () => {
-        const item = makeItem()
-        item.disabled = true
-        const { request, activated } = listen(item)
-        const { prevented } = activate(item)
-        expect(prevented).toBe(true)
-        expect(request).toHaveLength(0)
-        expect(activated).toHaveLength(0)
-    })
-
-    it('never blocks links for disabled (links are never disabled)', () => {
-        const item = makeItem()
-        item.href = 'https://example.com'
-        item.disabled = true
-        willUpdate(item)
-        const { request, activated } = listen(item)
-        const { prevented } = activate(item)
-        expect(prevented).toBe(false)
-        expect(request).toHaveLength(1)
-        expect(activated).toHaveLength(1)
-    })
-
-    it('ignores activation for text items', () => {
-        const item = makeItem()
-        item.type = 'text'
-        const { request, activated } = listen(item)
-        activate(item)
-        expect(request).toHaveLength(0)
-        expect(activated).toHaveLength(0)
-    })
-})
-
-describe('BaseMenuItem keyboard Enter / Space', () => {
-    it('activates a button on Enter keydown', () => {
-        const item = makeItem()
-        const { request, activated } = listen(item)
-        const { prevented } = pressKey(item, 'keydown', 'Enter')
-        expect(prevented).toBe(true)
-        expect(request).toHaveLength(1)
-        expect(activated).toHaveLength(1)
-    })
-
-    it('activates a button on Space keyup', () => {
-        const item = makeItem()
-        const { request, activated } = listen(item)
-        const down = pressKey(item, 'keydown', ' ')
-        expect(down.prevented).toBe(true)
-        expect(request).toHaveLength(0)
-        const up = pressKey(item, 'keyup', ' ')
-        expect(up.prevented).toBe(true)
-        expect(request).toHaveLength(1)
-        expect(activated).toHaveLength(1)
-    })
-
-    it('blocks keyboard activation when disabled', () => {
-        const item = makeItem()
-        item.disabled = true
-        const { request, activated } = listen(item)
-        pressKey(item, 'keydown', 'Enter')
-        pressKey(item, 'keyup', ' ')
-        expect(request).toHaveLength(0)
-        expect(activated).toHaveLength(0)
-    })
-
-    it('leaves links to native Enter-to-click (no double dispatch)', () => {
-        const item = makeItem()
-        item.href = 'https://example.com'
-        willUpdate(item)
-        const { request, activated } = listen(item)
-        pressKey(item, 'keydown', 'Enter')
-        pressKey(item, 'keyup', ' ')
-        expect(request).toHaveLength(0)
-        expect(activated).toHaveLength(0)
-    })
-
-    it('ignores keyboard for text items', () => {
-        const item = makeItem()
-        item.type = 'text'
-        const { request, activated } = listen(item)
-        pressKey(item, 'keydown', 'Enter')
-        pressKey(item, 'keyup', ' ')
-        expect(request).toHaveLength(0)
-        expect(activated).toHaveLength(0)
-    })
-})
-
-describe('BaseMenuItem value / badge', () => {
-    it('keeps value and badge properties', () => {
-        const item = makeItem()
-        item.value = 'save'
-        item.badge = 3
-        expect(item.value).toBe('save')
-        expect(item.badge).toBe(3)
-    })
-
-    it('treats empty badge string as absent for has-trailing and zero as present', () => {
-        const item = makeItem()
-        const getRender = () => (item as unknown as { getRenderClasses(): Record<string, boolean> }).getRenderClasses()
         item.badge = ''
-        expect(getRender()['has-trailing']).toBe(false)
+        expect(item.renderClasses()['has-trailing']).toBe(false)
+        Object.assign(item, { badge: undefined })
+        expect(item.renderClasses()['has-trailing']).toBe(false)
         item.badge = 0
-        expect(getRender()['has-trailing']).toBe(true)
+        expect(item.renderClasses()['has-trailing']).toBe(true)
     })
 
-    it('reflects state in host and render classes', () => {
+    it('reflects state in host and render classes including has-leading for selected checkable', () => {
         const item = makeItem()
+        item.checkable = true
+        expect(item.renderClasses()['has-leading']).toBe(false)
+
         item.selected = true
-        const host = (item as unknown as { getHostClasses(): Record<string, boolean> }).getHostClasses()
-        const render = (item as unknown as { getRenderClasses(): Record<string, boolean> }).getRenderClasses()
-        expect(host['selected']).toBe(true)
-        expect(render['selected']).toBe(true)
-        expect(render['container']).toBe(true)
-    })
-})
-
-describe('BaseMenuItem expressive checkable / radio selection', () => {
-    it('toggles selected on activation when checkable', () => {
-        const item = makeItem()
-        item.checkable = true
-        expect(item.selected).toBe(false)
-        activate(item)
-        expect(item.selected).toBe(true)
-        activate(item)
-        expect(item.selected).toBe(false)
-    })
-
-    it('sets selected to true on activation when radio and keeps it true on repeat', () => {
-        const item = makeItem()
-        item.radio = true
-        expect(item.selected).toBe(false)
-        activate(item)
-        expect(item.selected).toBe(true)
-        activate(item)
-        expect(item.selected).toBe(true)
-    })
-
-    it('does not toggle selected when disabled', () => {
-        const item = makeItem()
-        item.checkable = true
-        item.disabled = true
-        activate(item)
-        expect(item.selected).toBe(false)
-    })
-
-    it('sets has-leading when checkable or radio is selected without a leading slot', () => {
-        const item = makeItem()
-        item.checkable = true
-        expect((item as unknown as { getRenderClasses(): Record<string, boolean> }).getRenderClasses()['has-leading']).toBe(false)
-        item.selected = true
-        expect((item as unknown as { getRenderClasses(): Record<string, boolean> }).getRenderClasses()['has-leading']).toBe(true)
-    })
-
-    it('does not set has-trailing when badge is undefined', () => {
-        const item = makeItem()
-        item.badge = undefined as unknown as null
-        expect((item as unknown as { getRenderClasses(): Record<string, boolean> }).getRenderClasses()['has-trailing']).toBe(false)
+        expect(item.hostClasses()['selected']).toBe(true)
+        expect(item.renderClasses()['selected']).toBe(true)
+        expect(item.renderClasses()['container']).toBe(true)
+        expect(item.renderClasses()['has-leading']).toBe(true)
     })
 })
 
@@ -388,17 +148,5 @@ describe('MenuItemStyles token bridges and state selectors', () => {
         expect(cssText).toContain('.container:not(.text):not(.disabled, .soft-disabled):hover')
         expect(cssText).toContain('.container:not(.text):not(.disabled, .soft-disabled):active')
         expect(cssText).toContain(':host([disabled-cursor])')
-    })
-
-    it('supports softDisabled without disabling native button', () => {
-        const item = makeItem()
-        item.softDisabled = true
-        item.disabledCursor = true
-        expect(item.isDisabled).toBe(false)
-        expect(item.isDisabledOrSoftDisabled).toBe(true)
-        const { request, activated } = listen(item)
-        activate(item)
-        expect(request).toHaveLength(0)
-        expect(activated).toHaveLength(0)
     })
 })

@@ -18,7 +18,7 @@ import { property, query, queryAssignedElements } from 'lit/decorators.js'
 import { classMap } from 'lit/directives/class-map.js'
 import { composeMixin } from '../../../utils/compose-mixin'
 import { mixinContextDefaults } from '../../../utils/context-provider'
-import { BaseTab, AnimateIndicator } from './base-tab'
+import { BaseTab, AnimateIndicator, SyncParentVariant } from './base-tab'
 import { TabsMode, type IMDCTabs } from '../tabs.interface'
 import type { TabVariant } from '../tab.interface'
 
@@ -67,12 +67,30 @@ export abstract class BaseTabs extends composeMixin(mixinContextDefaults)(LitEle
     private readonly assignedTabs!: BaseTab[]
 
     private tabs: BaseTab[] = []
+    private childObserver: MutationObserver | null = null
 
     public constructor() {
         super()
         if (isServer) return
         this.addEventListener('keydown', this.handleKeydown)
         this.addEventListener('click', this.handleTabClick)
+    }
+
+    public override connectedCallback(): void {
+        super.connectedCallback()
+        if (isServer) return
+        if (typeof MutationObserver !== 'undefined') {
+            this.childObserver = new MutationObserver(() => {
+                this.reconcileTabs()
+            })
+            this.childObserver.observe(this, { childList: true })
+        }
+    }
+
+    public override disconnectedCallback(): void {
+        this.childObserver?.disconnect()
+        this.childObserver = null
+        super.disconnectedCallback()
     }
 
     /** The currently selected tab. */
@@ -106,6 +124,23 @@ export abstract class BaseTabs extends composeMixin(mixinContextDefaults)(LitEle
         `
     }
 
+    protected override willUpdate(changedProperties: PropertyValues<this>): void {
+        super.willUpdate(changedProperties)
+        if (!isServer && !this.hasUpdated) {
+            this.reconcileTabs()
+        }
+    }
+
+    protected override firstUpdated(changedProperties: PropertyValues<this>): void {
+        super.firstUpdated(changedProperties)
+        if (!isServer) {
+            const assigned = this.assignedTabs
+            if (assigned.length !== this.tabs.length || assigned.some((tab, i) => tab !== this.tabs[i])) {
+                this.reconcileTabs()
+            }
+        }
+    }
+
     protected override updated(changedProperties: PropertyValues<this>): void {
         super.updated(changedProperties)
         if (changedProperties.has('variant') && this.variant !== undefined) {
@@ -123,9 +158,7 @@ export abstract class BaseTabs extends composeMixin(mixinContextDefaults)(LitEle
     private syncChildVariants(): void {
         if (this.variant === undefined) return
         for (const tab of this.tabs) {
-            if (!tab.hasAttribute('variant')) {
-                tab.variant = this.variant
-            }
+            tab[SyncParentVariant](this.variant)
         }
     }
 
@@ -203,8 +236,22 @@ export abstract class BaseTabs extends composeMixin(mixinContextDefaults)(LitEle
     }
 
     private readonly handleSlotChange = (): void => {
+        this.reconcileTabs()
+    }
+
+    private collectTabs(): BaseTab[] {
+        const assigned = this.assignedTabs ?? []
+        if (assigned.length > 0 || this.renderRoot?.querySelector('slot')) {
+            return assigned
+        }
+        return Array.from(this.children ?? []).filter(
+            (el): el is BaseTab => isTab(el) && !el.hasAttribute('slot')
+        )
+    }
+
+    private reconcileTabs(): void {
         // Query for assigned elements, as a tab may be slotted from a wrapper.
-        this.tabs = this.assignedTabs
+        this.tabs = this.collectTabs()
         this.syncChildVariants()
 
         const { activeTab } = this

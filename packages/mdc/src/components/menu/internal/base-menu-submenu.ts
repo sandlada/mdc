@@ -501,8 +501,13 @@ export abstract class BaseMenuSubmenu extends composeMixin(
 
     protected isRtl(): boolean {
         try {
-            if (typeof this.getAttribute === 'function' && this.getAttribute('dir') === 'rtl') {
+            const dirEl = typeof this.closest === 'function' ? this.closest('[dir]') : null
+            const dir = dirEl?.getAttribute('dir') ?? (typeof this.getAttribute === 'function' ? this.getAttribute('dir') : null)
+            if (dir === 'rtl') {
                 return true
+            }
+            if (dir === 'ltr') {
+                return false
             }
             if (typeof getComputedStyle === 'function' && this.isConnected) {
                 return getComputedStyle(this).direction === 'rtl'
@@ -524,7 +529,10 @@ export abstract class BaseMenuSubmenu extends composeMixin(
         if (typeof event.composedPath !== 'function') {
             return false
         }
-        return event.composedPath().some((node) =>
+        const path = event.composedPath()
+        const selfIndex = path.indexOf(this)
+        const descendantPath = selfIndex >= 0 ? path.slice(0, selfIndex) : path
+        return descendantPath.some((node) =>
             node !== this && isMenuSubmenuNode(node) && (node as IMDCMenuSubmenu).open)
     }
 

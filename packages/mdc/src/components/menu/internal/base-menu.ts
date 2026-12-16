@@ -84,7 +84,10 @@ const isEventFromOpenSubmenuDescendant = (host: EventTarget, event: KeyboardEven
     if (typeof event.composedPath !== 'function') {
         return false
     }
-    return event.composedPath().some((node) =>
+    const path = event.composedPath()
+    const selfIndex = path.indexOf(host)
+    const descendantPath = selfIndex >= 0 ? path.slice(0, selfIndex) : path
+    return descendantPath.some((node) =>
         node !== host && isMenuSubmenuNode(node) && (node as IMDCMenuSubmenu).open)
 }
 
@@ -140,6 +143,7 @@ export abstract class BaseMenu extends composeMixin(
 
     private cachedItems: MenuRovingChild[] = []
     private readonly handledEscapeEvents = new WeakSet<KeyboardEvent>()
+    private childObserver: MutationObserver | null = null
 
     private readonly overlayTree = new OverlayTreeController(this, {
         getSurfaceElement: () => this.getSurfaceElement(),
@@ -270,8 +274,30 @@ export abstract class BaseMenu extends composeMixin(
         this.addEventListener('pointerover', this.submenuGroup.handlePointerOver)
     }
 
+    public override connectedCallback(): void {
+        super.connectedCallback()
+        if (isServer) {
+            return
+        }
+        if (typeof MutationObserver !== 'undefined') {
+            this.childObserver = new MutationObserver(() => {
+                this.reconcileSlotElements()
+            })
+            this.childObserver.observe(this, { childList: true })
+        }
+    }
+
+    public override disconnectedCallback(): void {
+        this.childObserver?.disconnect()
+        this.childObserver = null
+        super.disconnectedCallback()
+    }
+
     protected override willUpdate(changedProperties: PropertyValues<this>): void {
         super.willUpdate(changedProperties)
+        if (!isServer && !this.hasUpdated) {
+            this.reconcileSlotElements()
+        }
         const isInitial = changedProperties.get('variant') === undefined && changedProperties.get('colorStyle') === undefined
         if (isInitial) {
             if (this.colorStyle !== 'standard' && this.variant === 'standard') {
@@ -289,6 +315,22 @@ export abstract class BaseMenu extends composeMixin(
         }
         if (!ValidLayouts.includes(this.layout)) {
             throw new Error(`[mdc-menu] Unsupported layout "${String(this.layout)}". Expressive menus support only "standard" | "grouped".`)
+        }
+    }
+
+    protected override firstUpdated(changedProperties: PropertyValues<this>): void {
+        super.firstUpdated(changedProperties)
+        if (isServer) {
+            return
+        }
+        const sectionSlot = this.renderRoot?.querySelector('slot[name="section-label"]') as HTMLSlotElement | null
+        if (sectionSlot) {
+            this.hasSectionLabel = sectionSlot.assignedElements().length > 0
+        }
+        const assigned = this.defaultSlotElements ?? []
+        const flattened = this.flattenAssignedItems(assigned)
+        if (flattened.length !== this.cachedItems.length || flattened.some((item, i) => item !== this.cachedItems[i])) {
+            this.reconcileSlotElements()
         }
     }
 
@@ -432,7 +474,8 @@ export abstract class BaseMenu extends composeMixin(
 
     /** RTL context for ArrowLeft / ArrowRight mirroring (base-list idiom). */
     protected isRtlContext(): boolean {
-        const dir = this.getAttribute?.('dir')
+        const dirEl = typeof this.closest === 'function' ? this.closest('[dir]') : null
+        const dir = dirEl?.getAttribute('dir') ?? this.getAttribute?.('dir')
         if (dir === 'rtl') {
             return true
         }
@@ -517,8 +560,20 @@ export abstract class BaseMenu extends composeMixin(
     }
 
     private readonly handleSlotChange = (): void => {
+        this.reconcileSlotElements()
+    }
+
+    private collectDefaultSlotElements(): HTMLElement[] {
         const assigned = this.defaultSlotElements ?? []
-        this.hasGroups = assigned.some((el) => el.tagName === 'MDC-MENU-GROUP')
+        if (assigned.length > 0 || this.renderRoot?.querySelector('slot:not([name])')) {
+            return assigned
+        }
+        return Array.from(this.children ?? []).filter(
+            (el): el is HTMLElement => el instanceof HTMLElement && !el.hasAttribute('slot')
+        )
+    }
+
+    private flattenAssignedItems(assigned: readonly HTMLElement[]): MenuRovingChild[] {
         const items: MenuRovingChild[] = []
         for (const el of assigned) {
             if (el.tagName === 'MDC-MENU-ITEM' || el.tagName === 'MDC-MENU-SUBMENU') {
@@ -531,13 +586,19 @@ export abstract class BaseMenu extends composeMixin(
                 }
             }
         }
-        this.cachedItems = items
-        this.propagateVariantToChildren()
+        return items
+    }
+
+    private reconcileSlotElements(): void {
+        const assigned = this.collectDefaultSlotElements()
+        this.hasGroups = assigned.some((el) => el.tagName === 'MDC-MENU-GROUP')
+        this.cachedItems = this.flattenAssignedItems(assigned)
+        this.propagateVariantToChildren(assigned)
         this.updateTabIndices()
     }
 
-    private propagateVariantToChildren(): void {
-        for (const el of this.defaultSlotElements ?? []) {
+    private propagateVariantToChildren(elements: readonly HTMLElement[] = this.collectDefaultSlotElements()): void {
+        for (const el of elements) {
             const tag = el.tagName
             if (tag === 'MDC-MENU-ITEM' || tag === 'MDC-MENU-GROUP' || tag === 'MDC-MENU-SUBMENU') {
                 (el as HTMLElement & { variant: MenuColorStyle }).variant = this.variant

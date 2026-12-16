@@ -119,15 +119,46 @@ describe('MDCSnackbarHost', () => {
 })
 
 describe('SnackbarService', () => {
-    it('exposes the enhanced imperative API', () => {
-        expect(SnackbarService).toBeDefined()
-        expect(typeof SnackbarService.show).toBe('function')
-        expect(typeof SnackbarService.dismiss).toBe('function')
-        expect(typeof SnackbarService.dismissCurrent).toBe('function')
-        expect(typeof SnackbarService.dismissAll).toBe('function')
-        expect(typeof SnackbarService.clearQueue).toBe('function')
-        expect(typeof SnackbarService.configure).toBe('function')
-        expect(typeof SnackbarService.resetConfig).toBe('function')
-        expect(typeof SnackbarService.getHost).toBe('function')
+    it('configures, reads, validates, and resets global defaults', () => {
+        SnackbarService.resetConfig()
+        expect(SnackbarService.getConfig()).toEqual({})
+
+        SnackbarService.configure({
+            placement: SnackbarPlacement.TopEnd,
+            duration: 'long',
+            variant: 'error',
+            animationMode: 'fade',
+            swipeToDismiss: false,
+            hasCloseIcon: true,
+            maxVisible: 3,
+        })
+
+        expect(SnackbarService.getConfig()).toEqual({
+            placement: 'top-end',
+            duration: 'long',
+            variant: 'error',
+            animationMode: 'fade',
+            swipeToDismiss: false,
+            hasCloseIcon: true,
+            maxVisible: 3,
+        })
+
+        expect(() => SnackbarService.configure({ placement: 'invalid' as never })).toThrow(
+            'Invalid snackbar placement',
+        )
+
+        SnackbarService.resetConfig()
+        expect(SnackbarService.getConfig()).toEqual({})
+    })
+
+    it('returns null host and fails fast on show() under SSR (node), while dismiss/clear are safe no-ops', () => {
+        SnackbarService.resetConfig()
+        expect(SnackbarService.getHost()).toBeNull()
+        expect(SnackbarService.getHost(SnackbarPlacement.TopStart)).toBeNull()
+        expect(() => SnackbarService.show('Saved')).toThrow('SnackbarService.show requires a browser document')
+        expect(() => SnackbarService.dismiss('missing')).not.toThrow()
+        expect(() => SnackbarService.dismissCurrent()).not.toThrow()
+        expect(() => SnackbarService.dismissAll()).not.toThrow()
+        expect(() => SnackbarService.clearQueue()).not.toThrow()
     })
 })

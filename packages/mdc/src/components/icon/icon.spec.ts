@@ -123,7 +123,7 @@ describe('Icon Library Registry', () => {
         registered.add('toString')
         registerIconLibrary('toString', { resolver: (n) => `/proto/${n}.svg` })
         expect(getIconLibrary('toString')?.resolver('a')).toBe('/proto/a.svg')
-        expect(typeof ({}).toString).toBe('function')
+        expect(({}).toString()).toBe('[object Object]')
     })
 
     it.each([

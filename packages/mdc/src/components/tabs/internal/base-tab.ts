@@ -31,6 +31,7 @@ import { TabVariant, type IMDCTab } from '../tab.interface'
  * from the previously selected tab's indicator position.
  */
 export const AnimateIndicator = Symbol('animateIndicator')
+export const SyncParentVariant = Symbol('syncParentVariant')
 
 /** MD3E Expressive spatial easing used for the indicator morph. */
 const IndicatorEasing = 'cubic-bezier(0.38, 1.21, 0.22, 1)'
@@ -129,6 +130,10 @@ export abstract class BaseTab
         observeContent: true,
     })
 
+    private childObserver: MutationObserver | null = null
+    private hasExplicitVariant = false
+    private isSyncingParentVariant = false
+
     /** Ripple / focus ring track pointer & focus on the host. */
     public override get rippleControl(): HTMLElement | null {
         return this
@@ -146,10 +151,41 @@ export abstract class BaseTab
     public override connectedCallback(): void {
         super.connectedCallback()
         if (isServer) return
+        if (this.hasAttribute('variant') || this.variant !== TabVariant.Primary) {
+            this.hasExplicitVariant = true
+        }
         if (!this.hasAttribute('role')) {
             this.setAttribute('role', 'tab')
         }
         this.setAttribute('aria-selected', String(this.active))
+        if (typeof MutationObserver !== 'undefined') {
+            this.childObserver = new MutationObserver(() => {
+                this.syncSlotStates()
+            })
+            this.childObserver.observe(this, { childList: true, characterData: true, subtree: true })
+        }
+    }
+
+    public override disconnectedCallback(): void {
+        this.childObserver?.disconnect()
+        this.childObserver = null
+        super.disconnectedCallback()
+    }
+
+    public [SyncParentVariant](variant: TabVariant): void {
+        if (this.hasExplicitVariant) {
+            return
+        }
+        if (!this.hasUpdated && (this.hasAttribute('variant') || this.variant !== TabVariant.Primary)) {
+            this.hasExplicitVariant = true
+            return
+        }
+        this.isSyncingParentVariant = true
+        try {
+            this.variant = variant
+        } finally {
+            this.isSyncingParentVariant = false
+        }
     }
 
     protected getContentClasses() {
@@ -184,6 +220,20 @@ export abstract class BaseTab
         `
     }
 
+    protected override willUpdate(changedProperties: PropertyValues<this>): void {
+        super.willUpdate(changedProperties)
+        if (
+            changedProperties.has('variant') &&
+            !this.isSyncingParentVariant &&
+            (this.hasUpdated || this.hasAttribute('variant') || this.variant !== TabVariant.Primary)
+        ) {
+            this.hasExplicitVariant = true
+        }
+        if (!isServer && (!this.hasUpdated || changedProperties.has('label'))) {
+            this.syncSlotStates()
+        }
+    }
+
     protected override updated(changedProperties: PropertyValues<this>): void {
         super.updated(changedProperties)
         if (changedProperties.has('active')) {
@@ -195,9 +245,6 @@ export abstract class BaseTab
             } else {
                 this.removeAttribute('aria-disabled')
             }
-        }
-        if (changedProperties.has('label')) {
-            this.syncLabelState()
         }
     }
 
@@ -221,12 +268,41 @@ export abstract class BaseTab
     }
 
     private readonly handleSlotChange = (): void => {
+        this.syncSlotStates()
+    }
+
+    private syncSlotStates(): void {
+        this.syncIconState()
+        this.syncBadgeState()
         this.syncLabelState()
     }
 
+    private syncIconState(): void {
+        const iconSlot = this.renderRoot?.querySelector('slot[name="icon"]')
+        if (iconSlot) {
+            this.hasIcon = (this.assignedIcons ?? []).length > 0
+            return
+        }
+        this.hasIcon = Array.from(this.children ?? []).some((el) => el.getAttribute('slot') === 'icon')
+    }
+
+    private syncBadgeState(): void {
+        const badgeSlot = this.renderRoot?.querySelector('slot[name="badge"]')
+        if (badgeSlot) {
+            this.hasBadge = (this.assignedBadges ?? []).length > 0
+            return
+        }
+        this.hasBadge = Array.from(this.children ?? []).some((el) => el.getAttribute('slot') === 'badge')
+    }
+
     private syncLabelState(): void {
+        const nodes = this.renderRoot?.querySelector('.label slot')
+            ? (this.assignedDefaultNodes ?? [])
+            : Array.from(this.childNodes ?? []).filter(
+                  (node) => !(node instanceof Element && node.hasAttribute('slot'))
+              )
         let hasSlotContent = false
-        for (const node of this.assignedDefaultNodes) {
+        for (const node of nodes) {
             const hasTextContent =
                 node.nodeType === Node.TEXT_NODE &&
                 !!(node as Text).wholeText.match(/\S/)
@@ -239,11 +315,11 @@ export abstract class BaseTab
     }
 
     private readonly handleIconSlotChange = (): void => {
-        this.hasIcon = this.assignedIcons.length > 0
+        this.syncIconState()
     }
 
     private readonly handleBadgeSlotChange = (): void => {
-        this.hasBadge = this.assignedBadges.length > 0
+        this.syncBadgeState()
     }
 
     /**

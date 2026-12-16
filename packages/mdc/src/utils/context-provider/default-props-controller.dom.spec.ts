@@ -240,7 +240,8 @@ describe('DefaultPropsController & mixinContextDefaults (DOM)', () => {
         await el.updateComplete
 
         expect((el as unknown as Record<string, unknown>).unknownProp).toBeUndefined()
-        expect(typeof el.toString).toBe('function')
+        expect(el.toString()).toContain('<test-context-defaults-el')
+        expect(el.constructor).toBe(TestContextDefaultsElement)
     })
 
     it('works when DefaultPropsController is used standalone without mixinContextDefaults', async () => {

@@ -5,11 +5,12 @@
  * SPDX-License-Identifier: MIT
  */
 
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { html } from 'lit'
 import { fixture } from '../../utils/testing/fixture'
 import './snackbar'
 import './snackbar-host'
+import { SnackbarService } from './snackbar-service'
 import type { MDCSnackbar } from './snackbar'
 import type { MDCSnackbarHost } from './snackbar-host'
 import {
@@ -384,5 +385,85 @@ describe('mdc-snackbar-host (DOM)', () => {
         expect(bottomHost.shadowRoot!.querySelectorAll('mdc-snackbar')).toHaveLength(0)
 
         topHost.dismissAll()
+    })
+})
+
+describe('SnackbarService (DOM)', () => {
+    afterEach(() => {
+        SnackbarService.clearQueue()
+        SnackbarService.dismissAll()
+        SnackbarService.resetConfig()
+        document.body.innerHTML = ''
+    })
+
+    it('lazily creates and reuses non-scoped hosts per placement and applies configure() defaults', async () => {
+        SnackbarService.configure({
+            placement: SnackbarPlacement.TopStart,
+            variant: 'error',
+            hasCloseIcon: true,
+            maxVisible: 2,
+        })
+
+        const host = SnackbarService.getHost()!
+        expect(host).not.toBeNull()
+        expect(host.placement).toBe('top-start')
+        expect(host.maxVisible).toBe(2)
+        expect(SnackbarService.getHost(SnackbarPlacement.TopStart)).toBe(host)
+
+        // Updating maxVisible propagates to connected cached hosts
+        SnackbarService.configure({ maxVisible: 4 })
+        expect(host.maxVisible).toBe(4)
+
+        const ref = SnackbarService.show('Disk full', { duration: 'indefinite' })
+        await host.updateComplete
+
+        const snackbar = host.shadowRoot!.querySelector('mdc-snackbar')!
+        await snackbar.updateComplete
+        expect(snackbar.variant).toBe('error')
+        expect(snackbar.hasCloseIcon).toBe(true)
+        expect(snackbar.textContent).toContain('Disk full')
+
+        SnackbarService.dismissCurrent(SnackbarResult.Dismiss)
+        expect(await ref).toBe('dismiss')
+    })
+
+    it('supports dismiss(idOrTag), dismissAll(), and clearQueue() across hosts', async () => {
+        vi.useFakeTimers()
+        try {
+            const first = SnackbarService.show({
+                message: 'Uploading',
+                tag: 'upload',
+                duration: 'indefinite',
+            })
+            const queued = SnackbarService.show({
+                message: 'Queued item',
+                duration: 'indefinite',
+            })
+            const top = SnackbarService.show({
+                message: 'Top notice',
+                placement: SnackbarPlacement.TopEnd,
+                duration: 'indefinite',
+            })
+
+            const defaultHost = SnackbarService.getHost()!
+            await defaultHost.updateComplete
+            expect(defaultHost.shadowRoot!.querySelectorAll('mdc-snackbar')).toHaveLength(1)
+
+            // Clear queued item before dismissing active ones
+            SnackbarService.clearQueue()
+            expect(await queued).toBe('dismiss')
+
+            // Dismiss by tag
+            SnackbarService.dismiss('upload', SnackbarResult.Action)
+            await vi.advanceTimersByTimeAsync(200)
+            expect(await first).toBe('action')
+
+            // Dismiss remaining across all hosts
+            SnackbarService.dismissAll(SnackbarResult.Dismiss)
+            await vi.advanceTimersByTimeAsync(200)
+            expect(await top).toBe('dismiss')
+        } finally {
+            vi.useRealTimers()
+        }
     })
 })

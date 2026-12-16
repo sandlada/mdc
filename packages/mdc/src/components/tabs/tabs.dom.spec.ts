@@ -56,7 +56,6 @@ describe('mdc-tabs (DOM)', () => {
         await el.updateComplete
         await tabs[0].updateComplete
         await softTab.updateComplete
-        el.shadowRoot?.querySelector('slot')?.dispatchEvent(new Event('slotchange'))
         expect(tabs[0].tabIndex).toBe(0)
         expect(softTab.tabIndex).toBe(-1)
 
@@ -81,7 +80,6 @@ describe('mdc-tabs (DOM)', () => {
             tabIndex: number
         }>
         await Promise.all(tabs.map((t) => t.updateComplete))
-        el.shadowRoot?.querySelector('slot')?.dispatchEvent(new Event('slotchange'))
         await el.updateComplete
         await Promise.all(tabs.map((t) => t.updateComplete))
 
@@ -116,7 +114,6 @@ describe('mdc-tabs (DOM)', () => {
         }>
         await el.updateComplete
         await Promise.all(tabs.map((t) => t.updateComplete))
-        el.shadowRoot?.querySelector('slot')?.dispatchEvent(new Event('slotchange'))
         await el.updateComplete
 
         tabs[0].focus()
@@ -159,7 +156,6 @@ describe('mdc-tabs (DOM)', () => {
             active: boolean
         }>
         await Promise.all(tabs.map((t) => t.updateComplete))
-        el.shadowRoot?.querySelector('slot')?.dispatchEvent(new Event('slotchange'))
         await el.updateComplete
 
         tabs[0].focus()
@@ -187,7 +183,6 @@ describe('mdc-tabs (DOM)', () => {
         const tabs = Array.from(el.querySelectorAll('mdc-tab')) as Array<LitElementLike & { active: boolean }>
         await el.updateComplete
         await Promise.all(tabs.map((t) => t.updateComplete))
-        el.shadowRoot?.querySelector('slot')?.dispatchEvent(new Event('slotchange'))
 
         tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
         tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
@@ -227,5 +222,119 @@ describe('mdc-tabs (DOM)', () => {
         } finally {
             tab.remove()
         }
+    })
+
+    it('reconciles dynamically appended and removed mdc-tab children naturally without manual slotchange', async () => {
+        const el = await fixture<TabsElement & { variant?: string; mode: string }>(html`
+            <mdc-tabs variant="secondary">
+                <mdc-tab>One</mdc-tab>
+                <mdc-tab>Two</mdc-tab>
+            </mdc-tabs>
+        `)
+
+        const extra = document.createElement('mdc-tab') as LitElementLike & {
+            index: number
+            variant: string
+            tabIndex: number
+            active: boolean
+        }
+        extra.textContent = 'Three'
+        el.appendChild(extra)
+        await el.updateComplete
+        await extra.updateComplete
+
+        expect(extra.index).toBe(2)
+        expect(extra.variant).toBe('secondary')
+        expect(extra.tabIndex).toBe(-1)
+
+        // Navigating to End reaches the dynamically appended tab
+        const firstTab = el.querySelector('mdc-tab') as LitElementLike
+        firstTab.focus()
+        firstTab.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+        await el.updateComplete
+        expect(el.activeTabIndex).toBe(2)
+        expect(extra.active).toBe(true)
+
+        // Removing the active tab reconciles selection to the first remaining tab
+        el.removeChild(extra)
+        await el.updateComplete
+        const remaining = Array.from(el.querySelectorAll('mdc-tab')) as Array<LitElementLike & {
+            index: number
+            active: boolean
+            tabIndex: number
+        }>
+        expect(remaining).toHaveLength(2)
+        expect(el.activeTabIndex).toBe(0)
+        expect(remaining[0].active).toBe(true)
+        expect(remaining[0].tabIndex).toBe(0)
+    })
+
+    it('renders tab content classes and tabs layout classes via DOM attributes and slots', async () => {
+        const el = await fixture<TabsElement & { mode: string }>(html`
+            <mdc-tabs mode="scrollable">
+                <mdc-tab>
+                    <span slot="icon">★</span>
+                    <span slot="badge">3</span>
+                    Starred
+                </mdc-tab>
+                <mdc-tab icon-only>
+                    <span slot="icon">●</span>
+                </mdc-tab>
+            </mdc-tabs>
+        `)
+        const tabs = Array.from(el.querySelectorAll('mdc-tab')) as Array<LitElementLike>
+        await Promise.all(tabs.map((t) => t.updateComplete))
+
+        const tabsRoot = el.shadowRoot?.querySelector('.tabs')
+        expect(tabsRoot?.classList.contains('scrollable')).toBe(true)
+        expect(tabsRoot?.classList.contains('fixed')).toBe(false)
+
+        el.mode = 'fixed'
+        await el.updateComplete
+        expect(tabsRoot?.classList.contains('fixed')).toBe(true)
+        expect(tabsRoot?.classList.contains('scrollable')).toBe(false)
+
+        const firstContent = tabs[0].shadowRoot?.querySelector('.content')
+        expect(firstContent?.classList.contains('has-icon')).toBe(true)
+        expect(firstContent?.classList.contains('has-label')).toBe(true)
+        expect(firstContent?.classList.contains('has-badge')).toBe(true)
+
+        const secondContent = tabs[1].shadowRoot?.querySelector('.content')
+        expect(secondContent?.classList.contains('has-icon')).toBe(true)
+        expect(secondContent?.classList.contains('has-label')).toBe(false)
+    })
+
+    it('propagates variant to child tabs without explicit variant attribute', async () => {
+        const el = await fixture<TabsElement & { variant?: string }>(html`
+            <mdc-tabs variant="secondary">
+                <mdc-tab>Default</mdc-tab>
+                <mdc-tab variant="floating">Explicit</mdc-tab>
+            </mdc-tabs>
+        `)
+        const tabs = Array.from(el.querySelectorAll('mdc-tab')) as Array<LitElementLike & { variant: string }>
+        await Promise.all(tabs.map((t) => t.updateComplete))
+
+        expect(tabs[0].variant).toBe('secondary')
+        expect(tabs[1].variant).toBe('floating')
+    })
+
+    it('blocks click and Enter key activation on disabled tab in DOM', async () => {
+        let changeCount = 0
+        const el = await fixture<TabsElement>(html`
+            <mdc-tabs @change=${() => { changeCount += 1 }}>
+                <mdc-tab>One</mdc-tab>
+                <mdc-tab disabled>Two</mdc-tab>
+            </mdc-tabs>
+        `)
+        const tabs = Array.from(el.querySelectorAll('mdc-tab')) as Array<LitElementLike & { active: boolean }>
+        await Promise.all(tabs.map((t) => t.updateComplete))
+
+        tabs[1].shadowRoot?.querySelector<HTMLElement>('.tab')?.click()
+        tabs[1].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+        await el.updateComplete
+
+        expect(changeCount).toBe(0)
+        expect(el.activeTabIndex).toBe(0)
+        expect(tabs[1].active).toBe(false)
     })
 })
