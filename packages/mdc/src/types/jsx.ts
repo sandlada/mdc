@@ -69,6 +69,7 @@ import type { SideSheet } from '../components/side-sheet/index.js'
 import type { IMDCSkeletonGroupLoadedEventDetail, IMDCSkeletonLoadedEventDetail, MDCSkeleton, MDCSkeletonGroup } from '../components/skeleton/index.js'
 import type { MDCSlider } from '../components/slider/index.js'
 import type { MDCSnackbar, MDCSnackbarHost } from '../components/snackbar/index.js'
+import type { ISpatialPanelMoveDetail, ISpatialPanelResizeDetail, ISpatialPanelXrChangeDetail, MDCSpatialPanel } from '../components/spatial-panel/index.js'
 import type { SplitButton } from '../components/split-button/index.js'
 import type { IMDCStepperStepChangeDetail, MDCStep, MDCStepper } from '../components/stepper/index.js'
 import type { MDCSurface } from '../components/surface/index.js'
@@ -2185,6 +2186,9 @@ export interface MDCMenuGroupJSXOwnProps {
     'on:item-activated'?: (event: CustomEvent<IMDCMenuItemActivatedDetail>) => void
     'onItem-activated'?: (event: CustomEvent<IMDCMenuItemActivatedDetail>) => void
     'onitem-activated'?: (event: CustomEvent<IMDCMenuItemActivatedDetail>) => void
+    'on:menu-group-slotchange'?: (event: CustomEvent) => void
+    'onMenu-group-slotchange'?: (event: CustomEvent) => void
+    'onmenu-group-slotchange'?: (event: CustomEvent) => void
     'on:opened'?: (event: CustomEvent<IMDCMenuOpenedDetail>) => void
     onOpened?: (event: CustomEvent<IMDCMenuOpenedDetail>) => void
     onopened?: (event: CustomEvent<IMDCMenuOpenedDetail>) => void
@@ -3782,6 +3786,51 @@ export interface MDCSnackbarHostJSXOwnProps {
     'onmdc-snackbar-show'?: (event: Event) => void
 }
 
+export interface MDCSpatialPanelJSXOwnProps {
+    'dom-overlay-type'?: MDCSpatialPanel['domOverlayType']
+    domOverlayType?: MDCSpatialPanel['domOverlayType']
+    elevation?: MDCSpatialPanel['elevation']
+    height?: MDCSpatialPanel['height']
+    'max-height'?: MDCSpatialPanel['maxHeight']
+    'max-width'?: MDCSpatialPanel['maxWidth']
+    maxHeight?: MDCSpatialPanel['maxHeight']
+    maxWidth?: MDCSpatialPanel['maxWidth']
+    'min-height'?: MDCSpatialPanel['minHeight']
+    'min-width'?: MDCSpatialPanel['minWidth']
+    minHeight?: MDCSpatialPanel['minHeight']
+    minWidth?: MDCSpatialPanel['minWidth']
+    movable?: MDCSpatialPanel['movable']
+    'panel-title'?: MDCSpatialPanel['panelTitle']
+    panelTitle?: MDCSpatialPanel['panelTitle']
+    resizable?: MDCSpatialPanel['resizable']
+    session?: MDCSpatialPanel['session']
+    shape?: MDCSpatialPanel['shape']
+    tone?: MDCSpatialPanel['tone']
+    width?: MDCSpatialPanel['width']
+    x?: MDCSpatialPanel['x']
+    'xr-active'?: MDCSpatialPanel['xrActive']
+    xrActive?: MDCSpatialPanel['xrActive']
+    y?: MDCSpatialPanel['y']
+    /** Fired when the panel is moved via drag or keyboard. */
+    'on:spatial-panel-move'?: (event: CustomEvent<ISpatialPanelMoveDetail>) => void
+    /** Fired when the panel is moved via drag or keyboard. */
+    'onSpatial-panel-move'?: (event: CustomEvent<ISpatialPanelMoveDetail>) => void
+    /** Fired when the panel is moved via drag or keyboard. */
+    'onspatial-panel-move'?: (event: CustomEvent<ISpatialPanelMoveDetail>) => void
+    /** Fired when the panel is resized via corner handles. */
+    'on:spatial-panel-resize'?: (event: CustomEvent<ISpatialPanelResizeDetail>) => void
+    /** Fired when the panel is resized via corner handles. */
+    'onSpatial-panel-resize'?: (event: CustomEvent<ISpatialPanelResizeDetail>) => void
+    /** Fired when the panel is resized via corner handles. */
+    'onspatial-panel-resize'?: (event: CustomEvent<ISpatialPanelResizeDetail>) => void
+    /** Fired when the bound WebXR session starts or ends. */
+    'on:spatial-panel-xr-change'?: (event: CustomEvent<ISpatialPanelXrChangeDetail>) => void
+    /** Fired when the bound WebXR session starts or ends. */
+    'onSpatial-panel-xr-change'?: (event: CustomEvent<ISpatialPanelXrChangeDetail>) => void
+    /** Fired when the bound WebXR session starts or ends. */
+    'onspatial-panel-xr-change'?: (event: CustomEvent<ISpatialPanelXrChangeDetail>) => void
+}
+
 export interface SplitButtonJSXOwnProps {
     /** When `true` the elevation of both buttons is disabled. */
     'disable-elevation'?: SplitButton['disableElevation']
@@ -4038,7 +4087,6 @@ export interface TabJSXOwnProps {
     /** Marks the element as a tab child of `mdc-tabs`. The bar discovers its tabs by querying this attribute. */
     'mdc-tab'?: Tab['isTab']
     rippleElement?: Tab['rippleElement']
-    role?: Tab['role']
     softDisabled?: Tab['softDisabled']
     /** Visual variant — `primary` | `secondary` | `floating`. */
     variant?: Tab['variant']
@@ -4566,6 +4614,7 @@ export interface MDCIntrinsicElements {
     'mdc-slider': MDCJSXElementProps<MDCSliderJSXOwnProps>
     'mdc-snackbar': MDCJSXElementProps<MDCSnackbarJSXOwnProps>
     'mdc-snackbar-host': MDCJSXElementProps<MDCSnackbarHostJSXOwnProps>
+    'mdc-spatial-panel': MDCJSXElementProps<MDCSpatialPanelJSXOwnProps>
     'mdc-split-button': MDCJSXElementProps<SplitButtonJSXOwnProps>
     'mdc-step': MDCJSXElementProps<MDCStepJSXOwnProps>
     'mdc-stepper': MDCJSXElementProps<MDCStepperJSXOwnProps>
