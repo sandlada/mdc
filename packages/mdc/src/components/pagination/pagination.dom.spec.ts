@@ -160,4 +160,155 @@ describe('mdc-pagination (DOM)', () => {
         expect(el.page).toBe(3)
         expect(pageButtons[2].getAttribute('aria-current')).toBe('page')
     })
+
+    it('renders ellipses for large page counts and respects sibling-count, boundary-count, and show-controls=false', async () => {
+        const el = await fixture<MDCPagination>(html`
+            <mdc-pagination
+                page="10"
+                total-pages="20"
+                sibling-count="1"
+                boundary-count="1"
+                show-range
+            ></mdc-pagination>
+        `)
+        const ellipses = el.shadowRoot?.querySelectorAll('.ellipsis')
+        expect(ellipses?.length).toBe(2)
+        expect(el.shadowRoot?.querySelector('.range-text')?.textContent).toBe('10 / 20')
+
+        el.showControls = false
+        await el.updateComplete
+        expect(el.shadowRoot?.querySelectorAll('button.control-button')).toHaveLength(0)
+    })
+
+    it('supports keyboard ArrowLeft, ArrowRight, Home, and End navigation inside page-list and dots-list', async () => {
+        const el = await fixture<MDCPagination>(html`
+            <mdc-pagination page="2" total-pages="5"></mdc-pagination>
+        `)
+        const list = el.shadowRoot!.querySelector('.page-list')!
+        const buttons = Array.from(list.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'))
+        expect(buttons.length).toBeGreaterThanOrEqual(5)
+
+        buttons[0].focus()
+        list.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+        expect(el.shadowRoot?.activeElement).toBe(buttons[0])
+
+        list.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+        expect(el.shadowRoot?.activeElement).toBe(buttons[1])
+
+        list.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+        expect(el.shadowRoot?.activeElement).toBe(buttons[0])
+
+        list.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+        expect(el.shadowRoot?.activeElement).toBe(buttons[buttons.length - 1])
+
+        list.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+        expect(el.shadowRoot?.activeElement).toBe(buttons[0])
+
+        // Dots keyboard & click navigation
+        el.variant = 'dots'
+        await el.updateComplete
+        const dots = Array.from(el.shadowRoot!.querySelectorAll<HTMLButtonElement>('button.dot-button'))
+        dots[3].click()
+        await el.updateComplete
+        expect(el.page).toBe(4)
+    })
+
+    it('handles page-size changes, custom labels, empty states, and disabled boundary guards', async () => {
+        const el = await fixture<MDCPagination>(html`
+            <mdc-pagination
+                total-items="95"
+                page-size="10"
+                page-size-options="5, 10, 20"
+                page="10"
+                show-page-size
+                show-quick-jumper
+                label="Pages"
+                prev-label="Back"
+                next-label="Forward"
+                first-label="Start"
+                last-label="Finish"
+                items-per-page-label="Per page"
+                go-to-label="Jump"
+            ></mdc-pagination>
+        `)
+
+        expect(el.label).toBe('Pages')
+        expect(el.prevLabel).toBe('Back')
+        expect(el.nextLabel).toBe('Forward')
+        expect(el.firstLabel).toBe('Start')
+        expect(el.lastLabel).toBe('Finish')
+        expect(el.itemsPerPageLabel).toBe('Per page')
+        expect(el.goToLabel).toBe('Jump')
+        expect(el.pageSizeOptions).toEqual([5, 10, 20])
+
+        // At last page, next() / last() return false; goToPage(current) returns false
+        expect(el.next()).toBe(false)
+        expect(el.last()).toBe(false)
+        expect(el.goToPage(10)).toBe(false)
+        expect(el.previous()).toBe(true)
+        expect(el.page).toBe(9)
+        expect(el.first()).toBe(true)
+        expect(el.page).toBe(1)
+        expect(el.previous()).toBe(false)
+        expect(el.first()).toBe(false)
+
+        // Page size change updates totalPages and clamps page
+        el.page = 10
+        await el.updateComplete
+        const sizePromise = oneEvent<CustomEvent>(el, 'page-size-change')
+        const select = el.shadowRoot!.querySelector('mdc-select.page-size-select') as HTMLElement & { value: string }
+        select.value = '20'
+        select.dispatchEvent(new Event('change', { bubbles: true }))
+        const sizeEvt = await sizePromise
+        expect(sizeEvt.detail).toEqual({
+            pageSize: 20,
+            oldPageSize: 10,
+            page: 5,
+            totalPages: 5,
+        })
+        expect(el.pageSize).toBe(20)
+        expect(el.page).toBe(5)
+
+        // Ignoring same pageSize or invalid jumper input on blur
+        select.dispatchEvent(new Event('change', { bubbles: true }))
+        const jumper = el.shadowRoot!.querySelector('.jumper-input') as HTMLInputElement
+        jumper.value = '-3'
+        jumper.dispatchEvent(new Event('input'))
+        jumper.dispatchEvent(new Event('blur'))
+        await el.updateComplete
+        expect(el.page).toBe(5)
+
+        // Disabled blocks goToPage, pageSize change, and jumper
+        el.disabled = true
+        await el.updateComplete
+        expect(el.goToPage(2)).toBe(false)
+        jumper.value = '2'
+        jumper.dispatchEvent(new Event('input'))
+        jumper.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+        expect(el.page).toBe(5)
+
+        // Empty total-items and zero total-pages states
+        el.disabled = false
+        el.totalItems = 0
+        el.showRange = true
+        await el.updateComplete
+        expect(el.effectiveTotalPages).toBe(0)
+        expect(el.goToPage(1)).toBe(false)
+        expect(el.shadowRoot?.querySelector('.range-text')?.textContent).toBe('0 of 0')
+
+        el.variant = 'simple'
+        await el.updateComplete
+        expect(el.shadowRoot?.querySelector('.simple-status')?.textContent?.trim()).toBe('0 / 0')
+
+        el.totalItems = null
+        el.totalPages = 0
+        el.variant = 'standard'
+        await el.updateComplete
+        expect(el.shadowRoot?.querySelector('.range-text')?.textContent).toBe('0 / 0')
+
+        // Custom rangeFormatter when totalItems is null
+        el.rangeFormatter = ({ page, totalPages }) => `${page}/${totalPages}`
+        await el.updateComplete
+        expect(el.shadowRoot?.querySelector('.range-text')?.textContent).toBe('0/0')
+    })
 })

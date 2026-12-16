@@ -7,7 +7,7 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { html } from 'lit'
-import { fixture } from '../../utils/testing/fixture'
+import { fixture, mockMatchMedia, nextFrame, simulatePointerDrag } from '../../utils/testing/fixture'
 import './snackbar'
 import './snackbar-host'
 import { SnackbarService } from './snackbar-service'
@@ -147,6 +147,211 @@ describe('mdc-snackbar (DOM)', () => {
 
             await vi.advanceTimersByTimeAsync(200)
             expect(el.open).toBe(false)
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+
+    it('supports show(), hide(), resetAutoHideTimer(), duration presets, and reduced motion', async () => {
+        vi.useFakeTimers()
+        const media = mockMatchMedia(true)
+        try {
+            const el = await fixture<MDCSnackbar>(html`<mdc-snackbar duration="long">Long message</mdc-snackbar>`)
+            const events: string[] = []
+            el.addEventListener('snackbar-opening', () => events.push('opening'))
+            el.addEventListener('snackbar-opened', () => events.push('opened'))
+            el.addEventListener('snackbar-closing', () => events.push('closing'))
+            el.addEventListener(SnackbarClosedEvent, () => events.push('closed'))
+
+            // hide() when already closed is a no-op
+            await el.hide()
+            expect(el.open).toBe(false)
+
+            // resetAutoHideTimer() when closed is a no-op
+            el.resetAutoHideTimer()
+
+            await el.show()
+            await el.updateComplete
+            // Calling show() again while open is a no-op
+            await el.show()
+            expect(el.open).toBe(true)
+
+            // Reduced motion uses 0ms open animation timer
+            await vi.advanceTimersByTimeAsync(1)
+            expect(events).toContain('opening')
+            expect(events).toContain('opened')
+
+            // Resetting timer extends lifetime; long duration = 10000ms
+            await vi.advanceTimersByTimeAsync(8000)
+            expect(el.open).toBe(true)
+            el.resetAutoHideTimer()
+            await vi.advanceTimersByTimeAsync(8000)
+            expect(el.open).toBe(true)
+
+            // Changing duration while open restarts timer
+            el.duration = 500
+            await el.updateComplete
+            await vi.advanceTimersByTimeAsync(500)
+            await el.updateComplete
+            expect(el.open).toBe(false)
+
+            await vi.advanceTimersByTimeAsync(1)
+            expect(events).toContain('closing')
+            expect(events).toContain('closed')
+        } finally {
+            media.restore()
+            vi.useRealTimers()
+        }
+    })
+
+    it('treats invalid or non-positive duration as indefinite and supports multiline, icon, and slotted close-icon', async () => {
+        vi.useFakeTimers()
+        try {
+            const el = await fixture<MDCSnackbar>(html`
+                <mdc-snackbar open multiline .duration=${0}>Two-line message</mdc-snackbar>
+            `)
+            const icon = document.createElement('span')
+            icon.slot = 'icon'
+            icon.textContent = '!'
+            const closeIcon = document.createElement('span')
+            closeIcon.slot = 'close-icon'
+            closeIcon.textContent = 'X'
+            el.append(icon, closeIcon)
+            await vi.advanceTimersByTimeAsync(20)
+            await el.updateComplete
+
+            const container = el.shadowRoot!.querySelector('.container')!
+            expect(container.classList.contains('multiline')).toBe(true)
+            expect(container.classList.contains('has-icon')).toBe(true)
+            expect(container.classList.contains('has-close-icon')).toBe(true)
+            expect(container.getAttribute('role')).toBe('status')
+            expect(container.getAttribute('aria-live')).toBe('polite')
+
+            await vi.advanceTimersByTimeAsync(15000)
+            expect(el.open).toBe(true)
+
+            await el.hide(SnackbarResult.Dismiss)
+            await el.updateComplete
+            expect(el.open).toBe(false)
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+
+    it('pauses auto-hide on focusin and resumes only when focus leaves the snackbar', async () => {
+        vi.useFakeTimers()
+        try {
+            const el = await fixture<MDCSnackbar>(html`
+                <mdc-snackbar open .duration=${1000}>
+                    Saved
+                    <button slot="action">Undo</button>
+                </mdc-snackbar>
+            `)
+            await el.updateComplete
+            const slottedBtn = el.querySelector('button')!
+            const closeBtn = el.shadowRoot!.querySelector('.close-icon') as HTMLButtonElement
+
+            await vi.advanceTimersByTimeAsync(500)
+            el.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+            await vi.advanceTimersByTimeAsync(2000)
+            expect(el.open).toBe(true)
+
+            // Focus moving to another element inside the snackbar stays paused
+            el.dispatchEvent(new FocusEvent('focusout', { relatedTarget: slottedBtn, bubbles: true }))
+            await vi.advanceTimersByTimeAsync(1000)
+            expect(el.open).toBe(true)
+
+            el.dispatchEvent(new FocusEvent('focusout', { relatedTarget: closeBtn, bubbles: true }))
+            await vi.advanceTimersByTimeAsync(1000)
+            expect(el.open).toBe(true)
+
+            // Focus leaving snackbar resumes remaining ~500ms
+            el.dispatchEvent(new FocusEvent('focusout', { relatedTarget: document.body, bubbles: true }))
+            await vi.advanceTimersByTimeAsync(600)
+            expect(el.open).toBe(false)
+        } finally {
+            vi.useRealTimers()
+        }
+    })
+
+    it('supports swipe-to-dismiss, snaps back on short drag or cancel, and respects swipe-to-dismiss="false"', async () => {
+        vi.useFakeTimers()
+        try {
+            const el = await fixture<MDCSnackbar>(html`
+                <mdc-snackbar open duration="indefinite">Swipeable</mdc-snackbar>
+            `)
+            await el.updateComplete
+            const container = el.shadowRoot!.querySelector('.container') as HTMLDivElement
+
+            // Right-click pointerdown does not start swipe
+            container.dispatchEvent(new PointerEvent('pointerdown', {
+                button: 2,
+                pointerType: 'mouse',
+                pointerId: 1,
+                clientX: 0,
+                clientY: 0,
+                bubbles: true,
+            }))
+            container.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, clientX: 200, clientY: 0, bubbles: true }))
+            expect(container.classList.contains('dragging')).toBe(false)
+
+            // Vertical drag does not initiate horizontal swipe
+            simulatePointerDrag(container, {
+                from: { x: 0, y: 0 },
+                to: { x: 10, y: 80 },
+                steps: 2,
+                pointerId: 2,
+            })
+            expect(el.open).toBe(true)
+
+            // Short cancelled horizontal drag resets styles
+            simulatePointerDrag(container, {
+                from: { x: 0, y: 0 },
+                to: { x: 30, y: 0 },
+                steps: 2,
+                pointerId: 3,
+                cancel: true,
+            })
+            expect(el.open).toBe(true)
+            expect(container.style.transform).toBe('')
+
+            // Short slow horizontal drag (< 35% of 344 = 120.4px) snaps back
+            container.dispatchEvent(new PointerEvent('pointerdown', { button: 0, pointerId: 4, clientX: 0, clientY: 0, bubbles: true }))
+            await vi.advanceTimersByTimeAsync(500)
+            container.dispatchEvent(new PointerEvent('pointermove', { pointerId: 4, clientX: 50, clientY: 0, bubbles: true }))
+            expect(container.style.transform).toBe('translateX(50px)')
+            container.dispatchEvent(new PointerEvent('pointerup', { pointerId: 4, clientX: 50, clientY: 0, bubbles: true }))
+            expect(el.open).toBe(true)
+            expect(container.style.transform).toBe('')
+
+            // Large swipe (> 35% width) dismisses with reason 'swipe'
+            let closedReason: string | undefined
+            el.addEventListener(SnackbarClosedEvent, (e) => {
+                closedReason = (e as CustomEvent<ISnackbarCloseEventDetail>).detail.reason
+            })
+            simulatePointerDrag(container, {
+                from: { x: 200, y: 0 },
+                to: { x: -10, y: 0 },
+                steps: 2,
+                pointerId: 5,
+            })
+            await el.updateComplete
+            expect(el.open).toBe(false)
+            await vi.advanceTimersByTimeAsync(200)
+            expect(closedReason).toBe('swipe')
+
+            // Disabled swipeToDismiss ignores drag
+            const noSwipe = await fixture<MDCSnackbar>(html`
+                <mdc-snackbar open .swipeToDismiss=${false} duration="indefinite">Locked</mdc-snackbar>
+            `)
+            const noSwipeContainer = noSwipe.shadowRoot!.querySelector('.container') as HTMLDivElement
+            simulatePointerDrag(noSwipeContainer, {
+                from: { x: 0, y: 0 },
+                to: { x: 250, y: 0 },
+                steps: 2,
+                pointerId: 6,
+            })
+            expect(noSwipe.open).toBe(true)
         } finally {
             vi.useRealTimers()
         }
