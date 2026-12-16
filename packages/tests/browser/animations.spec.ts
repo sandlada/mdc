@@ -5,7 +5,7 @@
  */
 
 import { expect, test, type Page } from '@playwright/test'
-import { mountFixture, setupPageGuard } from './helpers/harness'
+import { emulateA11yMedia, mountFixture, setupPageGuard } from './helpers/harness'
 
 test.describe('Real-browser animations', () => {
     let cleanupGuard: (() => void) | undefined
@@ -580,6 +580,163 @@ test.describe('Real-browser animations', () => {
             expect(transitionCheck.labelOpacity).toBeGreaterThan(0.9)
         })
 
+        test('mdc-fab toggling extended true/false and rapid toggle settle cleanly without stuck animations', async ({ page }) => {
+            await mountFixture(
+                page,
+                `
+                <mdc-fab id="fab" show><mdc-icon slot="icon">add</mdc-icon><span>Create Item</span></mdc-fab>
+                `,
+            )
+
+            const compactWidth = await page.evaluate(() => {
+                const fab = document.getElementById('fab')!
+                return fab.shadowRoot!.querySelector('button')!.getBoundingClientRect().width
+            })
+
+            // Expand: verify active WAAPI/CSS animations run in real time and then settle cleanly
+            await page.evaluate(async () => {
+                const fab = document.getElementById('fab') as HTMLElement & { extended: boolean; updateComplete: Promise<boolean> }
+                fab.extended = true
+                await fab.updateComplete
+            })
+
+            await page.waitForFunction(() => {
+                const fab = document.getElementById('fab')
+                const anims = fab?.shadowRoot?.getAnimations() ?? []
+                return anims.some((anim) => anim.playState === 'running')
+            }, { timeout: 1000 })
+
+            await page.waitForFunction(() => {
+                const fab = document.getElementById('fab')
+                const anims = fab?.shadowRoot?.getAnimations() ?? []
+                return anims.every((anim) => anim.playState !== 'running')
+            }, { timeout: 2000 })
+
+            const afterExpand = await page.evaluate(() => {
+                const fab = document.getElementById('fab')! as HTMLElement & { extended: boolean }
+                const btn = fab.shadowRoot!.querySelector('button')!
+                const label = fab.shadowRoot!.querySelector('.label') as HTMLElement
+                const runningAnims = fab.shadowRoot!.getAnimations().filter((a) => a.playState === 'running').length
+                return {
+                    extended: fab.extended,
+                    width: btn.getBoundingClientRect().width,
+                    labelOpacity: Number.parseFloat(getComputedStyle(label).opacity),
+                    runningAnims,
+                }
+            })
+            expect(afterExpand.extended).toBe(true)
+            expect(afterExpand.width).toBeGreaterThan(compactWidth + 40)
+            expect(afterExpand.labelOpacity).toBeGreaterThan(0.9)
+            expect(afterExpand.runningAnims).toBe(0)
+
+            // Collapse: toggle extended back to false and verify width settles back cleanly with 0 stuck animations
+            await page.evaluate(async () => {
+                const fab = document.getElementById('fab') as HTMLElement & { extended: boolean; updateComplete: Promise<boolean> }
+                fab.extended = false
+                await fab.updateComplete
+            })
+
+            await page.waitForFunction(() => {
+                const fab = document.getElementById('fab')
+                const anims = fab?.shadowRoot?.getAnimations() ?? []
+                return anims.every((anim) => anim.playState !== 'running')
+            }, { timeout: 2000 })
+
+            const afterCollapse = await page.evaluate(() => {
+                const fab = document.getElementById('fab')! as HTMLElement & { extended: boolean }
+                const btn = fab.shadowRoot!.querySelector('button')!
+                const label = fab.shadowRoot!.querySelector('.label') as HTMLElement
+                const runningAnims = fab.shadowRoot!.getAnimations().filter((a) => a.playState === 'running').length
+                return {
+                    extended: fab.extended,
+                    width: btn.getBoundingClientRect().width,
+                    labelDisplay: getComputedStyle(label).display,
+                    runningAnims,
+                }
+            })
+            expect(afterCollapse.extended).toBe(false)
+            expect(Math.abs(afterCollapse.width - compactWidth)).toBeLessThanOrEqual(1)
+            expect(afterCollapse.labelDisplay).toBe('none')
+            expect(afterCollapse.runningAnims).toBe(0)
+
+            // Rapid toggle true -> false -> true must settle cleanly at expanded width
+            await page.evaluate(async () => {
+                const fab = document.getElementById('fab') as HTMLElement & { extended: boolean; updateComplete: Promise<boolean> }
+                fab.extended = true
+                await new Promise((r) => setTimeout(r, 25))
+                fab.extended = false
+                await new Promise((r) => setTimeout(r, 25))
+                fab.extended = true
+                await fab.updateComplete
+            })
+
+            await page.waitForFunction(() => {
+                const fab = document.getElementById('fab')
+                const anims = fab?.shadowRoot?.getAnimations() ?? []
+                return anims.every((anim) => anim.playState !== 'running')
+            }, { timeout: 2000 })
+
+            const afterRapid = await page.evaluate(() => {
+                const fab = document.getElementById('fab')! as HTMLElement & { extended: boolean }
+                const btn = fab.shadowRoot!.querySelector('button')!
+                const label = fab.shadowRoot!.querySelector('.label') as HTMLElement
+                const runningAnims = fab.shadowRoot!.getAnimations().filter((a) => a.playState === 'running').length
+                return {
+                    extended: fab.extended,
+                    width: btn.getBoundingClientRect().width,
+                    labelOpacity: Number.parseFloat(getComputedStyle(label).opacity),
+                    runningAnims,
+                }
+            })
+            expect(afterRapid.extended).toBe(true)
+            expect(afterRapid.width).toBeGreaterThan(compactWidth + 40)
+            expect(afterRapid.labelOpacity).toBeGreaterThan(0.9)
+            expect(afterRapid.runningAnims).toBe(0)
+        })
+
+        test('mdc-fab respects prefers-reduced-motion when toggling extended', async ({ page }) => {
+            await emulateA11yMedia(page, { reducedMotion: 'reduce' })
+            await mountFixture(
+                page,
+                `
+                <mdc-fab id="fab" show><mdc-icon slot="icon">add</mdc-icon><span>Create Item</span></mdc-fab>
+                `,
+            )
+
+            const compactWidth = await page.evaluate(() => {
+                const fab = document.getElementById('fab')!
+                return fab.shadowRoot!.querySelector('button')!.getBoundingClientRect().width
+            })
+
+            const reducedExpand = await page.evaluate(async () => {
+                const fab = document.getElementById('fab') as HTMLElement & { extended: boolean; updateComplete: Promise<boolean> }
+                fab.extended = true
+                await fab.updateComplete
+                await new Promise((r) => requestAnimationFrame(() => r(undefined)))
+                const btn = fab.shadowRoot!.querySelector('button')!
+                return {
+                    width: btn.getBoundingClientRect().width,
+                    animCount: fab.shadowRoot!.getAnimations().length,
+                }
+            })
+            expect(reducedExpand.animCount).toBe(0)
+            expect(reducedExpand.width).toBeGreaterThan(compactWidth + 40)
+
+            const reducedCollapse = await page.evaluate(async () => {
+                const fab = document.getElementById('fab') as HTMLElement & { extended: boolean; updateComplete: Promise<boolean> }
+                fab.extended = false
+                await fab.updateComplete
+                await new Promise((r) => requestAnimationFrame(() => r(undefined)))
+                const btn = fab.shadowRoot!.querySelector('button')!
+                return {
+                    width: btn.getBoundingClientRect().width,
+                    animCount: fab.shadowRoot!.getAnimations().length,
+                }
+            })
+            expect(reducedCollapse.animCount).toBe(0)
+            expect(Math.abs(reducedCollapse.width - compactWidth)).toBeLessThanOrEqual(1)
+        })
+
         test('mdc-navigation-rail expand and collapse', async ({ page }) => {
             await mountFixture(
                 page,
@@ -659,6 +816,170 @@ test.describe('Real-browser animations', () => {
                 return { open: sv.open }
             })
             expect(closedState.open).toBe(false)
+        })
+
+        test('mdc-search-view WAAPI expand and collapse transitions settle cleanly in fullscreen and docked variants', async ({ page }) => {
+            await mountFixture(
+                page,
+                `
+                <div style="padding: 24px;">
+                    <mdc-search-bar id="sbar" for="sview" supporting-text="Search items"></mdc-search-bar>
+                    <mdc-search-view id="sview" for="sbar" supporting-text="Search items">
+                        <div>Suggestion A</div>
+                        <div>Suggestion B</div>
+                    </mdc-search-view>
+                </div>
+                `,
+            )
+
+            // Fullscreen expand: capture running WAAPI animation, then wait for 'opened' & settle
+            const openedPromise = page.evaluate(() => new Promise<void>((resolve) => {
+                document.getElementById('sview')!.addEventListener('opened', () => resolve(), { once: true })
+            }))
+            await page.locator('#sbar').click()
+
+            await page.waitForFunction(() => {
+                const sv = document.getElementById('sview')
+                const dlg = sv?.shadowRoot?.querySelector('.dialog')
+                return Boolean(dlg && dlg.getAnimations().some((a) => a.playState === 'running'))
+            }, { timeout: 1000 })
+
+            await openedPromise
+
+            const afterOpen = await page.evaluate(() => {
+                const sv = document.getElementById('sview')! as HTMLElement & { open: boolean }
+                const dlg = sv.shadowRoot!.querySelector<HTMLDialogElement>('.dialog')!
+                const runningAnims = sv.shadowRoot!.getAnimations().filter((a) => a.playState === 'running').length
+                return {
+                    open: sv.open,
+                    dialogOpen: dlg.open,
+                    opacity: Number.parseFloat(getComputedStyle(dlg).opacity),
+                    runningAnims,
+                }
+            })
+            expect(afterOpen.open).toBe(true)
+            expect(afterOpen.dialogOpen).toBe(true)
+            expect(afterOpen.opacity).toBeGreaterThan(0.9)
+            expect(afterOpen.runningAnims).toBe(0)
+
+            // Fullscreen collapse: capture running WAAPI exit animation while dialog remains open, then wait for 'closed'
+            const closedPromise = page.evaluate(() => new Promise<void>((resolve) => {
+                document.getElementById('sview')!.addEventListener('closed', () => resolve(), { once: true })
+            }))
+            await page.evaluate(() => {
+                const sv = document.getElementById('sview')! as HTMLElement & { close: () => void }
+                sv.close()
+            })
+
+            await page.waitForFunction(() => {
+                const sv = document.getElementById('sview')
+                const dlg = sv?.shadowRoot?.querySelector<HTMLDialogElement>('.dialog')
+                return Boolean(dlg && dlg.open && dlg.getAnimations().some((a) => a.playState === 'running'))
+            }, { timeout: 1000 })
+
+            await closedPromise
+
+            const afterClose = await page.evaluate(() => {
+                const sv = document.getElementById('sview')! as HTMLElement & { open: boolean }
+                const dlg = sv.shadowRoot!.querySelector<HTMLDialogElement>('.dialog')!
+                const runningAnims = sv.shadowRoot!.getAnimations().filter((a) => a.playState === 'running').length
+                return {
+                    open: sv.open,
+                    dialogOpen: dlg.open,
+                    runningAnims,
+                    activeId: document.activeElement?.id ?? '',
+                }
+            })
+            expect(afterClose.open).toBe(false)
+            expect(afterClose.dialogOpen).toBe(false)
+            expect(afterClose.runningAnims).toBe(0)
+            expect(afterClose.activeId).toBe('sbar')
+
+            // Docked variant expand & collapse WAAPI transition
+            await page.evaluate(async () => {
+                const sv = document.getElementById('sview')! as HTMLElement & { variant: string; updateComplete: Promise<boolean> }
+                sv.variant = 'docked'
+                await sv.updateComplete
+            })
+
+            const dockedOpened = page.evaluate(() => new Promise<void>((resolve) => {
+                document.getElementById('sview')!.addEventListener('opened', () => resolve(), { once: true })
+            }))
+            await page.locator('#sbar').click()
+            await page.waitForFunction(() => {
+                const sv = document.getElementById('sview')
+                const dlg = sv?.shadowRoot?.querySelector('.dialog.docked')
+                return Boolean(dlg && dlg.getAnimations().some((a) => a.playState === 'running'))
+            }, { timeout: 1000 })
+            await dockedOpened
+
+            const dockedClosed = page.evaluate(() => new Promise<void>((resolve) => {
+                document.getElementById('sview')!.addEventListener('closed', () => resolve(), { once: true })
+            }))
+            await page.evaluate(() => {
+                const sv = document.getElementById('sview')! as HTMLElement & { close: () => void }
+                sv.close()
+            })
+            await dockedClosed
+
+            const afterDockedClose = await page.evaluate(() => {
+                const sv = document.getElementById('sview')! as HTMLElement & { open: boolean }
+                const dlg = sv.shadowRoot!.querySelector<HTMLDialogElement>('.dialog')!
+                return {
+                    open: sv.open,
+                    dialogOpen: dlg.open,
+                    runningAnims: sv.shadowRoot!.getAnimations().filter((a) => a.playState === 'running').length,
+                }
+            })
+            expect(afterDockedClose.open).toBe(false)
+            expect(afterDockedClose.dialogOpen).toBe(false)
+            expect(afterDockedClose.runningAnims).toBe(0)
+        })
+
+        test('mdc-search-view respects prefers-reduced-motion during expand and collapse', async ({ page }) => {
+            await mountFixture(
+                page,
+                `
+                <mdc-search-bar id="sbar" for="sview" supporting-text="Search..."></mdc-search-bar>
+                <mdc-search-view id="sview" for="sbar" supporting-text="Search..."></mdc-search-view>
+                `,
+            )
+            await emulateA11yMedia(page, { reducedMotion: 'reduce' })
+
+            const openedPromise = page.evaluate(() => new Promise<void>((resolve) => {
+                document.getElementById('sview')!.addEventListener('opened', () => resolve(), { once: true })
+            }))
+            await page.locator('#sbar').click()
+            await openedPromise
+
+            const openReduced = await page.evaluate(() => {
+                const sv = document.getElementById('sview')! as HTMLElement & { open: boolean }
+                return {
+                    open: sv.open,
+                    animCount: sv.shadowRoot!.getAnimations().length,
+                }
+            })
+            expect(openReduced.open).toBe(true)
+            expect(openReduced.animCount).toBe(0)
+
+            const closedPromise = page.evaluate(() => new Promise<void>((resolve) => {
+                document.getElementById('sview')!.addEventListener('closed', () => resolve(), { once: true })
+            }))
+            await page.evaluate(() => {
+                const sv = document.getElementById('sview')! as HTMLElement & { close: () => void }
+                sv.close()
+            })
+            await closedPromise
+
+            const closeReduced = await page.evaluate(() => {
+                const sv = document.getElementById('sview')! as HTMLElement & { open: boolean }
+                return {
+                    open: sv.open,
+                    animCount: sv.shadowRoot!.getAnimations().length,
+                }
+            })
+            expect(closeReduced.open).toBe(false)
+            expect(closeReduced.animCount).toBe(0)
         })
 
         test('mdc-tabs active indicator slide', async ({ page }) => {

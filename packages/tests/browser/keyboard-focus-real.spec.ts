@@ -342,7 +342,7 @@ test.describe('Real-browser keyboard & focus traversal', () => {
             expect(afterClose.activeId).toBe('opener')
         })
 
-        test('mdc-navigation-drawer modal :modal top layer, Tab focus trap, and Escape focus restoration', async ({ page }) => {
+        test('mdc-navigation-drawer modal :modal top layer, Tab/Shift+Tab focus trap, and Escape/scrim focus restoration', async ({ page }) => {
             await mountFixture(
                 page,
                 `
@@ -376,15 +376,249 @@ test.describe('Real-browser keyboard & focus traversal', () => {
                 expect(chain[0]?.id).not.toBe('opener')
             }
 
+            for (let i = 0; i < 5; i++) {
+                await page.keyboard.press('Shift+Tab')
+                const chain = await getActiveChain(page)
+                expect(chain[0]?.id).not.toBe('bg-btn')
+                expect(chain[0]?.id).not.toBe('opener')
+            }
+
             await page.keyboard.press('Escape')
             await page.waitForTimeout(400)
 
-            const afterClose = await page.evaluate(() => ({
+            const afterEscape = await page.evaluate(() => ({
                 open: (document.getElementById('drawer') as HTMLElement & { open: boolean }).open,
                 activeId: document.activeElement?.id ?? '',
             }))
-            expect(afterClose.open).toBe(false)
-            expect(afterClose.activeId).toBe('opener')
+            expect(afterEscape.open).toBe(false)
+            expect(afterEscape.activeId).toBe('opener')
+
+            // Reopen from #opener and dismiss via scrim click
+            await page.evaluate(async () => {
+                const drawer = document.getElementById('drawer') as HTMLElement & { show: () => Promise<void> }
+                await drawer.show()
+            })
+
+            const viewport = page.viewportSize() ?? { width: 1280, height: 720 }
+            await page.mouse.click(viewport.width - 24, viewport.height / 2)
+            await page.waitForTimeout(450)
+
+            const afterScrim = await page.evaluate(() => ({
+                open: (document.getElementById('drawer') as HTMLElement & { open: boolean }).open,
+                activeId: document.activeElement?.id ?? '',
+            }))
+            expect(afterScrim.open).toBe(false)
+            expect(afterScrim.activeId).toBe('opener')
+        })
+
+        test('mdc-date-picker modal :modal top layer, Tab/Shift+Tab focus trap, and Escape/dismiss focus restoration', async ({ page }) => {
+            await mountFixture(
+                page,
+                `
+                <button id="bg-btn">Background</button>
+                <mdc-button id="opener">Open Date Picker</mdc-button>
+                <mdc-date-picker id="dp" variant="modal"></mdc-date-picker>
+                `,
+            )
+
+            await page.locator('#opener').focus()
+            await page.evaluate(async () => {
+                const dp = document.getElementById('dp') as HTMLElement & { show: () => Promise<void> }
+                await dp.show()
+            })
+
+            const isModal = await page.evaluate(() => {
+                const dp = document.getElementById('dp')!
+                return Boolean(dp.shadowRoot?.querySelector('dialog:modal'))
+            })
+            expect(isModal).toBe(true)
+
+            // Tab forward across all modal controls and verify focus stays trapped inside #dp
+            for (let i = 0; i < 12; i++) {
+                await page.keyboard.press('Tab')
+                const chain = await getActiveChain(page)
+                expect(chain[0]?.id).toBe('dp')
+                expect(chain[0]?.id).not.toBe('bg-btn')
+                expect(chain[0]?.id).not.toBe('opener')
+            }
+
+            // Shift+Tab from the first focusable wraps to the last focusable inside #dp
+            const wrapBounds = await page.evaluate(() => {
+                const dp = document.getElementById('dp')!
+                const dialog = dp.shadowRoot!.querySelector('dialog')!
+                const candidates = Array.from(dialog.querySelectorAll<HTMLElement>(
+                    'mdc-button, mdc-icon-button, button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                )).filter((el) => el.offsetParent !== null)
+                candidates[0]!.focus()
+                return { count: candidates.length }
+            })
+            expect(wrapBounds.count).toBeGreaterThan(2)
+
+            await page.keyboard.press('Shift+Tab')
+            const wrappedToLast = await page.evaluate(() => {
+                const dp = document.getElementById('dp')!
+                const dialog = dp.shadowRoot!.querySelector('dialog')!
+                const candidates = Array.from(dialog.querySelectorAll<HTMLElement>(
+                    'mdc-button, mdc-icon-button, button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                )).filter((el) => el.offsetParent !== null)
+                return {
+                    activeHostId: document.activeElement?.id ?? '',
+                    wrappedToLast: dp.shadowRoot!.activeElement === candidates[candidates.length - 1],
+                }
+            })
+            expect(wrappedToLast.activeHostId).toBe('dp')
+            expect(wrappedToLast.wrappedToLast).toBe(true)
+
+            // Tab from the last focusable wraps back to the first focusable
+            await page.keyboard.press('Tab')
+            const wrappedToFirst = await page.evaluate(() => {
+                const dp = document.getElementById('dp')!
+                const dialog = dp.shadowRoot!.querySelector('dialog')!
+                const candidates = Array.from(dialog.querySelectorAll<HTMLElement>(
+                    'mdc-button, mdc-icon-button, button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                )).filter((el) => el.offsetParent !== null)
+                return {
+                    activeHostId: document.activeElement?.id ?? '',
+                    wrappedToFirst: dp.shadowRoot!.activeElement === candidates[0],
+                }
+            })
+            expect(wrappedToFirst.activeHostId).toBe('dp')
+            expect(wrappedToFirst.wrappedToFirst).toBe(true)
+
+            // Escape closes dialog and restores focus to #opener
+            await page.keyboard.press('Escape')
+            await page.waitForTimeout(100)
+
+            const afterEscape = await page.evaluate(() => ({
+                open: (document.getElementById('dp') as HTMLElement & { open: boolean }).open,
+                activeId: document.activeElement?.id ?? '',
+            }))
+            expect(afterEscape.open).toBe(false)
+            expect(afterEscape.activeId).toBe('opener')
+
+            // Reopen from #opener and close via Cancel/dismiss button
+            await page.evaluate(async () => {
+                const dp = document.getElementById('dp') as HTMLElement & { show: () => Promise<void> }
+                await dp.show()
+            })
+
+            await page.evaluate(() => {
+                const dp = document.getElementById('dp')!
+                const actionButtons = Array.from(dp.shadowRoot!.querySelectorAll<HTMLElement>('.actions-end mdc-button'))
+                actionButtons[0]!.click()
+            })
+            await page.waitForTimeout(100)
+
+            const afterDismiss = await page.evaluate(() => ({
+                open: (document.getElementById('dp') as HTMLElement & { open: boolean }).open,
+                activeId: document.activeElement?.id ?? '',
+            }))
+            expect(afterDismiss.open).toBe(false)
+            expect(afterDismiss.activeId).toBe('opener')
+        })
+
+        test('mdc-time-picker modal :modal top layer, Tab/Shift+Tab focus trap, and Escape/dismiss focus restoration', async ({ page }) => {
+            await mountFixture(
+                page,
+                `
+                <button id="bg-btn">Background</button>
+                <mdc-button id="opener">Open Time Picker</mdc-button>
+                <mdc-time-picker id="tp" variant="dial"></mdc-time-picker>
+                `,
+            )
+
+            await page.locator('#opener').focus()
+            await page.evaluate(async () => {
+                const tp = document.getElementById('tp') as HTMLElement & { show: () => Promise<void> }
+                await tp.show()
+            })
+
+            const isModal = await page.evaluate(() => {
+                const tp = document.getElementById('tp')!
+                return Boolean(tp.shadowRoot?.querySelector('dialog:modal'))
+            })
+            expect(isModal).toBe(true)
+
+            // Tab forward across controls; focus must remain trapped inside #tp
+            for (let i = 0; i < 24; i++) {
+                await page.keyboard.press('Tab')
+                const chain = await getActiveChain(page)
+                expect(chain[0]?.id).toBe('tp')
+                expect(chain[0]?.id).not.toBe('bg-btn')
+                expect(chain[0]?.id).not.toBe('opener')
+            }
+
+            // Shift+Tab from first focusable wraps to last focusable inside #tp
+            await page.evaluate(() => {
+                const tp = document.getElementById('tp')!
+                const dialog = tp.shadowRoot!.querySelector('dialog')!
+                const candidates = Array.from(dialog.querySelectorAll<HTMLElement>(
+                    'mdc-button, mdc-icon-button, button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                )).filter((el) => el.offsetParent !== null)
+                candidates[0]!.focus()
+            })
+
+            await page.keyboard.press('Shift+Tab')
+            const wrappedToLast = await page.evaluate(() => {
+                const tp = document.getElementById('tp')!
+                const dialog = tp.shadowRoot!.querySelector('dialog')!
+                const candidates = Array.from(dialog.querySelectorAll<HTMLElement>(
+                    'mdc-button, mdc-icon-button, button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                )).filter((el) => el.offsetParent !== null)
+                return {
+                    activeHostId: document.activeElement?.id ?? '',
+                    wrappedToLast: tp.shadowRoot!.activeElement === candidates[candidates.length - 1],
+                }
+            })
+            expect(wrappedToLast.activeHostId).toBe('tp')
+            expect(wrappedToLast.wrappedToLast).toBe(true)
+
+            // Tab from last focusable wraps back to first focusable
+            await page.keyboard.press('Tab')
+            const wrappedToFirst = await page.evaluate(() => {
+                const tp = document.getElementById('tp')!
+                const dialog = tp.shadowRoot!.querySelector('dialog')!
+                const candidates = Array.from(dialog.querySelectorAll<HTMLElement>(
+                    'mdc-button, mdc-icon-button, button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+                )).filter((el) => el.offsetParent !== null)
+                return {
+                    activeHostId: document.activeElement?.id ?? '',
+                    wrappedToFirst: tp.shadowRoot!.activeElement === candidates[0],
+                }
+            })
+            expect(wrappedToFirst.activeHostId).toBe('tp')
+            expect(wrappedToFirst.wrappedToFirst).toBe(true)
+
+            // Escape closes dialog and restores focus to #opener
+            await page.keyboard.press('Escape')
+            await page.waitForTimeout(100)
+
+            const afterEscape = await page.evaluate(() => ({
+                open: (document.getElementById('tp') as HTMLElement & { open: boolean }).open,
+                activeId: document.activeElement?.id ?? '',
+            }))
+            expect(afterEscape.open).toBe(false)
+            expect(afterEscape.activeId).toBe('opener')
+
+            // Reopen from #opener and close via Cancel/dismiss button
+            await page.evaluate(async () => {
+                const tp = document.getElementById('tp') as HTMLElement & { show: () => Promise<void> }
+                await tp.show()
+            })
+
+            await page.evaluate(() => {
+                const tp = document.getElementById('tp')!
+                const actionButtons = Array.from(tp.shadowRoot!.querySelectorAll<HTMLElement>('[part="action-button"]'))
+                actionButtons[0]!.click()
+            })
+            await page.waitForTimeout(100)
+
+            const afterDismiss = await page.evaluate(() => ({
+                open: (document.getElementById('tp') as HTMLElement & { open: boolean }).open,
+                activeId: document.activeElement?.id ?? '',
+            }))
+            expect(afterDismiss.open).toBe(false)
+            expect(afterDismiss.activeId).toBe('opener')
         })
 
         test('mdc-bottom-sheet modal :modal top layer, Tab focus trap, and Escape focus restoration', async ({ page }) => {
