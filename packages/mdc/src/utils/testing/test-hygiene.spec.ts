@@ -11,26 +11,16 @@ import { describe, expect, it } from 'vitest'
 const SrcRoot = resolve(import.meta.dirname, '../..')
 const SelfRelativePath = 'utils/testing/test-hygiene.spec.ts'
 
-const ManualSlotchangeTotalCap = 10
-const ManualSlotchangeFileCap = 3
-const ManualSlotchangeBaseline: Readonly<Record<string, number>> = {
-    'components/menu/menu.dom.spec.ts': 2,
-    'components/on-this-page/on-this-page.dom.spec.ts': 3,
-    'components/tabs/tabs.dom.spec.ts': 5,
-}
+const ManualSlotchangeTotalCap = 0
+const ManualSlotchangeFileCap = 0
+const ManualSlotchangeBaseline: Readonly<Record<string, number>> = {}
 
-const TypeofFunctionTotalCap = 16
-const TypeofFunctionFileCap = 5
-const TypeofFunctionBaseline: Readonly<Record<string, number>> = {
-    'components/date-picker/date-picker.spec.ts': 4,
-    'components/icon/icon.spec.ts': 1,
-    'components/snackbar/snackbar.spec.ts': 8,
-    'components/time-picker/time-picker.spec.ts': 2,
-    'utils/context-provider/default-props-controller.dom.spec.ts': 1,
-}
+const TypeofFunctionTotalCap = 0
+const TypeofFunctionFileCap = 0
+const TypeofFunctionBaseline: Readonly<Record<string, number>> = {}
 
-const AsUnknownAsTotalCap = 537
-const AsUnknownAsFileCap = 103
+const AsUnknownAsTotalCap = 250
+const AsUnknownAsFileCap = 89
 const AsUnknownAsBaseline: Readonly<Record<string, number>> = {
     'components/accordion/accordion.spec.ts': 1,
     'components/appbar/appbar.spec.ts': 8,
@@ -42,15 +32,12 @@ const AsUnknownAsBaseline: Readonly<Record<string, number>> = {
     'components/bottom-sheet/bottom-sheet.dom.spec.ts': 9,
     'components/bottom-sheet/bottom-sheet.spec.ts': 1,
     'components/breadcrumbs/breadcrumbs.spec.ts': 1,
-    'components/button-group/button-group.spec.ts': 12,
     'components/button/button.spec.ts': 2,
-    'components/carousel/carousel.dom.spec.ts': 1,
     'components/carousel/carousel.spec.ts': 3,
     'components/checkbox/checkbox.spec.ts': 1,
     'components/chip/chip.spec.ts': 11,
     'components/combobox/combobox.spec.ts': 8,
     'components/context-menu/context-menu.dom.spec.ts': 2,
-    'components/date-picker/date-picker.spec.ts': 20,
     'components/dialog/dialog.spec.ts': 1,
     'components/draggable-modal/draggable-modal.spec.ts': 2,
     'components/empty-state/empty-state.spec.ts': 1,
@@ -60,16 +47,8 @@ const AsUnknownAsBaseline: Readonly<Record<string, number>> = {
     'components/icon-button/icon-button.spec.ts': 2,
     'components/icon/icon.dom.spec.ts': 9,
     'components/icon/icon.spec.ts': 5,
-    'components/legacy-menu/internal/base-legacy-menu-item.spec.ts': 13,
-    'components/legacy-menu/internal/base-legacy-menu-submenu.spec.ts': 19,
-    'components/legacy-menu/internal/base-legacy-menu.spec.ts': 96,
-    'components/legacy-menu/legacy-menu.dom.spec.ts': 1,
     'components/legacy-slider/legacy-slider.spec.ts': 1,
     'components/list/list-haptic.dom.spec.ts': 5,
-    'components/list/list.spec.ts': 15,
-    'components/menu/internal/base-menu-item.spec.ts': 14,
-    'components/menu/internal/base-menu-submenu.spec.ts': 24,
-    'components/menu/internal/base-menu.spec.ts': 44,
     'components/navigation-rail/navigation-rail.dom.spec.ts': 2,
     'components/navigation-tab/navigation-tab.spec.ts': 3,
     'components/pane-scaffold/pane-scaffold.dom.spec.ts': 3,
@@ -81,7 +60,6 @@ const AsUnknownAsBaseline: Readonly<Record<string, number>> = {
     'components/scaffold/scaffold.spec.ts': 2,
     'components/search/search.spec.ts': 5,
     'components/segmented-button/segmented-button.spec.ts': 2,
-    'components/select/select.spec.ts': 16,
     'components/side-sheet/side-sheet.dom.spec.ts': 2,
     'components/skeleton/skeleton.spec.ts': 1,
     'components/slider/slider.spec.ts': 3,
@@ -90,9 +68,7 @@ const AsUnknownAsBaseline: Readonly<Record<string, number>> = {
     'components/surface/surface.spec.ts': 2,
     'components/swipe-to-dismiss/swipe-to-dismiss.dom.spec.ts': 3,
     'components/switch/switch.spec.ts': 1,
-    'components/tabs/tabs.spec.ts': 8,
     'components/text-field/text-field.spec.ts': 2,
-    'components/time-picker/time-picker.spec.ts': 4,
     'components/toolbar/toolbar.spec.ts': 2,
     'components/tree-view/tree-view.spec.ts': 1,
     'utils/adaptive/adaptive-info-controller.dom.spec.ts': 4,

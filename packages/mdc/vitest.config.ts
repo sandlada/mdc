@@ -57,12 +57,12 @@ export default defineConfig({
             ],
             thresholds: {
                 'src/utils/**': {
-                    lines: 90,
-                    branches: 85,
+                    lines: 95,
+                    branches: 90,
                 },
                 'src/components/**': {
-                    lines: 77,
-                    branches: 65,
+                    lines: 85,
+                    branches: 80,
                 },
             },
         },
