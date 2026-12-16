@@ -124,4 +124,50 @@ describe('OverlayTree pure helpers & OverlayTreeManager', () => {
         expect(tree.snapshot.get('child')?.open).toBe(false)
         expect(tree.snapshot.get('parent')?.open).toBe(false)
     })
+
+    it('covers closeSubtree, cyclic map guards, depth caching, open surfaces, and clear()', async () => {
+        const tree = new OverlayTreeManager()
+        const closedOrder: string[] = []
+
+        tree.register('root', { onClose: () => { closedOrder.push('root') } })
+        tree.register('child-1', { parentId: 'root', onClose: () => { closedOrder.push('child-1') } })
+        tree.register('child-2', { parentId: 'root' })
+        tree.register('leaf-1', { parentId: 'child-1', onClose: () => { closedOrder.push('leaf-1') } })
+        tree.register('leaf-2', { parentId: 'child-1' })
+
+        // setParent missing node is a no-op; self-parent throws; circular register throws
+        tree.setParent('non-existent', 'root')
+        expect(() => tree.setParent('root', 'root')).toThrow()
+        expect(() => tree.register('root', { parentId: 'leaf-1' })).toThrow()
+
+        // Multi-branch open nodes trigger depth cache hit on shared parent ('child-1')
+        await tree.markOpen('root')
+        await tree.markOpen('child-1')
+        await tree.markOpen('child-2')
+        await tree.markOpen('leaf-1')
+        await tree.markOpen('leaf-2')
+        expect(tree.getDeepestActiveLeafId()).toBe('leaf-2')
+
+        // getOpenDescendantSurfaces returns empty when no surface getters are registered
+        expect(tree.getOpenDescendantSurfaces('root')).toEqual([])
+
+        // closeSubtree closes descendants and root in post-order
+        await tree.closeSubtree('root', 'programmatic')
+        expect(closedOrder).toEqual(['leaf-1', 'child-1', 'root'])
+        expect(tree.getDeepestActiveLeafId()).toBeNull()
+
+        // Re-open with cyclic raw map passed to pure helpers (defensive cycle guards)
+        const cyclicMap = new Map([
+            ['a', { id: 'a', parentId: 'b', group: null, open: true, openedAt: 1 }],
+            ['b', { id: 'b', parentId: 'a', group: null, open: true, openedAt: 2 }],
+        ])
+        expect(isOverlayInSubtree('c')('a')(cyclicMap)).toBe(false)
+        expect(getOverlayAncestors('a')(cyclicMap)).toEqual(['b'])
+        expect(getOverlayDescendantsPostOrder('a')(cyclicMap)).toEqual(['b'])
+        expect(getDeepestActiveLeafId(cyclicMap)).toBe('b')
+        expect(getConflictingOpenSiblings('missing')(cyclicMap)).toEqual([])
+
+        tree.clear()
+        expect(tree.snapshot.size).toBe(0)
+    })
 })

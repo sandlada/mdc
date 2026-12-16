@@ -577,4 +577,96 @@ describe('OverlayPresenceController nested overlays & lifecycle', () => {
         expect(onShownB).not.toHaveBeenCalled()
         expect(onHiddenB).toHaveBeenCalledTimes(1)
     })
+
+    it('covers phase getters, cancelable onBeforeShow/onBeforeHide, updatePosition guards, and closeFromTree', async () => {
+        const host = Object.assign(document.createElement('div'), {
+            addController   : vi.fn(),
+            removeController: vi.fn(),
+            requestUpdate   : vi.fn(),
+            updateComplete  : Promise.resolve(true),
+        })
+        document.body.append(host)
+        mounted.push(host)
+
+        let allowShow = false
+        let allowHide = false
+        let closeHandler: ((reason: OverlayDismissReasons) => Promise<void> | void) | null = null
+        let registeredOpen = false
+        const positioning = {
+            start            : vi.fn(),
+            stop             : vi.fn(),
+            update           : vi.fn(async () => {}),
+            clearVirtualPoint: vi.fn(),
+            isTracking       : () => false,
+        }
+        const tree = {
+            overlayId       : 'tree-1',
+            markOpen        : vi.fn(async () => { registeredOpen = true }),
+            markClosed      : vi.fn(async () => { registeredOpen = false }),
+            isRegisteredOpen: () => registeredOpen,
+            setCloseHandler : (h: (reason: OverlayDismissReasons) => Promise<void> | void) => { closeHandler = h },
+        }
+        const onOpenChange = vi.fn()
+        const onHidden = vi.fn()
+
+        const presence = new OverlayPresenceController(host, {
+            tree,
+            positioning,
+            onBeforeShow: () => allowShow,
+            onBeforeHide: () => allowHide,
+            onOpenChange,
+            onHidden,
+        })
+        presence.hostConnected()
+
+        // Closed state getters & updatePosition no-op
+        expect(presence.isMounted).toBe(false)
+        expect(presence.isPlaced).toBe(false)
+        expect(presence.isEntering).toBe(false)
+        expect(presence.isClosing).toBe(false)
+        await presence.updatePosition()
+        expect(positioning.update).not.toHaveBeenCalled()
+
+        // onBeforeShow returning false aborts show()
+        await presence.show()
+        expect(presence.opened).toBe(false)
+
+        // Allow show() -> becomes Open
+        allowShow = true
+        await presence.show()
+        expect(presence.opened).toBe(true)
+        expect(presence.isMounted).toBe(true)
+        expect(presence.isPlaced).toBe(true)
+
+        // Repeated show() while Open without virtual point is a no-op
+        await presence.show()
+        expect(positioning.update).toHaveBeenCalledTimes(1)
+
+        // updatePosition() updates while Open
+        await presence.updatePosition()
+        expect(positioning.update).toHaveBeenCalledTimes(2)
+
+        // onBeforeHide returning false aborts hide()
+        await presence.hide()
+        expect(presence.opened).toBe(true)
+
+        // closeFromTree closes open overlay and fires onHidden
+        registeredOpen = false
+        await closeHandler!(OverlayDismissReasons.Exclusive)
+        expect(presence.opened).toBe(false)
+        expect(presence.phase).toBe(OverlayPresencePhases.Closed)
+        expect(onHidden).toHaveBeenCalledWith(OverlayDismissReasons.Exclusive)
+
+        // closeFromTree when already Closed is a no-op
+        await closeHandler!(OverlayDismissReasons.Exclusive)
+        expect(onHidden).toHaveBeenCalledTimes(1)
+
+        // syncOpenSideEffects registers open/closed on tree
+        Object.defineProperty(host, 'open', { configurable: true, writable: true, value: true })
+        presence.syncOpenSideEffects(false)
+        expect(tree.markOpen).toHaveBeenCalledTimes(2)
+        Object.defineProperty(host, 'open', { configurable: true, writable: true, value: false })
+        presence.syncOpenSideEffects(false)
+        expect(tree.markClosed).toHaveBeenCalledTimes(1)
+    })
 })

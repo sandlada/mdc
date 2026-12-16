@@ -163,4 +163,75 @@ describe('Overlay dismissal controllers', () => {
         scroller.dispatchEvent(new Event('scroll', { bubbles: false }))
         expect(onDismiss).toHaveBeenCalledTimes(1)
     })
+
+    it('covers idempotent attach/detach, default options, composedPath fallback, and slot/shadow focusout boundaries', () => {
+        const host = createMockHost()
+        const slotHost = document.createElement('div')
+        const shadow = slotHost.attachShadow({ mode: 'open' })
+        const slot = document.createElement('slot')
+        shadow.append(slot)
+        const slottedChild = document.createElement('button')
+        slotHost.append(slottedChild)
+        const outside = document.createElement('button')
+        document.body.append(host, slotHost, outside)
+
+        // OutsideClick without isEnabled + idempotent attach + synthetic event without composedPath
+        const onOutside = vi.fn()
+        const outsideCtrl = new OverlayOutsideClickController(host, {
+            getBoundaries: () => [host],
+            onDismiss    : onOutside,
+        })
+        outsideCtrl.attach()
+        outsideCtrl.attach()
+        const syntheticEvent: Event = Object.assign(Object.create(null), { target: outside })
+        outsideCtrl.handlePointerDown(syntheticEvent)
+        expect(onOutside).toHaveBeenCalledWith(OverlayDismissReasons.OutsideClick)
+        outsideCtrl.detach()
+        outsideCtrl.detach()
+
+        // Escape minimal options + idempotent attach
+        const onEsc = vi.fn()
+        const escCtrl = new OverlayEscapeController(host, { onDismiss: onEsc })
+        escCtrl.attach()
+        escCtrl.attach()
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))
+        expect(onEsc).toHaveBeenCalledWith(OverlayDismissReasons.Escape)
+        escCtrl.detach()
+
+        // Scroll minimal options + idempotent attach
+        const onScroll = vi.fn()
+        const scrollCtrl = new OverlayScrollDismissController(host, { onDismiss: onScroll })
+        scrollCtrl.attach()
+        scrollCtrl.attach()
+        outside.dispatchEvent(new Event('scroll', { bubbles: false }))
+        expect(onScroll).toHaveBeenCalledWith(OverlayDismissReasons.Scroll)
+        scrollCtrl.detach()
+
+        // FocusOut with slot/shadow traversal (boundary without contains or walking up from shadow)
+        const onFocusOut = vi.fn()
+        const focusCtrl = new OverlayFocusOutController(host, {
+            getBoundaries: () => [null, slotHost],
+            onDismiss    : onFocusOut,
+        })
+        focusCtrl.attach()
+        focusCtrl.attach()
+        // Same-node boundary check & slotted child inside slotHost
+        host.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: slotHost }))
+        host.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: slottedChild }))
+        expect(onFocusOut).not.toHaveBeenCalled()
+
+        // ShadowRoot child when boundary is an EventTarget inside shadow
+        const shadowInner = document.createElement('span')
+        shadow.append(shadowInner)
+        const focusShadowCtrl = new OverlayFocusOutController(host, {
+            getBoundaries: () => [shadow],
+            onDismiss    : onFocusOut,
+        })
+        focusShadowCtrl.attach()
+        host.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: shadowInner }))
+        expect(onFocusOut).not.toHaveBeenCalled()
+
+        focusCtrl.detach()
+        focusShadowCtrl.detach()
+    })
 })

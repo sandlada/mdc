@@ -154,4 +154,96 @@ describe('OverlayPositioningController', () => {
         expect(surface.style.bottom).toBe('500px')
         vi.unstubAllGlobals()
     })
+
+    it('handles missing surface/anchor, hostUpdated surface swap, RTL variants, numeric/disabled shift/flip, and horizontal arrow', async () => {
+        const host = createMockHost()
+        const anchor = document.createElement('button')
+        let surface: HTMLElement | null = document.createElement('div')
+        const arrow = document.createElement('div')
+        document.body.append(host, anchor, surface)
+
+        vi.mocked(computePosition).mockResolvedValue({
+            x: 40,
+            y: 60,
+            placement: OverlayPlacements.Right,
+            strategy: 'absolute',
+            middlewareData: { arrow: { x: undefined, y: 12.6, centerOffset: 0 } },
+        })
+
+        let mirrorFn = false
+        const ctrl = new OverlayPositioningController(host, {
+            getSurfaceElement: () => surface,
+            getAnchorElement : () => anchor,
+            arrow            : () => arrow,
+            placement        : () => OverlayPlacements.RightStart,
+            strategy         : 'absolute',
+            offset           : () => 4,
+            flip             : false,
+            shift            : 16,
+            mirrorForRtl     : () => mirrorFn,
+            autoUpdate       : false,
+            anchorToViewportEdges: true,
+        })
+
+        ctrl.start()
+        expect(ctrl.isTracking()).toBe(false)
+        await ctrl.update()
+        expect(arrow.style.top).toBe('13px')
+        expect(arrow.style.left).toBe('-5px')
+        expect(arrow.style.right).toBe('')
+        expect(surface.style.left).toBe('40px')
+        expect(surface.style.top).toBe('60px')
+
+        // Swap surface while active -> hostUpdated triggers update()
+        const nextSurface = document.createElement('div')
+        document.body.append(nextSurface)
+        surface = nextSurface
+        ctrl.hostUpdated()
+        await vi.waitFor(() => expect(nextSurface.style.left).toBe('40px'))
+
+        // Missing surface during active update() stops controller
+        surface = null
+        await ctrl.update()
+        expect(nextSurface.style.left).toBe('')
+
+        // start() with missing surface returns cleanly
+        ctrl.start()
+        ctrl.hostDisconnected()
+
+        // RTL detection paths: dir="ltr", documentElement.dir="rtl", isRtl callback
+        host.setAttribute('dir', 'ltr')
+        const surface2 = document.createElement('div')
+        document.body.append(surface2)
+        const ctrlLtr = new OverlayPositioningController(host, {
+            getSurfaceElement: () => surface2,
+            getAnchorElement : () => anchor,
+            placement        : OverlayPlacements.RightStart,
+            mirrorForRtl     : true,
+            shift            : false,
+        })
+        await ctrlLtr.update()
+        expect(vi.mocked(computePosition).mock.lastCall?.[2]?.placement).toBe(OverlayPlacements.RightStart)
+
+        host.removeAttribute('dir')
+        host.style.direction = 'rtl'
+        await ctrlLtr.update()
+        expect(vi.mocked(computePosition).mock.lastCall?.[2]?.placement).toBe(OverlayPlacements.LeftStart)
+        host.style.direction = ''
+
+        host.remove()
+        document.documentElement.dir = 'rtl'
+        await ctrlLtr.update()
+        expect(vi.mocked(computePosition).mock.lastCall?.[2]?.placement).toBe(OverlayPlacements.LeftStart)
+        document.documentElement.dir = ''
+
+        const ctrlIsRtl = new OverlayPositioningController(host, {
+            getSurfaceElement: () => surface2,
+            getAnchorElement : () => anchor,
+            placement        : OverlayPlacements.RightStart,
+            mirrorForRtl     : true,
+            isRtl            : () => true,
+        })
+        await ctrlIsRtl.update()
+        expect(vi.mocked(computePosition).mock.lastCall?.[2]?.placement).toBe(OverlayPlacements.LeftStart)
+    })
 })

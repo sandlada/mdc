@@ -72,4 +72,38 @@ describe('OverlayFocusReturnController', () => {
         ctrl.restore(OverlayDismissReasons.Exclusive)
         expect(document.activeElement).toBe(other)
     })
+
+    it('ignores disconnected or cross-document targets and clears on hostDisconnected', () => {
+        const host = createMockHost()
+        const btn = document.createElement('button')
+        const otherDoc = document.implementation.createHTMLDocument('other')
+        const foreignBtn = otherDoc.createElement('button')
+        otherDoc.body.append(foreignBtn)
+        document.body.append(host, btn)
+
+        let preferred: HTMLElement | null = foreignBtn
+        const ctrl = new OverlayFocusReturnController(host, {
+            preferAnchor: () => preferred,
+        })
+        const focusForeign = vi.spyOn(foreignBtn, 'focus')
+        const focusBtn = vi.spyOn(btn, 'focus')
+
+        btn.focus()
+        ctrl.capture()
+        focusBtn.mockClear()
+        btn.remove()
+        ctrl.restore()
+        expect(focusForeign).not.toHaveBeenCalled()
+        expect(focusBtn).not.toHaveBeenCalled()
+
+        // hostDisconnected clears captured element
+        document.body.append(btn)
+        preferred = null
+        btn.focus()
+        ctrl.capture()
+        focusBtn.mockClear()
+        ctrl.hostDisconnected()
+        ctrl.restore()
+        expect(focusBtn).not.toHaveBeenCalled()
+    })
 })

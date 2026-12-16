@@ -68,4 +68,27 @@ describe('OverlayTopLayerController', () => {
         expect(() => controller.show()).not.toThrow()
         expect(() => controller.hide()).not.toThrow()
     })
+
+    it('handles null element, missing popover methods, and throwing matches()', () => {
+        const host = createMockHost()
+        let layer: HTMLElement | null = null
+        const controller = new OverlayTopLayerController(host, {
+            getElement: () => layer,
+        })
+
+        expect(controller.isOpen()).toBe(false)
+        controller.show()
+        controller.hide()
+
+        layer = document.createElement('div')
+        Reflect.deleteProperty(layer, 'showPopover')
+        Reflect.deleteProperty(layer, 'hidePopover')
+        Object.defineProperty(layer, 'matches', {
+            configurable: true,
+            value       : () => { throw new Error('Selector unsupported') },
+        })
+        expect(controller.isOpen()).toBe(false)
+        controller.show()
+        controller.hide()
+    })
 })

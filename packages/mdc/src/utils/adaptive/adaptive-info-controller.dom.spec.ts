@@ -73,7 +73,9 @@ describe('AdaptiveInfoController and observeAdaptiveInfo', () => {
     })
 
     afterEach(() => {
+        vi.unstubAllGlobals()
         globalThis.ResizeObserver = originalResizeObserver
+        Reflect.deleteProperty(window, 'viewport')
         document.body.innerHTML = ''
     })
 
@@ -175,5 +177,137 @@ describe('AdaptiveInfoController and observeAdaptiveInfo', () => {
         )
         expect(rectSpy).toHaveBeenCalledTimes(2)
         stop()
+    })
+
+    it('clamps non-finite and negative dimensions and handles missing ResizeObserver', () => {
+        const el = document.createElement('div')
+        el.getBoundingClientRect = () => new DOMRect(0, 0, -50, Number.NaN)
+        vi.stubGlobal('ResizeObserver', undefined)
+        const cb = vi.fn()
+        const stop = observeAdaptiveInfo({ source: AdaptiveBreakpointSource.Container, target: el }, cb)
+        expect(cb).toHaveBeenCalledTimes(1)
+        expect(cb.mock.calls[0][0].windowSizeClass.width).toBe(0)
+        expect(cb.mock.calls[0][0].windowSizeClass.height).toBe(0)
+        expect(() => stop()).not.toThrow()
+
+        setViewportSize(-10, Number.POSITIVE_INFINITY)
+        const vpCb = vi.fn()
+        const stopVp = observeAdaptiveInfo({ target: el, source: AdaptiveBreakpointSource.Viewport }, vpCb)
+        expect(vpCb.mock.calls[0][0].windowSizeClass.width).toBe(0)
+        expect(vpCb.mock.calls[0][0].windowSizeClass.height).toBe(0)
+        stopVp()
+    })
+
+    it('detects posture and hinge list changes from window.viewport.segments in viewport and container modes', () => {
+        setViewportSize(900, 600)
+        Object.defineProperty(window, 'viewport', {
+            configurable: true,
+            value       : {
+                segments: [
+                    new DOMRectReadOnly(0, 0, 440, 600),
+                    new DOMRectReadOnly(460, 0, 440, 600),
+                ],
+            },
+        })
+
+        const cb = vi.fn()
+        const stop = observeAdaptiveInfo({ source: AdaptiveBreakpointSource.Viewport }, cb)
+        expect(cb).toHaveBeenCalledTimes(1)
+        expect(cb.mock.lastCall?.[0].posture.verticalHinges).toHaveLength(1)
+
+        // Identical segments + same size class -> no re-emit
+        window.dispatchEvent(new Event('resize'))
+        expect(cb).toHaveBeenCalledTimes(1)
+
+        // Change hinge geometry (same size class, different hinge bounds) -> emits
+        Object.defineProperty(window, 'viewport', {
+            configurable: true,
+            value       : {
+                segments: [
+                    new DOMRectReadOnly(0, 0, 420, 600),
+                    new DOMRectReadOnly(480, 0, 420, 600),
+                ],
+            },
+        })
+        window.dispatchEvent(new Event('resize'))
+        expect(cb).toHaveBeenCalledTimes(2)
+
+        // Change hinge count -> sameHingeList length mismatch -> emits
+        Object.defineProperty(window, 'viewport', {
+            configurable: true,
+            value       : {
+                segments: [
+                    new DOMRectReadOnly(0, 0, 900, 290),
+                    new DOMRectReadOnly(0, 310, 900, 290),
+                ],
+            },
+        })
+        window.dispatchEvent(new Event('resize'))
+        expect(cb).toHaveBeenCalledTimes(3)
+        expect(cb.mock.lastCall?.[0].posture.isTabletop).toBe(true)
+        stop()
+
+        // Container mode with viewport segments
+        const el = document.createElement('div')
+        el.getBoundingClientRect = () => new DOMRect(0, 0, 900, 600)
+        const containerCb = vi.fn()
+        const stopContainer = observeAdaptiveInfo({ source: AdaptiveBreakpointSource.Container, target: el }, containerCb)
+        expect(containerCb.mock.lastCall?.[0].posture.isTabletop).toBe(true)
+        const resizeCb = observedEntries.get(el)!
+        resizeCb([], {} as ResizeObserver)
+        expect(containerCb).toHaveBeenCalledTimes(1)
+        stopContainer()
+    })
+
+    it('supports target getter, refresh(), getters, onChange, and hostDisconnected on AdaptiveInfoController', async () => {
+        const container = document.createElement('div')
+        container.getBoundingClientRect = () => new DOMRect(0, 0, 500, 600)
+        document.body.appendChild(container)
+
+        const host = document.createElement('div')
+        document.body.appendChild(host)
+
+        const onChange = vi.fn()
+        let currentTarget: Element | null = container
+        const controllerHost = {
+            addController   : vi.fn(),
+            removeController: vi.fn(),
+            requestUpdate   : vi.fn(),
+            updateComplete  : Promise.resolve(true),
+        }
+        const controller = new AdaptiveInfoController(controllerHost, {
+            target         : () => currentTarget,
+            trackDimensions: true,
+            onChange,
+        })
+
+        expect(controller.source).toBe(AdaptiveBreakpointSource.Container)
+        controller.hostConnected()
+        expect(onChange).toHaveBeenCalledTimes(1)
+        expect(controller.info.windowSizeClass.width).toBe(500)
+        expect(controller.windowSizeClass.height).toBe(600)
+        expect(controller.posture.isTabletop).toBe(false)
+
+        // refresh() with unchanged size -> no onChange
+        controller.refresh()
+        expect(onChange).toHaveBeenCalledTimes(1)
+
+        // refresh() after size change -> updates and invokes onChange(next, previous)
+        container.getBoundingClientRect = () => new DOMRect(0, 0, 900, 700)
+        controller.refresh()
+        expect(onChange).toHaveBeenCalledTimes(2)
+        expect(onChange.mock.lastCall?.[1]?.windowSizeClass.width).toBe(500)
+
+        // Setting same source is a no-op
+        controller.source = AdaptiveBreakpointSource.Container
+        expect(onChange).toHaveBeenCalledTimes(2)
+
+        // Target getter returning null falls back to viewport on refresh
+        currentTarget = null
+        setViewportSize(1300, 800)
+        controller.refresh()
+        expect(controller.widthSizeClass).toBe(WindowWidthSizeClass.Large)
+
+        controller.hostDisconnected()
     })
 })

@@ -99,4 +99,42 @@ describe('OverlayCssAnimationController', () => {
         await ctrl.animate('open')
         expect(surface.getAnimations).toHaveBeenCalledWith({ subtree: true })
     })
+
+    it('handles null surface, matchMedia reduced-motion, rejected animations, and hostDisconnected()', async () => {
+        const host = createMockHost()
+        let surface: HTMLElement | null = null
+        document.body.append(host)
+
+        vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
+        const ctrl = new OverlayCssAnimationController(host, {
+            getSurfaceElement: () => surface,
+            getTimeoutMs     : () => 0,
+        })
+        expect(ctrl.shouldAnimate()).toBe(false)
+        await ctrl.animate('open')
+
+        vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: false })))
+        expect(ctrl.shouldAnimate()).toBe(true)
+        // Null surface returns early
+        await ctrl.animate('open')
+
+        // Rejected animation.finished is caught and resolves cleanly; hostDisconnected calls stop()
+        surface = document.createElement('div')
+        document.body.append(surface)
+        Object.defineProperty(surface, 'getAnimations', {
+            configurable: true,
+            value       : () => [{ finished: Promise.reject(new Error('aborted')) }],
+        })
+        await expect(ctrl.animate('close')).resolves.toBeUndefined()
+
+        const never = new Promise<void>(() => {})
+        Object.defineProperty(surface, 'getAnimations', {
+            configurable: true,
+            value       : () => [{ finished: never }],
+        })
+        const pending = ctrl.animate('open')
+        ctrl.hostDisconnected()
+        await pending
+        vi.unstubAllGlobals()
+    })
 })

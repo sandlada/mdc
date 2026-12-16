@@ -108,4 +108,23 @@ describe('OverlayTreeController', () => {
         expect(ctrlA.isRegisteredOpen()).toBe(false)
         expect(ctrlB.isRegisteredOpen()).toBe(true)
     })
+
+    it('handles disconnected state safely and falls back to document overlay tree', async () => {
+        const host = createMockHost()
+        const ctrl = new OverlayTreeController(host)
+        expect(ctrl.manager).toBeNull()
+        expect(ctrl.isRegisteredOpen()).toBe(false)
+        expect(ctrl.isDeepestLeaf()).toBe(false)
+        expect(ctrl.getOpenDescendantSurfaces()).toEqual([])
+        await expect(ctrl.markOpen()).resolves.toBeUndefined()
+        await expect(ctrl.markClosed()).resolves.toBeUndefined()
+
+        document.body.append(host)
+        ctrl.hostConnected()
+        expect(ctrl.manager).toBe(getOverlayTree(document))
+        await ctrl.markOpen()
+        expect(ctrl.isRegisteredOpen()).toBe(true)
+        ctrl.hostDisconnected()
+        expect(ctrl.manager).toBeNull()
+    })
 })

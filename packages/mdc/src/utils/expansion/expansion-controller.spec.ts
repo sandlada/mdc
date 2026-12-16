@@ -47,6 +47,7 @@ customElements.define('mock-group-item', MockGroupItem)
 class MockGroupHost extends HTMLElement implements IExpansionGroupHost<MockGroupItem> {
     public mode: 'multiple' | 'single' = 'single'
     public collapsible = true
+    public isItemHeaderFocused?: (item: MockGroupItem, event: KeyboardEvent) => boolean
     public controllers: ReactiveController[] = []
     public updateComplete = Promise.resolve(true)
     public changes: Array<{ expandedIndices: number[]; expanded: boolean }> = []
@@ -190,5 +191,190 @@ describe('ExpansionController & ExpansionGroupController', () => {
         await Promise.resolve()
         await Promise.resolve()
         expect(events).toEqual(['expanding', 'expanded'])
+    })
+
+    it('covers lifecycle, disabled/noop guards, transitionend, interruption, and reduced-motion branches', async () => {
+        const host = new MockExpansionHost()
+        host.quick = false
+        let collapseEl: HTMLElement | null = document.createElement('div')
+        collapseEl.getAnimations = () => []
+        const controller = new ExpansionController(host, {
+            getCollapseElement: () => collapseEl,
+            transitionProperty: 'height',
+            expandedEvent     : 'exp-done',
+            collapsedEvent    : 'col-done',
+        })
+
+        const events: string[] = []
+        host.addEventListener('exp-done', () => events.push('exp-done'))
+        host.addEventListener('col-done', () => events.push('col-done'))
+
+        // hostConnected syncs lastExpanded
+        host.expanded = true
+        controller.hostConnected()
+        host.triggerUpdate()
+        expect(events).toEqual([])
+
+        // expand() when already expanded and collapse() when already collapsed are no-ops
+        await controller.expand()
+        host.expanded = false
+        controller.hostConnected()
+        await controller.collapse()
+
+        // disabled blocks requestToggle
+        host.disabled = true
+        expect(controller.requestToggle(true)).toBe(false)
+        host.disabled = false
+
+        // requestToggle without toggleEvent sets expanded directly
+        expect(controller.requestToggle(true)).toBe(true)
+        expect(host.expanded).toBe(true)
+
+        // toggle() flips state
+        await controller.toggle()
+        expect(host.expanded).toBe(false)
+
+        // handleTransitionEnd with wrong target / wrong property / missing element
+        const makeTransitionEvent = (target: EventTarget, propertyName: string): TransitionEvent =>
+            Object.assign(Object.create(null), { target, propertyName })
+        const child = document.createElement('span')
+        controller.handleTransitionEnd(makeTransitionEvent(child, 'height'))
+        controller.handleTransitionEnd(makeTransitionEvent(collapseEl, 'opacity'))
+
+        // Start expanding with pending animation, complete via handleTransitionEnd
+        let animResolve!: () => void
+        const fakeAnim: Animation = Object.assign(Object.create(null), {
+            finished: new Promise<void>(r => { animResolve = r }),
+        })
+        collapseEl.getAnimations = () => [fakeAnim]
+        host.expanded = true
+        host.triggerUpdate()
+        await Promise.resolve()
+        controller.handleTransitionEnd(makeTransitionEvent(collapseEl, 'height'))
+        expect(events).toEqual(['exp-done'])
+
+        // Start collapsing and finish via handleTransitionEnd
+        host.expanded = false
+        host.triggerUpdate()
+        controller.handleTransitionEnd(makeTransitionEvent(collapseEl, 'height'))
+        expect(events).toEqual(['exp-done', 'col-done'])
+        animResolve()
+        await Promise.resolve()
+
+        // hostDisconnected cancels pending awaitCollapseAnimations
+        host.expanded = true
+        host.triggerUpdate()
+        controller.hostDisconnected()
+        await Promise.resolve()
+        await Promise.resolve()
+        expect(events).toEqual(['exp-done', 'col-done'])
+
+        // Missing collapseEl finishes transition immediately even with quick=false
+        collapseEl = null
+        controller.hostConnected()
+        host.expanded = false
+        host.triggerUpdate()
+        expect(events).toEqual(['exp-done', 'col-done', 'col-done'])
+
+        // handleTransitionEnd when collapseEl is null is ignored
+        controller.handleTransitionEnd(makeTransitionEvent(child, 'height'))
+    })
+
+    it('covers ExpansionGroupController batch operations, enforcement, and keyboard navigation', async () => {
+        const group = new MockGroupHost()
+        let allowHeaderFocus = true
+        group.isItemHeaderFocused = () => allowHeaderFocus
+        const controller = new ExpansionGroupController(group, { toggleEvent: 'item-toggle' })
+        const a = new MockGroupItem()
+        const b = new MockGroupItem()
+        const c = new MockGroupItem()
+        const d = new MockGroupItem()
+        b.disabled = true
+        group.append(a, b, c, d)
+        document.body.appendChild(group)
+
+        // In single mode, expandAll is a no-op and enforceSingleExpanded collapses extras
+        a.expanded = true
+        c.expanded = true
+        controller.expandAll()
+        expect(d.expanded).toBe(false)
+        controller.enforceSingleExpanded()
+        expect(controller.expandedItems).toEqual([a])
+
+        // collapseAll in single + collapsible=false keeps first expanded
+        group.collapsible = false
+        controller.collapseAll()
+        expect(a.expanded).toBe(true)
+
+        // collapseAt when another item is expanded is allowed even with collapsible=false
+        c.expanded = true
+        controller.collapseAt(0)
+        expect(a.expanded).toBe(false)
+        expect(c.expanded).toBe(true)
+        // collapseAt when only one expanded and collapsible=false is blocked
+        controller.collapseAt(2)
+        expect(c.expanded).toBe(true)
+
+        // Multiple mode: expandAll, collapseAll, toggleAt, out-of-bounds/disabled guards
+        group.mode = 'multiple'
+        controller.enforceSingleExpanded()
+        controller.expandAll()
+        expect(a.expanded).toBe(true)
+        expect(b.expanded).toBe(false)
+        expect(c.expanded).toBe(true)
+        expect(d.expanded).toBe(true)
+
+        controller.collapseAll()
+        expect(controller.expandedItems).toEqual([])
+
+        controller.toggleAt(0)
+        expect(a.expanded).toBe(true)
+        controller.toggleAt(0)
+        expect(a.expanded).toBe(false)
+        controller.expandAt(1) // disabled
+        controller.expandAt(99) // out of bounds
+        controller.collapseAt(1)
+        controller.toggleAt(99)
+        expect(controller.expandedItems).toEqual([])
+
+        // Non-member item toggle is ignored
+        const outsider = new MockGroupItem()
+        group.appendChild(outsider)
+        outsider.remove()
+        outsider.dispatchEvent(new CustomEvent('item-toggle', { bubbles: true, detail: { expanded: true } }))
+
+        // Keyboard navigation: ArrowDown, ArrowUp, Home, End (skipping disabled b)
+        a.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+        expect(c.focusHeader).not.toHaveBeenCalled()
+
+        allowHeaderFocus = false
+        a.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+        expect(c.focusHeader).not.toHaveBeenCalled()
+
+        allowHeaderFocus = true
+        a.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }))
+        expect(c.focusHeader).toHaveBeenCalledTimes(1)
+
+        c.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
+        expect(a.focusHeader).toHaveBeenCalledTimes(1)
+
+        a.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
+        expect(d.focusHeader).toHaveBeenCalledTimes(1)
+
+        // Fallback to focus() when focusHeader is undefined
+        d.focusHeader = undefined as never
+        const focusSpy = vi.spyOn(d, 'focus')
+        a.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }))
+        expect(focusSpy).toHaveBeenCalledTimes(1)
+
+        d.dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+        expect(a.focusHeader).toHaveBeenCalledTimes(2)
+
+        // Disconnect before microtask cancels onExpansionGroupChange
+        const countBefore = group.changes.length
+        a.dispatchEvent(new CustomEvent('item-toggle', { bubbles: true, cancelable: true, detail: { expanded: true } }))
+        group.remove()
+        await Promise.resolve()
+        expect(group.changes.length).toBe(countBefore)
     })
 })
