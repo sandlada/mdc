@@ -3,6 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
+import type { PropertyValues } from 'lit'
 import { describe, it, expect } from 'vitest'
 import { MDCLegacyMenu } from './legacy-menu'
 import { MDCLegacyMenuItem } from './legacy-menu-item'
@@ -57,10 +58,15 @@ describe('MDCLegacyMenuItem', () => {
     })
 
     it('type becomes link when href is set', () => {
-        const item = new MDCLegacyMenuItem()
+        class TestLegacyMenuItem extends MDCLegacyMenuItem {
+            public runWillUpdate(): void {
+                this.willUpdate(new Map() as PropertyValues<this>)
+            }
+        }
+        const item = new TestLegacyMenuItem()
         item.type = 'button'
         item.href = 'https://example.com'
-        ;(item as any).willUpdate(new Map())
+        item.runWillUpdate()
         expect(item.type).toBe('link')
         expect(item.target).toBe('')
     })

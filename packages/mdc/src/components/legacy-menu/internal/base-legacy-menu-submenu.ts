@@ -675,8 +675,15 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
         if (typeof event.composedPath !== 'function') {
             return false
         }
-        return event.composedPath().some((node) =>
-            node !== this && isLegacyMenuSubmenuNode(node) && (node as IMDCLegacyMenuSubmenu).open)
+        for (const node of event.composedPath()) {
+            if (node === this) {
+                break
+            }
+            if (isLegacyMenuSubmenuNode(node) && (node as IMDCLegacyMenuSubmenu).open) {
+                return true
+            }
+        }
+        return false
     }
 
     protected hasFocusWithin(): boolean {
@@ -684,10 +691,11 @@ export abstract class BaseLegacyMenuSubmenu extends composeMixin(
             if (typeof this.matches === 'function' && this.matches(':focus-within')) {
                 return true
             }
+            return this.shadowRoot?.activeElement != null
         } catch {
-            // Ignore environments where :focus-within is unsupported.
+            // Ignore environments where :focus-within or shadowRoot.activeElement is unsupported.
+            return false
         }
-        return this.shadowRoot?.activeElement != null
     }
 
     protected readonly handleHostPointerEnter = (): void => {

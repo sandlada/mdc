@@ -3,6 +3,7 @@
  * Copyright 2026 Kai-Orion & Sandlada
  * SPDX-License-Identifier: MIT
  */
+import type { PropertyValues } from 'lit'
 import { describe, expect, it } from 'vitest'
 import { SelectOptionDefinitions } from './select-option.definition'
 import { SelectOptionGroupDefinitions } from './select-option-group.definition'
@@ -13,6 +14,36 @@ import { MDCSelectOptionGroup } from './select-option-group'
 import { SelectDefinitions } from './select.definition'
 import { SelectStyles } from './select.style'
 import { MDCSelect } from './select'
+
+class TestSelect extends MDCSelect {
+    public runWillUpdate(): void {
+        this.willUpdate(new Map() as PropertyValues<this>)
+    }
+
+    public runRender(): unknown {
+        return this.render()
+    }
+}
+
+class TestSelectOptionGroup extends MDCSelectOptionGroup {
+    public runWillUpdate(): void {
+        this.willUpdate(new Map() as PropertyValues<this>)
+    }
+
+    public runRender(): unknown {
+        return this.render()
+    }
+}
+
+class TestSelectOption extends MDCSelectOption {
+    public runWillUpdate(): void {
+        this.willUpdate(new Map() as PropertyValues<this>)
+    }
+
+    public runRender(): unknown {
+        return this.render()
+    }
+}
 
 describe('MDCSelect', () => {
     it('instantiates with defaults', () => {
@@ -50,25 +81,25 @@ describe('MDCSelect', () => {
     })
 
     it('participates in form association', () => {
-        expect((MDCSelect as unknown as { formAssociated: boolean }).formAssociated).toBe(true)
+        expect(Reflect.get(MDCSelect, 'formAssociated')).toBe(true)
     })
 
-    it('throws on unsupported variant, menuPlacement, or menuColorStyle', () => {
-        const select = new MDCSelect()
-        ;(select as unknown as { variant: string }).variant = 'invalid'
-        expect(() => (select as unknown as { willUpdate(p: Map<string, unknown>): void }).willUpdate(new Map())).toThrow()
+    it('throws on unsupported variant, menuPlacement, menuColorStyle, or displayMode', () => {
+        const select = new TestSelect()
+        Reflect.set(select, 'variant', 'invalid')
+        expect(() => select.runWillUpdate()).toThrow()
 
-        const select2 = new MDCSelect()
-        ;(select2 as unknown as { menuPlacement: string }).menuPlacement = 'left'
-        expect(() => (select2 as unknown as { willUpdate(p: Map<string, unknown>): void }).willUpdate(new Map())).toThrow()
+        const select2 = new TestSelect()
+        Reflect.set(select2, 'menuPlacement', 'left')
+        expect(() => select2.runWillUpdate()).toThrow()
 
-        const select3 = new MDCSelect()
-        ;(select3 as unknown as { menuColorStyle: string }).menuColorStyle = 'neon'
-        expect(() => (select3 as unknown as { willUpdate(p: Map<string, unknown>): void }).willUpdate(new Map())).toThrow()
+        const select3 = new TestSelect()
+        Reflect.set(select3, 'menuColorStyle', 'neon')
+        expect(() => select3.runWillUpdate()).toThrow()
 
-        const select4 = new MDCSelect()
-        ;(select4 as unknown as { displayMode: string }).displayMode = 'invalid'
-        expect(() => (select4 as unknown as { willUpdate(p: Map<string, unknown>): void }).willUpdate(new Map())).toThrow()
+        const select4 = new TestSelect()
+        Reflect.set(select4, 'displayMode', 'invalid')
+        expect(() => select4.runWillUpdate()).toThrow()
     })
 
     it('enforces z-index constraint [-1, 0, 1] in SelectStyles, SelectOptionStyles, and SelectOptionGroupStyles', () => {
@@ -111,9 +142,9 @@ describe('MDCSelectOptionGroup', () => {
     })
 
     it('throws on unsupported variant', () => {
-        const group = new MDCSelectOptionGroup()
-        ;(group as unknown as { variant: string }).variant = 'invalid'
-        expect(() => (group as unknown as { willUpdate(p: Map<string, unknown>): void }).willUpdate(new Map())).toThrow()
+        const group = new TestSelectOptionGroup()
+        Reflect.set(group, 'variant', 'invalid')
+        expect(() => group.runWillUpdate()).toThrow()
     })
 })
 
@@ -130,43 +161,29 @@ describe('MDCSelectOption', () => {
     })
 
     it('throws on unsupported variant', () => {
-        const option = new MDCSelectOption()
-        ;(option as unknown as { variant: string }).variant = 'invalid'
-        expect(() => (option as unknown as { willUpdate(p: Map<string, unknown>): void }).willUpdate(new Map())).toThrow()
+        const option = new TestSelectOption()
+        Reflect.set(option, 'variant', 'invalid')
+        expect(() => option.runWillUpdate()).toThrow()
     })
 })
 
 describe('SSR safety (Node / isServer)', () => {
     it('safely executes willUpdate and render without children or childNodes', () => {
-        const select = new MDCSelect() as unknown as {
-            children: undefined
-            willUpdate(p: Map<string, unknown>): void
-            render(): unknown
-            selectedOptions: unknown[]
-        }
+        const select = new TestSelect()
         Object.defineProperty(select, 'children', { value: undefined, configurable: true })
-        expect(() => select.willUpdate(new Map())).not.toThrow()
+        expect(() => select.runWillUpdate()).not.toThrow()
         expect(() => select.selectedOptions).not.toThrow()
-        expect(() => select.render()).not.toThrow()
+        expect(() => select.runRender()).not.toThrow()
 
-        const group = new MDCSelectOptionGroup() as unknown as {
-            children: undefined
-            willUpdate(p: Map<string, unknown>): void
-            render(): unknown
-        }
+        const group = new TestSelectOptionGroup()
         Object.defineProperty(group, 'children', { value: undefined, configurable: true })
-        expect(() => group.willUpdate(new Map())).not.toThrow()
-        expect(() => group.render()).not.toThrow()
+        expect(() => group.runWillUpdate()).not.toThrow()
+        expect(() => group.runRender()).not.toThrow()
 
-        const option = new MDCSelectOption() as unknown as {
-            childNodes: undefined
-            headlineText: string
-            willUpdate(p: Map<string, unknown>): void
-            render(): unknown
-        }
+        const option = new TestSelectOption()
         Object.defineProperty(option, 'childNodes', { value: undefined, configurable: true })
-        expect(() => option.willUpdate(new Map())).not.toThrow()
+        expect(() => option.runWillUpdate()).not.toThrow()
         expect(option.headlineText).toBe('')
-        expect(() => option.render()).not.toThrow()
+        expect(() => option.runRender()).not.toThrow()
     })
 })

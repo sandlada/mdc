@@ -877,7 +877,14 @@ export abstract class BaseLegacyMenu extends LitElement implements IMDCLegacyMen
         if (typeof event.composedPath !== 'function') {
             return false
         }
-        return event.composedPath().some((node) =>
-            node !== this && isLegacyMenuSubmenuNode(node) && (node as IMDCLegacyMenuSubmenu).open)
+        for (const node of event.composedPath()) {
+            if (node === this) {
+                break
+            }
+            if (isLegacyMenuSubmenuNode(node) && (node as IMDCLegacyMenuSubmenu).open) {
+                return true
+            }
+        }
+        return false
     }
 }

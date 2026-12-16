@@ -143,6 +143,12 @@ export abstract class BaseSelectOption extends composeMixin(
         if (!ValidColorStyles.includes(this.variant)) {
             throw new Error(`[mdc-select-option] Unsupported variant "${String(this.variant)}". Supported variants are "standard" | "vibrant".`)
         }
+        if (!isServer && this.children) {
+            const children = Array.from(this.children)
+            this.hasLeading = children.some((el) => el.getAttribute('slot') === 'start')
+            this.hasTrailing = children.some((el) => el.getAttribute('slot') === 'end')
+            this.hasSupporting = children.some((el) => el.getAttribute('slot') === 'supporting-text')
+        }
         if (changedProperties.has('selected') || changedProperties.has('disabled') || changedProperties.has('groupDisabled')) {
             this.syncAriaState()
         }
