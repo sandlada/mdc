@@ -133,10 +133,16 @@ export class RadioButton extends composeMixin(
         if (!isServer) {
             installKeyboardModalityTracking()
             this[Internals].role = 'radio'
-            this.tabIndex = 0
             this.addEventListener('focusin', this.handleFocusIn)
             this.addEventListener('focusout', this.handleFocusOut)
             this.addEventListener('keydown', this.handleVisualKeyDown)
+        }
+    }
+
+    public override connectedCallback(): void {
+        super.connectedCallback()
+        if (!isServer && !this.hasAttribute('tabindex')) {
+            this.tabIndex = 0
         }
     }
 

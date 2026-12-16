@@ -107,10 +107,6 @@ export abstract class BaseCarousel extends LitElement implements IMDCCarousel {
     public constructor() {
         super()
         if (isServer) return
-        if (!this.getAttribute('role')) this.setAttribute('role', 'region')
-        if (!this.getAttribute('aria-roledescription')) this.setAttribute('aria-roledescription', 'carousel')
-        if (!this.getAttribute('aria-label')) this.setAttribute('aria-label', 'Carousel')
-        if (!this.getAttribute('tabindex')) this.setAttribute('tabindex', '0')
         this.addEventListener('scroll', this.handleScroll, { passive: true })
         this.addEventListener('keydown', this.handleKeydown)
         this.addEventListener('pointerdown', this.handlePointerDown)
@@ -122,6 +118,10 @@ export abstract class BaseCarousel extends LitElement implements IMDCCarousel {
     public override connectedCallback(): void {
         super.connectedCallback()
         if (isServer) return
+        if (!this.hasAttribute('role')) this.setAttribute('role', 'region')
+        if (!this.hasAttribute('aria-roledescription')) this.setAttribute('aria-roledescription', 'carousel')
+        if (!this.hasAttribute('aria-label')) this.setAttribute('aria-label', 'Carousel')
+        if (!this.hasAttribute('tabindex')) this.setAttribute('tabindex', '0')
         this.resizeObserver = new ResizeObserver(() => this.recomputeStrategy())
         this.resizeObserver.observe(this)
         this.itemResizeObserver = new ResizeObserver(() => this.syncTrackHeight())
