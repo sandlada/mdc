@@ -22,9 +22,6 @@ import { BaseTab, AnimateIndicator, SyncParentVariant } from './base-tab'
 import { TabsMode, type IMDCTabs } from '../tabs.interface'
 import type { TabVariant } from '../tab.interface'
 
-/** Roving-tabindex selector — matches any element marked as an `mdc-tab`. */
-const TabSelector = '[mdc-tab]'
-
 function isTab(element: EventTarget | null): element is BaseTab {
     return !!element && element instanceof BaseTab
 }
@@ -63,8 +60,8 @@ export abstract class BaseTabs extends composeMixin(mixinContextDefaults)(LitEle
     @query('.tabs')
     protected readonly tabsElement!: HTMLElement | null
 
-    @queryAssignedElements({ selector: TabSelector, flatten: true })
-    private readonly assignedTabs!: BaseTab[]
+    @queryAssignedElements({ flatten: true })
+    private readonly assignedElements!: HTMLElement[]
 
     private tabs: BaseTab[] = []
     private childObserver: MutationObserver | null = null
@@ -81,9 +78,21 @@ export abstract class BaseTabs extends composeMixin(mixinContextDefaults)(LitEle
         if (isServer) return
         if (typeof MutationObserver !== 'undefined') {
             this.childObserver = new MutationObserver(() => {
-                this.reconcileTabs()
+                this.reconcileTabsIfChanged()
             })
-            this.childObserver.observe(this, { childList: true })
+            this.childObserver.observe(this, {
+                childList: true,
+                subtree: true,
+                attributes: true,
+                attributeFilter: ['mdc-tab'],
+            })
+        }
+        if (typeof customElements !== 'undefined' && !customElements.get('mdc-tab')) {
+            void customElements.whenDefined('mdc-tab').then(() => {
+                if (this.isConnected) {
+                    this.reconcileTabsIfChanged()
+                }
+            })
         }
     }
 
@@ -134,10 +143,7 @@ export abstract class BaseTabs extends composeMixin(mixinContextDefaults)(LitEle
     protected override firstUpdated(changedProperties: PropertyValues<this>): void {
         super.firstUpdated(changedProperties)
         if (!isServer) {
-            const assigned = this.assignedTabs
-            if (assigned.length !== this.tabs.length || assigned.some((tab, i) => tab !== this.tabs[i])) {
-                this.reconcileTabs()
-            }
+            this.reconcileTabsIfChanged()
         }
     }
 
@@ -236,22 +242,32 @@ export abstract class BaseTabs extends composeMixin(mixinContextDefaults)(LitEle
     }
 
     private readonly handleSlotChange = (): void => {
-        this.reconcileTabs()
+        this.reconcileTabsIfChanged()
     }
 
     private collectTabs(): BaseTab[] {
-        const assigned = this.assignedTabs ?? []
-        if (assigned.length > 0 || this.renderRoot?.querySelector('slot')) {
-            return assigned
+        if (this.renderRoot?.querySelector('slot')) {
+            return (this.assignedElements ?? []).filter(isTab)
         }
         return Array.from(this.children ?? []).filter(
             (el): el is BaseTab => isTab(el) && !el.hasAttribute('slot')
         )
     }
 
-    private reconcileTabs(): void {
+    private reconcileTabsIfChanged(): void {
+        const nextTabs = this.collectTabs()
+        if (
+            nextTabs.length === this.tabs.length &&
+            nextTabs.every((tab, index) => tab === this.tabs[index])
+        ) {
+            return
+        }
+        this.reconcileTabs(nextTabs)
+    }
+
+    private reconcileTabs(nextTabs: BaseTab[] = this.collectTabs()): void {
         // Query for assigned elements, as a tab may be slotted from a wrapper.
-        this.tabs = this.collectTabs()
+        this.tabs = nextTabs
         this.syncChildVariants()
 
         const { activeTab } = this

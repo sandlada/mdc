@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest'
 import { html } from 'lit'
 import { fixture } from '../../utils/testing/fixture'
 import './tabs'
-import './tab'
+import { Tab } from './tab'
 import type { LitElementLike } from '../../utils/testing/fixture'
 
 interface TabsElement extends LitElementLike {
@@ -336,5 +336,75 @@ describe('mdc-tabs (DOM)', () => {
         expect(changeCount).toBe(0)
         expect(el.activeTabIndex).toBe(0)
         expect(tabs[1].active).toBe(false)
+    })
+
+    it('keeps tabs reconciled on firstUpdated even before children reflect the mdc-tab attribute', async () => {
+        const container = document.createElement('div')
+        container.innerHTML = `
+            <mdc-tabs active-tab-index="0">
+                <mdc-tab>Overview</mdc-tab>
+                <mdc-tab>Details</mdc-tab>
+            </mdc-tabs>
+        `
+        const el = container.querySelector('mdc-tabs') as TabsElement & { activeTab: Tab | null }
+        const tabs = Array.from(container.querySelectorAll('mdc-tab')) as Tab[]
+        expect(tabs[0].hasAttribute('mdc-tab')).toBe(false)
+        expect(tabs[1].hasAttribute('mdc-tab')).toBe(false)
+
+        try {
+            document.body.appendChild(container)
+            await el.updateComplete
+
+            expect(el.activeTab).toBe(tabs[0])
+            expect(tabs[0].tabIndex).toBe(0)
+            expect(tabs[1].tabIndex).toBe(-1)
+
+            tabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+            await el.updateComplete
+
+            expect(el.activeTabIndex).toBe(1)
+            expect(el.activeTab).toBe(tabs[1])
+            expect(tabs[1].tabIndex).toBe(0)
+        } finally {
+            container.remove()
+        }
+    })
+
+    it('reconciles children that upgrade into BaseTab after mdc-tabs has already rendered', async () => {
+        const tagName = 'late-mdc-tab-reconcile'
+        const container = document.createElement('div')
+        container.innerHTML = `
+            <mdc-tabs variant="secondary">
+                <${tagName}>First</${tagName}>
+                <${tagName}>Second</${tagName}>
+            </mdc-tabs>
+        `
+        const el = container.querySelector('mdc-tabs') as TabsElement & { activeTab: Tab | null }
+
+        try {
+            document.body.appendChild(container)
+            await el.updateComplete
+            expect(el.activeTab).toBeNull()
+
+            if (!customElements.get(tagName)) {
+                customElements.define(tagName, class extends Tab {})
+            }
+            const upgradedTabs = Array.from(container.querySelectorAll(tagName)) as Tab[]
+            await Promise.all(upgradedTabs.map((tab) => tab.updateComplete))
+            await el.updateComplete
+
+            expect(el.activeTab).toBe(upgradedTabs[0])
+            expect(upgradedTabs[0].variant).toBe('secondary')
+            expect(upgradedTabs[0].tabIndex).toBe(0)
+            expect(upgradedTabs[1].tabIndex).toBe(-1)
+
+            upgradedTabs[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+            await el.updateComplete
+
+            expect(el.activeTabIndex).toBe(1)
+            expect(upgradedTabs[1].active).toBe(true)
+        } finally {
+            container.remove()
+        }
     })
 })
